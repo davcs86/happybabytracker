@@ -96,7 +96,7 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - run: shellcheck scripts/smoke.sh
+      - run: shellcheck scripts/smoke.sh scripts/smoke-sso.sh
       - run: docker build --label "org.opencontainers.image.revision=${GITHUB_SHA}" -t happybabytracker-api:ci api
       - run: docker build --label "org.opencontainers.image.revision=${GITHUB_SHA}" -t happybabytracker-ui:ci ui
       - name: Images carry this commit as their revision label
@@ -107,6 +107,7 @@ jobs:
             test "$rev" = "$GITHUB_SHA"
           done
       - run: scripts/smoke.sh happybabytracker-api:ci happybabytracker-ui:ci
+      - run: scripts/smoke-sso.sh happybabytracker-api:ci happybabytracker-ui:ci
       - name: Push to GHCR and print the digests
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
