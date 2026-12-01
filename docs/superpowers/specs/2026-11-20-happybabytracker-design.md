@@ -21,6 +21,11 @@ present counts as set even when empty. Later still: a failed mode read leaves th
 the plan's review), and the UI refuses to start on a stray `SESSION_SEAL_KEY` or `OIDC_SCOPES` and on a non-`https:`
 issuer (owner, 13.2).
 
+Amended 2026-12-01 (as built): 5.5 shipped in plan 8 (#33, hardened by #34 and #35); the edge runs it on
+`happybaby.public.<domain>` in `oidc` since homelab-edge SSO phase P6 (2026-12-01, that spec's § 11 P6 record). The
+"not built" and "not deployed" notes below are history. The edge names, retirements and probes differ from 15 as written,
+and 15 says where.
+
 Items marked **(owner)** were decided by the owner in the design conversation.
 Items marked **(call)** are the designer's choices, not owner decisions — correct any of them.
 
@@ -225,7 +230,7 @@ Authelia is approved for the edge but not deployed, and it is planned for **publ
 - One Go package turns a request into a principal. Adding a second way to authenticate changes that
   package and the UI's login route, and nothing that checks access.
 
-### 5.5 Single sign-on (amended 2026-11-24 and 2026-11-27, not built)
+### 5.5 Single sign-on (amended 2026-11-24 and 2026-11-27; built in plan 8, deployed 2026-12-01)
 
 Implements the shared app contract (homelab-edge SSO spec § 3, with its 2026-11-27 bullets "Callback state" and
 "Signing keys" and its amended "Linking" and "Conformance") and replaces the seam of 5.4. The app stays a
@@ -920,12 +925,12 @@ their network path.
 
 | Key | Source |
 |---|---|
-| `happybabytracker_admin_username` | owner-provided **(owner: only in SOPS)**. Amended 2026-11-24: ignored once the image with 5.5 has imported it; retired in a later edge change |
-| `happybabytracker_admin_password` | generated; the owner may replace it with `sops set`. Amended 2026-11-24: as the username; from the bump on, rotation is the CLI's `reset-password` (5.5) |
+| `happybabytracker_admin_username` | owner-provided **(owner: only in SOPS)**. Amended 2026-11-24: ignored once the image with 5.5 has imported it; retired in a later edge change. **Retired 2026-12-01** (homelab-edge #177): no longer rendered; the CLI owns the admin |
+| `happybabytracker_admin_password` | generated; the owner may replace it with `sops set`. Amended 2026-11-24: as the username; from the bump on, rotation is the CLI's `reset-password` (5.5). **Retired 2026-12-01** with the username |
 | `happybabytracker_internal_api_token` | generated |
 | `happybabytracker_vapid_private_key` | generated once (a P-256 key in a form with no quote, backslash or line break). Never rotated casually: a new key invalidates every push subscription |
 | `happybabytracker_ntfy_token`, `happybabytracker_ntfy_password_bcrypt` | generated, only when ntfy is enabled for the app (below) |
-| `happybabytracker_oidc_client_secret`, `happybabytracker_oidc_client_secret_pbkdf2` | amended 2026-11-24: generated once, the hash for Authelia's client config (SSO spec § 4.7); the secret goes to the UI as `OIDC_CLIENT_SECRET` **(call: key names)** |
+| `happybabytracker_oidc_client_secret`, `happybabytracker_oidc_client_secret_pbkdf2` (as built on the edge: `authelia_client_secret_happybabytracker` and `…_pbkdf2`, the SSO secrets' naming) | amended 2026-11-24: generated once, the hash for Authelia's client config (SSO spec § 4.7); the secret goes to the UI as `OIDC_CLIENT_SECRET` **(call: key names)** |
 | `happybabytracker_session_seal_key` | amended 2026-11-24: generated, at least 32 characters; the UI's `SESSION_SEAL_KEY`. Rotating it only fails SSO attempts in flight **(call: key name)** |
 
 The deploy asserts presence, shape and minimum length before it writes any file, as it does for
@@ -941,6 +946,8 @@ the restore steps for this database.
 
 **Monitoring**: Gatus probes for `/healthz`, `/healthz/api` and `/healthz/reminders` through the
 private name, in the `edge` group, with ntfy alerts. Amended 2026-11-24: through the public name (SSO spec § 4.9).
+As built: the edge probes `/healthz` and `/healthz/api` only (`happybabytracker-ui-public`, `happybabytracker-api-public`,
+group `public`); `/healthz/reminders` has never been probed there.
 
 **Pins and bumps**: both image vars in `versions.yml` with rows in `docs/versions.md`, and a
 `bump-happybabytracker` workflow modelled on `bump-commsgun` that pins both in one PR and refuses a
