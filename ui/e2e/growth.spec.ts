@@ -445,3 +445,24 @@ test('a chart with one measurement draws it and the controls still work', async 
 	await expect(kidPoints(page)).toHaveCount(1);
 	await expect(page.getByRole('heading', { name: 'Growth', level: 1 })).toBeVisible();
 });
+
+test('switching the measure shows the new chart whole, whatever was zoomed before', async ({
+	page
+}) => {
+	await seedIvy(await stubAs(ANA));
+	await signIn(page, ANA);
+	const xTicks = () => chart(page).locator('text[text-anchor="middle"]').allTextContents();
+	await page.goto(growthUrl(IVY.id, 'length'));
+	await expect(chart(page)).not.toHaveAttribute('viewBox');
+	const whole = await xTicks();
+	await page.goto(growthUrl(IVY.id));
+	await expect(chart(page)).not.toHaveAttribute('viewBox');
+	const zoomIn = page.getByRole('button', { name: 'Zoom in', exact: true });
+	const before = await xTicks();
+	await zoomIn.click();
+	await zoomIn.click();
+	await expect.poll(xTicks).not.toEqual(before);
+	await measureLink(page, 'Length').click();
+	await expect(page).toHaveURL(growthUrl(IVY.id, 'length'));
+	await expect.poll(xTicks).toEqual(whole);
+});
