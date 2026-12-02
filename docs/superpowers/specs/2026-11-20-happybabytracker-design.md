@@ -593,6 +593,8 @@ The quick-log buttons are the enabled modules in a fixed order per age band **(c
 - 0–11 months: bottle, nursing, diaper, sleep, tummy time (amended 2026-12-02), then the rest.
 - 12–23 months: feeding, bottle, sleep, diaper, then the rest.
 - 24 months and over: sickness, medication, growth, vaccination.
+- Medical visits joins the rest in every band where it is on, opening the Add a visit form (amended
+  2026-12-02).
 
 Phone width (the layout every page is designed at first):
 

@@ -102,3 +102,13 @@ Supersedes the tables above where they differ (`docs/superpowers/specs/2026-12-0
 - **Today:** tummy time is the last row and spans both columns: term "Tummy time", value
   "{minutes} / {goal} min" (muted, tabular, right-aligned), then a progress bar (shadcn Progress, 8 px,
   bar in the tummy hue, `aria-valuetext` = the value). The bar stops at the goal; the text keeps counting.
+
+## Owner decision 2026-12-02: header age, hidden name and the Medical visits tile
+
+- The child's name stays Home's `h1` but is visually hidden (`sr-only`); Home shows no age line. The
+  header's child switcher shows the age under the name (12 px, muted) and, for a baby born early, a
+  second line "Corrected age {age} · born {w}w {d}d" (or "Before expected term · born …"), on every page
+  where the switcher appears. Accessible name: "Child: {name}, {age}[, {corrected line}]. Switch child".
+- Quick log gains **Medical visits** (module `visits`) after the other modules, in every band where it is
+  on: it opens the "Add a visit" sheet, hint "Add a visit", chip `tracker-visit` (hue 350), icon
+  `stethoscope`. The visit chips in Due, Timeline and the Visits page use the same hue.
