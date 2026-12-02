@@ -1,7 +1,27 @@
 <script lang="ts">
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-	import { CHART_VALUE_DECIMALS } from '#lib/constants.js';
-	import { buildChart, MEASURE_LABEL, type ChartInput } from '#lib/growth-chart.js';
+	import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
+	import ZoomInIcon from '@lucide/svelte/icons/zoom-in';
+	import ZoomOutIcon from '@lucide/svelte/icons/zoom-out';
+	import { Chart, ChartClipPath, Svg, Tooltip, type ChartState } from 'layerchart';
+	import { onMount, tick } from 'svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { CHART_VALUE_DECIMALS, GROWTH_ZOOM_MAX } from '#lib/constants.js';
+	import {
+		buildChart,
+		CHART,
+		LABEL_GAP,
+		linePath,
+		MEASURE_LABEL,
+		ordinal,
+		percentilesAt,
+		spreadLabels,
+		ticks,
+		X_TICKS,
+		Y_TICKS,
+		yDomainWithin,
+		type ChartInput
+	} from '#lib/growth-chart.js';
 	import { formatDayHeading } from '#lib/timeline.js';
 
 	let {
@@ -11,109 +31,238 @@
 		units,
 		sourceName,
 		kidName,
-		selected = null
-	}: ChartInput & { sourceName: string; kidName: string; selected?: string | null } = $props();
+		selected = null,
+		selectHref
+	}: ChartInput & {
+		sourceName: string;
+		kidName: string;
+		selected?: string | null;
+		selectHref: (id: string) => string;
+	} = $props();
 
 	const chart = $derived(buildChart({ curves, rows, measure, units }));
 	const title = $derived(`${MEASURE_LABEL[measure]} for age, ${sourceName}`);
 	const desc = $derived(
-		(chart.lines.length > 0
-			? `Percentile lines ${chart.lines.map((l) => l.label).join(', ')}`
+		(chart.series.length > 0
+			? `Percentile lines ${chart.series.map((l) => l.label).join(', ')}`
 			: 'No percentile lines') +
 			`, ${chart.xLabel.toLowerCase()} on the horizontal axis, ${chart.yLabel} on the vertical axis; ` +
 			`${chart.points.length} ${chart.points.length === 1 ? 'measurement' : 'measurements'} plotted. ` +
 			'The values are in the chart data below.'
 	);
 	const shown = (v: number | null) => (v === null ? '–' : v.toFixed(CHART_VALUE_DECIMALS));
+
+	// Until mounted the chart draws at its own size, as the server does, so the SVG is whole without JavaScript.
+	let mounted = $state(false);
+	onMount(() => (mounted = true));
+	let context = $state<ChartState>();
+	// The ages in view, read after each zoom or pan; null is the whole chart. The scales depend on
+	// the y domain, so reading them inside a derived would loop.
+	let zoomed = $state<{ min: number; max: number } | null>(null);
+	const onTransform = () =>
+		tick().then(() => {
+			const [min, max] = (context?.xScale.domain() ?? []) as number[];
+			zoomed = Number.isFinite(min) && Number.isFinite(max) ? { min, max } : null;
+		});
+	const viewMin = $derived(zoomed?.min ?? chart.xDomain.min);
+	const viewMax = $derived(zoomed?.max ?? chart.xDomain.max);
+	const view = $derived({ min: viewMin, max: viewMax });
+	const yMin = $derived(yDomainWithin(chart, viewMin, viewMax).min);
+	const yMax = $derived(yDomainWithin(chart, viewMin, viewMax).max);
+	const yDomain = $derived({ min: yMin, max: yMax });
+	const xTicks = $derived(ticks(view.min, view.max, X_TICKS));
+	const yTicks = $derived(ticks(yDomain.min, yDomain.max, Y_TICKS));
+	const scoreOf = (id: string) => {
+		const s = rows.find((r) => r.id === id)?.scores[measure];
+		return s && s.scored ? ordinal(Math.round(s.percentile)) : null;
+	};
+	// A tap keeps the tooltip open so its link can be reached; another tap lets it go.
+	let locked = $state(false);
 </script>
 
 <figure class="m-0 flex flex-col gap-2 rounded-2xl border bg-card px-2 pt-3 pb-2">
-	<svg
-		role="img"
-		aria-labelledby="growth-chart-title"
-		aria-describedby="growth-chart-desc"
-		viewBox="0 0 {chart.width} {chart.height}"
-		class="block h-auto w-full text-xs"
-	>
-		<title id="growth-chart-title">{title}</title>
-		<desc id="growth-chart-desc">{desc}</desc>
-		<text x={chart.plot.left} y={chart.plot.top - 10} class="fill-muted-foreground"
-			>{chart.yLabel}</text
-		>
-		{#each chart.yTicks as t (t.value)}
-			<line
-				x1={chart.plot.left}
-				x2={chart.plot.right}
-				y1={t.pos}
-				y2={t.pos}
-				class="stroke-border"
-			/>
-			<text
-				x={chart.plot.left - 4}
-				y={t.pos}
-				text-anchor="end"
-				dominant-baseline="middle"
-				class="fill-muted-foreground">{t.value}</text
+	{#if mounted}
+		<div class="flex justify-end gap-1">
+			<Button
+				variant="outline"
+				size="icon"
+				aria-label="Zoom in"
+				title="Zoom in"
+				onclick={() => context?.transform.zoomIn()}
+				><ZoomInIcon aria-hidden="true" class="size-5" /></Button
 			>
-		{/each}
-		{#each chart.xTicks as t (t.value)}
-			<line
-				x1={t.pos}
-				x2={t.pos}
-				y1={chart.plot.top}
-				y2={chart.plot.bottom}
-				class="stroke-border"
-			/>
-			<text x={t.pos} y={chart.plot.bottom + 12} text-anchor="middle" class="fill-muted-foreground"
-				>{t.value}</text
+			<Button
+				variant="outline"
+				size="icon"
+				aria-label="Zoom out"
+				title="Zoom out"
+				onclick={() => context?.transform.zoomOut()}
+				><ZoomOutIcon aria-hidden="true" class="size-5" /></Button
 			>
-		{/each}
-		<text
-			x={(chart.plot.left + chart.plot.right) / 2}
-			y={chart.height - 6}
-			text-anchor="middle"
-			class="fill-muted-foreground">{chart.xLabel}</text
-		>
-		{#each chart.lines as line (line.percentile)}
-			<path
-				data-line={line.percentile}
-				d={line.d}
-				fill="none"
-				stroke-dasharray={line.dash || undefined}
-				class="stroke-muted-foreground"
-				stroke-width="1"
-			/>
-			<text
-				x={chart.plot.right + 4}
-				y={line.labelY}
-				dominant-baseline="middle"
-				class="fill-muted-foreground">{line.label}</text
+			<Button
+				variant="outline"
+				size="icon"
+				aria-label="Reset zoom"
+				title="Reset zoom"
+				onclick={() => context?.transform.reset()}
+				><RotateCcwIcon aria-hidden="true" class="size-5" /></Button
 			>
-		{/each}
-		{#if chart.path}
-			<path d={chart.path} fill="none" class="stroke-primary" stroke-width="2" />
-		{/if}
-		{#each chart.points as p (p.id)}
-			{#if p.id === selected}
-				<circle cx={p.cx} cy={p.cy} r="8" fill="none" class="stroke-primary" stroke-width="2" />
-			{/if}
-			<circle
-				data-point
-				data-selected={p.id === selected ? '' : undefined}
-				cx={p.cx}
-				cy={p.cy}
-				r="4"
-				class="fill-primary stroke-background"
-			/>
-		{/each}
-	</svg>
+		</div>
+	{/if}
+	<div class="relative aspect-[340/250] w-full">
+		{#key measure}
+			<Chart
+				ssr
+				bind:context
+				data={chart.points}
+				x="x"
+				y="y"
+				xDomain={[chart.xDomain.min, chart.xDomain.max]}
+				yDomain={[yMin, yMax]}
+				padding={{ left: CHART.left, right: CHART.right, top: CHART.top, bottom: CHART.bottom }}
+				width={mounted ? undefined : CHART.width}
+				height={mounted ? undefined : CHART.height}
+				transform={{
+					mode: 'domain',
+					axis: 'x',
+					scrollMode: 'none',
+					scaleExtent: [1, GROWTH_ZOOM_MAX],
+					domainExtent: { x: { min: chart.xDomain.min, max: chart.xDomain.max } }
+				}}
+				tooltipContext={{ mode: 'bisect-x', locked, onclick: () => (locked = !locked) }}
+				{onTransform}
+			>
+				{#snippet children({ context: c })}
+					{@const sx = (v: number) => c.xScale(v) as number}
+					{@const sy = (v: number) => c.yScale(v) as number}
+					{@const ends = chart.series.map((s) => {
+						const v = percentilesAt(chart, view.max).find((p) => p.label === s.label)?.value;
+						return v === null || v === undefined ? sy(s.data.at(-1)?.y ?? yDomain.min) : sy(v);
+					})}
+					{@const labelYs = spreadLabels(ends, LABEL_GAP, 0, c.height)}
+					<Svg
+						role="img"
+						aria-labelledby="growth-chart-title"
+						aria-describedby="growth-chart-desc"
+						viewBox={mounted ? undefined : `0 0 ${CHART.width} ${CHART.height}`}
+						class="block text-xs"
+					>
+						<title id="growth-chart-title">{title}</title>
+						<desc id="growth-chart-desc">{desc}</desc>
+						<text x={0} y={-10} class="fill-muted-foreground">{chart.yLabel}</text>
+						{#each yTicks as t (t)}
+							<line x1={0} x2={c.width} y1={sy(t)} y2={sy(t)} class="stroke-border" />
+							<text
+								x={-4}
+								y={sy(t)}
+								text-anchor="end"
+								dominant-baseline="middle"
+								class="fill-muted-foreground">{t}</text
+							>
+						{/each}
+						{#each xTicks as t (t)}
+							<line x1={sx(t)} x2={sx(t)} y1={0} y2={c.height} class="stroke-border" />
+							<text x={sx(t)} y={c.height + 12} text-anchor="middle" class="fill-muted-foreground"
+								>{t}</text
+							>
+						{/each}
+						<text
+							x={c.width / 2}
+							y={c.height + CHART.bottom - 6}
+							text-anchor="middle"
+							class="fill-muted-foreground">{chart.xLabel}</text
+						>
+						<ChartClipPath>
+							{#each chart.series as line (line.percentile)}
+								<path
+									data-line={line.percentile}
+									d={linePath(line.data, sx, sy)}
+									fill="none"
+									stroke-dasharray={line.dash || undefined}
+									class="stroke-muted-foreground"
+									stroke-width="1"
+								/>
+							{/each}
+							{#if chart.points.length > 1}
+								<path
+									d={linePath(chart.points, sx, sy)}
+									fill="none"
+									class="stroke-primary"
+									stroke-width="2"
+								/>
+							{/if}
+							{#each chart.points as p (p.id)}
+								{#if p.id === selected}
+									<circle
+										cx={sx(p.x)}
+										cy={sy(p.y)}
+										r="8"
+										fill="none"
+										class="stroke-primary"
+										stroke-width="2"
+									/>
+								{/if}
+								<circle
+									data-point
+									data-selected={p.id === selected ? '' : undefined}
+									cx={sx(p.x)}
+									cy={sy(p.y)}
+									r="4"
+									class="fill-primary stroke-background"
+								/>
+							{/each}
+							{#if c.tooltip.data}
+								<line
+									x1={sx(c.tooltip.data.x)}
+									x2={sx(c.tooltip.data.x)}
+									y1={0}
+									y2={c.height}
+									class="stroke-foreground"
+									stroke-dasharray="3 3"
+								/>
+							{/if}
+						</ChartClipPath>
+						{#each chart.series as line, i (line.percentile)}
+							<text
+								x={c.width + 4}
+								y={labelYs[i]}
+								dominant-baseline="middle"
+								class="fill-muted-foreground">{line.label}</text
+							>
+						{/each}
+					</Svg>
+					<Tooltip.Root portal={false} contained="container" pointerEvents={locked} class="text-xs">
+						{#snippet children({ data })}
+							<p class="font-semibold">{formatDayHeading(data.measuredOn)}</p>
+							<p>{chart.pointAgeLabel}: {shown(data.x)}</p>
+							<p>
+								{chart.yLabel}: {shown(data.y)}{#if scoreOf(data.id)}, {scoreOf(data.id)} percentile{/if}
+							</p>
+							{#if chart.series.length > 0}
+								<ul class="mt-1">
+									{#each percentilesAt(chart, data.x) as p (p.label)}
+										<li>{p.label}: {shown(p.value)}</li>
+									{/each}
+								</ul>
+							{/if}
+							<!-- eslint-disable svelte/no-navigation-without-resolve -- selectHref builds the path with growthMeasurePath -->
+							<a href={selectHref(data.id)} class="mt-1 inline-flex min-h-11 items-center underline"
+								>Show this measurement</a
+							>
+							<!-- eslint-enable svelte/no-navigation-without-resolve -->
+						{/snippet}
+					</Tooltip.Root>
+				{/snippet}
+			</Chart>
+		{/key}
+	</div>
 	<p class="flex flex-wrap gap-x-3.5 gap-y-1.5 px-2 pb-1 text-xs text-muted-foreground">
 		<span class="inline-flex items-center gap-1.5">
 			<svg width="22" height="8" aria-hidden="true"
 				><line x1="0" y1="4" x2="22" y2="4" stroke="currentColor" stroke-width="2.2" /></svg
 			>{kidName}
 		</span>
-		{#if chart.lines.length > 0}
+		{#if chart.series.length > 0}
 			<span class="inline-flex items-center gap-1.5">
 				<svg width="22" height="8" aria-hidden="true"
 					><line
@@ -125,7 +274,7 @@
 						stroke-width="1.4"
 						stroke-dasharray="4 3"
 					/></svg
-				>{sourceName} percentiles: {chart.lines.map((l) => l.percentile).join(', ')}
+				>{sourceName} percentiles: {chart.series.map((l) => l.percentile).join(', ')}
 			</span>
 		{/if}
 	</p>

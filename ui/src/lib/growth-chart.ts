@@ -8,18 +8,17 @@ import {
 } from './constants';
 import type { CurvePoint, Curves, GrowthRow, Measure, Units } from './types';
 
-// viewBox units; the SVG scales to its box, so these fix proportions and text size only.
+// The drawing size before the chart is mounted (and without JavaScript), and its margins.
 export const CHART = { width: 340, height: 250, left: 36, right: 38, top: 24, bottom: 40 };
-const X_TICKS = 6;
-const Y_TICKS = 5;
-const LABEL_GAP = 13;
+export const X_TICKS = 6;
+export const Y_TICKS = 5;
+export const LABEL_GAP = 13;
 // Line styles by distance from the median line: dash pattern, never colour alone.
 const DASHES = ['', '6 3', '2 3', '8 3 2 3', '1 3'];
 const COORD_DECIMALS = 2;
 
 type Domain = { min: number; max: number };
 type Pt = { x: number; y: number; gap?: boolean };
-export type Tick = { value: number; pos: number };
 
 export const MEASURE_LABEL: Record<Measure, string> = {
 	weight: 'Weight',
@@ -27,12 +26,6 @@ export const MEASURE_LABEL: Record<Measure, string> = {
 	head: 'Head circumference',
 	bmi: 'BMI'
 };
-
-export function linearScale(d: Domain, range: [number, number]) {
-	const [r0, r1] = range;
-	if (d.max === d.min) return () => (r0 + r1) / 2;
-	return (v: number) => r0 + ((v - d.min) / (d.max - d.min)) * (r1 - r0);
-}
 
 function niceStep(span: number, target: number) {
 	const raw = span / target;
@@ -192,16 +185,7 @@ export function buildChart({ curves, rows, measure, units }: ChartInput) {
 		[...curveLines.flatMap((l) => l.points.map(curveValue)), ...points.map((p) => p.y)],
 		Y_TICKS
 	);
-	const plot = {
-		left: CHART.left,
-		right: CHART.width - CHART.right,
-		top: CHART.top,
-		bottom: CHART.height - CHART.bottom
-	};
-	const sx = linearScale(xDomain, [plot.left, plot.right]);
-	const sy = linearScale(yDomain, [plot.bottom, plot.top]);
 	const xTicks = ticks(xDomain.min, xDomain.max, X_TICKS);
-	const yTicks = ticks(yDomain.min, yDomain.max, Y_TICKS);
 
 	// Past the second birthday the axis is chronological, but earlier rows still plot at corrected age.
 	const mixedAxis = !curves.correctedAgeAxis && points.some((p) => p.corrected);
@@ -213,32 +197,18 @@ export function buildChart({ curves, rows, measure, units }: ChartInput) {
 
 	const median = curveLines.findIndex((l) => l.percentile === 50);
 	const centre = median >= 0 ? median : Math.floor(curveLines.length / 2);
-	const ends = curveLines.map((l) => {
-		const last = l.points.at(-1);
-		return last ? sy(curveValue(last)) : plot.bottom;
-	});
-	const labelYs = spreadLabels(ends, LABEL_GAP, plot.top, plot.bottom);
-	const lines = curveLines.map((l, i) => ({
-		percentile: l.percentile,
-		label: ordinal(l.percentile),
-		d: linePath(
-			l.points.map((p) => ({ x: p.ageMonths, y: curveValue(p), gap: p.gap })),
-			sx,
-			sy
-		),
-		dash: DASHES[Math.min(Math.abs(i - centre), DASHES.length - 1)],
-		labelY: coord(labelYs[i])
-	}));
 
 	return {
-		width: CHART.width,
-		height: CHART.height,
-		plot,
-		xTicks: xTicks.map((value) => ({ value, pos: coord(sx(value)) })),
-		yTicks: yTicks.map((value) => ({ value, pos: coord(sy(value)) })),
-		lines,
-		path: linePath(points, sx, sy),
-		points: points.map((p) => ({ ...p, cx: coord(sx(p.x)), cy: coord(sy(p.y)) })),
+		xDomain,
+		yDomain,
+		// The curves in measure units; the chart draws them through its own scales.
+		series: curveLines.map((l, i) => ({
+			percentile: l.percentile,
+			label: ordinal(l.percentile),
+			dash: DASHES[Math.min(Math.abs(i - centre), DASHES.length - 1)],
+			data: l.points.map((p) => ({ x: p.ageMonths, y: curveValue(p), gap: p.gap }))
+		})),
+		points,
 		xLabel,
 		pointAgeLabel: mixedAxis ? 'Plotted age (months)' : xLabel,
 		yLabel: `${MEASURE_LABEL[measure]} (${unitLabel(measure, units)})`,
@@ -253,3 +223,29 @@ export function buildChart({ curves, rows, measure, units }: ChartInput) {
 }
 
 export type Chart = ReturnType<typeof buildChart>;
+
+type SeriesPoint = { x: number; y: number; gap: boolean };
+const seriesValueAt = (data: SeriesPoint[], x: number) =>
+	valueAt(
+		data.map((p) => ({ ageMonths: p.x, metric: p.y, imperial: null, gap: p.gap })),
+		x,
+		(p) => p.metric
+	);
+
+// The value axis for the ages from x0 to x1: every curve and point in view, and the curves at both edges.
+export function yDomainWithin(chart: Chart, x0: number, x1: number): Domain {
+	const inView = (x: number) => x >= x0 && x <= x1;
+	const values = [
+		...chart.series.flatMap((s) => [
+			...s.data.filter((p) => inView(p.x)).map((p) => p.y),
+			...[x0, x1].map((x) => seriesValueAt(s.data, x)).filter((v): v is number => v !== null)
+		]),
+		...chart.points.filter((p) => inView(p.x)).map((p) => p.y)
+	];
+	return values.length === 0 ? chart.yDomain : niceDomain(values, Y_TICKS);
+}
+
+// Each percentile line's value at age x, null where the line has no value there.
+export function percentilesAt(chart: Chart, x: number) {
+	return chart.series.map((s) => ({ label: s.label, value: seriesValueAt(s.data, x) }));
+}

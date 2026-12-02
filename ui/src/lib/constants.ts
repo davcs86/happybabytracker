@@ -455,6 +455,8 @@ export const AGE_BANDS = ['0-11', '12-23', '24+'] as const satisfies readonly Ag
 // The Home page's Latest list.
 export const HOME_LATEST_MAX = 3;
 export const SECONDS_PER_MINUTE = 60;
+// The growth chart zooms the age axis in up to this many times.
+export const GROWTH_ZOOM_MAX = 8;
 // Mirrors the tummy-time goal limits (constants.go).
 export const TUMMY_GOAL = { min: 5, max: 120, step: 5, default: 30 } as const;
 export const SECONDS_PER_HOUR = 3600;

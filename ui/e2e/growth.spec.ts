@@ -318,10 +318,9 @@ test('the chart’s labels are drawn at 12 px or larger on this screen', async (
 	const scale = await page.evaluate(() => {
 		const svg = document.querySelector('figure svg') as SVGSVGElement;
 		const text = svg.querySelector('text') as SVGTextElement;
-		return (
-			(svg.getBoundingClientRect().width / svg.viewBox.baseVal.width) *
-			parseFloat(getComputedStyle(text).fontSize)
-		);
+		// Once mounted the chart draws in CSS pixels and has no viewBox to scale by.
+		const box = svg.viewBox.baseVal?.width || svg.getBoundingClientRect().width;
+		return (svg.getBoundingClientRect().width / box) * parseFloat(getComputedStyle(text).fontSize);
 	});
 	expect(scale).toBeGreaterThanOrEqual(12);
 });
@@ -370,4 +369,79 @@ test('choosing a row selects it: a card, a ring on the chart, and a way back', a
 	await expect(rows(page)).toHaveCount(3);
 	await expect(page.getByRole('region', { name: 'Selected' })).toHaveCount(0);
 	expect(latest.id).toBeTruthy();
+});
+
+test('the chart’s tooltip reads the nearest measurement and every percentile, and links to it', async ({
+	page
+}) => {
+	await seedIvy(await stubAs(ANA));
+	await signIn(page, ANA);
+	await page.goto(growthUrl(IVY.id));
+	await expect(kidPoints(page)).toHaveCount(3);
+	// The tooltip layer covers the plot, so the pointer goes to the point's place rather than the circle.
+	// Once mounted the chart redraws at its measured size; point at the settled circle.
+	await expect(chart(page)).not.toHaveAttribute('viewBox');
+	const tip = page.locator('figure').getByText('Show this measurement').locator('..');
+	let at = { x: 0, y: 0 };
+	await expect(async () => {
+		const box = await kidPoints(page).last().boundingBox();
+		if (!box) throw new Error('no point yet');
+		at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+		await page.mouse.move(at.x, at.y);
+		await expect(tip).toBeVisible({ timeout: 1000 });
+	}).toPass();
+	await expect(tip).toContainText(formatDayHeading(TODAY));
+	await expect(tip).toContainText('Weight (kg): 9.5');
+	for (const label of ['3rd', '15th', '50th', '85th', '97th'])
+		await expect(tip).toContainText(`${label}:`);
+	await page.mouse.click(at.x, at.y);
+	await page.getByRole('link', { name: 'Show this measurement' }).click();
+	await expect(page).toHaveURL(/sel=/);
+	await expect(page.locator('circle[data-selected]')).toHaveCount(1);
+});
+
+test('the zoom controls narrow the age axis and reset it; the wheel scrolls the page instead', async ({
+	page
+}) => {
+	await seedIvy(await stubAs(ANA));
+	await signIn(page, ANA);
+	await page.goto(growthUrl(IVY.id));
+	const controls = ['Zoom in', 'Zoom out', 'Reset zoom'].map((name) =>
+		page.getByRole('button', { name, exact: true })
+	);
+	for (const c of controls) {
+		const box = await c.boundingBox();
+		expect(box && box.width >= 44 && box.height >= 44).toBe(true);
+	}
+	const xTicks = () => chart(page).locator('text[text-anchor="middle"]').allTextContents();
+	const before = await xTicks();
+	await controls[0].click();
+	await controls[0].click();
+	await expect.poll(xTicks).not.toEqual(before);
+	await controls[2].click();
+	await expect.poll(xTicks).toEqual(before);
+	await expectAccessible(page);
+
+	const ticksBefore = await xTicks();
+	const scrolled = await page.evaluate(() => window.scrollY);
+	await chart(page).hover();
+	await page.mouse.wheel(0, 300);
+	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled);
+	expect(await xTicks()).toEqual(ticksBefore);
+});
+
+test('a chart with one measurement draws it and the controls still work', async ({ page }) => {
+	const api = await stubAs(ANA);
+	expect(
+		(await api('POST', `/v1/kids/${IVY.id}/growth`, { measured_on: TODAY, weight: kg(9500) }))
+			.status
+	).toBe(201);
+	await signIn(page, ANA);
+	await page.goto(growthUrl(IVY.id));
+	await expect(kidPoints(page)).toHaveCount(1);
+	for (const name of ['Zoom in', 'Zoom out', 'Reset zoom']) {
+		await page.getByRole('button', { name, exact: true }).click();
+	}
+	await expect(kidPoints(page)).toHaveCount(1);
+	await expect(page.getByRole('heading', { name: 'Growth', level: 1 })).toBeVisible();
 });

@@ -4,13 +4,15 @@ import {
 	CHART,
 	lacksTable,
 	linePath,
-	linearScale,
 	niceDomain,
 	ordinal,
+	percentilesAt,
 	scoringMonths,
 	spreadLabels,
 	ticks,
-	valueAt
+	valueAt,
+	X_TICKS,
+	yDomainWithin
 } from './growth-chart';
 import type { CurvePoint, Curves, GrowthRow, Units } from './types';
 
@@ -58,21 +60,6 @@ const row = (over: Partial<GrowthRow> = {}): GrowthRow => ({
 });
 
 const finite = (s: string) => !/NaN|Infinity/.test(s);
-
-describe('linearScale', () => {
-	it('maps the domain onto the range, inverted ranges included', () => {
-		const s = linearScale({ min: 0, max: 10 }, [100, 0]);
-		expect(s(0)).toBe(100);
-		expect(s(10)).toBe(0);
-		expect(s(5)).toBe(50);
-	});
-
-	it('puts every value in the middle of an empty domain', () => {
-		const s = linearScale({ min: 4, max: 4 }, [0, 200]);
-		expect(s(4)).toBe(100);
-		expect(s(9)).toBe(100);
-	});
-});
 
 describe('ticks', () => {
 	it('chooses a 1, 2 or 5 step and stays inside the range', () => {
@@ -232,13 +219,13 @@ describe('lacksTable', () => {
 });
 
 describe('buildChart', () => {
-	it('draws one labelled, dashed path per percentile line and the kid’s points', () => {
+	it('gives one labelled, dashed series per percentile line and the kid’s points', () => {
 		const c = buildChart({ curves: curves(), rows: [row()], measure: 'weight', units: METRIC });
-		expect(c.lines.map((l) => l.label)).toEqual(['3rd', '50th', '97th']);
-		expect(c.lines.every((l) => l.d.startsWith('M'))).toBe(true);
-		expect(c.lines[1].dash).toBe('');
-		expect(c.lines[0].dash).not.toBe('');
-		expect(c.lines[0].dash).toBe(c.lines[2].dash);
+		expect(c.series.map((l) => l.label)).toEqual(['3rd', '50th', '97th']);
+		expect(c.series.every((l) => l.data.length === 3)).toBe(true);
+		expect(c.series[1].dash).toBe('');
+		expect(c.series[0].dash).not.toBe('');
+		expect(c.series[0].dash).toBe(c.series[2].dash);
 		expect(c.points).toHaveLength(1);
 		expect(c.points[0].y).toBe(7);
 		expect(c.xLabel).toBe('Age (months)');
@@ -327,15 +314,13 @@ describe('buildChart', () => {
 			units: METRIC
 		});
 		expect(c.points.map((p) => p.id)).toEqual(['early', 'late']);
-		expect(c.path.match(/M/g)).toHaveLength(1);
-		expect(c.path.match(/L/g)).toHaveLength(1);
 	});
 
 	it('breaks a percentile line at a gap', () => {
 		const gapped = curves();
 		gapped.lines[0].points[2].gap = true;
 		const c = buildChart({ curves: gapped, rows: [], measure: 'weight', units: METRIC });
-		expect(c.lines[0].d.match(/M/g)).toHaveLength(2);
+		expect(c.series[0].data.map((p) => p.gap)).toEqual([false, false, true]);
 	});
 
 	it('is a valid empty chart with no curves and no points', () => {
@@ -345,11 +330,10 @@ describe('buildChart', () => {
 			measure: 'head',
 			units: METRIC
 		});
-		expect(c.lines).toEqual([]);
+		expect(c.series).toEqual([]);
 		expect(c.points).toEqual([]);
-		expect(c.path).toBe('');
-		expect(c.xTicks.length).toBeGreaterThan(0);
-		expect(c.yTicks.length).toBeGreaterThan(0);
+		expect(c.table.ticks.length).toBeGreaterThan(0);
+		expect(c.yDomain.max).toBeGreaterThan(c.yDomain.min);
 		expect(finite(JSON.stringify(c))).toBe(true);
 	});
 
@@ -362,10 +346,10 @@ describe('buildChart', () => {
 		});
 		expect(c.points).toHaveLength(1);
 		const p = c.points[0];
-		expect(p.cx).toBeGreaterThanOrEqual(c.plot.left);
-		expect(p.cx).toBeLessThanOrEqual(c.plot.right);
-		expect(p.cy).toBeGreaterThanOrEqual(c.plot.top);
-		expect(p.cy).toBeLessThanOrEqual(c.plot.bottom);
+		expect(p.x).toBeGreaterThanOrEqual(c.xDomain.min);
+		expect(p.x).toBeLessThanOrEqual(c.xDomain.max);
+		expect(p.y).toBeGreaterThanOrEqual(c.yDomain.min);
+		expect(p.y).toBeLessThanOrEqual(c.yDomain.max);
 		expect(finite(JSON.stringify(c))).toBe(true);
 	});
 
@@ -376,14 +360,13 @@ describe('buildChart', () => {
 			measure: 'weight',
 			units: METRIC
 		});
-		const p = c.points[0];
-		expect(p.cy).toBeGreaterThanOrEqual(c.plot.top);
-		expect(c.yTicks.at(-1)!.value).toBeGreaterThanOrEqual(250);
+		expect(c.yDomain.max).toBeGreaterThanOrEqual(c.points[0].y);
+		expect(c.yDomain.max).toBeGreaterThanOrEqual(250);
 	});
 
 	it('gives the table each line’s value at each x tick', () => {
 		const c = buildChart({ curves: curves(), rows: [], measure: 'weight', units: METRIC });
-		expect(c.table.ticks).toEqual(c.xTicks.map((t) => t.value));
+		expect(c.table.ticks).toEqual(ticks(c.xDomain.min, c.xDomain.max, X_TICKS));
 		expect(c.table.lines.map((l) => l.label)).toEqual(['3rd', '50th', '97th']);
 		expect(c.table.lines[1].values[0]).toBe(4);
 		expect(c.table.lines[1].values[c.table.ticks.indexOf(20)]).toBe(9);
@@ -398,16 +381,16 @@ describe('buildChart', () => {
 			}))
 		});
 		const c = buildChart({ curves: one, rows: [row()], measure: 'bmi', units: METRIC });
-		expect(c.lines).toEqual([]);
+		expect(c.series).toEqual([]);
 		expect(c.table.lines).toEqual([]);
 		expect(c.points).toHaveLength(1);
 
 		const mixed = curves();
 		mixed.lines[0].points = mixed.lines[0].points.slice(0, 1);
 		const m = buildChart({ curves: mixed, rows: [], measure: 'weight', units: METRIC });
-		expect(m.lines.map((l) => l.label)).toEqual(['50th', '97th']);
+		expect(m.series.map((l) => l.label)).toEqual(['50th', '97th']);
 		expect(m.table.lines.map((l) => l.label)).toEqual(['50th', '97th']);
-		expect(m.lines[0].dash).toBe('');
+		expect(m.series[0].dash).toBe('');
 	});
 });
 
@@ -416,5 +399,33 @@ describe('chart size', () => {
 	const PHONE_DRAWING_PX = 342;
 	it('is drawn no wider than the phone it is read on, so its labels are not shrunk', () => {
 		expect(CHART.width).toBeLessThanOrEqual(PHONE_DRAWING_PX);
+	});
+});
+
+describe('chart series for LayerChart', () => {
+	const c = buildChart({ curves: curves(), rows: [row()], measure: 'weight', units: METRIC });
+
+	it('keeps the curves in measure units, with the full age and value domains', () => {
+		expect(c.xDomain).toEqual({ min: 0, max: 24 });
+		expect(c.series.map((s) => s.percentile)).toEqual([3, 50, 97]);
+		expect(c.series[0].data[0]).toEqual({ x: 0, y: 3, gap: false });
+		expect(c.series[2].data.at(-1)).toEqual({ x: 24, y: 11, gap: false });
+	});
+
+	it('fits the value axis to the ages in view', () => {
+		expect(yDomainWithin(c, 0, 24)).toEqual(c.yDomain);
+		const early = yDomainWithin(c, 0, 3);
+		expect(early.max).toBeLessThan(c.yDomain.max);
+		expect(early.min).toBeLessThanOrEqual(3);
+		expect(early.max).toBeGreaterThanOrEqual(5.75);
+	});
+
+	it('reads every percentile line at an age, and nothing past a line', () => {
+		expect(percentilesAt(c, 12)).toEqual([
+			{ label: '3rd', value: 6 },
+			{ label: '50th', value: 7 },
+			{ label: '97th', value: 8 }
+		]);
+		expect(percentilesAt(c, 30).every((p) => p.value === null)).toBe(true);
 	});
 });
