@@ -351,7 +351,9 @@ test('a 32-week kid at 3 months shows both ages and the 2-month list as the next
 	await signIn(page, CLEO);
 	await page.goto(pageUrl(REMY.id));
 	await onPage(page, REMY);
-	await expect(page.getByText(/^3 months.*\(corrected 1 month/)).toBeVisible();
+	const selector = page.getByRole('link', { name: /Switch child$/ });
+	await expect(selector).toContainText('3 months');
+	await expect(selector).toContainText(/Corrected age 1 month/);
 	await expect(list(page, 'By 2 months')).toHaveAttribute('open', '');
 	await expect(list(page, 'By 2 months').locator(':scope > summary')).toHaveText(
 		'By 2 months · Next list'

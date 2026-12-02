@@ -74,6 +74,22 @@ export function correctedAgeLabel(chronologicalDays: number, correctedDays: numb
 }
 
 // The header's age; a due date still ahead (ISO dates compare as strings) has no corrected age yet.
+// "{age} (corrected {age})" as the age and the corrected line with the gestation; null when not corrected.
+export function ageLines(
+	header: string,
+	gestationWeeks: number | null,
+	gestationDays: number | null
+) {
+	const [born, rest] = header.split(' (');
+	if (rest === undefined) return { born, corrected: null };
+	const note = rest.replace(/\)$/, '');
+	const gest = gestationWeeks === null ? '' : ` · born ${gestationWeeks}w ${gestationDays ?? 0}d`;
+	const text = note.startsWith('corrected ')
+		? `Corrected age ${note.slice('corrected '.length)}`
+		: `${note[0].toUpperCase()}${note.slice(1)}`;
+	return { born, corrected: `${text}${gest}` };
+}
+
 export function ageHeader(age: string, correctedBirthDate: string | null, today: string) {
 	if (correctedBirthDate === null) return age;
 	if (correctedBirthDate > today) return `${age} (before expected term)`;

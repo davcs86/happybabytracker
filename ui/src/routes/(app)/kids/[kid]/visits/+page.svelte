@@ -41,7 +41,7 @@
 					href={visitPath(data.kid.id, visit.id)}
 					class="flex min-h-[60px] items-center gap-3 rounded-xl border bg-card px-3 py-2 hover:bg-accent"
 				>
-					<span class="tracker-chip [--h:235]"
+					<span class="tracker-chip tracker-visit"
 						><StethoscopeIcon aria-hidden="true" class="size-[18px]" /></span
 					>
 					<div class="min-w-0 flex-1 [overflow-wrap:anywhere]">
@@ -65,7 +65,6 @@
 	<div class="mt-5 flex flex-wrap items-start gap-x-3 gap-y-1.5 xl:col-span-2">
 		<div class="flex min-w-0 flex-1 flex-col gap-1.5">
 			<h1>Medical visits</h1>
-			<p class="text-sm leading-snug text-muted-foreground">{data.ages[data.kid.id]}</p>
 		</div>
 		{#if !data.visitsOff && !empty}{@render addLink('shrink-0')}{/if}
 		<p class="w-full text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">

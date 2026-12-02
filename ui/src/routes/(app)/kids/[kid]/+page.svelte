@@ -32,18 +32,6 @@
 	const messageFor = (kind: Timer['kind']) =>
 		failed(END_TIMER[kind].form, ...(kind === 'nursing' ? ['switchSide'] : []))?.message ?? null;
 	const overrunFor = (kind: Timer['kind']) => !!failed(END_TIMER[kind].form)?.overrun;
-	// "{age} (corrected {age})" splits into the two age lines; the gestation comes from the kid.
-	const ages = $derived.by(() => {
-		const [born, rest] = data.age.split(' (');
-		if (rest === undefined) return { born, corrected: null };
-		const note = rest.replace(/\)$/, '');
-		const weeks = data.kid.gestationWeeks;
-		const gest = weeks === null ? '' : ` · born ${weeks}w ${data.kid.gestationDays ?? 0}d`;
-		const text = note.startsWith('corrected ')
-			? `Corrected age ${note.slice(10)}`
-			: `${note[0].toUpperCase()}${note.slice(1)}`;
-		return { born, corrected: `${text}${gest}` };
-	});
 	const dueList = $derived(
 		dueLines(data.due, HOME_DUE_MAX, data.kid.id, data.kid.timeZone, data.todayDate)
 	);
@@ -53,16 +41,11 @@
 	<title>{data.kid.name} · happybabytracker</title>
 </svelte:head>
 
+<!-- The header's child selector shows the name and the age; the page keeps its h1 for screen readers. -->
+<h1 class="sr-only">{data.kid.name}</h1>
 <div
-	class="flex flex-col gap-[22px] xl:mx-auto xl:grid xl:w-[920px] xl:grid-cols-[448px_448px] xl:items-start xl:gap-x-6 xl:gap-y-[22px]"
+	class="mt-5 flex flex-col gap-[22px] xl:mx-auto xl:grid xl:w-[920px] xl:grid-cols-[448px_448px] xl:items-start xl:gap-x-6 xl:gap-y-[22px]"
 >
-	<div class="mt-5 xl:col-span-2">
-		<h1>{data.kid.name}</h1>
-		<p class="mt-1 text-sm text-muted-foreground">{ages.born}</p>
-		{#if ages.corrected}<p class="mt-0.5 text-[12.5px] text-muted-foreground">
-				{ages.corrected}
-			</p>{/if}
-	</div>
 	<div class="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-[22px]">
 		{#if timers.length > 0}
 			<section aria-labelledby="running-heading" class="flex flex-col gap-2.5">

@@ -37,7 +37,6 @@
 	kind={data.kind}
 	stage={data.running && !ended ? 'running' : 'done'}
 	{title}
-	age={data.ages[data.kid.id]}
 	zone={data.kid.timeZone}
 	{values}
 	{error}

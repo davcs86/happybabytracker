@@ -7,7 +7,6 @@
 	import FormFrame from '#lib/components/FormFrame.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
-	import { formatAge } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -44,7 +43,6 @@
 			><span aria-hidden="true">‹</span>Milestones for {data.kid.name}</a
 		>
 		<h1 class="mt-2">Edit milestone</h1>
-		<p class="mt-1.5 text-sm text-muted-foreground">{formatAge(data.kid.birthDate, data.today)}</p>
 	{/snippet}
 	{#if !data.custom}
 		<p class="mt-[18px] text-[15px] [overflow-wrap:anywhere]">{data.text}</p>

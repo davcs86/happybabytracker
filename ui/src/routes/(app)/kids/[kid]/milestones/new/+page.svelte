@@ -8,7 +8,6 @@
 	import FormFrame from '#lib/components/FormFrame.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
-	import { formatAge } from '#lib/format.js';
 	import { reachedId } from '#lib/milestones.js';
 	import { milestonesPath } from '#lib/paths.js';
 	import type { Milestones } from '#lib/types.js';
@@ -40,7 +39,6 @@
 			><span aria-hidden="true">‹</span>Milestones for {data.kid.name}</a
 		>
 		<h1 class="mt-2">{data.item ? 'Mark as reached' : 'Add a milestone'}</h1>
-		<p class="mt-1.5 text-sm text-muted-foreground">{formatAge(data.kid.birthDate, data.today)}</p>
 	{/snippet}
 	{#if data.item}
 		<p class="mt-[18px] text-[15px] [overflow-wrap:anywhere]">{data.item.text}</p>

@@ -40,6 +40,7 @@
   --hue-pumping: 330;
   --hue-solids: 140;
   --hue-symptom: 60;
+  --hue-visit: 350;
   --chip-bg-l: 0.95; --chip-bg-c: 0.04; --chip-fg-l: 0.42; --chip-fg-c: 0.12; --chip-bar-l: 0.6; --chip-bar-c: 0.14;
 }
 /* Dark palette. Three ways to arrive here, one set of values:
@@ -150,5 +151,5 @@
   .tracker-chip { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: none;
     background: oklch(var(--chip-bg-l) var(--chip-bg-c) var(--h)); color: oklch(var(--chip-fg-l) var(--chip-fg-c) var(--h)); }
   .tracker-bar { background: oklch(var(--chip-bar-l) var(--chip-bar-c) var(--h)); }
-  .tracker-bottle { --h: var(--hue-bottle); } .tracker-nursing { --h: var(--hue-nursing); } .tracker-diaper { --h: var(--hue-diaper); } .tracker-sleep { --h: var(--hue-sleep); } .tracker-tummy { --h: var(--hue-tummy); } .tracker-pumping { --h: var(--hue-pumping); } .tracker-solids { --h: var(--hue-solids); } .tracker-symptom { --h: var(--hue-symptom); }
+  .tracker-bottle { --h: var(--hue-bottle); } .tracker-nursing { --h: var(--hue-nursing); } .tracker-diaper { --h: var(--hue-diaper); } .tracker-sleep { --h: var(--hue-sleep); } .tracker-tummy { --h: var(--hue-tummy); } .tracker-pumping { --h: var(--hue-pumping); } .tracker-solids { --h: var(--hue-solids); } .tracker-symptom { --h: var(--hue-symptom); } .tracker-visit { --h: var(--hue-visit); }
 }

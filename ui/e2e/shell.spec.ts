@@ -80,7 +80,7 @@ test('a side navigation from 768 px carries the same entries inline and no More'
 });
 
 test('the header names the child and the switcher offers every child', async ({ page }) => {
-	const switcher = page.getByRole('link', { name: `Child: ${MIA.name}. Switch child` });
+	const switcher = page.getByRole('link', { name: new RegExp(`^Child: ${MIA.name}[,.]`) });
 	await expect(switcher).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Notification settings' })).toBeVisible();
 	const sheet = page.getByRole('dialog', { name: 'Switch child' });
@@ -100,7 +100,7 @@ test('the switcher link is the Choose a child page without JavaScript', async ({
 	const page = await context.newPage();
 	await page.goto('/login');
 	await login(page, ANA.username, ANA.password);
-	await page.getByRole('link', { name: `Child: ${MIA.name}. Switch child` }).click();
+	await page.getByRole('link', { name: new RegExp(`^Child: ${MIA.name}[,.]`) }).click();
 	await expect(page).toHaveURL(/\/kids\?to=$/);
 	await expect(page.getByRole('heading', { name: 'Choose a child', level: 1 })).toBeVisible();
 	await page.getByRole('link', { name: new RegExp(`^${LEO.name}`) }).click();

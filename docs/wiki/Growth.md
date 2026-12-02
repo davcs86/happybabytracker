@@ -107,9 +107,9 @@ A source does not cover every measure at every age. When it has no table for a m
 
 ### How does the page treat a child born early?
 
-For a child born before 37 weeks, the page shows both ages. The header reads, for example, "3 months (corrected 1 month 5 days)" (shot `19-remy-preterm-guardian`), and each visit shows the age lived and the corrected age. The chart plots a preterm child at corrected age until the second birthday, and its axis says "Corrected age (months)". The help text explains that the app subtracts the weeks of early birth from the age until the second birthday, and that WHO and CDC do not publish this rule: it is the app's own choice.
+For a child born before 37 weeks, the page shows both ages. The child switcher in the header reads, for example, "3 months" with "Corrected age 1 month 5 days · born 32w 0d" under it (shot `19-remy-preterm-guardian`), and each visit shows the age lived and the corrected age. The chart plots a preterm child at corrected age until the second birthday, and its axis says "Corrected age (months)". The help text explains that the app subtracts the weeks of early birth from the age until the second birthday, and that WHO and CDC do not publish this rule: it is the app's own choice.
 
-Until the due date the header reads, for example, "14 days (before expected term)". A visit dated before the due date is drawn hatched, reads "before expected term" instead of a score, and has no dot on the chart (shot `17-before-expected-term`). The page never shows a corrected age of zero.
+Until the due date the switcher reads, for example, "14 days" with "Before expected term · born 30w 0d" under it. A visit dated before the due date is drawn hatched, reads "before expected term" instead of a score, and has no dot on the chart (shot `17-before-expected-term`). The page never shows a corrected age of zero.
 
 | Phone | Phone |
 |---|---|

@@ -43,7 +43,7 @@ Overlay (sheet scrim): `rgba(20, 12, 8, 0.5)` in both themes. Dark theme uses *l
 | destructive on card | 7.72 | 7.18 | 4.5 |
 | toast-link on the toast surface (--foreground) | 8.52 | 6.88 | 4.5 |
 
-Tracker chip text on chip fill: minimum 7.06 across all eight hues and both themes (need 4.5). The toast pair is the only one where the *same token name* sits on opposite surfaces in the two themes, so it is the one most likely to regress: re-check it whenever the palette changes (it measured 1.78 before it was fixed in this project).
+Tracker chip text on chip fill: minimum 7.06 across all nine hues and both themes (need 4.5). The toast pair is the only one where the *same token name* sits on opposite surfaces in the two themes, so it is the one most likely to regress: re-check it whenever the palette changes (it measured 1.78 before it was fixed in this project).
 
 ## Typography
 
@@ -90,9 +90,10 @@ One hue per tracker; lightness and chroma are fixed per theme so contrast is con
 | diaper | 95 | `droplet` | `oklch(0.95 0.04 95)` / `oklch(0.42 0.12 95)` / `oklch(0.6 0.14 95)` | `oklch(0.3 0.05 95)` / `oklch(0.84 0.11 95)` / `oklch(0.7 0.12 95)` |
 | sleep | 275 | `moon` | `oklch(0.95 0.04 275)` / `oklch(0.42 0.12 275)` / `oklch(0.6 0.14 275)` | `oklch(0.3 0.05 275)` / `oklch(0.84 0.11 275)` / `oklch(0.7 0.12 275)` |
 | tummy | 300 | `turtle` | `oklch(0.95 0.04 300)` / `oklch(0.42 0.12 300)` / `oklch(0.6 0.14 300)` | `oklch(0.3 0.05 300)` / `oklch(0.84 0.11 300)` / `oklch(0.7 0.12 300)` |
+| visit | 350 | `stethoscope` | `oklch(0.95 0.04 350)` / `oklch(0.42 0.12 350)` / `oklch(0.6 0.14 350)` | `oklch(0.3 0.05 350)` / `oklch(0.84 0.11 350)` / `oklch(0.7 0.12 350)` |
 | pumping | 330 | `arrow-up` | `oklch(0.95 0.04 330)` / `oklch(0.42 0.12 330)` / `oklch(0.6 0.14 330)` | `oklch(0.3 0.05 330)` / `oklch(0.84 0.11 330)` / `oklch(0.7 0.12 330)` |
 
-Tummy time (hue 300, owner decision 2026-12-02): chip text 7.6 light / 8.09 dark; hue 200 was rejected because the Growth tile already uses it.
+Tummy time (hue 300, owner decision 2026-12-02): chip text 7.6 light / 8.09 dark; hue 200 was rejected because the Growth tile already uses it. Medical visits (hue 350, owner decision 2026-12-02; it shared Vaccination's 235 before): chip text 7.64 light / 8.08 dark, chip icon on card 9.03 / 9.47, bar on card 4.21 / 5.76 and on the page 4.02 / 6.54 (WCAG 1.4.11 needs 3).
 | solids | 140 | `utensils` | `oklch(0.95 0.04 140)` / `oklch(0.42 0.12 140)` / `oklch(0.6 0.14 140)` | `oklch(0.3 0.05 140)` / `oklch(0.84 0.11 140)` / `oklch(0.7 0.12 140)` |
 | symptom | 60 | `notebook-pen` | `oklch(0.95 0.04 60)` / `oklch(0.42 0.12 60)` / `oklch(0.6 0.14 60)` | `oklch(0.3 0.05 60)` / `oklch(0.84 0.11 60)` / `oklch(0.7 0.12 60)` |
 

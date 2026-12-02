@@ -9,7 +9,6 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import VaccineGroup from '#lib/components/vaccines/VaccineGroup.svelte';
-	import { formatAge } from '#lib/format.js';
 	import { vaccineNewPath } from '#lib/paths.js';
 	import type { VaccineGroup as Group } from '#lib/types.js';
 	import { antigenName, windowLabel } from '#lib/vaccines.js';
@@ -88,9 +87,7 @@
 >
 	<div class="mt-5 flex flex-col gap-1.5 xl:col-span-2">
 		<h1>Vaccines</h1>
-		<p class="text-sm text-muted-foreground">
-			{formatAge(data.kid.birthDate, data.vaccines.today)} · from birth, not corrected age
-		</p>
+		<p class="text-sm text-muted-foreground">Ages here count from birth, not corrected age</p>
 		{#if schema}
 			<p class="text-[13px] [overflow-wrap:anywhere] text-muted-foreground">
 				Schedule: {schema.authority}, {schema.edition}

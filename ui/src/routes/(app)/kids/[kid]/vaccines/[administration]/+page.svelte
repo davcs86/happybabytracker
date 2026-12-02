@@ -8,7 +8,6 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import DoseFields from '#lib/components/vaccines/DoseFields.svelte';
-	import { formatAge } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -33,7 +32,6 @@
 			><span aria-hidden="true">‹</span>Vaccines for {data.kid.name}</a
 		>
 		<h1 class="mt-2">Edit vaccination</h1>
-		<p class="mt-1.5 text-sm text-muted-foreground">{formatAge(data.kid.birthDate, data.today)}</p>
 	{/snippet}
 	<RecordedAtVisit kidId={data.kid.id} visitId={data.visitId} />
 	<form

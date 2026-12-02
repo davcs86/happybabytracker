@@ -40,7 +40,6 @@
 	<div class="mt-3.5 flex items-end gap-2.5 xl:col-span-2">
 		<div class="min-w-0 flex-1">
 			<h1>Growth</h1>
-			<p class="mt-1 text-sm text-muted-foreground">{data.age}</p>
 		</div>
 		<Button href={growthNewPath(data.kid.id)} data-drawer="Add a measurement" class="flex-none"
 			>Add measurement</Button

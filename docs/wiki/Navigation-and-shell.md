@@ -12,7 +12,7 @@ From 768 px the tab bar is replaced by a column on the left, the side navigation
 
 The entry for the page you are on is highlighted. Home is highlighted on a child's home and on the forms that log a new entry; Timeline is highlighted on the timeline and on the page of an entry you opened to edit it; Growth on the growth pages.
 
-The header sits at the top of every page: the child switcher on the left, the bell and your role on the right.
+The header sits at the top of every page: the child switcher on the left, the bell and your role on the right. The switcher shows the child's name with the age under it, and for a baby born early a second line with the corrected age and the weeks at birth.
 
 | Phone | Desktop |
 |---|---|

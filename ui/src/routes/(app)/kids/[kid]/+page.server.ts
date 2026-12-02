@@ -1,7 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { HOME_LATEST_MAX, NURSING_SIDES } from '#lib/constants.js';
-import { formatAge } from '#lib/format.js';
-import { ageHeader } from '#lib/growth.js';
 import { quickLog } from '#lib/quick-log.js';
 import { todayRows } from '#lib/today.js';
 import { todayInOrUtc } from '#lib/time-zone.js';
@@ -25,7 +23,6 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 	const today = todayInOrUtc(kid.data.timeZone);
 	return {
 		kid: kid.data,
-		age: ageHeader(formatAge(kid.data.birthDate, today), home.data.correctedBirthDate, today),
 		running: home.data.running,
 		quickLog: quickLog(home.data.band, home.data.modules, home.data.running, home.data.last),
 		due: home.data.due,

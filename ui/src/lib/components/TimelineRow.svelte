@@ -20,7 +20,7 @@
 		diapers: { chip: 'tracker-diaper', icon: DropletIcon },
 		meals: { chip: 'tracker-solids', icon: UtensilsIcon },
 		symptoms: { chip: 'tracker-symptom', icon: NotebookPenIcon },
-		visit: { chip: '[--h:235]', icon: StethoscopeIcon }
+		visit: { chip: 'tracker-visit', icon: StethoscopeIcon }
 	};
 </script>
 

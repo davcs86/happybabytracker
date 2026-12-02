@@ -28,7 +28,8 @@ describe('quickLog', () => {
 			'Growth',
 			'Vaccination',
 			'Sickness',
-			'Medication'
+			'Medication',
+			'Medical visits'
 		]);
 	});
 
@@ -45,7 +46,8 @@ describe('quickLog', () => {
 			'Growth',
 			'Vaccination',
 			'Sickness',
-			'Medication'
+			'Medication',
+			'Medical visits'
 		]);
 	});
 
@@ -62,7 +64,8 @@ describe('quickLog', () => {
 			'Sleep',
 			'Tummy time',
 			'Feeding',
-			'Milestones'
+			'Milestones',
+			'Medical visits'
 		]);
 		expect(labels('24+', ['vaccination', 'growth', 'sleep', 'bottles'])).toEqual([
 			'Growth',
@@ -91,7 +94,8 @@ describe('quickLog', () => {
 			['growth', null],
 			['vaccination', null],
 			['sickness', 'symptoms'],
-			['medication', null]
+			['medication', null],
+			['visits', null]
 		]);
 	});
 
@@ -108,6 +112,11 @@ describe('quickLog', () => {
 	it('sickness opens the symptoms tracker', () => {
 		expect(TRACKER_ROUTE.sickness).toBe('symptoms');
 		expect(PAGE_ROUTE.sickness).toBeUndefined();
+	});
+
+	it('medical visits opens the Add a visit form, never a tracker route', () => {
+		expect(TRACKER_ROUTE.visits).toBeUndefined();
+		expect(PAGE_ROUTE.visits?.('k-1')).toBe('/kids/k-1/visits/new');
 	});
 
 	it('medication opens the Medication page, never a tracker route', () => {
@@ -150,7 +159,8 @@ describe('quickLog', () => {
 			'Growth',
 			'Vaccination',
 			'Sickness',
-			'Medication'
+			'Medication',
+			'Medical visits'
 		]);
 	});
 });

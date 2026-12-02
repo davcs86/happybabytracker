@@ -62,7 +62,6 @@
 >
 	<div class="mt-5 flex flex-col gap-1.5 xl:col-span-2">
 		<h1>Milestones</h1>
-		<p class="text-sm text-muted-foreground">{data.age}</p>
 	</div>
 
 	{#if data.milestonesOff}

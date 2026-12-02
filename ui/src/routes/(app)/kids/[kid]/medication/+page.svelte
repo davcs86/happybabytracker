@@ -35,7 +35,6 @@
 	<div class="mt-5 flex flex-wrap items-start gap-x-3 gap-y-1.5 xl:col-span-2">
 		<div class="flex min-w-0 flex-1 flex-col gap-1.5">
 			<h1>Medication</h1>
-			<p class="text-sm leading-snug text-muted-foreground">{data.ages[data.kid.id]}</p>
 		</div>
 		{#if !data.medicationOff}
 			<Button

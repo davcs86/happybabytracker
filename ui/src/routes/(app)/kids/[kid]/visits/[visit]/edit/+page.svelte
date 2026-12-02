@@ -39,7 +39,6 @@
 	{#snippet chrome()}
 		<div class="mt-5 flex flex-col gap-1.5">
 			<h1>Edit visit</h1>
-			<p class="text-sm leading-snug text-muted-foreground">{data.ages[data.kid.id]}</p>
 			{@render info()}
 		</div>
 	{/snippet}

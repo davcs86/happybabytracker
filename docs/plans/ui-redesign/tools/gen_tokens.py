@@ -21,7 +21,7 @@ def cr(a,b):
     x,y=lum(a),lum(b); x,y=max(x,y),min(x,y); return round((x+0.05)/(y+0.05),2)
 LIGHT=dict(bg='oklch(0.982 0.008 70)',card='oklch(0.998 0.003 70)',fg='oklch(0.24 0.02 50)',muted='oklch(0.48 0.02 50)',border='oklch(0.9 0.012 60)',primary='oklch(0.53 0.17 38)',primaryFg='oklch(0.99 0 0)',toastLink='oklch(0.8 0.12 55)',soft='oklch(0.95 0.04 55)',soft2='oklch(0.95 0.01 60)',ink='oklch(0.42 0.12 38)',destructive='oklch(0.46 0.17 27)')
 DARK=dict(bg='oklch(0.19 0.015 50)',card='oklch(0.245 0.015 50)',fg='oklch(0.95 0.01 70)',muted='oklch(0.74 0.02 60)',border='oklch(0.36 0.015 50)',primary='oklch(0.78 0.13 55)',primaryFg='oklch(0.2 0.02 50)',toastLink='oklch(0.45 0.15 38)',soft='oklch(0.3 0.05 55)',soft2='oklch(0.27 0.015 50)',ink='oklch(0.84 0.11 55)',destructive='oklch(0.76 0.14 25)')
-HUE=dict(bottle=65,nursing=20,diaper=95,sleep=275,tummy=300,pumping=330,solids=140,symptom=60)
+HUE=dict(bottle=65,nursing=20,diaper=95,sleep=275,tummy=300,pumping=330,solids=140,symptom=60,visit=350)
 # contrast table
 pairs=[('fg','soft2'),('muted','soft2'),('fg','bg'),('fg','card'),('muted','bg'),('muted','card'),('primaryFg','primary'),('ink','bg'),('ink','soft'),('primary','bg'),('primary','card'),('destructive','bg'),('destructive','card'),('toastLink','fg')]
 def table(T,name):
