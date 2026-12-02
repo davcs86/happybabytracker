@@ -15,7 +15,12 @@ test('a guardian sees the details, the settings, the people and the delete entry
 	await signIn(page, CLEO);
 	await page.goto(`/kids/${LEO.id}/profile`);
 	await expect(page.getByRole('heading', { name: 'Child profile', level: 1 })).toBeVisible();
-	await expect(page.getByText(formatAge(LEO.birthDate, todayIn(LEO.timeZone)))).toBeVisible();
+	await expect(
+		page
+			.locator('main')
+			.getByText(formatAge(LEO.birthDate, todayIn(LEO.timeZone)))
+			.last()
+	).toBeVisible();
 
 	const details = region(page, 'Details');
 	for (const text of ['Leo', 'August 20, 2024', '35 weeks 2 days', 'Male', LEO.timeZone]) {

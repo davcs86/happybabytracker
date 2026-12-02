@@ -408,7 +408,8 @@ test('the Growth tile follows Sickness and Medication in the 24+ band and is gon
 		/^\s*Sickness/,
 		/^\s*Medication/,
 		/^\s*Growth/,
-		/^\s*Vaccination/
+		/^\s*Vaccination/,
+		/^\s*Medical visits/
 	]);
 	await expect(quickLog(page).getByRole('link', { name: 'Growth', exact: true })).toHaveAttribute(
 		'href',
@@ -425,7 +426,8 @@ test('the Growth tile follows Sickness and Medication in the 24+ band and is gon
 	await expect(quickLog(page).getByRole('listitem')).toHaveText([
 		/^\s*Sickness/,
 		/^\s*Medication/,
-		/^\s*Vaccination/
+		/^\s*Vaccination/,
+		/^\s*Medical visits/
 	]);
 });
 
