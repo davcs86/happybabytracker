@@ -10,7 +10,7 @@ With JavaScript, the forms the quick-log tiles lead to open in a sheet over the 
 
 From the top:
 
-1. **The child's name and age**, for example "Mia" and "4 months 16 days". The age is written in the largest units that fit: days for a newborn ("10 days"), months and days under a year ("4 months 16 days", or "9 months" on the day it is exact), years and months after that ("1 year 1 month", "4 years 11 months"), and whole years on a birthday ("5 years").
+1. **The child's name and age** are in the header's child switcher, for example "Mia" with "4 months 16 days" under it; Home itself shows no separate title (screen readers still hear the name as the page heading). For a baby born early a second line gives the corrected age and the weeks at birth, for example "Corrected age 1 month 5 days · born 32w 0d". The age is written in the largest units that fit: days for a newborn ("10 days"), months and days under a year ("4 months 16 days", or "9 months" on the day it is exact), years and months after that ("1 year 1 month", "4 years 11 months"), and whole years on a birthday ("5 years").
 2. **Running now**, only while a sleep, nursing or tummy-time timer is running.
 3. **Quick log**, a grid of tiles, one per tracker or tool that is switched on for this child.
 4. **Due**, only when a medication dose, a vaccine visit or a medical visit is due.
@@ -31,7 +31,7 @@ Nothing logged yet: the tiles and a Today card that says "None yet" for Bottles,
 2. Most tiles open a form for that entry; fill it in and press **Save** ([Logging trackers](Logging-trackers.md)). **Sleep** and **Tummy time** are different: one press starts the timer at once, with no form.
 3. Some tiles open a page instead of a form: **Growth** opens the form for a new measurement, **Vaccination** opens the vaccine schedule, **Medication** opens the medication page, **Milestones** opens the milestone checklist.
 
-The small line under a tile says where it goes: "Open Milestones", "Add a measurement", "Open Vaccines", "Log a symptom" or "Log a dose". The Bottle, Nursing, Diaper, Sleep, Tummy time, Pumping and Feeding tiles have none.
+The small line under a tile says where it goes: "Open Milestones", "Add a measurement", "Open Vaccines", "Log a symptom", "Log a dose" or "Add a visit". The Bottle, Nursing, Diaper, Sleep, Tummy time, Pumping and Feeding tiles have none.
 
 | Tile | Opens |
 |---|---|
@@ -42,6 +42,7 @@ The small line under a tile says where it goes: "Open Milestones", "Add a measur
 | Growth | the form for a new measurement ([Growth](Growth.md)) |
 | Vaccination | the vaccine schedule ([Vaccines](Vaccines.md)) |
 | Medication | the medication page ([Medication](Medication.md)) |
+| Medical visits | the form "Add a visit" ([Medical visits](Medical-visits.md)) |
 | Milestones | the milestone checklist ([Milestones](Milestones.md)) |
 
 ### Why do the tiles come in a different order for each child?
@@ -50,9 +51,9 @@ The first four tiles follow the child's age; the other tiles that are switched o
 
 | Age | First tiles | Then |
 |---|---|---|
-| Under 12 months | Bottle, Nursing, Diaper, Sleep, Tummy time | Pumping, Feeding, Milestones, Growth, Vaccination, Sickness, Medication |
-| 12 to 23 months | Feeding, Bottle, Sleep, Diaper | Nursing, Pumping, Milestones, Growth, Vaccination, Sickness, Medication |
-| 24 months and older | Sickness, Medication, Growth, Vaccination | Milestones, when it is switched on |
+| Under 12 months | Bottle, Nursing, Diaper, Sleep, Tummy time | Pumping, Feeding, Milestones, Growth, Vaccination, Sickness, Medication, Medical visits |
+| 12 to 23 months | Feeding, Bottle, Sleep, Diaper | Nursing, Pumping, Milestones, Growth, Vaccination, Sickness, Medication, Medical visits |
+| 24 months and older | Sickness, Medication, Growth, Vaccination | Medical visits, and Milestones when it is switched on |
 
 For a child past two years the baby trackers (bottle, nursing, diaper, sleep and so on) start switched off, so the grid is short and there is no Today card ([Roles, layouts and conventions](Roles-and-layouts.md)). A guardian can switch modules on and off ([Children and access](Children-and-access.md)).
 
