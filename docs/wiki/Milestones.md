@@ -88,11 +88,11 @@ From the 5th birthday there are no lists. The page then shows **Reached**, the c
 
 ### What if my child was born early?
 
-For a child born early the header shows both ages, for example "3 months (corrected 1 month 5 days)". The current list follows the corrected age. Until the corrected age reaches the first list, the first list is open and marked **Next list**, and the link reads **Go to the next list** (shot below). Once the corrected age reaches a list's age, that list is the current one.
+For a child born early the child switcher in the header shows both ages, for example "3 months" with "Corrected age 1 month 5 days · born 32w 0d" under it. The current list follows the corrected age. Until the corrected age reaches the first list, the first list is open and marked **Next list**, and the link reads **Go to the next list** (shot below). Once the corrected age reaches a list's age, that list is the current one.
 
 | Phone |
 |---|
-| <img src="../screenshots/milestones/07-remy-preterm-mobile.png" alt="Milestones for Remy, 3 months (corrected 1 month 5 days): the By 2 months list is open and marked Next list, the other lists folded" width="260"> |
+| <img src="../screenshots/milestones/07-remy-preterm-mobile.png" alt="Milestones for Remy, the switcher reading 3 months and Corrected age 1 month 5 days: the By 2 months list is open and marked Next list, the other lists folded" width="260"> |
 
 ### What if the Milestones module is switched off?
 

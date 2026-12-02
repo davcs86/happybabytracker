@@ -145,7 +145,7 @@ If the due date is still ahead, the second line reads "Before expected term" wit
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/home/13-remy-preterm-corrected-age-mobile.png" alt="Remy's home on a phone: the name, the age 3 months, a smaller line Corrected age 1 month 5 days · born 32w 0d, then the eleven Quick log tiles and a Today card" width="260"> | <img src="../screenshots/home/13-remy-preterm-corrected-age-desktop.png" alt="The same home on a desktop with the corrected age line under the age" width="460"> |
+| <img src="../screenshots/home/13-remy-preterm-corrected-age-mobile.png" alt="Remy's home on a phone: the child switcher reading Remy, 3 months and Corrected age 1 month 5 days · born 32w 0d, then the Quick log tiles and a Today card" width="260"> | <img src="../screenshots/home/13-remy-preterm-corrected-age-desktop.png" alt="The same home on a desktop with the corrected age line under the age" width="460"> |
 
 ### What if a module is switched off?
 

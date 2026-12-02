@@ -27,7 +27,7 @@
 		<a
 			href="/kids?to={switchTarget(page.url.pathname)}"
 			aria-label="Child: {kid.name}{ageText}. Switch child"
-			class="{buttonVariants({ variant: 'outline' })} h-auto min-w-0 gap-2 px-3 py-1"
+			class={buttonVariants({ variant: 'outline', class: 'h-auto min-w-0 shrink gap-2 px-3 py-1' })}
 			onclick={(e) => {
 				if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
 				e.preventDefault();
@@ -51,7 +51,7 @@
 			<ChevronDownIcon aria-hidden="true" data-chrome class="size-4 shrink-0" />
 		</a>
 	{/if}
-	<div class="ml-auto flex items-center gap-2">
+	<div class="ml-auto flex shrink-0 items-center gap-2">
 		<a
 			href="/account/notifications"
 			aria-label="Notification settings"

@@ -989,6 +989,15 @@ test('a baby born early has the corrected age under the selector on every page',
 		name: /^Child: Remy, .*, Corrected age .* · born 32w 0d\. Switch child$/
 	});
 	await expect(selector).toContainText('born 32w 0d');
+	// The long corrected line truncates in the selector: the bell and the role stay on screen.
+	const width = page.viewportSize()!.width;
+	for (const el of [
+		page.getByRole('link', { name: 'Notification settings' }),
+		page.locator('header').getByText('Guardian')
+	]) {
+		const box = await el.boundingBox();
+		expect(box && box.x + box.width <= width).toBe(true);
+	}
 	await expectAccessible(page);
 });
 
