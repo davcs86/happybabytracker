@@ -22,6 +22,9 @@ type ModuleState struct {
 // DefaultEnabled is the spec's 7.2 table: every module is on below 24 months; from 24 months only growth,
 // vaccination, sickness, medication and visits stay on.
 func DefaultEnabled(m model.Module, b kidtime.Band) bool {
+	if m == "tummy" {
+		return b == kidtime.Band0to11
+	}
 	if b != kidtime.Band24Plus {
 		return true
 	}
@@ -40,6 +43,7 @@ var moduleTables = map[model.Module]moduleTable{
 	"pumping":    {"pumping_sessions", "started_at", false},
 	"diapers":    {"diapers", "at", false},
 	"sleep":      {"sleep_sessions", "started_at", true},
+	"tummy":      {"tummy_sessions", "started_at", true},
 	"feeding":    {"meals", "at", false},
 	"milestones": {"milestones_reached", "created_at", false},
 }

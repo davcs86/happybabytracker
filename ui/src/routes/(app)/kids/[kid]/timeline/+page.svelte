@@ -24,13 +24,15 @@
 	const since = $derived(data.last && data.running ? sinceLast(data.last, data.running, now) : []);
 	const timers = $derived<Timer[]>([
 		...(data.running?.sleep ? [{ kind: 'sleep' as const, entry: data.running.sleep }] : []),
-		...(data.running?.nursing ? [{ kind: 'nursing' as const, entry: data.running.nursing }] : [])
+		...(data.running?.nursing ? [{ kind: 'nursing' as const, entry: data.running.nursing }] : []),
+		...(data.running?.tummy ? [{ kind: 'tummy' as const, entry: data.running.tummy }] : [])
 	]);
 	const SEGMENT: Partial<Record<TimelineType, string>> = {
 		bottle: 'tracker-bottle',
 		nursing: 'tracker-nursing',
 		pumping: 'tracker-pumping',
 		sleep: 'tracker-sleep',
+		tummy: 'tracker-tummy',
 		diaper: 'tracker-diaper',
 		meal: 'tracker-solids',
 		symptom: 'tracker-symptom'

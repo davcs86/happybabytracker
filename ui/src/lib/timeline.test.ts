@@ -73,6 +73,19 @@ const diaper = (at: string, kind = 'wet'): TrackerTimelineItem =>
 	({ kind: 'diapers', at, entry: { id: `d-${at}`, at, kind, note: null } }) as TrackerTimelineItem;
 
 describe('timelineLine', () => {
+	it('shows a tummy-time session with its range, or since when while it runs', () => {
+		const tummy = (endedAt: string | null) =>
+			({
+				kind: 'tummy',
+				at: '2026-10-14T10:00:00Z',
+				entry: { id: 't1', startedAt: '2026-10-14T10:00:00Z', endedAt, note: null }
+			}) as TrackerTimelineItem;
+		expect(timelineLine(tummy('2026-10-14T10:20:00Z'), 'UTC', METRIC)).toBe(
+			'Tummy time 10:00–10:20 (20 min)'
+		);
+		expect(timelineLine(tummy(null), 'UTC', METRIC)).toBe('Tummy time since 10:00');
+	});
+
 	it('appends the milk estimate to a weighed nursing session, in the parent units', () => {
 		const milk = {
 			gain: { grams: 62, ozHundredths: 219 },
@@ -387,21 +400,36 @@ const ctx = { zone: 'UTC', today: '2026-11-22', defaults: ALL };
 const params = (s: string) => new URLSearchParams(s);
 
 describe('readFilter', () => {
-	it('defaults to the kid’s today and every enabled tracker, sending no types', () => {
+	it('defaults to the strip’s seven days ending on the kid’s today and every enabled tracker, sending no types', () => {
 		const r = readFilter(params(''), ctx);
 		expect(r.error).toBeNull();
 		expect(r.filter).toEqual({
-			from: '2026-11-22',
+			from: '2026-11-16',
 			to: '2026-11-22',
 			kinds: ALL,
 			narrowed: false,
 			cursor: null
 		});
 		expect(r.query).toEqual({
-			from: '2026-11-22T00:00:00Z',
+			from: '2026-11-16T00:00:00Z',
 			to: '2026-11-23T00:00:00Z',
 			types: undefined,
 			cursor: undefined
+		});
+	});
+
+	it('keeps today for whichever date is missing when only one is given', () => {
+		expect(readFilter(params('from=2026-11-20'), ctx).filter).toMatchObject({
+			from: '2026-11-20',
+			to: '2026-11-22'
+		});
+		expect(readFilter(params('to=2026-11-22'), ctx).filter).toMatchObject({
+			from: '2026-11-22',
+			to: '2026-11-22'
+		});
+		expect(readFilter(params('from=2026-11-21&to=2026-11-21'), ctx).filter).toMatchObject({
+			from: '2026-11-21',
+			to: '2026-11-21'
 		});
 	});
 
@@ -585,6 +613,7 @@ describe('weekCells', () => {
 		pumping: { count: 0, ml: 0, floz_hundredths: 0 },
 		diapers: { total: 0, wet: 0, dirty: 0, both: 0, dry: 0 },
 		sleep: { seconds: 0 },
+		tummy: { count: 0, seconds: 0 },
 		meals: { count: 0 },
 		...over
 	});
@@ -614,6 +643,15 @@ describe('weekCells', () => {
 			{ type: 'diaper', count: 3 }
 		]);
 	});
+	it('gives tummy time its own segment and names it in the label', () => {
+		const cell = weekCells(
+			[day('2026-11-25', { tummy: { count: 2, seconds: 25 * 60 } })],
+			'2026-11-25',
+			'ml'
+		)[0];
+		expect(cell.segs).toEqual([{ type: 'tummy', count: 1 }]);
+		expect(cell.label).toBe('Today: tummy time 25 min');
+	});
 	it('reads volumes in the parent unit', () => {
 		expect(weekCells(days, '2026-11-25', 'floz')[1].label).toContain('2 bottles (8.45 fl oz)');
 	});
@@ -628,7 +666,7 @@ describe('sinceLast', () => {
 			at: at(minutes),
 			entry: { id: kind, endedAt: endedAt === null ? null : at(endedAt) }
 		}) as never;
-	const none = { sleep: null, nursing: null };
+	const none = { sleep: null, nursing: null, tummy: null };
 	it('says when the last feed, diaper and sleep were; a feed is the newer of bottle and nursing', () => {
 		const cells = sinceLast(
 			{
@@ -647,7 +685,7 @@ describe('sinceLast', () => {
 		]);
 	});
 	it('says Asleep for while a sleep runs, and None yet for a tracker with no entry', () => {
-		const sleeping = { sleep: { startedAt: at(95) } as never, nursing: null };
+		const sleeping = { sleep: { startedAt: at(95) } as never, nursing: null, tummy: null };
 		expect(sinceLast({ bottle: null, diaper: null, sleep: null }, sleeping, now)).toEqual([
 			{ label: 'Last feed', value: 'None yet' },
 			{ label: 'Last diaper', value: 'None yet' },

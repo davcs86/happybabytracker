@@ -37,7 +37,7 @@
 	{#if part === 'primary'}<PumpingFields {values} {error} />{/if}
 {:else if kind === 'symptoms'}
 	<SymptomFields {part} {values} {error} />
-{:else if kind === 'sleep'}
+{:else if kind === 'sleep' || kind === 'tummy'}
 	{#if part === 'primary'}<SleepFields {stage} {values} {error} />{/if}
 {:else}
 	<NursingFields {part} {stage} {values} {error} {estimate} />

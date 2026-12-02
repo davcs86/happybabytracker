@@ -137,6 +137,21 @@ func (v SleepSession) InvalidField() string {
 	return ""
 }
 
+// TummySession is running while EndedAt is nil.
+type TummySession struct {
+	Entry
+	StartedAt time.Time
+	EndedAt   *time.Time
+}
+
+// InvalidField names the field that breaks a tummy-time invariant, "" when none does.
+func (v TummySession) InvalidField() string {
+	if v.EndedAt != nil {
+		return durationField(v.StartedAt, *v.EndedAt)
+	}
+	return ""
+}
+
 func durationField(start, end time.Time) string {
 	if end.Before(start) || end.Sub(start) > constants.MaxSessionDuration {
 		return "ended_at"
@@ -316,7 +331,7 @@ type Module string
 
 // Modules lists every module id in display order.
 var Modules = []Module{
-	"bottles", "nursing", "pumping", "diapers", "sleep", "feeding",
+	"bottles", "nursing", "pumping", "diapers", "sleep", "tummy", "feeding",
 	"milestones", "growth", "vaccination", "sickness", "medication", "visits",
 }
 

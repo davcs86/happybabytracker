@@ -178,3 +178,27 @@ func TestSummariesBoundTheirRange(t *testing.T) {
 		t.Errorf("one day: %d", len(days))
 	}
 }
+
+func TestSummaryTummyCountsOnItsStartDay(t *testing.T) {
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
+	k := mustKid(t, s, ana.ID, "Lía")
+	madrid := mustLoc(t, "Europe/Madrid")
+	late := time.Date(2026, 11, 18, 23, 50, 0, 0, madrid)
+	lateEnd := time.Date(2026, 11, 19, 0, 20, 0, 0, madrid)
+	morning := time.Date(2026, 11, 18, 10, 0, 0, 0, madrid)
+	morningEnd := morning.Add(15 * time.Minute)
+	mustTummy(t, s, k.ID, ana.ID, model.TummySession{StartedAt: late, EndedAt: &lateEnd})
+	mustTummy(t, s, k.ID, ana.ID, model.TummySession{StartedAt: morning, EndedAt: &morningEnd})
+	runningFrom := time.Date(2026, 11, 20, 10, 0, 0, 0, madrid)
+	mustTummy(t, s, k.ID, ana.ID, model.TummySession{StartedAt: runningFrom})
+	now := runningFrom.Add(12 * time.Minute)
+
+	days := mustSummaries(t, s, k.ID, madrid, "2026-11-18", "2026-11-20", now)
+	want := [][2]int64{{2, 2700}, {0, 0}, {1, 720}}
+	for i, w := range want {
+		if got := days[i].Tummy; got.Count != w[0] || got.Seconds != w[1] {
+			t.Errorf("%s tummy = %+v, want count %d and %d s", days[i].Date, got, w[0], w[1])
+		}
+	}
+}

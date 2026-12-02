@@ -18,7 +18,7 @@ for i,r in enumerate(t['contrast']['light']):
     need='4.5' 
     o.append(f"| {lab[key]} | {r['ratio']} | {d['ratio']} | {need} |")
 mn=min(v[th]['chipContrast'] for v in t['tracker'].values() for th in('light','dark'))
-o+=['',f'Tracker chip text on chip fill: minimum {mn} across all seven hues and both themes (need 4.5). The toast pair is the only one where the *same token name* sits on opposite surfaces in the two themes, so it is the one most likely to regress: re-check it whenever the palette changes (it measured 1.78 before it was fixed in this project).','',
+o+=['',f'Tracker chip text on chip fill: minimum {mn} across all eight hues and both themes (need 4.5). The toast pair is the only one where the *same token name* sits on opposite surfaces in the two themes, so it is the one most likely to regress: re-check it whenever the palette changes (it measured 1.78 before it was fixed in this project).','',
 '## Typography','',
 'Geist variable (weights 400, 500, 600, 700 in use; 600 is the working weight for controls, 700 for badges/emphasis), Geist Mono for machine-readable strings. Install `@fontsource-variable/geist` and `@fontsource-variable/geist-mono` and import them once in the global CSS; `fonts/` in the export carries the Latin and Latin-extended woff2 files with the OFL licence for offline builds.','',
 '| Role | Size / weight / line-height | Notes |','|---|---|---|',
@@ -37,7 +37,7 @@ for k,v in t['radius']['usage'].items(): o.append(f"| {v} px | {k} |")
 o+=['','## Tracker hues','',
 'One hue per tracker; lightness and chroma are fixed per theme so contrast is constant. Chip fill `oklch(L C h)` with (L,C) = (0.95, 0.04) light / (0.30, 0.05) dark; chip text (0.42, 0.12) light / (0.84, 0.11) dark; bar and chart mark (0.60, 0.14) light / (0.70, 0.12) dark.','',
 '| Tracker | hue | icon (lucide) | Light chip fill / text / bar | Dark chip fill / text / bar |','|---|---|---|---|---|']
-ic={'bottle':'milk','nursing':'heart','diaper':'droplet','sleep':'moon','pumping':'arrow-up','solids':'utensils','symptom':'notebook-pen'}
+ic={'bottle':'milk','nursing':'heart','diaper':'droplet','sleep':'moon','tummy':'turtle','pumping':'arrow-up','solids':'utensils','symptom':'notebook-pen'}
 for k,v in t['tracker'].items():
     l=v['light']; d=v['dark']
     o.append(f"| {k} | {v['hue']} | `{ic[k]}` | `{l['bg']}` / `{l['fg']}` / `{l['bar']}` | `{d['bg']}` / `{d['fg']}` / `{d['bar']}` |")

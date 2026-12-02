@@ -292,11 +292,12 @@ export const TRACKER_KINDS: readonly TrackerKind[] = [
 	'nursing',
 	'pumping',
 	'sleep',
+	'tummy',
 	'diapers',
 	'meals',
 	'symptoms'
 ];
-export const TIMER_KINDS = ['sleep', 'nursing'] as const satisfies readonly TimerKind[];
+export const TIMER_KINDS = ['sleep', 'nursing', 'tummy'] as const satisfies readonly TimerKind[];
 // The timeline's filter boxes, in this order.
 export const TIMELINE_KINDS: readonly TimelineKind[] = [...TRACKER_KINDS, 'visit'];
 // The one place the timeline's singular type names meet the route names that paths and TrackerKind use.
@@ -305,6 +306,7 @@ export const TIMELINE_TYPE: Record<TimelineKind, TimelineType> = {
 	nursing: 'nursing',
 	pumping: 'pumping',
 	sleep: 'sleep',
+	tummy: 'tummy',
 	diapers: 'diaper',
 	meals: 'meal',
 	symptoms: 'symptom',
@@ -315,6 +317,7 @@ export const TRACKER_TITLE: Record<TrackerKind, { log: string; edit: string }> =
 	nursing: { log: 'Log nursing', edit: 'Edit nursing' },
 	pumping: { log: 'Log pumping', edit: 'Edit pumping' },
 	sleep: { log: 'Log sleep', edit: 'Edit sleep' },
+	tummy: { log: 'Log tummy time', edit: 'Edit tummy time' },
 	diapers: { log: 'Log a diaper', edit: 'Edit diaper' },
 	meals: { log: 'Log a meal', edit: 'Edit meal' },
 	symptoms: { log: 'Log a symptom', edit: 'Edit symptom' }
@@ -324,6 +327,7 @@ export const TRACKER_LABEL: Record<TrackerKind, string> = {
 	nursing: 'Nursing',
 	pumping: 'Pumping',
 	sleep: 'Sleep',
+	tummy: 'Tummy time',
 	diapers: 'Diaper',
 	meals: 'Solids',
 	symptoms: 'Symptom'
@@ -403,6 +407,7 @@ export const MODULES = [
 	'pumping',
 	'diapers',
 	'sleep',
+	'tummy',
 	'feeding',
 	'milestones',
 	'growth',
@@ -420,6 +425,7 @@ export const MODULE_LABEL: Record<ModuleId, string> = {
 	pumping: 'Pumping',
 	diapers: 'Diaper',
 	sleep: 'Sleep',
+	tummy: 'Tummy time',
 	feeding: 'Feeding',
 	milestones: 'Milestones',
 	growth: 'Growth',
@@ -435,12 +441,13 @@ export const TRACKER_ROUTE: Partial<Record<ModuleId, TrackerKind>> = {
 	pumping: 'pumping',
 	diapers: 'diapers',
 	sleep: 'sleep',
+	tummy: 'tummy',
 	feeding: 'meals',
 	sickness: 'symptoms'
 };
 // Spec 7.3: the quick-log buttons lead with these per age band; the other modules follow in MODULES order.
 export const QUICK_LOG_FIRST: Record<AgeBand, readonly ModuleId[]> = {
-	'0-11': ['bottles', 'nursing', 'diapers', 'sleep'],
+	'0-11': ['bottles', 'nursing', 'diapers', 'sleep', 'tummy'],
 	'12-23': ['feeding', 'bottles', 'sleep', 'diapers'],
 	'24+': ['sickness', 'medication', 'growth', 'vaccination']
 };
@@ -448,6 +455,10 @@ export const AGE_BANDS = ['0-11', '12-23', '24+'] as const satisfies readonly Ag
 // The Home page's Latest list.
 export const HOME_LATEST_MAX = 3;
 export const SECONDS_PER_MINUTE = 60;
+// The growth chart zooms the age axis in up to this many times.
+export const GROWTH_ZOOM_MAX = 8;
+// Mirrors the tummy-time goal limits (constants.go).
+export const TUMMY_GOAL = { min: 5, max: 120, step: 5, default: 30 } as const;
 export const SECONDS_PER_HOUR = 3600;
 export const HUNDREDTHS_PER_FLOZ = 100;
 export const HUNDREDTHS_PER_DEGREE = 100;

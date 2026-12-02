@@ -597,6 +597,40 @@ test('settings refuse overdue minutes outside the range on the field and keep wh
 	expect(await storedOverdue(MIA.id)).toBe(5);
 });
 
+test('settings change the tummy-time goal, refuse an off-step one, and the Today bar follows', async ({
+	page
+}) => {
+	const goal = page.getByLabel('Daily tummy time goal (minutes)');
+	const storedGoal = async () =>
+		(await (await stubAs(ANA))('GET', `/v1/kids/${MIA.id}`)).body.tummy_goal_minutes;
+	await signIn(page, ANA);
+	await page.goto(`/kids/${MIA.id}/settings`);
+	await untilHydrated(goal);
+	await expect(goal).toHaveValue('30');
+	await expect(goal).toHaveAccessibleDescription(
+		"WHO recommends at least 30 minutes a day for babies who aren't crawling yet."
+	);
+
+	await goal.fill('33');
+	await submit(page.getByRole('button', { name: 'Save' }));
+	await expectFieldError(goal, 'Enter minutes from 5 to 120, in steps of 5');
+	await expect(goal).toHaveValue('33');
+	await expectAccessible(page);
+	expect(await patches(MIA.id)).toHaveLength(0);
+
+	await goal.fill('45');
+	await submit(page.getByRole('button', { name: 'Save' }));
+	await expect(page.getByRole('status')).toHaveText('Saved');
+	expect(await lastPatch(MIA.id)).toMatchObject({ tummy_goal_minutes: 45 });
+	expect(await storedGoal()).toBe(45);
+
+	await page.goto(`/kids/${MIA.id}`);
+	const bar = page.getByRole('progressbar', { name: 'Tummy time' });
+	await expect(bar).toHaveAttribute('aria-valuenow', '0');
+	await expect(bar).toHaveAttribute('aria-valuetext', '0 / 45 min');
+	await expectAccessible(page);
+});
+
 test('a new child form does not offer the overdue minutes', async ({ page }) => {
 	await signIn(page, ANA);
 	await page.goto('/kids/new');

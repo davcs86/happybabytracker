@@ -8,6 +8,7 @@ const TIME_FIELDS: Record<TrackerKind, string[]> = {
 	symptoms: ['at'],
 	pumping: ['started_at'],
 	sleep: ['started_at', 'ended_at'],
+	tummy: ['started_at', 'ended_at'],
 	nursing: ['started_at', 'ended_at']
 };
 

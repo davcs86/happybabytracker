@@ -683,6 +683,7 @@ test('summary counts one kid-local day at a time and refuses a bad range', async
 			pumping: { count: 0, ml: 0, floz_hundredths: 0 },
 			diapers: { total: 2, wet: 1, dirty: 0, both: 1, dry: 0 },
 			sleep: { seconds: 0 },
+			tummy: { count: 0, seconds: 0 },
 			meals: { count: 1 }
 		}
 	]);
@@ -706,10 +707,11 @@ test('summary counts one kid-local day at a time and refuses a bad range', async
 test('modules follow the age band; only a guardian switches one; a recent entry re-enables once', async () => {
 	const ana = await as(ANA);
 	const ivy = (await ana('GET', `/v1/kids/${IVY.id}/modules`)).body.modules;
-	expect(ivy).toHaveLength(12);
-	expect(ivy.every((m: { enabled: boolean; default: boolean }) => m.enabled && m.default)).toBe(
-		true
-	);
+	expect(ivy).toHaveLength(13);
+	// At 13 months every module is on by default except tummy time, which is on in the first year only.
+	for (const m of ivy as { module: string; enabled: boolean; default: boolean }[]) {
+		expect(m.enabled && m.default, m.module).toBe(m.module !== 'tummy');
+	}
 
 	const leo = `/v1/kids/${LEO.id}`;
 	const states = (await ana('GET', `${leo}/modules`)).body.modules;
@@ -759,10 +761,10 @@ test('home reads the age, the modules, the running timers and today', async () =
 	expect(idle).toMatchObject({
 		age_months: ageMonths(MIA.birthDate, todayIn(MIA.timeZone)),
 		band: '0-11',
-		running: { sleep: null, nursing: null },
+		running: { sleep: null, nursing: null, tummy: null },
 		today: { date: todayIn(MIA.timeZone), bottles: { count: 0 } }
 	});
-	expect(idle.modules).toHaveLength(12);
+	expect(idle.modules).toHaveLength(13);
 	const nursing = await ana('POST', `${base}/nursing`, { side: 'right' });
 	expect((await ana('GET', `${base}/home`)).body.running.nursing).toEqual(nursing.body);
 });

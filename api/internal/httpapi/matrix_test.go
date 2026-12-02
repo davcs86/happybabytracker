@@ -136,6 +136,12 @@ var routeClasses = map[string]Access{
 	"PATCH /v1/kids/{kid}/sleep/{entry}":                  Caregiver,
 	"DELETE /v1/kids/{kid}/sleep/{entry}":                 Caregiver,
 	"POST /v1/kids/{kid}/sleep/{entry}/end":               Caregiver,
+	"GET /v1/kids/{kid}/tummy":                            Caregiver,
+	"POST /v1/kids/{kid}/tummy":                           Caregiver,
+	"GET /v1/kids/{kid}/tummy/{entry}":                    Caregiver,
+	"PATCH /v1/kids/{kid}/tummy/{entry}":                  Caregiver,
+	"DELETE /v1/kids/{kid}/tummy/{entry}":                 Caregiver,
+	"POST /v1/kids/{kid}/tummy/{entry}/end":               Caregiver,
 	"GET /v1/kids/{kid}/nursing":                          Caregiver,
 	"POST /v1/kids/{kid}/nursing":                         Caregiver,
 	"GET /v1/kids/{kid}/nursing/{entry}":                  Caregiver,
@@ -219,6 +225,7 @@ type fixture struct {
 	kit                                           *kit
 	kid                                           string
 	bottle, diaper, meal, pumping, sleep, nursing string
+	tummy                                         string
 	growth, administration, symptom, medication   string
 	dose, milestone, visit                        string
 	invite                                        string
@@ -261,6 +268,8 @@ var matrixParams = map[string]func(f *fixture, rt Route, a actor) string{
 			return f.pumping
 		case strings.Contains(rt.Pattern, "/sleep/"):
 			return f.sleep
+		case strings.Contains(rt.Pattern, "/tummy/"):
+			return f.tummy
 		case strings.Contains(rt.Pattern, "/nursing/"):
 			return f.nursing
 		case strings.Contains(rt.Pattern, "/growth/{entry}"):
@@ -326,7 +335,7 @@ func newMatrixFixture(t *testing.T) *fixture {
 
 	schema := "us"
 	kid, err := k.Store.CreateKid(ctx, model.Kid{Name: "Kid K", BirthDate: "2026-03-04", Sex: "female", TimeZone: "UTC", GrowthSource: "who",
-		VaccineSchema: &schema, ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes}, f.parent[aG].ID, k.now)
+		VaccineSchema: &schema, ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes, TummyGoalMinutes: constants.DefaultTummyGoalMinutes}, f.parent[aG].ID, k.now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -374,6 +383,11 @@ func newMatrixFixture(t *testing.T) *fixture {
 		t.Fatal(err)
 	}
 	f.bottle, f.diaper, f.meal, f.pumping, f.sleep, f.nursing = bottle.ID, diaper.ID, meal.ID, pumping.ID, sleep.ID, nursing.ID
+	tummy, err := k.Store.CreateTummy(ctx, kid.ID, f.parent[aG].ID, model.TummySession{StartedAt: k.now.Add(-time.Hour), EndedAt: &k.now}, k.now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.tummy = tummy.ID
 	dose, err := k.Store.CreateAdministration(ctx, kid.ID, f.parent[aG].ID, model.Administration{GivenOn: "2026-03-04", Antigens: []string{"hepatitis_b"}}, k.now)
 	if err != nil {
 		t.Fatal(err)

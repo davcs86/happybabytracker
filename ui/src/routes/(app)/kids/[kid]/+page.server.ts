@@ -34,7 +34,8 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 			home.data.today,
 			enabled,
 			session?.parent?.units.volume ?? 'ml',
-			home.data.last
+			home.data.last,
+			kid.data.tummyGoalMinutes
 		),
 		// A failed Latest call leaves the list empty rather than failing the page.
 		latest: latest.ok ? latest.data.items : [],
@@ -51,7 +52,7 @@ const settled = (r: ApiFailure, code: string) => r.reason === 'conflict' && r.co
 
 const formId = async (request: Request) => String((await request.formData()).get('id') ?? '');
 
-function endTimer(kind: TimerKind, form: 'endSleep' | 'endNursing') {
+function endTimer(kind: TimerKind, form: 'endSleep' | 'endNursing' | 'endTummy') {
 	return async ({
 		request,
 		locals,
@@ -75,7 +76,13 @@ export const actions: Actions = {
 		if (r.ok || settled(r, 'already_running')) return { form: 'startSleep' as const };
 		return failAction(r, { form: 'startSleep' as const });
 	},
+	startTummy: async ({ locals, params }) => {
+		const r = await locals.api.tracker('tummy').create(params.kid, {});
+		if (r.ok || settled(r, 'already_running')) return { form: 'startTummy' as const };
+		return failAction(r, { form: 'startTummy' as const });
+	},
 	endSleep: endTimer('sleep', 'endSleep'),
+	endTummy: endTimer('tummy', 'endTummy'),
 	endNursing: endTimer('nursing', 'endNursing'),
 	switchSide: async ({ request, locals, params }) => {
 		const data = await request.formData();

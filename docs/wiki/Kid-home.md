@@ -11,7 +11,7 @@ With JavaScript, the forms the quick-log tiles lead to open in a sheet over the 
 From the top:
 
 1. **The child's name and age**, for example "Mia" and "4 months 16 days". The age is written in the largest units that fit: days for a newborn ("10 days"), months and days under a year ("4 months 16 days", or "9 months" on the day it is exact), years and months after that ("1 year 1 month", "4 years 11 months"), and whole years on a birthday ("5 years").
-2. **Running now**, only while a sleep or nursing timer is running.
+2. **Running now**, only while a sleep, nursing or tummy-time timer is running.
 3. **Quick log**, a grid of tiles, one per tracker or tool that is switched on for this child.
 4. **Due**, only when a medication dose, a vaccine visit or a medical visit is due.
 5. **Today**, the totals for the child's day, only when the child has a tracker that has totals.
@@ -21,24 +21,24 @@ On a phone these are one column. On a desktop (from 1280 px) Running now and Qui
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/home/01-mia-nothing-logged-mobile.png" alt="Mia's home on a phone with nothing logged: the header, the name Mia and 4 months 16 days, eleven Quick log tiles from Bottle to Medication, a Today card with None yet in all four cells and an Add a child link" width="260"> | <img src="../screenshots/home/01-mia-nothing-logged-desktop.png" alt="The same home on a desktop: the side navigation on the left, the Quick log tiles in two columns and the Today card with an Add a child link in the right column" width="460"> |
+| <img src="../screenshots/home/01-mia-nothing-logged-mobile.png" alt="Mia's home on a phone with nothing logged: the header, the name Mia and 4 months 16 days, twelve Quick log tiles from Bottle to Medication with Tummy time after Sleep, a Today card with None yet in all four cells and a Tummy time row reading 0 / 30 min and an Add a child link" width="260"> | <img src="../screenshots/home/01-mia-nothing-logged-desktop.png" alt="The same home on a desktop: the side navigation on the left, the Quick log tiles in two columns and the Today card with an Add a child link in the right column" width="460"> |
 
 Nothing logged yet: the tiles and a Today card that says "None yet" for Bottles, Nursing, Diapers and Sleep.
 
 ### How do I log something?
 
 1. Press a tile in **Quick log**.
-2. Most tiles open a form for that entry; fill it in and press **Save** ([Logging trackers](Logging-trackers.md)). **Sleep** is different: one press starts a sleep timer at once, with no form.
+2. Most tiles open a form for that entry; fill it in and press **Save** ([Logging trackers](Logging-trackers.md)). **Sleep** and **Tummy time** are different: one press starts the timer at once, with no form.
 3. Some tiles open a page instead of a form: **Growth** opens the form for a new measurement, **Vaccination** opens the vaccine schedule, **Medication** opens the medication page, **Milestones** opens the milestone checklist.
 
-The small line under a tile says where it goes: "Open Milestones", "Add a measurement", "Open Vaccines", "Log a symptom" or "Log a dose". The Bottle, Nursing, Diaper, Sleep, Pumping and Feeding tiles have none.
+The small line under a tile says where it goes: "Open Milestones", "Add a measurement", "Open Vaccines", "Log a symptom" or "Log a dose". The Bottle, Nursing, Diaper, Sleep, Tummy time, Pumping and Feeding tiles have none.
 
 | Tile | Opens |
 |---|---|
 | Bottle, Nursing, Diaper, Pumping | the form to log that entry |
 | Feeding | the form "Log a meal" |
 | Sickness | the form "Log a symptom" |
-| Sleep | nothing to fill in: starts a timer now |
+| Sleep, Tummy time | nothing to fill in: starts a timer now |
 | Growth | the form for a new measurement ([Growth](Growth.md)) |
 | Vaccination | the vaccine schedule ([Vaccines](Vaccines.md)) |
 | Medication | the medication page ([Medication](Medication.md)) |
@@ -48,9 +48,9 @@ The small line under a tile says where it goes: "Open Milestones", "Add a measur
 
 The first four tiles follow the child's age; the other tiles that are switched on follow in a fixed order.
 
-| Age | First four tiles | Then |
+| Age | First tiles | Then |
 |---|---|---|
-| Under 12 months | Bottle, Nursing, Diaper, Sleep | Pumping, Feeding, Milestones, Growth, Vaccination, Sickness, Medication |
+| Under 12 months | Bottle, Nursing, Diaper, Sleep, Tummy time | Pumping, Feeding, Milestones, Growth, Vaccination, Sickness, Medication |
 | 12 to 23 months | Feeding, Bottle, Sleep, Diaper | Nursing, Pumping, Milestones, Growth, Vaccination, Sickness, Medication |
 | 24 months and older | Sickness, Medication, Growth, Vaccination | Milestones, when it is switched on |
 
@@ -66,9 +66,9 @@ For a 10-day-old (`home/05-newborn`) and a 9-month-old (`home/12-nell-9-months`)
 
 ### What are the running timers?
 
-A sleep or nursing timer that is running appears under **Running now**. A sleep reads "Asleep since 10:27" with an **End sleep** button. A nursing timer reads "Nursing, left since 10:18" with **Switch side** (to the other breast) and **End nursing**. The times are on the child's own clock.
+A sleep, nursing or tummy-time timer that is running appears under **Running now**. A sleep reads "Asleep since 10:27" with an **End sleep** button; tummy time reads "Tummy time since 10:27" with **End tummy time**. A nursing timer reads "Nursing, left since 10:18" with **Switch side** (to the other breast) and **End nursing**. The times are on the child's own clock.
 
-While a timer runs, its tile is not in Quick log (in the capture below there is no Sleep and no Nursing tile). When you end it, the tile comes back and the minutes join Today.
+While a timer runs, its tile is not in Quick log (in the capture below there is no Sleep and no Nursing tile). Sleep and tummy time cannot run at once: while either runs, both tiles are gone. When you end it, the tile comes back and the minutes join Today.
 
 | Phone | Desktop |
 |---|---|
@@ -96,11 +96,12 @@ A medical visit in three days, under the course another visit started ([Medical 
 
 ### What does Today show?
 
-**Today** has one cell for each of Bottles, Nursing, Diapers and Sleep that is switched on, counted for the child's own day:
+**Today** has one cell for each of Bottles, Nursing, Diapers and Sleep that is switched on, counted for the child's own day, and a full-width Tummy time row:
 
 - Bottles and Nursing: a count and a total, for example "2 · 210 ml" and "2 · 23 min".
 - Diapers: a count and the kinds, for example "3 (1 wet, 1 dirty, 1 both)".
 - Sleep: the total time, for example "6 h 28 min".
+- Tummy time: today's minutes against the child's daily goal, for example "18 / 30 min", with a bar that fills up to the goal. The goal is 30 minutes unless a guardian changes it in Child settings; a running session counts up to now.
 - "None yet" when nothing is logged.
 
 Volumes are in your own unit. For a parent who chose fluid ounces the same day reads "2 · 7.1 fl oz" (`home/03-mia-busy-day-imperial`). Change units on [My profile](My-profile.md).
@@ -162,9 +163,9 @@ A switched-off module has no tile in Quick log, no entry in More or the side nav
 
 ### Rules the screens show
 
-- **Quick log** lists the modules that are switched on, in the order of the child's age band (under 12 months, 12 to 23 months, 24 months and older), the first four by band and the rest in a fixed order. A module with neither a tracker nor a page has no tile.
-- **A running timer replaces its tile.** Only one sleep timer and one nursing timer can run for a child; a second start is refused on the form with a link to the running one ([Logging trackers](Logging-trackers.md)).
-- **One tap starts sleep:** the Sleep tile is a form post, so it works without JavaScript. So do End sleep, End nursing, Switch side and Leave this child, which is a two-step form (open the card, then confirm).
+- **Quick log** lists the modules that are switched on, in the order of the child's age band (under 12 months, 12 to 23 months, 24 months and older), the first ones by band and the rest in a fixed order. A module with neither a tracker nor a page has no tile.
+- **A running timer replaces its tile.** Only one sleep, one nursing and one tummy-time timer can run for a child, and sleep and tummy time never together; a second start is refused on the form with a link to the running one ([Logging trackers](Logging-trackers.md)).
+- **One tap starts sleep or tummy time:** those tiles are form posts, so they work without JavaScript. So do End sleep, End tummy time, End nursing, Switch side and Leave this child, which is a two-step form (open the card, then confirm).
 - **Timer limit:** a session can last at most 24 hours. Ending a longer one sends you to its entry to set the end time.
 - **Due** shows at most three lines in the order the server returns them (medication, then vaccine visits, then medical visits), then one "N more on the ... page" link for each kind that has more. The server decides what is due; the page does not.
 - **Today** has a row per switched-on module among Bottles, Nursing, Diapers and Sleep, for the child's own day, with volumes in the parent's unit. "None yet" is the empty value.

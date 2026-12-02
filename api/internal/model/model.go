@@ -75,6 +75,7 @@ type Kid struct {
 	GrowthSource                       string  // a growth.Source: "who" or "cdc"
 	VaccineSchema                      *string // a vaccines schedule id; nil until a guardian chooses one
 	ReminderOverdueMinutes             int     // minutes after a due time before a reminder counts as overdue
+	TummyGoalMinutes                   int     // the daily tummy-time goal
 }
 
 // Administration is one vaccination visit's dose: one stored row per antigen, sharing ID; Antigens are sorted.

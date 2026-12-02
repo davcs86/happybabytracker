@@ -53,6 +53,15 @@ func checkNoneRunning(ctx context.Context, tx *sql.Tx, table, kidID string) erro
 	return nil
 }
 
+// checkOtherNotRunning is ErrOtherTimerRunning when the kid has a running row in table, a code constant.
+func checkOtherNotRunning(ctx context.Context, tx *sql.Tx, table, kidID string) error {
+	if err := checkNoneRunning(ctx, tx, table, kidID); errors.Is(err, ErrAlreadyRunning) {
+		return ErrOtherTimerRunning
+	} else {
+		return err
+	}
+}
+
 // runningConflict maps an insert's unique violation to ErrAlreadyRunning: ids are random, so only a
 // table's one-running index can be the violated one.
 func runningConflict(err error) error {

@@ -64,6 +64,7 @@ const TEXT_FIELDS: Record<TrackerKind, string[]> = {
 		'note'
 	],
 	sleep: ['started_at', 'ended_at', 'note'],
+	tummy: ['started_at', 'ended_at', 'note'],
 	nursing: [
 		'started_at',
 		'ended_at',
@@ -439,6 +440,7 @@ function build(
 			break;
 		}
 		case 'sleep':
+		case 'tummy':
 			if (reopened()) return bad('ended_at', REOPEN_MESSAGE);
 			if (!putTime(input, 'ended_at', s('ended_at'), zone)) return bad('ended_at');
 			break;

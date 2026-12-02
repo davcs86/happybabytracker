@@ -100,6 +100,7 @@ const WEEKS = { min: 22, max: 44 };
 const DAYS = { min: 0, max: 6 };
 // MinReminderOverdueMinutes, MaxReminderOverdueMinutes, DefaultReminderOverdueMinutes.
 const REMINDER_OVERDUE = { min: 5, max: 1440, default: 60 };
+const TUMMY_GOAL = { min: 5, max: 120, step: 5, default: 30 };
 const UNIT_SETS = {
 	weight: ['kg', 'lb'],
 	length: ['cm', 'in'],
@@ -156,10 +157,12 @@ type KidRow = {
 	growthSource: string;
 	vaccineSchema: string | null;
 	reminderOverdueMinutes: number;
+	tummyGoalMinutes: number;
 	seq: number;
 };
 type Grant = { kidId: string; parentId: string; role: Role };
-type TrackerKey = 'bottles' | 'nursing' | 'pumping' | 'sleep' | 'diapers' | 'meals' | 'symptoms';
+type TrackerKey =
+	'bottles' | 'nursing' | 'pumping' | 'sleep' | 'tummy' | 'diapers' | 'meals' | 'symptoms';
 // view is the entry as the API answers it; every merge works on it directly.
 type Row = { kidId: string; view: Body & { id: string } };
 
@@ -253,6 +256,7 @@ function freshState(): Omit<State, 'scenario' | 'requests'> {
 		growthSource: 'who',
 		vaccineSchema: null,
 		reminderOverdueMinutes: REMINDER_OVERDUE.default,
+		tummyGoalMinutes: TUMMY_GOAL.default,
 		seq: 1
 	};
 	const leo: KidRow = {
@@ -263,6 +267,7 @@ function freshState(): Omit<State, 'scenario' | 'requests'> {
 		growthSource: 'who',
 		vaccineSchema: null,
 		reminderOverdueMinutes: REMINDER_OVERDUE.default,
+		tummyGoalMinutes: TUMMY_GOAL.default,
 		seq: 2
 	};
 	const ivy: KidRow = {
@@ -273,6 +278,7 @@ function freshState(): Omit<State, 'scenario' | 'requests'> {
 		growthSource: 'who',
 		vaccineSchema: null,
 		reminderOverdueMinutes: REMINDER_OVERDUE.default,
+		tummyGoalMinutes: TUMMY_GOAL.default,
 		seq: 3
 	};
 	const today = todayIn('UTC');
@@ -290,6 +296,7 @@ function freshState(): Omit<State, 'scenario' | 'requests'> {
 		growthSource: 'who',
 		vaccineSchema: null,
 		reminderOverdueMinutes: REMINDER_OVERDUE.default,
+		tummyGoalMinutes: TUMMY_GOAL.default,
 		seq
 	});
 	const milestoneKids = [
@@ -324,6 +331,7 @@ function freshState(): Omit<State, 'scenario' | 'requests'> {
 			nursing: [],
 			pumping: [],
 			sleep: [],
+			tummy: [],
 			diapers: [],
 			meals: [],
 			symptoms: []
@@ -666,6 +674,7 @@ function kidView(k: KidRow, role: Role) {
 		growth_source: k.growthSource,
 		vaccine_schema: k.vaccineSchema,
 		reminder_overdue_minutes: k.reminderOverdueMinutes,
+		tummy_goal_minutes: k.tummyGoalMinutes,
 		role
 	};
 }
@@ -743,6 +752,16 @@ function invalidKidField(k: KidRow, storedSchema: string | null = null, body: Bo
 		!(Number.isInteger(minutes) && inRange(minutes as number, REMINDER_OVERDUE))
 	)
 		return 'reminder_overdue_minutes';
+	const goal = body.tummy_goal_minutes;
+	if (
+		'tummy_goal_minutes' in body &&
+		!(
+			Number.isInteger(goal) &&
+			inRange(goal as number, TUMMY_GOAL) &&
+			(goal as number) % TUMMY_GOAL.step === 0
+		)
+	)
+		return 'tummy_goal_minutes';
 	return '';
 }
 
@@ -764,6 +783,9 @@ function mergeKid(k: KidRow, body: Body): KidRow {
 	if (Number.isInteger(body.reminder_overdue_minutes)) {
 		out.reminderOverdueMinutes = body.reminder_overdue_minutes as number;
 	}
+	if (Number.isInteger(body.tummy_goal_minutes)) {
+		out.tummyGoalMinutes = body.tummy_goal_minutes as number;
+	}
 	out.name = out.name.trim();
 	return out;
 }
@@ -777,7 +799,8 @@ const KID_FIELDS: Record<string, FieldKind> = {
 	time_zone: 'string',
 	growth_source: 'string',
 	vaccine_schema: 'string',
-	reminder_overdue_minutes: 'raw'
+	reminder_overdue_minutes: 'raw',
+	tummy_goal_minutes: 'raw'
 };
 
 const roleFor = (state: State, kidId: string, parentId: string) =>
@@ -1107,6 +1130,7 @@ const routes: RouteDef[] = [
 				growthSource: 'who',
 				vaccineSchema: null,
 				reminderOverdueMinutes: REMINDER_OVERDUE.default,
+				tummyGoalMinutes: TUMMY_GOAL.default,
 				seq: 0
 			};
 			const kid = mergeKid(empty, body);
@@ -1259,6 +1283,7 @@ const TRACKER_KEYS: readonly TrackerKey[] = [
 	'nursing',
 	'pumping',
 	'sleep',
+	'tummy',
 	'diapers',
 	'meals',
 	'symptoms'
@@ -1269,6 +1294,7 @@ const TIMELINE_TYPES: Record<TrackerKey, string> = {
 	nursing: 'nursing',
 	pumping: 'pumping',
 	sleep: 'sleep',
+	tummy: 'tummy',
 	diapers: 'diaper',
 	meals: 'meal',
 	symptoms: 'symptom'
@@ -1279,6 +1305,7 @@ const MODULES = [
 	'pumping',
 	'diapers',
 	'sleep',
+	'tummy',
 	'feeding',
 	'milestones',
 	'growth',
@@ -1293,6 +1320,7 @@ const MODULE_OF: Record<TrackerKey, string> = {
 	pumping: 'pumping',
 	diapers: 'diapers',
 	sleep: 'sleep',
+	tummy: 'tummy',
 	meals: 'feeding',
 	symptoms: 'sickness'
 };
@@ -1539,7 +1567,7 @@ function invalidSession(key: TrackerKey, v: Body): string {
 	const started = unix(v.started_at);
 	const ended = v.ended_at === null ? null : unix(v.ended_at);
 	const span = (end: number) => (end < started || end - started > MAX_SESSION_S ? 'ended_at' : '');
-	if (key === 'sleep') return ended === null ? '' : span(ended);
+	if (key === 'sleep' || key === 'tummy') return ended === null ? '' : span(ended);
 	const left = v.left_seconds as number;
 	const right = v.right_seconds as number;
 	const fits = (s: number) => left <= s && right <= s - left;
@@ -1791,6 +1819,22 @@ const SPECS: Record<TrackerKey, Spec> = {
 		},
 		blank: (c) => ({ started_at: iso(c.now), ended_at: null, note: null })
 	},
+	tummy: {
+		timeKey: 'started_at',
+		timer: true,
+		fields: { started_at: 'time', ended_at: 'time', ...NOTE_FIELD },
+		merge: (view, body, c) => {
+			if (!mergeTime(view, body, 'started_at', c)) return 'started_at';
+			if (body.ended_at === null && view.ended_at !== null) return 'ended_at';
+			if (typeof body.ended_at === 'string') {
+				view.ended_at = iso(unix(body.ended_at));
+				if (!instantOK(unix(view.ended_at), c)) return 'ended_at';
+			}
+			if (!mergeNote(view, body)) return 'note';
+			return invalidSession('tummy', view);
+		},
+		blank: (c) => ({ started_at: iso(c.now), ended_at: null, note: null })
+	},
 	nursing: {
 		timeKey: 'started_at',
 		timer: true,
@@ -2017,6 +2061,10 @@ function trackerRoutes(key: TrackerKey): RouteDef[] {
 				if (spec.timer && created.ended_at === null && running) {
 					return error(res, 409, 'already_running');
 				}
+				const other = key === 'sleep' ? 'tummy' : key === 'tummy' ? 'sleep' : null;
+				if (created.ended_at === null && other && runningOf(state, other, kidId)) {
+					return error(res, 409, 'other_timer_running');
+				}
 				const view = { id: nextId(state, 'e'), ...created };
 				state.entries[key].push({ kidId, view });
 				send(res, 201, view);
@@ -2115,6 +2163,7 @@ function trackerRoutes(key: TrackerKey): RouteDef[] {
 }
 
 function moduleEnabledByDefault(module: string, band: string) {
+	if (module === 'tummy') return band === '0-11';
 	return band !== '24+' || OLDER_BAND_MODULES.includes(module);
 }
 
@@ -2171,6 +2220,7 @@ function daySummary(state: State, kid: KidRow, date: string) {
 		};
 	};
 	const nursing = views('nursing').filter((v) => inDay(v, 'started_at'));
+	const tummy = views('tummy').filter((v) => inDay(v, 'started_at'));
 	const diapers = views('diapers').filter((v) => inDay(v, 'at'));
 	const kinds = (k: string) => diapers.filter((v) => v.kind === k).length;
 	const overlap = (v: Body) => {
@@ -2193,6 +2243,17 @@ function daySummary(state: State, kid: KidRow, date: string) {
 			dry: kinds('dry')
 		},
 		sleep: { seconds: sum(views('sleep'), overlap) },
+		tummy: {
+			count: tummy.length,
+			seconds: sum(
+				tummy,
+				(v) =>
+					Math.min(
+						v.ended_at === null ? Math.max(now(), unix(v.started_at)) : unix(v.ended_at),
+						unix(v.started_at) + MAX_SESSION_S
+					) - unix(v.started_at)
+			)
+		},
 		meals: { count: views('meals').filter((v) => inDay(v, 'at')).length }
 	};
 }
@@ -2322,7 +2383,8 @@ const overviewRoutes: RouteDef[] = [
 			modules: moduleStates(state, kid),
 			running: {
 				sleep: runningOf(state, 'sleep', kid.id),
-				nursing: runningOf(state, 'nursing', kid.id)
+				nursing: runningOf(state, 'nursing', kid.id),
+				tummy: runningOf(state, 'tummy', kid.id)
 			},
 			today: daySummary(state, kid, todayIn(kid.timeZone)),
 			due:

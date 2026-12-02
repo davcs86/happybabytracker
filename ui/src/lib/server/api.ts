@@ -353,6 +353,7 @@ function toKid(v: unknown): Kid {
 		growthSource: oneOf(k.growth_source, GROWTH_SOURCES),
 		vaccineSchema: stringOrNull(k.vaccine_schema),
 		reminderOverdueMinutes: int(k.reminder_overdue_minutes),
+		tummyGoalMinutes: int(k.tummy_goal_minutes),
 		role: oneOf(k.role, ROLES)
 	};
 }
@@ -543,6 +544,7 @@ const PARSERS: { [K in TrackerKind]: (v: unknown) => TrackerEntries[K] } = {
 	nursing: toNursing,
 	pumping: toPumping,
 	sleep: toSleep,
+	tummy: toSleep,
 	diapers: toDiaper,
 	meals: toMeal,
 	symptoms: toSymptom
@@ -583,6 +585,7 @@ function toDaySummary(v: unknown): DaySummary {
 			dry: int(diapers.dry)
 		},
 		sleep: { seconds: int(object(o.sleep).seconds) },
+		tummy: { count: int(object(o.tummy).count), seconds: int(object(o.tummy).seconds) },
 		meals: { count: int(object(o.meals).count) }
 	};
 }
@@ -619,7 +622,8 @@ function toHome(v: unknown): Home {
 		modules: list(o, 'modules', toModuleState),
 		running: {
 			sleep: running.sleep === null ? null : toSleep(running.sleep),
-			nursing: running.nursing === null ? null : toNursing(running.nursing)
+			nursing: running.nursing === null ? null : toNursing(running.nursing),
+			tummy: running.tummy === null ? null : toSleep(running.tummy)
 		},
 		today: toDaySummary(o.today),
 		due: list(o, 'due', toHomeDue),
@@ -1144,7 +1148,8 @@ const kidBody = (k: KidInput) => ({
 	...(k.vaccineSchema === undefined ? {} : { vaccine_schema: k.vaccineSchema }),
 	...(k.reminderOverdueMinutes === undefined
 		? {}
-		: { reminder_overdue_minutes: k.reminderOverdueMinutes })
+		: { reminder_overdue_minutes: k.reminderOverdueMinutes }),
+	...(k.tummyGoalMinutes === undefined ? {} : { tummy_goal_minutes: k.tummyGoalMinutes })
 });
 
 const NOT_FOUND = { ok: false, status: 404, reason: 'not_found' } as const;

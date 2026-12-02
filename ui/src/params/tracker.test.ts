@@ -9,7 +9,7 @@ const accepts = (param: string) => {
 };
 
 describe('tracker param matcher', () => {
-	it('accepts exactly the seven tracker route names', () => {
+	it('accepts exactly the eight tracker route names', () => {
 		expect([...TRACKER_KINDS].sort()).toEqual([
 			'bottles',
 			'diapers',
@@ -17,7 +17,8 @@ describe('tracker param matcher', () => {
 			'nursing',
 			'pumping',
 			'sleep',
-			'symptoms'
+			'symptoms',
+			'tummy'
 		]);
 		for (const kind of TRACKER_KINDS) expect(accepts(kind)).toBe(true);
 	});

@@ -11,7 +11,7 @@ import (
 )
 
 // TimelineTypes names every tracker the timeline merges, as the wire spells them.
-var TimelineTypes = []string{"bottle", "nursing", "pumping", "sleep", "diaper", "meal", "symptom"}
+var TimelineTypes = []string{"bottle", "nursing", "pumping", "sleep", "tummy", "diaper", "meal", "symptom"}
 
 // TimelineFeedTypes is every type the timeline merges: the trackers, then records with no daily summary or export rows.
 var TimelineFeedTypes = append(slices.Clone(TimelineTypes), "visit")
@@ -52,6 +52,9 @@ func (s *Store) timelineOf(ctx context.Context, typ, kidID string, q ListQuery) 
 	case "sleep":
 		rows, err := s.ListSleep(ctx, kidID, q)
 		return timelineItems(typ, rows, err, func(v model.SleepSession) (time.Time, string) { return v.StartedAt, v.ID })
+	case "tummy":
+		rows, err := s.ListTummy(ctx, kidID, q)
+		return timelineItems(typ, rows, err, func(v model.TummySession) (time.Time, string) { return v.StartedAt, v.ID })
 	case "diaper":
 		rows, err := s.ListDiapers(ctx, kidID, q)
 		return timelineItems(typ, rows, err, func(v model.Diaper) (time.Time, string) { return v.At, v.ID })

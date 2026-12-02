@@ -2652,3 +2652,21 @@ test.describe('the sickness tracker without JavaScript', () => {
 		await expect(field(page, 'Other symptom')).toBeVisible();
 	});
 });
+
+test('the tummy-time forms ask only for the times and a note, like sleep', async ({ page }) => {
+	const api = await stubAs(ANA);
+	const started = new Date(Date.now() - 40 * 60_000).toISOString();
+	const ended = new Date(Date.now() - 20 * 60_000).toISOString();
+	const r = await api('POST', `/v1/kids/${MIA.id}/tummy`, { started_at: started, ended_at: ended });
+	expect(r.status).toBe(201);
+	await signIn(page, ANA);
+	await page.goto(logUrl('tummy'));
+	await expect(page.getByRole('heading', { name: 'Log tummy time', level: 1 })).toBeVisible();
+	await expect(page.getByText('Leave blank to start a timer')).toBeVisible();
+	await expect(page.getByRole('radio')).toHaveCount(0);
+	await page.goto(`${logUrl('tummy')}/${(r.body as { id: string }).id}`);
+	await expect(page.getByRole('heading', { name: 'Edit tummy time', level: 1 })).toBeVisible();
+	await expect(field(page, 'Started at')).toBeVisible();
+	await expect(page.getByLabel(/Left minutes|Right minutes/)).toHaveCount(0);
+	await expectAccessible(page);
+});

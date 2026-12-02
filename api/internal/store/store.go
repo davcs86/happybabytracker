@@ -38,6 +38,8 @@ var (
 	ErrInvalidMedication = errors.New("store: invalid medication")
 	// ErrAlreadyRunning is a timer start while the kid already has one running in that table.
 	ErrAlreadyRunning = errors.New("store: already running")
+	// ErrOtherTimerRunning is a sleep or tummy-time start while the other of the two runs.
+	ErrOtherTimerRunning = errors.New("store: other timer running")
 	// ErrNotRunning is an end or side switch on a finished session.
 	ErrNotRunning = errors.New("store: not running")
 	// ErrInvalidSession is a timer write that breaks a session invariant (model's InvalidField, or a re-opened session).

@@ -89,7 +89,10 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies, paren
 	if (page.data.items.length > 0 && !summary.ok) failPage(summary);
 	const shown = shownModules(filter.kinds);
 	const totals = new Map(
-		(summary.ok ? summary.data : []).map((d) => [d.date, dayRows(d, shown, unit)])
+		(summary.ok ? summary.data : []).map((d) => [
+			d.date,
+			dayRows(d, shown, unit, kid.data.tummyGoalMinutes)
+		])
 	);
 	return {
 		...view,

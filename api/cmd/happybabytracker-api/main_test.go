@@ -243,7 +243,7 @@ func TestStartWithFakePushMarksSendingRowsUnconfirmed(t *testing.T) {
 		t.Fatal(err)
 	}
 	kid, err := s.CreateKid(ctx, model.Kid{Name: "Mia", BirthDate: "2026-01-02", Sex: "female", TimeZone: "UTC", GrowthSource: "who",
-		ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes}, p.ID, now)
+		ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes, TummyGoalMinutes: constants.DefaultTummyGoalMinutes}, p.ID, now)
 	if err != nil {
 		t.Fatal(err)
 	}

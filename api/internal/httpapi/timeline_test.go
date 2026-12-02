@@ -48,6 +48,10 @@ func (k *kit) seedEntry(kid, username, typ string, at time.Time) string {
 		var v model.SleepSession
 		v, err = k.Store.CreateSleep(ctx, kid, actor, model.SleepSession{StartedAt: at, EndedAt: &end}, k.now)
 		id = v.ID
+	case "tummy":
+		var v model.TummySession
+		v, err = k.Store.CreateTummy(ctx, kid, actor, model.TummySession{StartedAt: at, EndedAt: &end}, k.now)
+		id = v.ID
 	case "nursing":
 		var v model.NursingSession
 		v, err = k.Store.CreateNursing(ctx, kid, actor, model.NursingSession{StartedAt: at, EndedAt: &end, LeftSeconds: 60, RightSeconds: 60}, k.now)

@@ -146,6 +146,11 @@ const (
 	MinReminderOverdueMinutes     = 5
 	MaxReminderOverdueMinutes     = 1440
 
+	DefaultTummyGoalMinutes = 30
+	MinTummyGoalMinutes     = 5
+	MaxTummyGoalMinutes     = 120
+	TummyGoalStepMinutes    = 5
+
 	PushDevicesPerParent = 10
 	PushLabelMaxLen      = 40
 	PushEndpointMaxLen   = 2048
@@ -196,7 +201,7 @@ const (
 var VaccineSchedules = []string{"us", "uk", "mx"}
 
 // ExportModules lists the module ids an export accepts, in model.Modules order.
-var ExportModules = []string{"bottles", "nursing", "pumping", "diapers", "sleep", "feeding", "milestones", "growth", "vaccination",
+var ExportModules = []string{"bottles", "nursing", "pumping", "diapers", "sleep", "tummy", "feeding", "milestones", "growth", "vaccination",
 	"sickness", "medication", "visits"}
 
 // MilestoneCatalogTextMaxLen caps one catalog item's text, in characters.

@@ -135,11 +135,12 @@ Destructive and irreversible actions keep a **text label** ("Remove", "Remove ac
 | Button default | 48 px, radius 12, 15/600 | `box-sizing: border-box`, border included in the 48 |
 | Primary action | 52 px on standalone pages (auth), 48 elsewhere | one per screen/sheet |
 | Large (sheet submit + Cancel) | 56 px, radius 14, 16/600 | |
-| Icon button | 48 × 48, stable accessible name + `title` | repeated non-destructive row actions: Edit (pencil), Choose a date (calendar) |
+| Icon button | 48 × 48, stable accessible name + `title` | repeated non-destructive row actions: Edit (pencil), Choose a date (calendar); the growth chart's zoom controls (owner decision 2026-12-02) |
 | Chip (ToggleGroup) | 44 px, radius 8 | |
 | Card | 1 px border, `--card`; radius is **tiered by role**: 12 for item cards in dense lists (Milestones, Vaccines), 14 for summary and row cards (Home, Timeline, Growth, Medication), 16 for form, settings and section cards and for disclosures | content gap 10-12 |
 | Badge | 12/600, radius 99, `3px 8px`, 1 px border | |
 | Tracker chip | 38 px by default (Timeline rows, Home tiles); 36 in Home latest and due lists, 40 on Timeline running cards, 44 on Home running cards; radius 12 always | tracker hue (preset) |
+| Progress (owner decision 2026-12-02) | 8 px track, radius full, `--muted` track, tracker-hue bar, no transition | label and value in the row above (shadcn Progress) |
 | Text floor | 12 px | only chart tick labels are 11 px |
 
 **Button roles.** Primary: filled, one per screen. Secondary: card fill + 1 px border. Destructive confirm: card fill + 1.5 px destructive border and text. Page-level actions are text buttons; repeated row actions are icon buttons (the one exception to "text label").

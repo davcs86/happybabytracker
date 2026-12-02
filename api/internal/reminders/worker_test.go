@@ -154,7 +154,7 @@ func (e *env) parent(t *testing.T, username string) model.Parent {
 func (e *env) newKid(t *testing.T, name string) model.Kid {
 	t.Helper()
 	k, err := e.st.CreateKid(ctx, model.Kid{Name: name, BirthDate: "2026-01-02", Sex: "female", TimeZone: "UTC", GrowthSource: "who",
-		ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes}, e.ana.ID, e.now())
+		ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes, TummyGoalMinutes: constants.DefaultTummyGoalMinutes}, e.ana.ID, e.now())
 	if err != nil {
 		t.Fatal(err)
 	}

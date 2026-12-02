@@ -164,7 +164,7 @@ Tracker chip: 38 × 38 by default (36 in Home latest and due lists, 40 on Timeli
 
 ## 12. Charts (Growth)
 
-SVG with `role="img"` and a text summary + a "Chart data" Collapsible holding a real table (the accessible equivalent). Marks use the tracker bar colour; reference bands use `--border` and `--muted-foreground`; ticks 11 px; no tooltips required to read a value. Empty and single-point charts show a sentence instead of an empty plot.
+SVG with `role="img"` and a text summary + a "Chart data" Collapsible holding a real table (the accessible equivalent). Marks use the tracker bar colour; reference bands use `--border` and `--muted-foreground`; ticks 11 px; no tooltips required to read a value. Empty and single-point charts show a sentence instead of an empty plot. The growth chart (owner decision 2026-12-02) adds age-axis zoom with three icon-button controls and a shared tooltip whose values are all also in the Chart data table (`pages/growth.md`).
 
 ## 13. Print (PDF export)
 

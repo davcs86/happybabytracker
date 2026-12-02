@@ -14,7 +14,7 @@ import (
 // toddler is born so that at t0 (Madrid's 2026-11-20) it is exactly 24 months old; bandStart is that local midnight.
 func toddler(t *testing.T, s *Store, creator string) (kid model.Kid, loc *time.Location, bandStart time.Time) {
 	t.Helper()
-	k, err := s.CreateKid(ctx, model.Kid{Name: "Toddler", BirthDate: "2024-11-20", Sex: "male", TimeZone: "Europe/Madrid", GrowthSource: "who", ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes}, creator, t0)
+	k, err := s.CreateKid(ctx, model.Kid{Name: "Toddler", BirthDate: "2024-11-20", Sex: "male", TimeZone: "Europe/Madrid", GrowthSource: "who", ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes, TummyGoalMinutes: constants.DefaultTummyGoalMinutes}, creator, t0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +81,7 @@ func storedModules(t *testing.T, s *Store, kidID string) map[model.Module]module
 func TestDefaultsFollowTheTable(t *testing.T) {
 	table := map[model.Module][3]bool{ // 0–11, 12–23, 24+
 		"bottles": {true, true, false}, "nursing": {true, true, false}, "pumping": {true, true, false},
-		"diapers": {true, true, false}, "sleep": {true, true, false}, "feeding": {true, true, false},
+		"diapers": {true, true, false}, "sleep": {true, true, false}, "tummy": {true, false, false}, "feeding": {true, true, false},
 		"milestones": {true, true, false}, "growth": {true, true, true}, "vaccination": {true, true, true},
 		"sickness": {true, true, true}, "medication": {true, true, true}, "visits": {true, true, true},
 	}
@@ -250,7 +250,7 @@ func TestGuardiansOffBeforeTheCrossingBlocksTheOverride(t *testing.T) {
 func TestOffByDefaultModuleIsReEnabledByALaterEntryOnceAndAnOffIsFinal(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")
-	k, err := s.CreateKid(ctx, model.Kid{Name: "Older", BirthDate: "2024-05-20", Sex: "male", TimeZone: "Europe/Madrid", GrowthSource: "who", ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes}, ana.ID, t0)
+	k, err := s.CreateKid(ctx, model.Kid{Name: "Older", BirthDate: "2024-05-20", Sex: "male", TimeZone: "Europe/Madrid", GrowthSource: "who", ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes, TummyGoalMinutes: constants.DefaultTummyGoalMinutes}, ana.ID, t0)
 	if err != nil {
 		t.Fatal(err)
 	}

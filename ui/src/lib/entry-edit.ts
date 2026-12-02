@@ -38,7 +38,7 @@ const MS_PER_SECOND = 1000;
 // The minutes a finished session's seconds pre-fill; never rounded up, so an unchanged edit fits its span.
 export const floorMinutes = (seconds: number) => Math.floor(seconds / SECONDS_PER_MINUTE);
 
-// The route matcher admits only the seven tracker names, so a path parameter that got here is one.
+// The route matcher admits only the eight tracker names, so a path parameter that got here is one.
 export const trackerOf = (param: string) => param as TrackerKind;
 
 const POINT_KINDS: readonly TrackerKind[] = ['bottles', 'diapers', 'meals', 'symptoms'];
@@ -53,7 +53,8 @@ export function entryInstant(kind: TrackerKind, entry: Entry): string {
 // A timer runs while it has no end.
 export function isRunning(kind: TrackerKind, entry: Entry): boolean {
 	return (
-		(kind === 'sleep' || kind === 'nursing') && (entry as TrackerEntries['sleep']).endedAt === null
+		(kind === 'sleep' || kind === 'nursing' || kind === 'tummy') &&
+		(entry as TrackerEntries['sleep']).endedAt === null
 	);
 }
 
@@ -144,6 +145,7 @@ export function createValues(
 				note: ''
 			};
 		case 'sleep':
+		case 'tummy':
 			return { started_at: at, ended_at: '', note: '' };
 		case 'nursing':
 			return {
@@ -331,7 +333,8 @@ export function editValues(
 				...note
 			};
 		}
-		case 'sleep': {
+		case 'sleep':
+		case 'tummy': {
 			const e = entry as TrackerEntries['sleep'];
 			return {
 				...instantValues('started_at', e.startedAt, zone),

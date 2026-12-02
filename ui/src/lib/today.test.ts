@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MODULES } from './constants';
-import { dayRows, todayRows } from './today';
+import { dayRows, todayRows, tummyProgress } from './today';
 import type { DaySummary, ModuleId } from './types';
 
 const day: DaySummary = {
@@ -10,6 +10,7 @@ const day: DaySummary = {
 	pumping: { count: 0, ml: 0, floz_hundredths: 0 },
 	diapers: { total: 6, wet: 4, dirty: 2, both: 0, dry: 0 },
 	sleep: { seconds: 9 * 3600 + 20 * 60 },
+	tummy: { count: 0, seconds: 0 },
 	meals: { count: 0 }
 };
 const all = new Set<ModuleId>(MODULES);
@@ -20,7 +21,8 @@ describe('todayRows', () => {
 			{ label: 'Bottles', value: '5 · 650 ml' },
 			{ label: 'Nursing', value: '3 · 41 min' },
 			{ label: 'Diapers', value: '6 (4 wet, 2 dirty)' },
-			{ label: 'Sleep', value: '9 h 20 min' }
+			{ label: 'Sleep', value: '9 h 20 min' },
+			{ label: 'Tummy time', value: '0 / 30 min', progress: 0 }
 		]);
 		expect(todayRows(day, all, 'floz')[0]).toEqual({ label: 'Bottles', value: '5 · 21.98 fl oz' });
 	});
@@ -46,7 +48,8 @@ describe('todayRows', () => {
 			'None yet',
 			'None yet',
 			'None yet',
-			'None yet'
+			'None yet',
+			'0 / 30 min'
 		]);
 	});
 
@@ -73,7 +76,8 @@ describe('todayRows last entries', () => {
 			'2026-11-22T10:00:00Z',
 			undefined,
 			'2026-11-22T11:00:00Z',
-			'2026-11-22T09:00:00Z'
+			'2026-11-22T09:00:00Z',
+			undefined
 		]);
 	});
 	it('counts a finished sleep or nursing session from when it ended, a running one from its start', () => {
@@ -100,5 +104,29 @@ describe('dayRows', () => {
 			{ label: 'Sleep', value: '9 h 20 min' }
 		]);
 		expect(dayRows(day, new Set<ModuleId>(), 'ml')).toEqual([]);
+	});
+});
+
+describe('tummyProgress', () => {
+	it('reads whole minutes against the goal and caps the bar at the goal', () => {
+		expect(tummyProgress(1080, 30)).toEqual({ text: '18 / 30 min', value: 60 });
+		expect(tummyProgress(2520, 30)).toEqual({ text: '42 / 30 min', value: 100 });
+		expect(tummyProgress(0, 30)).toEqual({ text: '0 / 30 min', value: 0 });
+		expect(tummyProgress(119, 45)).toEqual({ text: '1 / 45 min', value: 4 });
+	});
+});
+
+describe('tummy time rows', () => {
+	const tummy = { ...day, tummy: { count: 2, seconds: 18 * 60 } };
+	it('shows progress against the kid goal on the Today card', () => {
+		expect(todayRows(tummy, new Set<ModuleId>(['tummy']), 'ml', {}, 45)).toEqual([
+			{ label: 'Tummy time', value: '18 / 45 min', progress: 40 }
+		]);
+	});
+	it('shows the text only on a past day, and nothing on a day without tummy time', () => {
+		expect(dayRows(tummy, new Set<ModuleId>(['tummy']), 'ml', 30)).toEqual([
+			{ label: 'Tummy time', value: '18 / 30 min' }
+		]);
+		expect(dayRows(day, new Set<ModuleId>(['tummy']), 'ml', 30)).toEqual([]);
 	});
 });

@@ -80,10 +80,10 @@ func TestCreateKidMakesGuardian(t *testing.T) {
 		t.Fatalf("create: %d %q", rec.Code, rec.Body.String())
 	}
 	got := bodyMap(t, rec)
-	sameKeys(t, got, "id", "name", "birth_date", "sex", "gestation_weeks", "gestation_days", "time_zone", "growth_source", "vaccine_schema", "reminder_overdue_minutes", "role")
+	sameKeys(t, got, "id", "name", "birth_date", "sex", "gestation_weeks", "gestation_days", "time_zone", "growth_source", "vaccine_schema", "reminder_overdue_minutes", "tummy_goal_minutes", "role")
 	id, _ := got["id"].(string)
 	want := map[string]any{"id": id, "name": testKidName, "birth_date": "2026-03-04", "sex": "female",
-		"gestation_weeks": float64(36), "gestation_days": float64(4), "time_zone": "Europe/Madrid", "growth_source": "who", "vaccine_schema": nil, "reminder_overdue_minutes": float64(60), "role": "guardian"}
+		"gestation_weeks": float64(36), "gestation_days": float64(4), "time_zone": "Europe/Madrid", "growth_source": "who", "vaccine_schema": nil, "reminder_overdue_minutes": float64(60), "tummy_goal_minutes": float64(30), "role": "guardian"}
 	if id == "" || !reflect.DeepEqual(got, want) {
 		t.Fatalf("created = %v", got)
 	}
@@ -98,7 +98,7 @@ func TestCreateKidMakesGuardian(t *testing.T) {
 
 	plain := k.createKid(ana, nil)
 	rec = k.do(http.MethodGet, "/v1/kids/"+plain, ana, nil)
-	if b := bodyMap(t, rec); b["gestation_weeks"] != nil || b["gestation_days"] != nil || len(b) != 11 {
+	if b := bodyMap(t, rec); b["gestation_weeks"] != nil || b["gestation_days"] != nil || len(b) != 12 {
 		t.Errorf("without gestation = %v", b)
 	}
 }
@@ -120,7 +120,7 @@ func TestKidsForListsOnlyGranted(t *testing.T) {
 	}
 	for i, want := range []struct{ id, role string }{{first, "guardian"}, {shared, "caregiver"}, {last, "guardian"}} {
 		row := rows[i].(map[string]any)
-		sameKeys(t, row, "id", "name", "birth_date", "sex", "gestation_weeks", "gestation_days", "time_zone", "growth_source", "vaccine_schema", "reminder_overdue_minutes", "role")
+		sameKeys(t, row, "id", "name", "birth_date", "sex", "gestation_weeks", "gestation_days", "time_zone", "growth_source", "vaccine_schema", "reminder_overdue_minutes", "tummy_goal_minutes", "role")
 		if row["id"] != want.id || row["role"] != want.role {
 			t.Errorf("row %d = %v, want %s %s", i, row, want.id, want.role)
 		}
@@ -230,7 +230,7 @@ func TestPatchKid(t *testing.T) {
 		t.Fatalf("patch name: %d %q", rec.Code, rec.Body.String())
 	}
 	want := map[string]any{"id": kid, "name": "Nova", "birth_date": "2026-11-20", "sex": "female",
-		"gestation_weeks": float64(35), "gestation_days": float64(2), "time_zone": "UTC", "growth_source": "who", "vaccine_schema": nil, "reminder_overdue_minutes": float64(60), "role": "guardian"}
+		"gestation_weeks": float64(35), "gestation_days": float64(2), "time_zone": "UTC", "growth_source": "who", "vaccine_schema": nil, "reminder_overdue_minutes": float64(60), "tummy_goal_minutes": float64(30), "role": "guardian"}
 	if got := bodyMap(t, rec); !reflect.DeepEqual(got, want) {
 		t.Errorf("patch response = %v", got)
 	}
@@ -506,5 +506,34 @@ func TestKidCounts(t *testing.T) {
 	unknown := k.do(http.MethodGet, "/v1/kids/no-such-kid/counts", cy, nil)
 	if stranger.Code != http.StatusNotFound || stranger.Body.String() != unknown.Body.String() {
 		t.Errorf("no grant: %d %q, unknown kid: %d %q; want identical 404s", stranger.Code, stranger.Body.String(), unknown.Code, unknown.Body.String())
+	}
+}
+
+func TestKidTummyGoal(t *testing.T) {
+	k := newKit(t)
+	ana, cara := k.asParent("ana"), k.asParent("cara")
+	kid := k.createKid(ana, nil)
+	goal := func() any {
+		t.Helper()
+		return bodyMap(t, k.do(http.MethodGet, "/v1/kids/"+kid, ana, nil))["tummy_goal_minutes"]
+	}
+	if got := goal(); got != float64(30) {
+		t.Errorf("a new kid reads %v, want 30", got)
+	}
+	for _, n := range []int{5, 120, 45} {
+		rec := k.do(http.MethodPatch, "/v1/kids/"+kid, ana, map[string]any{"tummy_goal_minutes": n})
+		if rec.Code != http.StatusOK || bodyMap(t, rec)["tummy_goal_minutes"] != float64(n) || goal() != float64(n) {
+			t.Errorf("PATCH %d: %d %q", n, rec.Code, rec.Body.String())
+		}
+	}
+	for _, raw := range []string{`0`, `4`, `33`, `125`, `null`, `"30"`, `30.5`, `true`} {
+		wantInvalid(t, k.do(http.MethodPatch, "/v1/kids/"+kid, ana, `{"tummy_goal_minutes":`+raw+`}`), "tummy_goal_minutes")
+		if got := goal(); got != float64(45) {
+			t.Fatalf("after refused %s: %v", raw, got)
+		}
+	}
+	k.grant(ana, kid, "cara", "caregiver")
+	if rec := k.do(http.MethodPatch, "/v1/kids/"+kid, cara, map[string]any{"tummy_goal_minutes": 60}); rec.Code != http.StatusForbidden || goal() != float64(45) {
+		t.Errorf("caregiver PATCH: %d %q", rec.Code, rec.Body.String())
 	}
 }

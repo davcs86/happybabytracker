@@ -28,6 +28,7 @@ type kidView struct {
 	GrowthSource           string  `json:"growth_source"`
 	VaccineSchema          *string `json:"vaccine_schema"`
 	ReminderOverdueMinutes int     `json:"reminder_overdue_minutes"`
+	TummyGoalMinutes       int     `json:"tummy_goal_minutes"`
 	Role                   string  `json:"role"`
 }
 
@@ -35,7 +36,7 @@ func newKidView(k model.Kid, role model.Role) kidView {
 	return kidView{
 		ID: k.ID, Name: k.Name, BirthDate: k.BirthDate, Sex: k.Sex,
 		GestationWeeks: k.GestationWeeks, GestationDays: k.GestationDays, TimeZone: k.TimeZone,
-		GrowthSource: k.GrowthSource, VaccineSchema: k.VaccineSchema, ReminderOverdueMinutes: k.ReminderOverdueMinutes, Role: string(role),
+		GrowthSource: k.GrowthSource, VaccineSchema: k.VaccineSchema, ReminderOverdueMinutes: k.ReminderOverdueMinutes, TummyGoalMinutes: k.TummyGoalMinutes, Role: string(role),
 	}
 }
 
@@ -65,16 +66,24 @@ func (m *reminderMinutes) UnmarshalJSON(b []byte) error {
 // apply returns the body's value, or cur when the key is absent; it answers 422 itself and is false for null,
 // a non-integer or a value outside the range.
 func (m reminderMinutes) apply(w http.ResponseWriter, cur int) (int, bool) {
+	return m.applyIn(w, cur, "reminder_overdue_minutes", constants.MinReminderOverdueMinutes, constants.MaxReminderOverdueMinutes, 1)
+}
+
+// applyIn is apply for field, whose value must lie in [lo, hi] and be a multiple of step.
+func (m reminderMinutes) applyIn(w http.ResponseWriter, cur int, field string, lo, hi, step int) (int, bool) {
 	if !m.Set {
 		return cur, true
 	}
 	var n int
-	if bytes.Equal(m.Raw, []byte("null")) || json.Unmarshal(m.Raw, &n) != nil ||
-		n < constants.MinReminderOverdueMinutes || n > constants.MaxReminderOverdueMinutes {
-		respondInvalid(w, "reminder_overdue_minutes")
+	if bytes.Equal(m.Raw, []byte("null")) || json.Unmarshal(m.Raw, &n) != nil || n < lo || n > hi || n%step != 0 {
+		respondInvalid(w, field)
 		return 0, false
 	}
 	return n, true
+}
+
+func (m reminderMinutes) applyTummyGoal(w http.ResponseWriter, cur int) (int, bool) {
+	return m.applyIn(w, cur, "tummy_goal_minutes", constants.MinTummyGoalMinutes, constants.MaxTummyGoalMinutes, constants.TummyGoalStepMinutes)
 }
 
 // kidInput is the body of POST and PATCH; on PATCH an absent key keeps the stored value.
@@ -88,6 +97,7 @@ type kidInput struct {
 	GrowthSource           *string         `json:"growth_source"`
 	VaccineSchema          optionalString  `json:"vaccine_schema"`
 	ReminderOverdueMinutes reminderMinutes `json:"reminder_overdue_minutes"`
+	TummyGoalMinutes       reminderMinutes `json:"tummy_goal_minutes"`
 }
 
 func (in kidInput) mergeOnto(k model.Kid) model.Kid {
@@ -177,7 +187,7 @@ func (d Deps) createKid(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := d.Now()
-	kid := in.mergeOnto(model.Kid{GrowthSource: string(growth.SourceWHO), ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes})
+	kid := in.mergeOnto(model.Kid{GrowthSource: string(growth.SourceWHO), ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes, TummyGoalMinutes: constants.DefaultTummyGoalMinutes})
 	if field := invalidKidField(kid, now); field != "" {
 		respondInvalid(w, field)
 		return
@@ -187,6 +197,9 @@ func (d Deps) createKid(w http.ResponseWriter, r *http.Request) {
 	}
 	var ok bool
 	if kid.ReminderOverdueMinutes, ok = in.ReminderOverdueMinutes.apply(w, kid.ReminderOverdueMinutes); !ok {
+		return
+	}
+	if kid.TummyGoalMinutes, ok = in.TummyGoalMinutes.applyTummyGoal(w, kid.TummyGoalMinutes); !ok {
 		return
 	}
 	kid, err := d.Store.CreateKid(r.Context(), kid, PrincipalFrom(r.Context()).ParentID, now)
@@ -267,6 +280,9 @@ func (d Deps) updateKid(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if kid.ReminderOverdueMinutes, ok = in.ReminderOverdueMinutes.apply(w, kid.ReminderOverdueMinutes); !ok {
+		return
+	}
+	if kid.TummyGoalMinutes, ok = in.TummyGoalMinutes.applyTummyGoal(w, kid.TummyGoalMinutes); !ok {
 		return
 	}
 	err := d.Store.UpdateKid(r.Context(), kid, PrincipalFrom(r.Context()).ParentID, now)

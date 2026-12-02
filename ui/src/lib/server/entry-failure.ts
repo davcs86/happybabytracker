@@ -69,7 +69,8 @@ export const TIMER_ENDED_MESSAGE = 'This timer has ended; check the times and sa
 
 const ALREADY_RUNNING: Record<TimerKind, string> = {
 	sleep: 'A sleep timer is already running',
-	nursing: 'A nursing timer is already running'
+	nursing: 'A nursing timer is already running',
+	tummy: 'A tummy-time timer is already running'
 };
 
 const isEntryField = (f: string | undefined): f is string =>

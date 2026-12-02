@@ -10,17 +10,18 @@ const states = (on: readonly ModuleId[] = MODULES): ModuleState[] =>
 		default: true,
 		overridden: false
 	}));
-const none: Home['running'] = { sleep: null, nursing: null };
+const none: Home['running'] = { sleep: null, nursing: null, tummy: null };
 const labels = (band: AgeBand, on?: readonly ModuleId[], running = none) =>
 	quickLog(band, states(on), running).map((e) => e.label);
 
 describe('quickLog', () => {
-	it('0-11 months: bottle, nursing, diaper, sleep, then the rest in module order', () => {
+	it('0-11 months: bottle, nursing, diaper, sleep, tummy time, then the rest in module order', () => {
 		expect(labels('0-11')).toEqual([
 			'Bottle',
 			'Nursing',
 			'Diaper',
 			'Sleep',
+			'Tummy time',
 			'Pumping',
 			'Feeding',
 			'Milestones',
@@ -39,6 +40,7 @@ describe('quickLog', () => {
 			'Diaper',
 			'Nursing',
 			'Pumping',
+			'Tummy time',
 			'Milestones',
 			'Growth',
 			'Vaccination',
@@ -58,6 +60,7 @@ describe('quickLog', () => {
 			'Pumping',
 			'Diaper',
 			'Sleep',
+			'Tummy time',
 			'Feeding',
 			'Milestones'
 		]);
@@ -83,6 +86,7 @@ describe('quickLog', () => {
 			['diapers', 'diapers'],
 			['nursing', 'nursing'],
 			['pumping', 'pumping'],
+			['tummy', 'tummy'],
 			['milestones', null],
 			['growth', null],
 			['vaccination', null],
@@ -121,9 +125,22 @@ describe('quickLog', () => {
 		expect(labels('24+', on)).not.toContain('Milestones');
 	});
 
+	it('a running sleep or tummy timer hides both of their start buttons', () => {
+		const entry = { id: 's', startedAt: '2026-11-22T10:00:00Z', endedAt: null, note: null };
+		for (const running of [
+			{ sleep: entry, nursing: null, tummy: null },
+			{ sleep: null, nursing: null, tummy: entry }
+		]) {
+			const shown = labels('0-11', undefined, running);
+			expect(shown).not.toContain('Sleep');
+			expect(shown).not.toContain('Tummy time');
+			expect(shown).toContain('Nursing');
+		}
+	});
+
 	it('a running timer replaces its own start button only', () => {
 		const sleep = { id: 's', startedAt: '2026-11-22T10:00:00Z', endedAt: null, note: null };
-		expect(labels('0-11', undefined, { sleep, nursing: null })).toEqual([
+		expect(labels('0-11', undefined, { sleep, nursing: null, tummy: null })).toEqual([
 			'Bottle',
 			'Nursing',
 			'Diaper',

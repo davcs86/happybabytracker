@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { todayIn } from '../src/lib/format.js';
-import { formatDayHeading } from '../src/lib/timeline.js';
+import { formatDayHeading, weekDates } from '../src/lib/timeline.js';
 import {
 	expectAccessible,
 	expectFieldError,
@@ -149,17 +149,20 @@ test('the filter form shows the kid’s dates and every enabled tracker, ticked'
 	await expectAccessible(page);
 });
 
-test('the default range is the kid’s today', async ({ page }) => {
+test('the default range is the strip’s seven days, ending on the kid’s today', async ({ page }) => {
 	const api = await stubAs(ANA);
 	await seed(api, 'diapers', { kind: 'dirty' });
+	const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * MS_PER_MINUTE).toISOString();
+	await seed(api, 'diapers', { kind: 'wet', at: threeDaysAgo });
 	await signIn(page, ANA);
 	await page.goto(`/kids/${MIA.id}/timeline`);
 	const today = todayIn(MIA.timeZone);
-	await expect(page.getByLabel('From', { exact: true })).toHaveValue(today);
+	await expect(page.getByLabel('From', { exact: true })).toHaveValue(weekDates(today)[0]);
 	await expect(page.getByLabel('To', { exact: true })).toHaveValue(today);
 	await expect
 		.poll(() => entryNames(page, today))
 		.toEqual([expect.stringMatching(/Diaper dirty$/)]);
+	await expect(link(page, /Diaper wet/)).toBeVisible();
 });
 
 test('unticking a tracker hides its entries, ticking it again brings them back', async ({
@@ -600,7 +603,8 @@ test('Since last, the week strip, the age line and the day filter', async ({ pag
 	const strip = page.getByRole('region', { name: 'Last 7 days' });
 	await expect(strip.getByRole('list').getByRole('link')).toHaveCount(7);
 	const todayCell = strip.getByRole('link', { name: /^Today: 1 bottle \(120 ml\) · 1 diaper/ });
-	await expect(todayCell).toHaveAttribute('aria-current', 'date');
+	// With no dates the timeline shows the strip's seven days, so no single day is current.
+	await expect(todayCell).not.toHaveAttribute('aria-current', 'date');
 	await expectAccessible(page);
 
 	await strip.getByRole('link', { name: /^Yesterday: nothing logged/ }).click();

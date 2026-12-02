@@ -15,7 +15,7 @@ import (
 func intp(n int) *int { return &n }
 
 func newKid(name string) model.Kid {
-	return model.Kid{Name: name, BirthDate: "2026-01-02", Sex: "female", TimeZone: "Europe/Madrid", GrowthSource: "who", ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes}
+	return model.Kid{Name: name, BirthDate: "2026-01-02", Sex: "female", TimeZone: "Europe/Madrid", GrowthSource: "who", ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes, TummyGoalMinutes: constants.DefaultTummyGoalMinutes}
 }
 
 func mustKid(t *testing.T, s *Store, creator, name string) model.Kid {
