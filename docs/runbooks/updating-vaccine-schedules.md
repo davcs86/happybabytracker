@@ -4,7 +4,7 @@ A schedule is one CSV file, `api/internal/vaccines/data/<id>.csv`. It starts wit
 and its generated review document is `docs/vaccine-schedules/<id>.md`. An update is a pull request that
 changes the CSV, the review document and the tests that pin the data. The owner reviews the review
 document's diff in that pull request. Schedules are embedded in the API image, so an update is live only
-after CI publishes the image, the edge's `bump-happybabytracker` PR changes the pin and the edge is
+after CI publishes the image, the edge's `bump-tenants` PR changes the pin and the edge is
 deployed.
 
 ## When to check each source
@@ -162,4 +162,4 @@ they have their own rules:
 - [ ] The pinned data tests and smoke step 4i were updated.
 - [ ] The whole pipeline passed (API, UI, images and `scripts/smoke.sh`), with its output in the PR.
 - [ ] The README rows, and the index in `docs/vaccine-schedules/README.md`, show the new edition.
-- [ ] After the merge: the edge's `bump-happybabytracker` PR and a deploy.
+- [ ] After the merge: the edge's `bump-tenants` PR and a deploy.
