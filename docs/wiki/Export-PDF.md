@@ -71,7 +71,7 @@ A caregiver can export, the same as a guardian. The picture shows Leo (2 years 3
 
 | Phone |
 |---|
-| <img src="../screenshots/export/07-caregiver-mobile.png" alt="Export PDF for Leo on a phone with the Caregiver badge: Diaper, Growth, Vaccination, Sickness, Medication and Medical visits ticked, and Bottle, Nursing, Pumping, Sleep, Feeding and Milestones unticked under Switched off for this child" width="260"> |
+| <img src="../screenshots/export/07-caregiver-mobile.png" alt="Export PDF for Leo on a phone with the Caregiver badge: Diaper, Growth, Vaccination, Sickness, Medication and Medical visits ticked, and Bottle, Nursing, Pumping, Sleep, Tummy time, Feeding and Milestones unticked under Switched off for this child" width="260"> |
 
 ### What if I get Not found?
 
