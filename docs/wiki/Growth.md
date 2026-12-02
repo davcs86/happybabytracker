@@ -24,6 +24,12 @@ BMI is worked out from the weight and length of the same visit. You never type i
 
 Open **What do these numbers mean?** under the chart. It says that a percentile compares one measurement with a reference group of children of the same age and sex (50 is the middle of that group), and that a z-score counts the same comparison in steps from the middle (0 is the middle). It ends with: "This page shows the numbers and does not interpret them. Questions about what they mean for Ivy are for your clinic."
 
+### How do I zoom in and read a point?
+
+- **Zoom:** pinch the chart, or use the three buttons above it: **Zoom in**, **Zoom out** and **Reset zoom**. Only the age axis zooms; the value axis fits what is in view. Drag to move along the ages. The mouse wheel scrolls the page, not the chart.
+- **Read a point:** hover or tap the chart. A box shows the nearest measurement: its date, age, value and percentile, and each percentile line's value at that age. A tap keeps the box open; its link **Show this measurement** selects it below. Tap again to close the box.
+- Every value in the box is also in **Chart data**. Without JavaScript the chart is drawn at a fixed size and does not zoom.
+
 ### Can I see the numbers behind the chart?
 
 Open **Chart data** under the chart. It shows two tables: **Measurements plotted** (date, age in months, value) and **Percentile values** (the reference lines at 0, 5, 10, 15 and 20 months in this example). Chart data and the measure tabs work without JavaScript.

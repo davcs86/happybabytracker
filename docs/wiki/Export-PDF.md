@@ -25,7 +25,7 @@ Guardians and caregivers of the child can both open it. The page says "The file 
 
 The browser saves a file named `happybabytracker-FROM-TO.pdf`, for example `happybabytracker-2026-10-26-2026-11-24.pdf` for the dates above. You stay on the Export page. Nothing is kept on the server: each download makes the file again.
 
-The modules you can pick are Bottle, Nursing, Pumping, Diaper, Sleep, Feeding, Milestones, Growth, Vaccination, Sickness, Medication and Medical visits. The Medical visits section lists the visits of the range with their date and time, kind, doctor, place, reason and notes from the visit, and says which were cancelled; what was recorded at a visit is in its own module's section ([Medical visits](Medical-visits.md)).
+The modules you can pick are Bottle, Nursing, Pumping, Diaper, Sleep, Tummy time, Feeding, Milestones, Growth, Vaccination, Sickness, Medication and Medical visits. The Medical visits section lists the visits of the range with their date and time, kind, doctor, place, reason and notes from the visit, and says which were cancelled; what was recorded at a visit is in its own module's section ([Medical visits](Medical-visits.md)).
 
 ### What if a module is switched off for the child?
 

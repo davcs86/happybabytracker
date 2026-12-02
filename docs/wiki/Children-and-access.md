@@ -22,7 +22,7 @@ A module is a tracker or record type, such as Bottle, Pumping or Medication.
 2. Tick the modules you want and untick the ones you do not. Under each name the page says whether it is "On by default for this age" or "Off by default for this age".
 3. Choose **Save**. A box says "Saved".
 
-A module you turn off leaves the home screen and the menu. Its entries stay and come back when you turn it on. For Mia (4 months) every module is on to begin with. For Leo (2 years 3 months) the baby trackers (Bottle, Nursing, Pumping, Diaper, Sleep, Feeding) and Milestones are off by default, and Growth, Vaccination, Sickness, Medication and Medical visits are on.
+A module you turn off leaves the home screen and the menu. Its entries stay and come back when you turn it on. For Mia (4 months) every module is on to begin with. For Leo (2 years 3 months) the baby trackers (Bottle, Nursing, Pumping, Diaper, Sleep, Feeding) and Milestones are off by default (Tummy time is off from 12 months), and Growth, Vaccination, Sickness, Medication and Medical visits are on.
 
 | Phone | Desktop |
 |---|---|
@@ -46,7 +46,7 @@ Open **Child profile**. It has four cards:
 ### How do I change a child's details?
 
 1. On the Child profile choose **Edit details**.
-2. Change **Name**, **Birth date**, **Time zone**, **Sex**, **Born early?**, **Growth chart source**, **Vaccination schedule** or **Show a missed dose as overdue for (minutes)**.
+2. Change **Name**, **Birth date**, **Time zone**, **Sex**, **Born early?**, **Growth chart source**, **Vaccination schedule**, **Show a missed dose as overdue for (minutes)** or **Daily tummy time goal (minutes)**.
 3. Choose **Save**. A box says "Saved". **Cancel** goes back to the Child profile.
 
 Notes on the fields:
@@ -56,6 +56,7 @@ Notes on the fields:
 - **Born early?**: ticking it shows **Weeks at birth** (22 to 44) and **Extra days (0 to 6)**. For Leo they read 35 and 2 (shot `10-settings-born-early`).
 - **Growth chart source** lists each source with the months it covers.
 - **Show a missed dose as overdue for (minutes)**: from 5 to 1440 (24 hours). "A missed dose leaves the home list after this time, or when the next dose of that course is due, whichever comes first."
+- **Daily tummy time goal (minutes)**: from 5 to 120 in steps of 5, 30 to begin with. "WHO recommends at least 30 minutes a day for babies who aren't crawling yet." The Today card on the home page measures tummy time against it.
 
 | Phone | Desktop |
 |---|---|

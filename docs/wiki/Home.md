@@ -1,6 +1,6 @@
 # happybabytracker wiki
 
-A self-hosted tracker for a baby's feeds, sleep, diapers, growth, vaccines, medication, medical visits and milestones. This wiki shows every screen of the redesigned app, as captured by the project's own end-to-end screenshot flow, and explains it twice: as a short guide for a parent and as a reference for owners and reviewers.
+A self-hosted tracker for a baby's feeds, sleep, tummy time, diapers, growth, vaccines, medication, medical visits and milestones. This wiki shows every screen of the redesigned app, as captured by the project's own end-to-end screenshot flow, and explains it twice: as a short guide for a parent and as a reference for owners and reviewers.
 
 | Phone | Desktop |
 |---|---|
@@ -22,7 +22,7 @@ Each page has a **Guide** (how do I...? in plain steps, for a parent) and a **Sc
 **Every day**
 
 - [Kid home](Kid-home.md): the child's home, quick log, timers, what is due, today's totals.
-- [Logging trackers](Logging-trackers.md): bottles, nursing, pumping, diapers, sleep, meals and symptoms.
+- [Logging trackers](Logging-trackers.md): bottles, nursing, pumping, diapers, sleep, tummy time, meals and symptoms.
 - [Timeline](Timeline.md): every entry, by day, with filters.
 
 **Health records**

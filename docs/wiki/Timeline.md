@@ -16,7 +16,7 @@ With nothing logged, the page says "Nothing logged in this range" and offers a *
 
 | Phone |
 |---|
-| <img src="../screenshots/timeline/01-empty-today-mobile.png" alt="Timeline for Mia on the default range, 11/24/2026 to 11/24/2026, all eight chips ticked and the card Nothing logged in this range" width="260"> |
+| <img src="../screenshots/timeline/01-empty-today-mobile.png" alt="Timeline for Mia on the default range, 11/18/2026 to 11/24/2026, all nine chips ticked and the card Nothing logged in this range" width="260"> |
 
 The timeline of an empty day. The **Log something** button at the top and in the card goes to the child's Home page, where the trackers are.
 
@@ -116,7 +116,7 @@ Yes. A caregiver reads and opens the entries of the children they were added to,
 
 ### Rules the screens show
 
-- **Default range**: the child's today in the child's time zone, with every tracker the child uses ticked. A day is the child's calendar day, so a 23-hour day (a clock change) still sits under one heading.
+- **Default range**: the seven days of the Last 7 days strip, ending on the child's today in the child's time zone, with every tracker the child uses ticked. Pick a day in the strip to see that day alone. A day is the child's calendar day, so a 23-hour day (a clock change) still sits under one heading.
 - **Query**: the filter is a plain form (`from`, `to`, repeated `types`) so it works without JavaScript, and **Older** and **Back to newest** are plain links.
 - **Order and paging**: newest first, 50 entries per page. Totals per day come from a separate summary of the whole range and cover the trackers shown.
 - **Validation messages**: "Enter a valid date" (a date that cannot be read), "The end date is before the start date" (on **To**), "Pick at most 93 days" (on **To**), "That page link no longer works" (an Older link the API refuses, with **Back to newest**). None of them is an error page.

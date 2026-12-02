@@ -1,6 +1,6 @@
 # Logging trackers
 
-How to log, edit and delete a bottle, nursing, pumping, diaper, sleep, meal or symptom entry, what each form refuses, and what the advanced modes add. All screenshots show fake data (for example Mia, 4 months old, on a frozen day, 24 November 2026, in the UTC time zone). The full list of 40 captured tracker screens is in the [screenshot catalogue](../screenshots/README.md); this page shows the most instructive ones and names the others by id.
+How to log, edit and delete a bottle, nursing, pumping, diaper, sleep, tummy-time, meal or symptom entry, what each form refuses, and what the advanced modes add. All screenshots show fake data (for example Mia, 4 months old, on a frozen day, 24 November 2026, in the UTC time zone). The full list of 40 captured tracker screens is in the [screenshot catalogue](../screenshots/README.md); this page shows the most instructive ones and names the others by id.
 
 The log and edit forms of every tracker open in a sheet over the page you were on: a log form over the child's home, an edit form over the [Timeline](Timeline.md). The sheet has the form's title, a **Close** button (the ×), the fields, **Save** and **Cancel**; saving closes it, the page underneath shows the change and a short message appears ([Forms in sheets](Forms-in-sheets.md)). Every form screenshot below is the open sheet, except **Log sleep**, which no link opens in a sheet and is shown as the page. Without JavaScript, in a new tab or when you open the address directly, the same form is a page with the same steps; after a save there you land where the steps say.
 
@@ -9,7 +9,7 @@ The log and edit forms of every tracker open in a sheet over the page you were o
 ### How do I open a log form?
 
 1. Open the child's home ([Kid home](Kid-home.md)).
-2. Press a tile in **Quick log**: **Bottle**, **Nursing**, **Pumping**, **Diaper**, **Feeding** (the meal form) or **Sickness** (the symptom form). **Sleep** is different: it starts a timer at once and opens no form (see [Sleep](#sleep)).
+2. Press a tile in **Quick log**: **Bottle**, **Nursing**, **Pumping**, **Diaper**, **Feeding** (the meal form) or **Sickness** (the symptom form). **Sleep** and **Tummy time** are different: they start a timer at once and open no form (see [Sleep](#sleep) and [Tummy time](#tummy-time)).
 3. Fill in the form and press **Save**. The sheet closes, you stay on the child's home and the message "Entry added" appears. Without JavaScript you land on the [Timeline](Timeline.md) for the day of the entry, where the new entry is the newest. **Cancel** closes the sheet (on the page, it returns to the child's home).
 
 | Phone | Desktop |
@@ -133,6 +133,10 @@ What the form refuses:
 Only one sleep timer and one nursing timer can run for a child at a time.
 
 **A timer that ran too long.** A sleep or nursing session can last at most 24 hours. When a timer has been running for longer, its edit sheet says "A timer can last at most 24 hours; set the end time or delete it" (`trackers/29-sleep-edit-overrun`). Set **Ended at** to a time within 24 hours of the start, or delete the entry.
+
+### Tummy time
+
+The **Tummy time** tile works like Sleep: one press starts a timer, and **End tummy time** under **Running now** ends it. To fix its times, press its row on the [Timeline](Timeline.md): the **Edit tummy time** sheet has **Started at** and **Ended at**. Tummy time and sleep never run at once: while one runs, both tiles leave Quick log, and a second device that tries to start the other gets a short error message. The home page's Today card shows the day's minutes against the child's daily goal ([Kid home](Kid-home.md)).
 
 ### Meal
 
