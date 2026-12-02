@@ -17,7 +17,6 @@
 	kind={data.kind}
 	stage="new"
 	{title}
-	age={data.ages[data.kid.id]}
 	zone={data.kid.timeZone}
 	{values}
 	{error}

@@ -112,3 +112,5 @@ Supersedes the tables above where they differ (`docs/superpowers/specs/2026-12-0
 - Quick log gains **Medical visits** (module `visits`) after the other modules, in every band where it is
   on: it opens the "Add a visit" sheet, hint "Add a visit", chip `tracker-visit` (hue 350), icon
   `stethoscope`. The visit chips in Due, Timeline and the Visits page use the same hue.
+- Later the same day (owner decision 2026-12-02): every other page about a child drops its age line too;
+  Vaccines keeps only "Ages here count from birth, not corrected age".

@@ -90,7 +90,7 @@ One 48 px row built once and shared. Left: **child switcher**. Right: **notifica
 - The Drawer-hosted copy of a page hides the header, tabs, back link, title and age line (section 4.1).
 
 ### 3.3 Title line
-A page about a child: `h1` (30 px) then the child's age line (muted). *(Owner decision, 2026-12-02: on Home the `h1` with the child's name is visually hidden and Home has no age line; the header's child switcher shows both.)* Account pages (My profile, Notifications, Admin): `h1` then a 1 px hairline instead of an age line. Module titles are the module name only ("Medication", not "Medication for Leo"): the child is in the header. *(owner decision.)*
+A page about a child: `h1` (30 px) then the child's age line (muted). *(Owner decision, 2026-12-02: no page about a child has an age line any more; the header's child switcher shows the age, and the corrected age for a baby born early. On Home the `h1` with the child's name is visually hidden. Vaccines keeps the sentence "Ages here count from birth, not corrected age".)* Account pages (My profile, Notifications, Admin): `h1` then a 1 px hairline instead of an age line. Module titles are the module name only ("Medication", not "Medication for Leo"): the child is in the header. *(owner decision.)*
 
 ### 3.4 Pages outside the shell
 Sign in, set password (invite and reset), 404 and 503 render with no tabs, bell or switcher, so a failing API cannot break them. Admin is a separate sign-in surface with no navigation.

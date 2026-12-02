@@ -29,7 +29,6 @@
 	{#snippet chrome()}
 		<div class="flex flex-col gap-1.5">
 			<h1>Edit details</h1>
-			<p class="text-sm leading-snug text-muted-foreground">{data.ages[data.kid.id]}</p>
 		</div>
 	{/snippet}
 	{#if save && 'saved' in save}

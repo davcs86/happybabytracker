@@ -18,7 +18,6 @@
 		kind,
 		stage,
 		title,
-		age,
 		zone,
 		values,
 		error,
@@ -34,7 +33,6 @@
 		kind: TrackerKind;
 		stage: EntryStage;
 		title: string;
-		age: string;
 		zone: string;
 		values: EntryValues;
 		error: (name: string) => string | null;
@@ -65,7 +63,6 @@
 <FormFrame documentTitle="{title} · {kid.name} · happybabytracker">
 	{#snippet chrome()}
 		<h1 class="mt-[26px]">{title}</h1>
-		<p class="mt-1.5 text-sm leading-[1.4] text-muted-foreground">{age}</p>
 		{@render zoneNote()}
 	{/snippet}
 	{#if embed}{@render zoneNote()}{/if}

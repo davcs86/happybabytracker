@@ -70,7 +70,6 @@
 >
 	<div class="flex flex-col gap-1.5 xl:col-span-2">
 		<h1>Child profile</h1>
-		<p class="text-sm leading-snug text-muted-foreground">{data.ages[kid.id]}</p>
 	</div>
 
 	<div class={COLUMN}>

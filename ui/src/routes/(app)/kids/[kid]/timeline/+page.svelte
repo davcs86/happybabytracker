@@ -55,7 +55,6 @@
 	<div class="mt-3.5 flex items-center gap-2.5 xl:col-span-2">
 		<div class="min-w-0 flex-1">
 			<h1>Timeline</h1>
-			<p class="mt-1 text-sm text-muted-foreground">{data.ages[data.kid.id]}</p>
 		</div>
 		<Button href={home} class="flex-none">Log something</Button>
 	</div>
