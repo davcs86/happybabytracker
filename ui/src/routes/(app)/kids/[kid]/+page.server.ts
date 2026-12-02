@@ -34,7 +34,8 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 			home.data.today,
 			enabled,
 			session?.parent?.units.volume ?? 'ml',
-			home.data.last
+			home.data.last,
+			kid.data.tummyGoalMinutes
 		),
 		// A failed Latest call leaves the list empty rather than failing the page.
 		latest: latest.ok ? latest.data.items : [],

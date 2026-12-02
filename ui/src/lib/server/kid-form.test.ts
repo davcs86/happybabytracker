@@ -174,3 +174,35 @@ describe('scheduleOptions', () => {
 		]);
 	});
 });
+
+describe('readKidForm tummy-time goal', () => {
+	const typed = (text: string, original = '30') =>
+		readKidForm(form({ ...kid, tummy_goal_minutes: text, tummy_goal_minutes_original: original }));
+
+	it('sends a changed goal, accepting both ends of the range', () => {
+		expect(typed('45').input).toMatchObject({ tummyGoalMinutes: 45 });
+		expect(typed(' 5 ').input).toMatchObject({ tummyGoalMinutes: 5 });
+		expect(typed('120').input).toMatchObject({ tummyGoalMinutes: 120 });
+	});
+
+	it('refuses blank, off-step and out-of-range text on its field with the typed value kept', () => {
+		for (const text of ['', '0', '4', '33', '125', '30.5', '1e2']) {
+			const r = typed(text);
+			expect(r.input, text).toBeNull();
+			expect(r.field, text).toBe('tummy_goal_minutes');
+			expect(r.values.tummyGoal).toBe(text.trim());
+		}
+		expect(KID_FIELD_MESSAGES.tummy_goal_minutes).toBe(
+			'Enter minutes from 5 to 120, in steps of 5'
+		);
+	});
+
+	it('sends nothing when unchanged or for a form without the field', () => {
+		expect(typed('30').input).not.toHaveProperty('tummyGoalMinutes');
+		expect(readKidForm(form(kid)).input).not.toHaveProperty('tummyGoalMinutes');
+	});
+
+	it('shows the stored goal and remembers it as the original', () => {
+		expect(kidValues()).toMatchObject({ tummyGoal: '', tummyGoalOriginal: '' });
+	});
+});

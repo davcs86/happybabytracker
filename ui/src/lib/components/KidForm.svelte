@@ -14,7 +14,8 @@
 		KID_MIN_BIRTH_DATE,
 		KID_NAME_MAX_LEN,
 		MAX_REMINDER_OVERDUE_MINUTES,
-		MIN_REMINDER_OVERDUE_MINUTES
+		MIN_REMINDER_OVERDUE_MINUTES,
+		TUMMY_GOAL
 	} from '#lib/constants.js';
 	import { todayIn } from '#lib/format.js';
 	import { acceptsZone, withZone } from '#lib/time-zone.js';
@@ -31,6 +32,8 @@
 		vaccineSchema: string;
 		reminderOverdue: string;
 		reminderOverdueOriginal: string;
+		tummyGoal: string;
+		tummyGoalOriginal: string;
 	};
 
 	let {
@@ -326,6 +329,30 @@
 				{#if err('reminder_overdue_minutes')}
 					<p id="kid-reminder_overdue_minutes-error" class={ERROR_CLASS}>
 						{err('reminder_overdue_minutes')}
+					</p>
+				{/if}
+			</div>
+			<div class="grid gap-1.5">
+				<Label for="kid-tummy_goal_minutes">Daily tummy time goal (minutes)</Label>
+				<Input
+					id="kid-tummy_goal_minutes"
+					name="tummy_goal_minutes"
+					type="number"
+					inputmode="numeric"
+					min={TUMMY_GOAL.min}
+					max={TUMMY_GOAL.max}
+					step={TUMMY_GOAL.step}
+					value={values.tummyGoal}
+					aria-invalid={invalid('tummy_goal_minutes')}
+					aria-describedby={describedBy('tummy_goal_minutes', true)}
+				/>
+				<input type="hidden" name="tummy_goal_minutes_original" value={values.tummyGoalOriginal} />
+				<p id="kid-tummy_goal_minutes-hint" class={HINT}>
+					WHO recommends at least 30 minutes a day for babies who aren't crawling yet.
+				</p>
+				{#if err('tummy_goal_minutes')}
+					<p id="kid-tummy_goal_minutes-error" class={ERROR_CLASS}>
+						{err('tummy_goal_minutes')}
 					</p>
 				{/if}
 			</div>

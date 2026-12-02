@@ -543,7 +543,8 @@ test('one tap on Sleep starts a timer; End returns to the normal buttons', async
 		'Bottles',
 		'Nursing',
 		'Diapers',
-		'Sleep'
+		'Sleep',
+		'Tummy time'
 	]);
 	await expectAccessible(page);
 });
@@ -733,13 +734,16 @@ test('Today shows the day in the parent’s units', async ({ page }) => {
 		'Bottles',
 		'Nursing',
 		'Diapers',
-		'Sleep'
+		'Sleep',
+		'Tummy time'
 	]);
 	await expect(today(page).getByRole('definition')).toHaveText([
 		/^1 · 120 ml Last: (Just now|\d+ min ago)$/,
 		/^1 · 20 min Last: (Just now|\d+ min ago)$/,
 		/^3 \(2 wet, 1 dirty\) Last: (Just now|\d+ min ago)$/,
-		/^20 min Last: (Just now|\d+ min ago)$/
+		/^20 min Last: (Just now|\d+ min ago)$/,
+		'0 / 30 min',
+		''
 	]);
 	await expectAccessible(page);
 

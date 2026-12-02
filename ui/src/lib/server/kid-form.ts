@@ -9,7 +9,8 @@ import {
 	KID_MIN_BIRTH_DATE,
 	KID_NAME_MAX_LEN,
 	MAX_REMINDER_OVERDUE_MINUTES,
-	MIN_REMINDER_OVERDUE_MINUTES
+	MIN_REMINDER_OVERDUE_MINUTES,
+	TUMMY_GOAL
 } from '../constants';
 import { coverageHint } from '../growth';
 import type { GrowthSourceInfo, Kid, KidInput, VaccineSchemaInfo } from '../types';
@@ -23,7 +24,8 @@ export type KidField =
 	| 'time_zone'
 	| 'growth_source'
 	| 'vaccine_schema'
-	| 'reminder_overdue_minutes';
+	| 'reminder_overdue_minutes'
+	| 'tummy_goal_minutes';
 
 export type KidFormValues = {
 	name: string;
@@ -37,6 +39,8 @@ export type KidFormValues = {
 	vaccineSchema: string;
 	reminderOverdue: string;
 	reminderOverdueOriginal: string;
+	tummyGoal: string;
+	tummyGoalOriginal: string;
 };
 
 export const KID_FIELD_MESSAGES: Record<KidField, string> = {
@@ -48,7 +52,8 @@ export const KID_FIELD_MESSAGES: Record<KidField, string> = {
 	time_zone: 'Choose a time zone from the list',
 	growth_source: 'Choose a growth reference from the list',
 	vaccine_schema: 'Choose a vaccination schedule from the list',
-	reminder_overdue_minutes: `Enter minutes from ${MIN_REMINDER_OVERDUE_MINUTES} to ${MAX_REMINDER_OVERDUE_MINUTES}`
+	reminder_overdue_minutes: `Enter minutes from ${MIN_REMINDER_OVERDUE_MINUTES} to ${MAX_REMINDER_OVERDUE_MINUTES}`,
+	tummy_goal_minutes: `Enter minutes from ${TUMMY_GOAL.min} to ${TUMMY_GOAL.max}, in steps of ${TUMMY_GOAL.step}`
 };
 
 const isKidField = (f: string | undefined): f is KidField =>
@@ -66,7 +71,9 @@ export function kidValues(kid?: Kid): KidFormValues {
 		growthSource: kid?.growthSource ?? DEFAULT_GROWTH_SOURCE,
 		vaccineSchema: kid?.vaccineSchema ?? '',
 		reminderOverdue: kid?.reminderOverdueMinutes.toString() ?? '',
-		reminderOverdueOriginal: kid?.reminderOverdueMinutes.toString() ?? ''
+		reminderOverdueOriginal: kid?.reminderOverdueMinutes.toString() ?? '',
+		tummyGoal: kid?.tummyGoalMinutes.toString() ?? '',
+		tummyGoalOriginal: kid?.tummyGoalMinutes.toString() ?? ''
 	};
 }
 
@@ -75,6 +82,13 @@ const wholeNumber = (s: string) => (/^\d{1,3}$/.test(s) ? Number(s) : null);
 const overdueMinutes = (s: string) => {
 	const n = /^\d{1,4}$/.test(s) ? Number(s) : null;
 	return n !== null && n >= MIN_REMINDER_OVERDUE_MINUTES && n <= MAX_REMINDER_OVERDUE_MINUTES
+		? n
+		: null;
+};
+
+const tummyGoalMinutes = (s: string) => {
+	const n = /^\d{1,3}$/.test(s) ? Number(s) : null;
+	return n !== null && n >= TUMMY_GOAL.min && n <= TUMMY_GOAL.max && n % TUMMY_GOAL.step === 0
 		? n
 		: null;
 };
@@ -98,7 +112,9 @@ export function readKidForm(form: FormData): {
 		growthSource: text('growth_source'),
 		vaccineSchema: text('vaccine_schema'),
 		reminderOverdue: text('reminder_overdue_minutes').trim(),
-		reminderOverdueOriginal: text('reminder_overdue_minutes_original')
+		reminderOverdueOriginal: text('reminder_overdue_minutes_original'),
+		tummyGoal: text('tummy_goal_minutes').trim(),
+		tummyGoalOriginal: text('tummy_goal_minutes_original')
 	};
 	const weeks = values.bornEarly ? wholeNumber(values.weeks) : null;
 	const days = values.bornEarly ? wholeNumber(values.days) : null;
@@ -113,6 +129,12 @@ export function readKidForm(form: FormData): {
 	if (overdueChanged && overdue === null) {
 		return { values, input: null, field: 'reminder_overdue_minutes' };
 	}
+	const goalChanged =
+		form.get('tummy_goal_minutes') !== null &&
+		(form.get('tummy_goal_minutes_original') === null ||
+			values.tummyGoal !== values.tummyGoalOriginal);
+	const goal = goalChanged ? tummyGoalMinutes(values.tummyGoal) : null;
+	if (goalChanged && goal === null) return { values, input: null, field: 'tummy_goal_minutes' };
 	const input: KidInput = {
 		name: values.name,
 		birthDate: values.birthDate,
@@ -123,6 +145,7 @@ export function readKidForm(form: FormData): {
 	};
 	if (values.growthSource !== '') input.growthSource = values.growthSource;
 	if (overdue !== null) input.reminderOverdueMinutes = overdue;
+	if (goal !== null) input.tummyGoalMinutes = goal;
 	if (form.get('vaccine_schema') !== null) input.vaccineSchema = values.vaccineSchema || null;
 	return { values, input, field: null };
 }
