@@ -38,7 +38,7 @@ const ageOf = (kid: { birthDate: string; timeZone: string }) =>
 async function openSwitcher(page: Page, current: string): Promise<Locator> {
 	const sheet = page.getByRole('dialog', { name: 'Switch child' });
 	await expect(async () => {
-		await page.getByRole('link', { name: `Child: ${current}. Switch child` }).click();
+		await page.getByRole('link', { name: new RegExp(`^Child: ${current}[,.]`) }).click();
 		await expect(sheet).toBeVisible({ timeout: 1000 });
 	}).toPass();
 	return sheet;
@@ -96,7 +96,7 @@ async function fillKid(page: Page, kid: KidForm) {
 	if (kid.early) {
 		await page.getByRole('checkbox', { name: 'Born early?' }).check();
 		await page.getByLabel('Weeks').fill(kid.early.weeks);
-		await page.getByLabel('Days').fill(kid.early.days);
+		await page.getByLabel(/^Extra days/).fill(kid.early.days);
 	}
 	if (kid.timeZone) await page.getByLabel('Time zone').selectOption(kid.timeZone);
 }
@@ -310,7 +310,7 @@ test('create a child born early', async ({ page }) => {
 	await page.getByRole('link', { name: 'Edit details' }).click();
 	await expect(page.getByRole('checkbox', { name: 'Born early?' })).toBeChecked();
 	await expect(page.getByLabel('Weeks')).toHaveValue('34');
-	await expect(page.getByLabel('Days')).toHaveValue('5');
+	await expect(page.getByLabel(/^Extra days/)).toHaveValue('5');
 	await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Madrid');
 	await expect(page.getByRole('radio', { name: 'Male', exact: true })).toBeChecked();
 });
@@ -348,7 +348,7 @@ test('field errors from a 422 land on the right field', async ({ page }) => {
 
 	await fillKid(page, { early: { weeks: '30', days: '7' } });
 	await submit();
-	await expectFieldError(page.getByLabel('Days'), 'Enter days from 0 to 6');
+	await expectFieldError(page.getByLabel(/^Extra days/), 'Enter days from 0 to 6');
 	await expectAccessible(page);
 
 	await fillKid(page, { early: { weeks: '30', days: '1' } });

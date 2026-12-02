@@ -34,7 +34,9 @@
 			? TRACKER_TITLE[entry.kind].log
 			: entry.module === 'growth'
 				? 'Add a measurement'
-				: undefined;
+				: entry.module === 'visits'
+					? 'Add a visit'
+					: undefined;
 	const href = (entry: QuickLogEntry) =>
 		entry.kind ? logPath(kidId, entry.kind) : PAGE_ROUTE[entry.module]?.(kidId);
 
@@ -52,14 +54,15 @@
 		milestones: { icon: FlagIcon, hue: '[--h:170]' },
 		growth: { icon: ChartLineIcon, hue: '[--h:200]' },
 		vaccination: { icon: SyringeIcon, hue: '[--h:235]' },
-		visits: { icon: StethoscopeIcon, hue: '[--h:235]' }
+		visits: { icon: StethoscopeIcon, hue: 'tracker-visit' }
 	};
 	const HINT: Partial<Record<ModuleId, string>> = {
 		milestones: 'Open Milestones',
 		growth: 'Add a measurement',
 		vaccination: 'Open Vaccines',
 		sickness: 'Log a symptom',
-		medication: 'Log a dose'
+		medication: 'Log a dose',
+		visits: 'Add a visit'
 	};
 
 	// The link or button holds the label only; its ::after stretches the target over the whole tile.

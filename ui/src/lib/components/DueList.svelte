@@ -11,7 +11,7 @@
 	const VISUAL: Record<DueLine['kind'], { chip: string; icon: Component }> = {
 		medication: { chip: 'tracker-symptom', icon: NotebookPenIcon },
 		vaccine: { chip: '[--h:235]', icon: SyringeIcon },
-		visit: { chip: '[--h:235]', icon: StethoscopeIcon }
+		visit: { chip: 'tracker-visit', icon: StethoscopeIcon }
 	};
 
 	// dueLines ends with one "N more on the … page" line per hidden kind; those are plain links.

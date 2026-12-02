@@ -7,8 +7,16 @@
 	import { switchTarget } from '#lib/switch-target.js';
 	import type { Kid } from '#lib/types.js';
 
-	let { kid, onswitch }: { kid: Pick<Kid, 'name' | 'role'> | null; onswitch: () => void } =
-		$props();
+	let {
+		kid,
+		age = null,
+		onswitch
+	}: {
+		kid: Pick<Kid, 'name' | 'role'> | null;
+		age?: { born: string; corrected: string | null } | null;
+		onswitch: () => void;
+	} = $props();
+	const ageText = $derived(age ? `, ${age.born}${age.corrected ? `, ${age.corrected}` : ''}` : '');
 
 	const bellHere = $derived(page.url.pathname === '/account/notifications');
 </script>
@@ -18,8 +26,8 @@
 	{#if kid}
 		<a
 			href="/kids?to={switchTarget(page.url.pathname)}"
-			aria-label="Child: {kid.name}. Switch child"
-			class="{buttonVariants({ variant: 'outline' })} min-w-0 gap-2 px-3"
+			aria-label="Child: {kid.name}{ageText}. Switch child"
+			class="{buttonVariants({ variant: 'outline' })} h-auto min-w-0 gap-2 px-3 py-1"
 			onclick={(e) => {
 				if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
 				e.preventDefault();
@@ -31,7 +39,15 @@
 				data-initial={[...kid.name][0]?.toUpperCase()}
 				class="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-semibold text-primary-ink after:content-[attr(data-initial)]"
 			></span>
-			<span class="min-w-0 truncate">{kid.name}</span>
+			<span class="flex min-w-0 flex-col text-left leading-tight">
+				<span class="truncate">{kid.name}</span>
+				{#if age}
+					<span class="truncate text-xs font-normal text-muted-foreground">{age.born}</span>
+					{#if age.corrected}
+						<span class="truncate text-xs font-normal text-muted-foreground">{age.corrected}</span>
+					{/if}
+				{/if}
+			</span>
 			<ChevronDownIcon aria-hidden="true" data-chrome class="size-4 shrink-0" />
 		</a>
 	{/if}

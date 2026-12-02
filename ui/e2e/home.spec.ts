@@ -16,6 +16,7 @@ import {
 	IVY,
 	LEO,
 	MIA,
+	REMY,
 	UI_ORIGIN,
 	moveStubClock,
 	receivedRequests,
@@ -72,7 +73,8 @@ test('a kid under 12 months: Bottle, Nursing, Diaper, Sleep, then the rest; link
 			'Growth',
 			'Vaccination',
 			'Sickness',
-			'Medication'
+			'Medication',
+			'Medical visits'
 		])
 	);
 	const log = (name: string) => quickLog(page).getByRole('link', { name, exact: true });
@@ -103,7 +105,8 @@ test('a 13-month kid starts with Feeding', async ({ page }) => {
 			'Growth',
 			'Vaccination',
 			'Sickness',
-			'Medication'
+			'Medication',
+			'Medical visits'
 		])
 	);
 	await expectAccessible(page);
@@ -116,7 +119,7 @@ test('a kid over 24 months has no timer trackers and no empty headings', async (
 	await expect(page.getByRole('button', { name: /Sleep|Nursing/ })).toHaveCount(0);
 	await expect(page.getByRole('link', { name: /Sleep|Nursing/ })).toHaveCount(0);
 	await expect(quickLog(page).getByRole('listitem')).toHaveText(
-		tiles(['Sickness', 'Medication', 'Growth', 'Vaccination'])
+		tiles(['Sickness', 'Medication', 'Growth', 'Vaccination', 'Medical visits'])
 	);
 	for (const heading of ['Due', 'Running now', 'Today']) {
 		await expect(page.getByRole('heading', { name: heading })).toHaveCount(0);
@@ -156,7 +159,8 @@ test('the Vaccination tile opens the Vaccines page in every band and hides with 
 			'Milestones',
 			'Growth',
 			'Sickness',
-			'Medication'
+			'Medication',
+			'Medical visits'
 		])
 	);
 });
@@ -512,7 +516,8 @@ test('one tap on Sleep starts a timer; End returns to the normal buttons', async
 			'Growth',
 			'Vaccination',
 			'Sickness',
-			'Medication'
+			'Medication',
+			'Medical visits'
 		])
 	);
 	await expectAccessible(page);
@@ -536,7 +541,8 @@ test('one tap on Sleep starts a timer; End returns to the normal buttons', async
 			'Growth',
 			'Vaccination',
 			'Sickness',
-			'Medication'
+			'Medication',
+			'Medical visits'
 		])
 	);
 	await expect(today(page).getByRole('term')).toHaveText([
@@ -810,7 +816,8 @@ test('a guardian turns a module off and on; the data stays', async ({ page }) =>
 			'Growth',
 			'Vaccination',
 			'Sickness',
-			'Medication'
+			'Medication',
+			'Medical visits'
 		])
 	);
 	// The entry stays in the data: only the default timeline view follows the modules.
@@ -954,4 +961,43 @@ test('the kid home is not reachable signed out and sets no-store', async ({ page
 	await signIn(page, ANA);
 	const response = await page.request.get(`/kids/${MIA.id}`);
 	expect(response.headers()['cache-control']).toBe('no-store');
+});
+
+test('the child selector carries the age; Home keeps its name only as a hidden h1', async ({
+	page
+}) => {
+	await signIn(page, ANA);
+	const age = formatAge(MIA.birthDate, todayIn(MIA.timeZone));
+	const selector = page.getByRole('link', { name: `Child: ${MIA.name}, ${age}. Switch child` });
+	await expect(selector).toBeVisible();
+	await expect(selector).toContainText(age);
+	const h1 = page.getByRole('heading', { name: MIA.name, level: 1 });
+	await expect(h1).toHaveCount(1);
+	await expect(h1).toHaveClass(/sr-only/);
+	await expect(page.locator('main').getByText(age, { exact: true })).toHaveCount(1);
+	await expectAccessible(page);
+	await page.goto(`/kids/${MIA.id}/timeline`);
+	await expect(selector).toContainText(age);
+});
+
+test('a baby born early has the corrected age under the selector on every page', async ({
+	page
+}) => {
+	await signIn(page, CLEO);
+	await page.goto(`/kids/${REMY.id}/growth`);
+	const selector = page.getByRole('link', {
+		name: /^Child: Remy, .*, Corrected age .* · born 32w 0d\. Switch child$/
+	});
+	await expect(selector).toContainText('born 32w 0d');
+	await expectAccessible(page);
+});
+
+test('the Medical visits tile opens the Add a visit form', async ({ page }) => {
+	await signIn(page, ANA);
+	const tile = quickLog(page).getByRole('link', { name: 'Medical visits', exact: true });
+	await expect(tile).toHaveAttribute('href', `/kids/${MIA.id}/visits/new`);
+	await expect(tile).toHaveAttribute('data-drawer', 'Add a visit');
+	await expect(quickLog(page).getByText('Add a visit', { exact: true })).toBeVisible();
+	await tile.click();
+	await expect(page.getByRole('dialog', { name: 'Add a visit' })).toBeVisible();
 });

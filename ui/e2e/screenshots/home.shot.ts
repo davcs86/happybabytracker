@@ -72,7 +72,7 @@ test('shell: no kids, the sheets and choosing a child', async ({ page }) => {
 	await expect(page.getByRole('heading', { name: LEO.name, level: 1 })).toBeVisible();
 	await openSheet(
 		page,
-		() => page.getByRole('link', { name: `Child: ${LEO.name}. Switch child` }).click(),
+		() => page.getByRole('link', { name: new RegExp(`^Child: ${LEO.name}[,.]`) }).click(),
 		'Switch child'
 	);
 	await shot(

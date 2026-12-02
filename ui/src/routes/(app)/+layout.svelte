@@ -15,6 +15,7 @@
 		kid={data.kid}
 		modules={data.modules}
 		ages={data.ages}
+		kidAge={data.kidAge}
 		theme={data.theme}>{@render children()}</AppShell
 	>
 {/if}

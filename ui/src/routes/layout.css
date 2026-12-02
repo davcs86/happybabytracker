@@ -37,6 +37,7 @@
 	--hue-pumping: 330;
 	--hue-solids: 140;
 	--hue-symptom: 60;
+	--hue-visit: 350;
 	--chip-bg-l: 0.95;
 	--chip-bg-c: 0.04;
 	--chip-fg-l: 0.42;
@@ -237,6 +238,9 @@
 	}
 	.tracker-symptom {
 		--h: var(--hue-symptom);
+	}
+	.tracker-visit {
+		--h: var(--hue-visit);
 	}
 }
 

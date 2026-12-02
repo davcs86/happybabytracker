@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	ageHeader,
+	ageLines,
 	correctedAgeLabel,
 	coverageHint,
 	formatLength,
@@ -146,5 +147,22 @@ describe('rowMeasures', () => {
 			{ measure: 'weight', line: 'Weight 9.5 kg: z 0.50, percentile 69.0' },
 			{ measure: 'length', line: 'Length 76 cm: this source has no table for this age' }
 		]);
+	});
+});
+
+describe('ageLines', () => {
+	it('splits the age header into the age and the corrected line with the gestation', () => {
+		expect(ageLines('4 months 16 days', null, null)).toEqual({
+			born: '4 months 16 days',
+			corrected: null
+		});
+		expect(ageLines('4 months (corrected 2 months 2 days)', 34, 2)).toEqual({
+			born: '4 months',
+			corrected: 'Corrected age 2 months 2 days · born 34w 2d'
+		});
+		expect(ageLines('10 days (before expected term)', 30, null)).toEqual({
+			born: '10 days',
+			corrected: 'Before expected term · born 30w 0d'
+		});
 	});
 });

@@ -41,7 +41,7 @@
 					href={visitPath(data.kid.id, visit.id)}
 					class="flex min-h-[60px] items-center gap-3 rounded-xl border bg-card px-3 py-2 hover:bg-accent"
 				>
-					<span class="tracker-chip [--h:235]"
+					<span class="tracker-chip tracker-visit"
 						><StethoscopeIcon aria-hidden="true" class="size-[18px]" /></span
 					>
 					<div class="min-w-0 flex-1 [overflow-wrap:anywhere]">

@@ -17,6 +17,7 @@
 		kid,
 		modules,
 		ages,
+		kidAge,
 		theme: initialTheme,
 		children
 	}: {
@@ -24,6 +25,7 @@
 		kid: Kid | null;
 		modules: ModuleState[] | null;
 		ages: Record<string, string>;
+		kidAge: { born: string; corrected: string | null } | null;
 		theme: Theme;
 		children: Snippet;
 	} = $props();
@@ -116,7 +118,7 @@
 
 	<main class="min-w-0 flex-1 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-7">
 		<div class="xl:mx-auto xl:w-[920px]">
-			<PageHeader {kid} onswitch={() => (switchOpen = true)} />
+			<PageHeader {kid} age={kidAge} onswitch={() => (switchOpen = true)} />
 		</div>
 		{@render children()}
 		<noscript>
