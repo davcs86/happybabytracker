@@ -70,11 +70,11 @@ Known gaps by design:
 ## Turning Web Push on
 
 Web Push is on only when the API has both `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (both or neither; one
-alone stops the API from starting, naming the missing variable). On the edge this is a separate PR in
-`davcs86/homelab-edge` that renders the stored `happybabytracker_vapid_private_key` and
-`VAPID_SUBJECT` (the app's `https:` origin) into the API's environment, then a deploy. The app needs no
-change. After the deploy the API logs `channels` with `push` `on`, and each parent turns notifications on
-per device under Account, Notifications.
+alone stops the API from starting, naming the missing variable). On the edge both are declared in
+`davcs86/homelab-edge` `tenants/happybabytracker/manifest.yml` (service `api`'s `env`: `VAPID_PRIVATE_KEY` from the
+generated secret `vapid_private_key`, stored as `happybabytracker_vapid_private_key`, and `VAPID_SUBJECT`, the app's
+`https:` origin), so every deploy of the edge runs with Web Push on. The app needs no change. In the deployed
+API the log line `channels` shows `push` `on`, and each parent turns notifications on per device under Account, Notifications.
 
 The key is 43 characters of unpadded base64url (a raw P-256 private key). Never put it in a log, an issue
 or a commit; `HBT_ALLOW_FAKE_PUSH` is for tests and the smoke script only and must never be set on the
@@ -93,7 +93,7 @@ notifications on this device", which subscribes again under the new key, and tic
 
 Web Push works only for the app added to the Home Screen (iOS and iPadOS 16.4 or later) and opened from
 there; the Home Screen app has its own login. Only a real iPhone shows whether Apple accepts the
-tailnet-only `https:` VAPID subject, delivers, and opens the app on a tap.
+`https:` VAPID subject (on the edge, the UI route's origin, a public-zone name), delivers, and opens the app on a tap.
 
 ## Manual check after a deploy with Web Push on
 
