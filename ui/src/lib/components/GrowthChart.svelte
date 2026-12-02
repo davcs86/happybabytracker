@@ -231,7 +231,14 @@
 							>
 						{/each}
 					</Svg>
-					<Tooltip.Root portal={false} contained="container" pointerEvents={locked} class="text-xs">
+					<Tooltip.Root
+						motion="none"
+						fadeDuration={0}
+						portal={false}
+						contained="container"
+						pointerEvents={locked}
+						class="text-xs"
+					>
 						{#snippet children({ data })}
 							<p class="font-semibold">{formatDayHeading(data.measuredOn)}</p>
 							<p>{chart.pointAgeLabel}: {shown(data.x)}</p>

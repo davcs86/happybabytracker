@@ -390,6 +390,8 @@ test('the chart’s tooltip reads the nearest measurement and every percentile, 
 		await page.mouse.move(at.x, at.y);
 		await expect(tip).toBeVisible({ timeout: 1000 });
 	}).toPass();
+	// No transition but the sheet's and the chevron's (AGENTS rule 3): the tooltip appears in place.
+	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 	await expect(tip).toContainText(formatDayHeading(TODAY));
 	await expect(tip).toContainText('Weight (kg): 9.5');
 	for (const label of ['3rd', '15th', '50th', '85th', '97th'])
