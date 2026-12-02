@@ -52,8 +52,8 @@ with `INTERNAL_API_TOKEN` and the person's session token. Design:
 
 1. **Contract with `davcs86/homelab-edge`**: API port 9210 (never published), UI port 9212, the env
    var names of spec 13.1/13.2, health paths `/healthz` and `/healthz/api`, data path `/data`, image
-   names `ghcr.io/davcs86/happybabytracker-api` and `-ui`, uid 10001, read-only root filesystem. Never
-   change one here alone.
+   names `ghcr.io/davcs86/happybabytracker-api` and `-ui`, uid 10001, read-only root filesystem. The
+   edge declares them in `tenants/happybabytracker/manifest.yml`. Never change one here alone.
 2. **The admin never sees a kid.** The admin is not a row in `parents` and never holds a `kid_access`
    row; admin sessions are refused by every route outside `/v1/admin/*` and `/v1/session`.
 3. **No grant is 404**, byte-identical to an unknown kid. A disabled actor counts as having no grant.

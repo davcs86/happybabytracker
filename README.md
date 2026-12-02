@@ -351,7 +351,7 @@ of the wrong length, or a database error), `2` usage (an unknown verb, a missing
 JSON line, naming the verb and the outcome, never the username or the password. On the edge:
 
 ```sh
-docker compose run --rm -T happybabytracker-api admin reset-password <username> < new-password-file
+docker compose -f /opt/edge/tenants/happybabytracker/compose.yml run --rm -T happybabytracker-api admin reset-password <username> < new-password-file
 ```
 
 UI (`ghcr.io/davcs86/happybabytracker-ui`):
