@@ -192,7 +192,9 @@ export function readFilter(
 	params: URLSearchParams,
 	ctx: { zone: string; today: string; defaults: readonly TimelineKind[] }
 ): FilterRead {
-	const from = params.get('from') || ctx.today;
+	// With neither date, the range is the week strip's seven days.
+	const neither = !params.get('from') && !params.get('to');
+	const from = params.get('from') || (neither ? weekDates(ctx.today)[0] : ctx.today);
 	const to = params.get('to') || ctx.today;
 	const names = params.getAll('types').flatMap((v) => v.split(','));
 	const typed = TIMELINE_KINDS.filter((k) => names.includes(TIMELINE_TYPE[k]));

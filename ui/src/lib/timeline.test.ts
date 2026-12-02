@@ -400,21 +400,36 @@ const ctx = { zone: 'UTC', today: '2026-11-22', defaults: ALL };
 const params = (s: string) => new URLSearchParams(s);
 
 describe('readFilter', () => {
-	it('defaults to the kid’s today and every enabled tracker, sending no types', () => {
+	it('defaults to the strip’s seven days ending on the kid’s today and every enabled tracker, sending no types', () => {
 		const r = readFilter(params(''), ctx);
 		expect(r.error).toBeNull();
 		expect(r.filter).toEqual({
-			from: '2026-11-22',
+			from: '2026-11-16',
 			to: '2026-11-22',
 			kinds: ALL,
 			narrowed: false,
 			cursor: null
 		});
 		expect(r.query).toEqual({
-			from: '2026-11-22T00:00:00Z',
+			from: '2026-11-16T00:00:00Z',
 			to: '2026-11-23T00:00:00Z',
 			types: undefined,
 			cursor: undefined
+		});
+	});
+
+	it('keeps today for whichever date is missing when only one is given', () => {
+		expect(readFilter(params('from=2026-11-20'), ctx).filter).toMatchObject({
+			from: '2026-11-20',
+			to: '2026-11-22'
+		});
+		expect(readFilter(params('to=2026-11-22'), ctx).filter).toMatchObject({
+			from: '2026-11-22',
+			to: '2026-11-22'
+		});
+		expect(readFilter(params('from=2026-11-21&to=2026-11-21'), ctx).filter).toMatchObject({
+			from: '2026-11-21',
+			to: '2026-11-21'
 		});
 	});
 
