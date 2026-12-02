@@ -10,6 +10,7 @@ const day: DaySummary = {
 	pumping: { count: 0, ml: 0, floz_hundredths: 0 },
 	diapers: { total: 6, wet: 4, dirty: 2, both: 0, dry: 0 },
 	sleep: { seconds: 9 * 3600 + 20 * 60 },
+	tummy: { count: 0, seconds: 0 },
 	meals: { count: 0 }
 };
 const all = new Set<ModuleId>(MODULES);

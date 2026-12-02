@@ -8,6 +8,7 @@
 	import UtensilsIcon from '@lucide/svelte/icons/utensils';
 	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
 	import StethoscopeIcon from '@lucide/svelte/icons/stethoscope';
+	import TurtleIcon from '@lucide/svelte/icons/turtle';
 	import type { TimelineKind } from '#lib/types.js';
 
 	export const TIMELINE_VISUAL: Record<TimelineKind, { chip: string; icon: Component }> = {
@@ -15,6 +16,7 @@
 		nursing: { chip: 'tracker-nursing', icon: HeartIcon },
 		pumping: { chip: 'tracker-pumping', icon: ArrowUpIcon },
 		sleep: { chip: 'tracker-sleep', icon: MoonIcon },
+		tummy: { chip: 'tracker-tummy', icon: TurtleIcon },
 		diapers: { chip: 'tracker-diaper', icon: DropletIcon },
 		meals: { chip: 'tracker-solids', icon: UtensilsIcon },
 		symptoms: { chip: 'tracker-symptom', icon: NotebookPenIcon },

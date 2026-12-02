@@ -30,7 +30,11 @@ export function quickLog(
 	const on = new Set(modules.filter((m) => m.enabled).map((m) => m.module));
 	const first = QUICK_LOG_FIRST[band];
 	const ordered = [...first, ...MODULES.filter((m) => !first.includes(m))];
-	const busy = (kind: TrackerKind) => (kind === 'sleep' || kind === 'nursing') && !!running[kind];
+	// Sleep and tummy time exclude each other, so either running hides both start tiles.
+	const busy = (kind: TrackerKind) =>
+		kind === 'sleep' || kind === 'tummy'
+			? !!(running.sleep || running.tummy)
+			: kind === 'nursing' && !!running.nursing;
 	return ordered.flatMap((module) => {
 		const kind = TRACKER_ROUTE[module] ?? null;
 		if (!on.has(module) || (kind ? busy(kind) : !PAGE_ROUTE[module])) return [];

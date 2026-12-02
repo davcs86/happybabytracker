@@ -56,6 +56,8 @@ async function switchOff(module: string, kid = IVY.id) {
 		204
 	);
 }
+// Ivy is 13 months old: tummy time is off by default from 12 months.
+const IVY_ON = EXPORT_MODULES.filter((m) => m !== 'tummy');
 const exportBodies = async (kid: string) =>
 	(await receivedRequests())
 		.filter((r) => r.method === 'POST' && r.path === `/v1/kids/${kid}/export`)
@@ -73,11 +75,11 @@ test('every module is listed; a switched-off one is unticked under its sub-headi
 	await expect(page.getByText(NOTE)).toBeVisible();
 	await expect(modulesGroup(page).getByRole('checkbox')).toHaveCount(EXPORT_MODULES.length);
 	for (const id of EXPORT_MODULES) {
-		if (id === 'pumping') await expect(box(page, id)).not.toBeChecked();
+		if (id === 'pumping' || id === 'tummy') await expect(box(page, id)).not.toBeChecked();
 		else await expect(box(page, id)).toBeChecked();
 	}
 	await expect(page.getByRole('heading', { name: 'Switched off for this child' })).toBeVisible();
-	await expect(offGroup(page).getByRole('checkbox')).toHaveCount(1);
+	await expect(offGroup(page).getByRole('checkbox')).toHaveCount(2);
 	await expect(offGroup(page).getByRole('checkbox', { name: 'Pumping' })).not.toBeChecked();
 	const today = todayIn(IVY.timeZone);
 	await expect(from(page)).toHaveValue(addDays(today, 1 - EXPORT_DEFAULT_DAYS));
@@ -107,7 +109,7 @@ test('submitting downloads the file named by its dates, with exactly the ticked 
 		`happybabytracker-${addDays(today, 1 - EXPORT_DEFAULT_DAYS)}-${today}.pdf`
 	);
 	expect(pdf.startsWith('%PDF-1.')).toBe(true);
-	expect(sentModules(pdf)).toEqual([...EXPORT_MODULES]);
+	expect(sentModules(pdf)).toEqual(IVY_ON);
 	await expect(page).toHaveURL(new RegExp(`${pageUrl(IVY.id)}$`));
 });
 
@@ -165,7 +167,7 @@ test('ticking the switched-off module sends it', async ({ page }) => {
 	await untilHydrated(box(page, 'bottles'), 'checked');
 	await box(page, 'pumping').check();
 	const { pdf } = await download(page);
-	expect(sentModules(pdf)).toEqual([...EXPORT_MODULES]);
+	expect(sentModules(pdf)).toEqual(IVY_ON);
 	const [sent] = await exportBodies(IVY.id);
 	expect(sent.modules).toContain('pumping');
 });
@@ -253,7 +255,7 @@ test.describe('without JavaScript', () => {
 		await signIn(page, ANA);
 		await page.goto(pageUrl(IVY.id));
 		const { pdf } = await download(page);
-		expect(sentModules(pdf)).toEqual([...EXPORT_MODULES]);
+		expect(sentModules(pdf)).toEqual(IVY_ON);
 
 		for (const id of EXPORT_MODULES) await box(page, id).uncheck();
 		await page.getByRole('button', { name: 'Download PDF' }).click();

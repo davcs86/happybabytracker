@@ -33,6 +33,7 @@
 	--hue-nursing: 20;
 	--hue-diaper: 95;
 	--hue-sleep: 275;
+	--hue-tummy: 300;
 	--hue-pumping: 330;
 	--hue-solids: 140;
 	--hue-symptom: 60;
@@ -224,6 +225,9 @@
 	}
 	.tracker-sleep {
 		--h: var(--hue-sleep);
+	}
+	.tracker-tummy {
+		--h: var(--hue-tummy);
 	}
 	.tracker-pumping {
 		--h: var(--hue-pumping);

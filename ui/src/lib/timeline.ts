@@ -78,7 +78,8 @@ export function timelineLine(
 					: side;
 			return `${clock} ${label} ${formatDuration(durationSeconds)}, ${formatVolume(volume, units.volume)} (${where})`;
 		}
-		case 'sleep': {
+		case 'sleep':
+		case 'tummy': {
 			const { startedAt, endedAt } = item.entry;
 			if (endedAt === null) return `${label} since ${clock}`;
 			const seconds = (Date.parse(endedAt) - Date.parse(startedAt)) / MS_PER_SECOND;
@@ -263,7 +264,8 @@ function dayParts(d: DaySummary, unit: VolumeUnit): string[] {
 		d.pumping.count > 0 && `${d.pumping.count} pumping (${formatVolume(d.pumping, unit)})`,
 		d.diapers.total > 0 && countOf(d.diapers.total, 'diaper', 'diapers'),
 		d.meals.count > 0 && countOf(d.meals.count, 'meal', 'meals'),
-		d.sleep.seconds > 0 && `sleep ${formatDuration(d.sleep.seconds)}`
+		d.sleep.seconds > 0 && `sleep ${formatDuration(d.sleep.seconds)}`,
+		d.tummy.count > 0 && `tummy time ${formatDuration(d.tummy.seconds)}`
 	].filter((p): p is string => p !== false);
 }
 
@@ -291,6 +293,7 @@ export function weekCells(
 			{ type: 'nursing' as const, count: d.nursing.count },
 			{ type: 'pumping' as const, count: d.pumping.count },
 			{ type: 'sleep' as const, count: d.sleep.seconds > 0 ? 1 : 0 },
+			{ type: 'tummy' as const, count: d.tummy.count > 0 ? 1 : 0 },
 			{ type: 'diaper' as const, count: d.diapers.total },
 			{ type: 'meal' as const, count: d.meals.count }
 		].filter((s) => s.count > 0);

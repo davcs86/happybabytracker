@@ -8,7 +8,7 @@
 	import LatestList from '#lib/components/LatestList.svelte';
 	import { SECTION_HEADING } from '#lib/components/home.js';
 	import QuickLog from '#lib/components/QuickLog.svelte';
-	import RunningTimer, { type Timer } from '#lib/components/RunningTimer.svelte';
+	import RunningTimer, { END_TIMER, type Timer } from '#lib/components/RunningTimer.svelte';
 	import TodaySummary from '#lib/components/TodaySummary.svelte';
 	import { HOME_DUE_MAX } from '#lib/constants.js';
 	import { dueLines } from '#lib/due.js';
@@ -25,13 +25,13 @@
 
 	const timers = $derived<Timer[]>([
 		...(data.running.sleep ? [{ kind: 'sleep' as const, entry: data.running.sleep }] : []),
-		...(data.running.nursing ? [{ kind: 'nursing' as const, entry: data.running.nursing }] : [])
+		...(data.running.nursing ? [{ kind: 'nursing' as const, entry: data.running.nursing }] : []),
+		...(data.running.tummy ? [{ kind: 'tummy' as const, entry: data.running.tummy }] : [])
 	]);
 	const failed = (...names: string[]) => (form && names.includes(form.form) ? form : null);
 	const messageFor = (kind: Timer['kind']) =>
-		failed(...(kind === 'sleep' ? ['endSleep'] : ['endNursing', 'switchSide']))?.message ?? null;
-	const overrunFor = (kind: Timer['kind']) =>
-		!!failed(kind === 'sleep' ? 'endSleep' : 'endNursing')?.overrun;
+		failed(END_TIMER[kind].form, ...(kind === 'nursing' ? ['switchSide'] : []))?.message ?? null;
+	const overrunFor = (kind: Timer['kind']) => !!failed(END_TIMER[kind].form)?.overrun;
 	// "{age} (corrected {age})" splits into the two age lines; the gestation comes from the kid.
 	const ages = $derived.by(() => {
 		const [born, rest] = data.age.split(' (');
@@ -85,7 +85,7 @@
 			entries={data.quickLog}
 			kidId={data.kid.id}
 			{now}
-			message={failed('startSleep')?.message ?? null}
+			message={failed('startSleep', 'startTummy')?.message ?? null}
 		/>
 		<LatestList
 			items={data.latest}

@@ -398,7 +398,7 @@ describe('createApi redesign data', () => {
 		corrected_birth_date: null,
 		band: '0-11',
 		modules: [{ module: 'bottles', enabled: true, default: true, overridden: false }],
-		running: { sleep: null, nursing: null },
+		running: { sleep: null, nursing: null, tummy: null },
 		today: {
 			date: '2026-11-20',
 			bottles: { count: 0, ml: 0, floz_hundredths: 0 },
@@ -406,6 +406,7 @@ describe('createApi redesign data', () => {
 			pumping: { count: 0, ml: 0, floz_hundredths: 0 },
 			diapers: { total: 0, wet: 0, dirty: 0, both: 0, dry: 0 },
 			sleep: { seconds: 0 },
+			tummy: { count: 0, seconds: 0 },
 			meals: { count: 0 }
 		},
 		due: [],
@@ -496,6 +497,7 @@ describe('createApi admin, account, kid and access calls', () => {
 		growth_source: 'cdc',
 		vaccine_schema: null,
 		reminder_overdue_minutes: 60,
+		tummy_goal_minutes: 45,
 		role: 'caregiver'
 	};
 	const KID = {
@@ -509,6 +511,7 @@ describe('createApi admin, account, kid and access calls', () => {
 		growthSource: 'cdc',
 		vaccineSchema: null,
 		reminderOverdueMinutes: 60,
+		tummyGoalMinutes: 45,
 		role: 'caregiver'
 	};
 	const PARENT_WIRE = {
@@ -1149,6 +1152,10 @@ describe('createApi tracker calls', () => {
 			wire: { id: 'e1', started_at: T0, ended_at: null, note: null },
 			entry: { id: 'e1', startedAt: T0, endedAt: null, note: null }
 		},
+		tummy: {
+			wire: { id: 'e1', started_at: T0, ended_at: null, note: null },
+			entry: { id: 'e1', startedAt: T0, endedAt: null, note: null }
+		},
 		symptoms: {
 			wire: {
 				id: 'e1',
@@ -1627,6 +1634,7 @@ describe('createApi tracker calls', () => {
 			pumping: { count: 0, ml: 0, floz_hundredths: 0 },
 			diapers: { total: 2, wet: 1, dirty: 0, both: 1, dry: 0 },
 			sleep: { seconds: 1800 },
+			tummy: { count: 2, seconds: 1500 },
 			meals: { count: 1 }
 		};
 		const MODULE = { module: 'bottles', enabled: true, default: true, overridden: false };
@@ -1635,6 +1643,7 @@ describe('createApi tracker calls', () => {
 			['nursing', 'nursing'],
 			['pumping', 'pumping'],
 			['sleep', 'sleep'],
+			['tummy', 'tummy'],
 			['diaper', 'diapers'],
 			['meal', 'meals'],
 			['symptom', 'symptoms']
@@ -1781,7 +1790,7 @@ describe('createApi tracker calls', () => {
 			corrected_birth_date: '2026-03-10',
 			band: '0-11',
 			modules: [MODULE],
-			running: { sleep: ENTRIES.sleep.wire, nursing: null },
+			running: { sleep: ENTRIES.sleep.wire, nursing: null, tummy: null },
 			today: DAY,
 			due: [{ kind: 'vaccine', from: { n: 4, unit: 'm' }, status: 'overdue', count: 3 }]
 		};
@@ -1792,6 +1801,17 @@ describe('createApi tracker calls', () => {
 			state: 'overdue'
 		};
 
+		it('reads a running tummy-time timer', async () => {
+			const f = respond({
+				...HOME,
+				running: { sleep: null, nursing: null, tummy: ENTRIES.tummy.wire }
+			});
+			expect(await api(f).home(KID)).toMatchObject({
+				ok: true,
+				data: { running: { sleep: null, nursing: null, tummy: ENTRIES.tummy.entry } }
+			});
+		});
+
 		it('reads the home model, a running timer and an idle one', async () => {
 			const f = respond(HOME);
 			expect(await api(f).home(KID)).toEqual({
@@ -1801,7 +1821,7 @@ describe('createApi tracker calls', () => {
 					correctedBirthDate: '2026-03-10',
 					band: '0-11',
 					modules: [MODULE],
-					running: { sleep: ENTRIES.sleep.entry, nursing: null },
+					running: { sleep: ENTRIES.sleep.entry, nursing: null, tummy: null },
 					today: DAY,
 					due: [{ kind: 'vaccine', from: { n: 4, unit: 'm' }, status: 'overdue', count: 3 }],
 					last: {}
@@ -1851,7 +1871,7 @@ describe('createApi tracker calls', () => {
 				weight_after: null,
 				milk: null
 			};
-			const f = respond({ ...HOME, running: { sleep: null, nursing: weighed } });
+			const f = respond({ ...HOME, running: { sleep: null, nursing: weighed, tummy: null } });
 			expect(await api(f).home(KID)).toMatchObject({
 				ok: true,
 				data: {
@@ -1871,7 +1891,7 @@ describe('createApi tracker calls', () => {
 			['a missing running block', { ...HOME, running: undefined }],
 			[
 				'a running sleep that is malformed',
-				{ ...HOME, running: { sleep: { id: 1 }, nursing: null } }
+				{ ...HOME, running: { sleep: { id: 1 }, nursing: null, tummy: null } }
 			],
 			['a missing today', { ...HOME, today: undefined }],
 			['a fractional age', { ...HOME, age_months: 8.5 }],

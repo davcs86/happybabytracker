@@ -1,12 +1,22 @@
 <script lang="ts" module>
 	import type { Nursing, Sleep } from '#lib/types.js';
 
-	export type Timer = { kind: 'sleep'; entry: Sleep } | { kind: 'nursing'; entry: Nursing };
+	export type Timer =
+		| { kind: 'sleep'; entry: Sleep }
+		| { kind: 'tummy'; entry: Sleep }
+		| { kind: 'nursing'; entry: Nursing };
+	// The home action that ends each timer, and its button.
+	export const END_TIMER = {
+		sleep: { form: 'endSleep', label: 'End sleep' },
+		nursing: { form: 'endNursing', label: 'End nursing' },
+		tummy: { form: 'endTummy', label: 'End tummy time' }
+	} as const;
 </script>
 
 <script lang="ts">
 	import HeartIcon from '@lucide/svelte/icons/heart';
 	import MoonIcon from '@lucide/svelte/icons/moon';
+	import TurtleIcon from '@lucide/svelte/icons/turtle';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { ERROR_CLASS } from '#lib/components/field.js';
@@ -83,11 +93,11 @@
 
 <li class="flex flex-col gap-3 rounded-2xl border-[1.5px] border-primary bg-card p-3.5">
 	<div class="flex items-center gap-3">
-		<span
-			class="tracker-chip size-11 {timer.kind === 'sleep' ? 'tracker-sleep' : 'tracker-nursing'}"
-		>
+		<span class="tracker-chip size-11 tracker-{timer.kind}">
 			{#if timer.kind === 'sleep'}
 				<MoonIcon aria-hidden="true" class="size-5" />
+			{:else if timer.kind === 'tummy'}
+				<TurtleIcon aria-hidden="true" class="size-5" />
 			{:else}
 				<HeartIcon aria-hidden="true" class="size-5" />
 			{/if}
@@ -96,6 +106,10 @@
 			{#if timer.kind === 'sleep'}
 				<p class="text-[15px] font-semibold">
 					Asleep since {formatClock(timer.entry.startedAt, zone)}
+				</p>
+			{:else if timer.kind === 'tummy'}
+				<p class="text-[15px] font-semibold">
+					Tummy time since {formatClock(timer.entry.startedAt, zone)}
 				</p>
 			{:else}
 				<p class="text-[15px] font-semibold">
@@ -151,14 +165,12 @@
 		{/if}
 		<form
 			method="POST"
-			action="{actions}{timer.kind === 'sleep' ? '?/endSleep' : '?/endNursing'}"
+			action="{actions}?/{END_TIMER[timer.kind].form}"
 			class="flex flex-1"
 			use:enhance={submit}
 		>
 			<input type="hidden" name="id" value={timer.entry.id} />
-			<Button type="submit" class="w-full"
-				>{timer.kind === 'sleep' ? 'End sleep' : 'End nursing'}</Button
-			>
+			<Button type="submit" class="w-full">{END_TIMER[timer.kind].label}</Button>
 		</form>
 	</div>
 </li>

@@ -90,6 +90,7 @@ describe('kidValues overdue minutes', () => {
 			growthSource: 'who',
 			vaccineSchema: null,
 			reminderOverdueMinutes: 90,
+			tummyGoalMinutes: 30,
 			role: 'guardian'
 		} as const;
 		expect(kidValues(stored)).toMatchObject({
@@ -114,6 +115,7 @@ describe('kidValues growth source', () => {
 			growthSource: 'cdc',
 			vaccineSchema: null,
 			reminderOverdueMinutes: 60,
+			tummyGoalMinutes: 30,
 			role: 'guardian'
 		} as const;
 		expect(kidValues(stored).growthSource).toBe('cdc');
@@ -146,6 +148,7 @@ describe('kidValues vaccine schedule', () => {
 			growthSource: 'who',
 			vaccineSchema: 'us',
 			reminderOverdueMinutes: 60,
+			tummyGoalMinutes: 30,
 			role: 'guardian'
 		} as const;
 		expect(kidValues(stored).vaccineSchema).toBe('us');

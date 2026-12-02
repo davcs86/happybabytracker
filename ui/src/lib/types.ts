@@ -48,11 +48,12 @@ export type KidInput = {
 	growthSource?: string;
 	vaccineSchema?: string | null;
 	reminderOverdueMinutes?: number;
+	tummyGoalMinutes?: number;
 };
 
 export type Kid = Omit<
 	KidInput,
-	'sex' | 'growthSource' | 'vaccineSchema' | 'reminderOverdueMinutes'
+	'sex' | 'growthSource' | 'vaccineSchema' | 'reminderOverdueMinutes' | 'tummyGoalMinutes'
 > & {
 	id: string;
 	sex: Sex;
@@ -60,6 +61,7 @@ export type Kid = Omit<
 	// An id the API no longer ships counts as no schedule (schemaChosen).
 	vaccineSchema: string | null;
 	reminderOverdueMinutes: number;
+	tummyGoalMinutes: number;
 	role: Role;
 };
 
@@ -97,10 +99,10 @@ export type SessionInfo = {
 };
 
 export type TrackerKind =
-	'bottles' | 'nursing' | 'pumping' | 'sleep' | 'diapers' | 'meals' | 'symptoms';
+	'bottles' | 'nursing' | 'pumping' | 'sleep' | 'tummy' | 'diapers' | 'meals' | 'symptoms';
 
 export type TimelineType =
-	'bottle' | 'nursing' | 'pumping' | 'sleep' | 'diaper' | 'meal' | 'symptom' | 'visit';
+	'bottle' | 'nursing' | 'pumping' | 'sleep' | 'tummy' | 'diaper' | 'meal' | 'symptom' | 'visit';
 
 export type VolumeUnit = Units['volume'];
 
@@ -276,11 +278,12 @@ export type TrackerEntries = {
 	nursing: Nursing;
 	pumping: Pumping;
 	sleep: Sleep;
+	tummy: Sleep;
 	diapers: Diaper;
 	meals: Meal;
 	symptoms: Symptom;
 };
-export type TimerKind = 'sleep' | 'nursing';
+export type TimerKind = 'sleep' | 'nursing' | 'tummy';
 
 // The JSON body of a create or update, in the API's names.
 export type EntryBody = Record<string, unknown>;
@@ -301,6 +304,7 @@ export type ModuleId =
 	| 'pumping'
 	| 'diapers'
 	| 'sleep'
+	| 'tummy'
 	| 'feeding'
 	| 'milestones'
 	| 'growth'
@@ -327,6 +331,7 @@ export type DaySummary = {
 	pumping: VolumeTotal;
 	diapers: { total: number; wet: number; dirty: number; both: number; dry: number };
 	sleep: { seconds: number };
+	tummy: { count: number; seconds: number };
 	meals: { count: number };
 };
 
@@ -336,7 +341,7 @@ export type Home = {
 	correctedBirthDate: string | null;
 	band: AgeBand;
 	modules: ModuleState[];
-	running: { sleep: Sleep | null; nursing: Nursing | null };
+	running: { sleep: Sleep | null; nursing: Nursing | null; tummy: Sleep | null };
 	today: DaySummary;
 	due: HomeDue[];
 	// The newest entry of each tracker whose module is on; null when it has none, absent when the module is off.

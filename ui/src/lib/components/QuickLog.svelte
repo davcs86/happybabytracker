@@ -10,6 +10,7 @@
 	import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
 	import StethoscopeIcon from '@lucide/svelte/icons/stethoscope';
 	import SyringeIcon from '@lucide/svelte/icons/syringe';
+	import TurtleIcon from '@lucide/svelte/icons/turtle';
 	import UtensilsIcon from '@lucide/svelte/icons/utensils';
 	import { enhance } from '$app/forms';
 	import { ERROR_CLASS } from '#lib/components/field.js';
@@ -43,6 +44,7 @@
 		nursing: { icon: HeartIcon, hue: 'tracker-nursing' },
 		diapers: { icon: DropletIcon, hue: 'tracker-diaper' },
 		sleep: { icon: MoonIcon, hue: 'tracker-sleep' },
+		tummy: { icon: TurtleIcon, hue: 'tracker-tummy' },
 		pumping: { icon: ArrowUpIcon, hue: 'tracker-pumping' },
 		feeding: { icon: UtensilsIcon, hue: 'tracker-solids' },
 		sickness: { icon: NotebookPenIcon, hue: 'tracker-symptom' },
@@ -88,9 +90,13 @@
 						><look.icon aria-hidden="true" class="size-5" /></span
 					>
 					<span class="block">
-						<!-- Sleep is one tap, a form post that works without JavaScript; the rest open their form. -->
-						{#if entry.kind === 'sleep'}
-							<form method="POST" action="?/startSleep" use:enhance>
+						<!-- Sleep and tummy time are one tap, a form post that works without JavaScript. -->
+						{#if entry.kind === 'sleep' || entry.kind === 'tummy'}
+							<form
+								method="POST"
+								action={entry.kind === 'sleep' ? '?/startSleep' : '?/startTummy'}
+								use:enhance
+							>
 								<button type="submit" class={LABEL}>{entry.label}</button>
 							</form>
 						{:else}

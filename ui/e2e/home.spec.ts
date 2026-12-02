@@ -65,6 +65,7 @@ test('a kid under 12 months: Bottle, Nursing, Diaper, Sleep, then the rest; link
 			'Nursing',
 			'Diaper',
 			'Sleep',
+			'Tummy time',
 			'Pumping',
 			'Feeding',
 			'Milestones',
@@ -149,6 +150,7 @@ test('the Vaccination tile opens the Vaccines page in every band and hides with 
 			'Nursing',
 			'Diaper',
 			'Sleep',
+			'Tummy time',
 			'Pumping',
 			'Feeding',
 			'Milestones',
@@ -527,6 +529,7 @@ test('one tap on Sleep starts a timer; End returns to the normal buttons', async
 			'Nursing',
 			'Diaper',
 			'Sleep',
+			'Tummy time',
 			'Pumping',
 			'Feeding',
 			'Milestones',
@@ -545,8 +548,29 @@ test('one tap on Sleep starts a timer; End returns to the normal buttons', async
 	await expectAccessible(page);
 });
 
+test('tummy time starts in one tap, hides Sleep while it runs, and ends', async ({ page }) => {
+	await signIn(page, ANA);
+	await quickLog(page).getByRole('button', { name: 'Tummy time' }).click();
+	await expect(running(page)).toContainText(/Tummy time since \d{2}:\d{2}/);
+	await expect(quickLog(page).getByRole('button', { name: 'Sleep' })).toHaveCount(0);
+	await expect(quickLog(page).getByRole('button', { name: 'Tummy time' })).toHaveCount(0);
+	await expectAccessible(page);
+	await running(page).getByRole('button', { name: 'End tummy time' }).click();
+	await expect(running(page)).toHaveCount(0);
+	await expect(quickLog(page).getByRole('button', { name: 'Sleep' })).toBeVisible();
+	await expect(quickLog(page).getByRole('button', { name: 'Tummy time' })).toBeVisible();
+});
+
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
+
+	test('Tummy time and End are plain form posts', async ({ page }) => {
+		await signIn(page, ANA);
+		await quickLog(page).getByRole('button', { name: 'Tummy time' }).click();
+		await expect(running(page).getByText(/^Tummy time since \d{2}:\d{2}$/)).toBeVisible();
+		await running(page).getByRole('button', { name: 'End tummy time' }).click();
+		await expect(running(page)).toHaveCount(0);
+	});
 
 	test('Sleep and End are plain form posts', async ({ page }) => {
 		await signIn(page, ANA);
@@ -757,7 +781,7 @@ test('a guardian turns a module off and on; the data stays', async ({ page }) =>
 		page.getByRole('heading', { name: `Modules for ${MIA.name}`, level: 1 })
 	).toBeVisible();
 	const box = (name: string) => page.getByRole('checkbox', { name, exact: true });
-	await expect(page.getByRole('checkbox')).toHaveCount(12);
+	await expect(page.getByRole('checkbox')).toHaveCount(13);
 	await expect(box('Diaper')).toBeChecked();
 	await expect(box('Diaper')).toHaveAccessibleDescription('On by default for this age');
 	await expectAccessible(page);
@@ -775,6 +799,7 @@ test('a guardian turns a module off and on; the data stays', async ({ page }) =>
 			'Bottle',
 			'Nursing',
 			'Sleep',
+			'Tummy time',
 			'Pumping',
 			'Feeding',
 			'Milestones',
