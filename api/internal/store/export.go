@@ -34,7 +34,7 @@ type ExportDismissal struct {
 // exportTables names each exportable type's table and time column, both code constants.
 var exportTables = map[string]struct{ table, timeCol string }{
 	"bottle": {"bottle_feeds", "at"}, "nursing": {"nursing_sessions", "started_at"}, "pumping": {"pumping_sessions", "started_at"},
-	"sleep": {"sleep_sessions", "started_at"}, "diaper": {"diapers", "at"}, "meal": {"meals", "at"}, "symptom": {"symptoms", "at"},
+	"sleep": {"sleep_sessions", "started_at"}, "tummy": {"tummy_sessions", "started_at"}, "diaper": {"diapers", "at"}, "meal": {"meals", "at"}, "symptom": {"symptoms", "at"},
 }
 
 func exportEntries(ctx context.Context, q querier, typ, kidID string, lq ListQuery) ([]TimelineItem, error) {
@@ -57,6 +57,9 @@ func exportEntries(ctx context.Context, q querier, typ, kidID string, lq ListQue
 	case "sleep":
 		rows, err := listEntries(ctx, q, `SELECT `+sleepColumns+` FROM sleep_sessions`, "started_at", kidID, lq, scanSleep)
 		return timelineItems(typ, rows, err, func(v model.SleepSession) (time.Time, string) { return v.StartedAt, v.ID })
+	case "tummy":
+		rows, err := listEntries(ctx, q, `SELECT `+tummyColumns+` FROM tummy_sessions`, "started_at", kidID, lq, scanTummy)
+		return timelineItems(typ, rows, err, func(v model.TummySession) (time.Time, string) { return v.StartedAt, v.ID })
 	case "diaper":
 		rows, err := listEntries(ctx, q, `SELECT `+diaperColumns+` FROM diapers`, "at", kidID, lq, scanDiaper)
 		return timelineItems(typ, rows, err, func(v model.Diaper) (time.Time, string) { return v.At, v.ID })

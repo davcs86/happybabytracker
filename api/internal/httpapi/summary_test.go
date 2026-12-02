@@ -36,6 +36,7 @@ func TestSummaryShapeAndZeroDays(t *testing.T) {
 		"pumping": map[string]any{"count": 0, "ml": 0, "floz_hundredths": 0},
 		"diapers": map[string]any{"total": 0, "wet": 0, "dirty": 0, "both": 0, "dry": 0},
 		"sleep":   map[string]any{"seconds": 0},
+		"tummy":   map[string]any{"count": 0, "seconds": 0},
 		"meals":   map[string]any{"count": 0},
 	}
 	if !equalJSON(days[0], zero) {

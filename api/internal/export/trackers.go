@@ -99,6 +99,8 @@ func note(entry any) string {
 		n = e.Note
 	case model.SleepSession:
 		n = e.Note
+	case model.TummySession:
+		n = e.Note
 	case model.Diaper:
 		n = e.Note
 	case model.Meal:
@@ -227,6 +229,22 @@ var sleep = tracker{typ: "sleep", title: "Sleep",
 			return ""
 		}
 		return FormatDuration(int(d.Sleep.Seconds))
+	},
+}
+
+var tummy = tracker{typ: "tummy", title: "Tummy time",
+	line: func(it store.TimelineItem, req Request) string {
+		s := it.Entry.(model.TummySession)
+		if s.EndedAt == nil {
+			return "Tummy time, " + running
+		}
+		return "Tummy time until " + FormatInstant(*s.EndedAt, req.Loc) + " (" + FormatDuration(int(s.EndedAt.Sub(s.StartedAt).Seconds())) + ")"
+	},
+	day: func(d store.DaySummary, _ model.Units) string {
+		if d.Tummy.Count == 0 {
+			return ""
+		}
+		return FormatDuration(int(d.Tummy.Seconds))
 	},
 }
 

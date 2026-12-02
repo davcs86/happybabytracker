@@ -53,6 +53,8 @@ func entryOK(w http.ResponseWriter, err error) bool {
 	switch {
 	case errors.Is(err, store.ErrAlreadyRunning):
 		respondError(w, http.StatusConflict, "already_running")
+	case errors.Is(err, store.ErrOtherTimerRunning):
+		respondError(w, http.StatusConflict, "other_timer_running")
 	case errors.Is(err, store.ErrNotRunning):
 		respondError(w, http.StatusConflict, "not_running")
 	case errors.Is(err, store.ErrInvalidSession):

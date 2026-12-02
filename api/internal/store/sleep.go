@@ -50,6 +50,9 @@ func (s *Store) CreateSleep(ctx context.Context, kidID, actorID string, v model.
 			if err := checkNoneRunning(ctx, tx, "sleep_sessions", kidID); err != nil {
 				return err
 			}
+			if err := checkOtherNotRunning(ctx, tx, "tummy_sessions", kidID); err != nil {
+				return err
+			}
 		}
 		return insertSleep(ctx, tx, v)
 	})

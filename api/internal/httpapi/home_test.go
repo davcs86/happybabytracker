@@ -54,12 +54,12 @@ func TestHomeShape(t *testing.T) {
 		}
 	}
 	running := h["running"].(map[string]any)
-	sameKeys(t, running, "sleep", "nursing")
-	if running["sleep"] != nil || running["nursing"] != nil {
+	sameKeys(t, running, "sleep", "nursing", "tummy")
+	if running["sleep"] != nil || running["nursing"] != nil || running["tummy"] != nil {
 		t.Errorf("running = %v, want both null", running)
 	}
 	today := h["today"].(map[string]any)
-	sameKeys(t, today, "date", "bottles", "nursing", "pumping", "diapers", "sleep", "meals")
+	sameKeys(t, today, "date", "bottles", "nursing", "pumping", "diapers", "sleep", "tummy", "meals")
 	summary := k.summaryDays(bob, kid, "2026-11-20", "2026-11-20")
 	if len(summary) != 1 || !equalJSON(today, summary[0]) {
 		t.Errorf("today = %v, want the summary day %v", today, summary)
@@ -113,6 +113,20 @@ func TestHomeShowsRunningTimers(t *testing.T) {
 	}
 	if today := k.home(bob, kid)["today"].(map[string]any); today["sleep"].(map[string]any)["seconds"] != float64(3600) {
 		t.Errorf("today sleep = %v, want the running hour", today["sleep"])
+	}
+}
+
+func TestHomeShowsARunningTummyTimer(t *testing.T) {
+	k := newKit(t)
+	kid, ana, bob := k.trackerKid()
+	id := k.createTummy(ana, kid, map[string]any{"started_at": ts(t0.Add(-12 * time.Minute))})
+	h := k.home(bob, kid)
+	rec := k.do(http.MethodGet, "/v1/kids/"+kid+"/tummy/"+id, bob, nil)
+	if !equalJSON(h["running"].(map[string]any)["tummy"], bodyMap(t, rec)) {
+		t.Errorf("running tummy = %v, want %q", h["running"].(map[string]any)["tummy"], rec.Body.String())
+	}
+	if got := h["today"].(map[string]any)["tummy"]; !equalJSON(got, map[string]any{"count": float64(1), "seconds": float64(720)}) {
+		t.Errorf("today tummy = %v, want one running session of 720 s", got)
 	}
 }
 

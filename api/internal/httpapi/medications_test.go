@@ -430,7 +430,7 @@ func TestMedicationWithAnUnusableKidZone(t *testing.T) {
 	k := newKit(t)
 	ana := k.asParent("ana")
 	kid, err := k.Store.CreateKid(context.Background(), model.Kid{Name: "Zed", BirthDate: "2026-01-02", Sex: "female", TimeZone: "Local",
-		GrowthSource: "who", ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes}, k.parentID("ana"), t0)
+		GrowthSource: "who", ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes, TummyGoalMinutes: constants.DefaultTummyGoalMinutes}, k.parentID("ana"), t0)
 	if err != nil {
 		t.Fatal(err)
 	}

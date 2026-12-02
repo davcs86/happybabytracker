@@ -39,7 +39,7 @@ const (
 
 // moduleTitle is each module's section heading and its name in the profile.
 var moduleTitle = map[model.Module]string{
-	"bottles": "Bottles", "nursing": "Nursing", "pumping": "Pumping", "diapers": "Diapers", "sleep": "Sleep",
+	"bottles": "Bottles", "nursing": "Nursing", "pumping": "Pumping", "diapers": "Diapers", "sleep": "Sleep", "tummy": "Tummy time",
 	"feeding": "Feeding", "milestones": "Milestones", "growth": "Growth", "vaccination": "Vaccination",
 	"sickness": "Sickness", "medication": "Medication", "visits": "Medical visits",
 }
@@ -134,7 +134,7 @@ func (s *section) shown(cols []pdfdoc.Col, rows [][]string, total int) []item {
 // sectionWriters builds each module's items; a requested module without a writer prints no section.
 var sectionWriters = map[model.Module]func(snap store.ExportSnapshot, req Request, b *budget) ([]item, error){
 	"bottles": bottles.items, "nursing": nursing.items, "pumping": pumping.items,
-	"diapers": diapers.items, "sleep": sleep.items, "feeding": feeding.items, "milestones": milestoneItems,
+	"diapers": diapers.items, "sleep": sleep.items, "tummy": tummy.items, "feeding": feeding.items, "milestones": milestoneItems,
 	"growth": growthItems, "vaccination": vaccinationItems, "sickness": sicknessItems, "medication": medicationItems, "visits": visitItems,
 }
 

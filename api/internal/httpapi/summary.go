@@ -16,6 +16,7 @@ type daySummaryView struct {
 	Pumping volumeTotals  `json:"pumping"`
 	Diapers diaperTotals  `json:"diapers"`
 	Sleep   sleepTotals   `json:"sleep"`
+	Tummy   nursingTotals `json:"tummy"`
 	Meals   mealTotals    `json:"meals"`
 }
 
@@ -54,6 +55,7 @@ func newDaySummaryView(s store.DaySummary) daySummaryView {
 		Pumping: volumeTotals(s.Pumping),
 		Diapers: diaperTotals(s.Diapers),
 		Sleep:   sleepTotals(s.Sleep),
+		Tummy:   nursingTotals(s.Tummy),
 		Meals:   mealTotals(s.Meals),
 	}
 }

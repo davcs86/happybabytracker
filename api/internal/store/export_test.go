@@ -225,6 +225,7 @@ func TestExportEntriesMatchTimeline(t *testing.T) {
 		mustNursing(t, s, k.ID, ana.ID, finishedNursing(at, end, 600, 300))
 		mustPumping(t, s, k.ID, ana.ID, advancedPumping(t, at, units.UnitML, map[string]int64{"left": 40, "right": 50}))
 		mustSleep(t, s, k.ID, ana.ID, model.SleepSession{StartedAt: at, EndedAt: &end})
+		mustTummy(t, s, k.ID, ana.ID, model.TummySession{StartedAt: at, EndedAt: &end})
 		mustDiaper(t, s, k.ID, ana.ID, model.Diaper{At: at, Kind: "wet"})
 		mustMeal(t, s, k.ID, ana.ID, model.Meal{At: at, What: "pear"})
 		mustSymptom(t, s, k.ID, ana.ID, model.Symptom{At: at, Symptom: "cough"})

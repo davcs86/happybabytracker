@@ -135,6 +135,12 @@ func Routes(d Deps) []Route {
 		{http.MethodPatch, "/v1/kids/{kid}/sleep/{entry}", Caregiver, d.updateSleep},
 		{http.MethodDelete, "/v1/kids/{kid}/sleep/{entry}", Caregiver, d.deleteSleep},
 		{http.MethodPost, "/v1/kids/{kid}/sleep/{entry}/end", Caregiver, d.endSleep},
+		{http.MethodGet, "/v1/kids/{kid}/tummy", Caregiver, d.listTummy},
+		{http.MethodPost, "/v1/kids/{kid}/tummy", Caregiver, d.createTummy},
+		{http.MethodGet, "/v1/kids/{kid}/tummy/{entry}", Caregiver, d.getTummy},
+		{http.MethodPatch, "/v1/kids/{kid}/tummy/{entry}", Caregiver, d.updateTummy},
+		{http.MethodDelete, "/v1/kids/{kid}/tummy/{entry}", Caregiver, d.deleteTummy},
+		{http.MethodPost, "/v1/kids/{kid}/tummy/{entry}/end", Caregiver, d.endTummy},
 
 		{http.MethodGet, "/v1/kids/{kid}/nursing", Caregiver, d.listNursing},
 		{http.MethodPost, "/v1/kids/{kid}/nursing", Caregiver, d.createNursing},

@@ -16,7 +16,7 @@ var wantTables = []string{"meta", "parents", "identities", "sessions", "one_time
 	"bottle_feeds", "diapers", "meals", "pumping_sessions", "sleep_sessions", "nursing_sessions", "kid_modules", "growth_measurements",
 	"vaccine_doses", "vaccine_dismissals", "bottle_feed_sources", "pumping_session_sides",
 	"symptoms", "medications", "medication_doses", "reminders", "reminder_deliveries", "push_subscriptions", "push_kid_optins",
-	"ntfy_topics", "ntfy_kid_optins", "milestones_reached", "visits", "admins", "admin_identities"}
+	"ntfy_topics", "ntfy_kid_optins", "milestones_reached", "visits", "admins", "admin_identities", "tummy_sessions"}
 
 func version(t *testing.T, s *Store) string {
 	t.Helper()
@@ -33,8 +33,8 @@ func TestOpenAppliesMigrations(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := version(t, s); v != "11" {
-		t.Fatalf("schema_version = %q, want 11", v)
+	if v := version(t, s); v != "12" {
+		t.Fatalf("schema_version = %q, want 12", v)
 	}
 	for _, name := range wantTables {
 		var n int
@@ -51,8 +51,8 @@ func TestOpenIsIdempotent(t *testing.T) {
 		if err != nil {
 			t.Fatalf("open %d: %v", i, err)
 		}
-		if v := version(t, s); v != "11" {
-			t.Fatalf("open %d: schema_version = %q, want 11", i, v)
+		if v := version(t, s); v != "12" {
+			t.Fatalf("open %d: schema_version = %q, want 12", i, v)
 		}
 		if err := s.Close(); err != nil {
 			t.Fatal(err)
@@ -284,8 +284,8 @@ func TestEveryModelModuleIsAcceptedByKidModules(t *testing.T) {
 			t.Errorf("module %s refused: %v", m, err)
 		}
 	}
-	if len(model.Modules) != 12 {
-		t.Errorf("%d modules, want 12", len(model.Modules))
+	if len(model.Modules) != 13 {
+		t.Errorf("%d modules, want 13", len(model.Modules))
 	}
 }
 
@@ -406,8 +406,8 @@ func TestExistingKidsReadTheDefaultSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := version(t, s); v != "11" {
-		t.Fatalf("schema_version = %q, want 11", v)
+	if v := version(t, s); v != "12" {
+		t.Fatalf("schema_version = %q, want 12", v)
 	}
 	k, err := s.Kid(ctx, "k1")
 	if err != nil || k.GrowthSource != "who" || k.Name != "Lía" || k.BirthDate != "2026-01-02" {
@@ -555,8 +555,8 @@ func TestUpgradeFrom0003KeepsEveryRow(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := version(t, s); v != "11" {
-		t.Fatalf("schema_version = %q, want 11", v)
+	if v := version(t, s); v != "12" {
+		t.Fatalf("schema_version = %q, want 12", v)
 	}
 	k, err := s.Kid(ctx, "k1")
 	if err != nil || k.VaccineSchema != nil || k.GrowthSource != "cdc" || k.Name != "Lía" || k.BirthDate != "2026-01-02" {
@@ -755,8 +755,8 @@ func TestMigration0005KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := version(t, s); v != "11" {
-		t.Fatalf("schema_version = %q, want 11", v)
+	if v := version(t, s); v != "12" {
+		t.Fatalf("schema_version = %q, want 12", v)
 	}
 	var contents, sources int
 	var volume int64
@@ -862,8 +862,8 @@ func TestMigration0006KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := version(t, s); v != "11" {
-		t.Fatalf("schema_version = %q, want 11", v)
+	if v := version(t, s); v != "12" {
+		t.Fatalf("schema_version = %q, want 12", v)
 	}
 	counts := map[string]int{"parents": 1, "kids": 1, "kid_access": 1, "kid_modules": 1, "bottle_feeds": 1, "bottle_feed_sources": 1,
 		"nursing_sessions": 1, "pumping_sessions": 1, "pumping_session_sides": 1, "growth_measurements": 1, "vaccine_doses": 1, "vaccine_dismissals": 1}
@@ -963,7 +963,7 @@ func TestMigration0007KeepsRows(t *testing.T) {
 	}
 	counts := map[string]int{}
 	for _, table := range wantTables {
-		if table == "meta" || table == "milestones_reached" || table == "visits" || table == "admins" || table == "admin_identities" {
+		if table == "meta" || table == "milestones_reached" || table == "visits" || table == "admins" || table == "admin_identities" || table == "tummy_sessions" {
 			continue
 		}
 		var n int
@@ -981,8 +981,8 @@ func TestMigration0007KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := version(t, s); v != "11" {
-		t.Fatalf("schema_version = %q, want 11", v)
+	if v := version(t, s); v != "12" {
+		t.Fatalf("schema_version = %q, want 12", v)
 	}
 	for table, want := range counts {
 		var n int
@@ -1046,7 +1046,7 @@ func TestMigration0008KeepsRows(t *testing.T) {
 	}
 	counts := map[string]int{}
 	for _, table := range wantTables {
-		if table == "meta" || table == "visits" || table == "admins" || table == "admin_identities" {
+		if table == "meta" || table == "visits" || table == "admins" || table == "admin_identities" || table == "tummy_sessions" {
 			continue
 		}
 		var n int
@@ -1064,8 +1064,8 @@ func TestMigration0008KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := version(t, s); v != "11" {
-		t.Fatalf("schema_version = %q, want 11", v)
+	if v := version(t, s); v != "12" {
+		t.Fatalf("schema_version = %q, want 12", v)
 	}
 	for table, want := range counts {
 		var n int
@@ -1352,8 +1352,8 @@ func TestMigration0009KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := version(t, s); v != "11" {
-		t.Fatalf("schema_version = %q, want 11", v)
+	if v := version(t, s); v != "12" {
+		t.Fatalf("schema_version = %q, want 12", v)
 	}
 	var (
 		note, provider, location string
@@ -1437,8 +1437,8 @@ func TestMigration0010KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := version(t, s); v != "11" {
-		t.Fatalf("schema_version = %q, want 11", v)
+	if v := version(t, s); v != "12" {
+		t.Fatalf("schema_version = %q, want 12", v)
 	}
 	var changed, label sql.NullString
 	if err := s.r.QueryRow(`SELECT secret_changed_at FROM identities WHERE parent_id = 'p1'`).Scan(&changed); err != nil || changed.Valid {
@@ -1478,7 +1478,7 @@ func TestMigration0011KeepsRows(t *testing.T) {
 	}
 	counts := map[string]int{}
 	for _, table := range wantTables {
-		if table == "meta" || table == "sessions" || table == "admins" || table == "admin_identities" {
+		if table == "meta" || table == "sessions" || table == "admins" || table == "admin_identities" || table == "tummy_sessions" {
 			continue
 		}
 		var n int
@@ -1495,8 +1495,8 @@ func TestMigration0011KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := version(t, s); v != "11" {
-		t.Fatalf("schema_version = %q, want 11", v)
+	if v := version(t, s); v != "12" {
+		t.Fatalf("schema_version = %q, want 12", v)
 	}
 	var (
 		label            sql.NullString
@@ -1530,5 +1530,56 @@ func TestMigration0011KeepsRows(t *testing.T) {
 	defer rows.Close()
 	if rows.Next() {
 		t.Error("pragma_foreign_key_check found a violation")
+	}
+}
+
+func TestMigration0012KeepsRowsAndDefaultsTheGoal(t *testing.T) {
+	dir := t.TempDir()
+	old, err := sql.Open("sqlite", "file:"+filepath.Join(dir, dbFile)+"?_pragma=foreign_keys(1)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	old.SetMaxOpenConns(1)
+	ms, err := loadMigrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range ms[:11] {
+		if err := apply(ctx, old, m); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, q := range []string{
+		`INSERT INTO parents(id, username, display_name, created_at, updated_at) VALUES ('p1', 'ana', 'Ana', 100, 100)`,
+		`INSERT INTO kids(id, name, birth_date, sex, time_zone, created_by, updated_by, created_at, updated_at)
+		 VALUES ('k1', 'Lía', '2026-01-02', 'female', 'Europe/Madrid', 'p1', 'p1', 100, 100)`,
+		`INSERT INTO kid_modules(kid_id, module, enabled, updated_at) VALUES ('k1', 'sleep', 0, 100), ('k1', 'visits', 1, 100)`,
+	} {
+		if _, err := old.Exec(q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	if err := old.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if v := version(t, s); v != "12" {
+		t.Fatalf("schema_version = %q, want 12", v)
+	}
+	if k, err := s.Kid(ctx, "k1"); err != nil || k.TummyGoalMinutes != 30 {
+		t.Errorf("existing kid goal = %d, %v; want 30", k.TummyGoalMinutes, err)
+	}
+	var n int
+	if err := s.r.QueryRow(`SELECT COUNT(*) FROM kid_modules WHERE kid_id = 'k1'`).Scan(&n); err != nil || n != 2 {
+		t.Errorf("kid_modules rows = %d, %v; want 2", n, err)
+	}
+	for _, goal := range []int{4, 33, 125} {
+		if _, err := s.w.Exec(`UPDATE kids SET tummy_goal_minutes = ? WHERE id = 'k1'`, goal); err == nil {
+			t.Errorf("goal %d accepted by the CHECK", goal)
+		}
 	}
 }

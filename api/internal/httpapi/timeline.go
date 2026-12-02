@@ -13,7 +13,7 @@ import (
 
 // timelineModules maps each TimelineFeedTypes name to the module that switches it.
 var timelineModules = map[string]model.Module{
-	"bottle": "bottles", "nursing": "nursing", "pumping": "pumping", "sleep": "sleep", "diaper": "diapers", "meal": "feeding",
+	"bottle": "bottles", "nursing": "nursing", "pumping": "pumping", "sleep": "sleep", "tummy": "tummy", "diaper": "diapers", "meal": "feeding",
 	"symptom": "sickness", "visit": "visits",
 }
 
@@ -74,6 +74,12 @@ func newTimelineView(it store.TimelineItem, now time.Time) any {
 			At   string `json:"at"`
 			sleepView
 		}{it.Type, at, newSleepView(e)}
+	case model.TummySession:
+		return struct {
+			Type string `json:"type"`
+			At   string `json:"at"`
+			tummyView
+		}{it.Type, at, newTummyView(e)}
 	case model.Diaper:
 		return struct {
 			Type string `json:"type"`

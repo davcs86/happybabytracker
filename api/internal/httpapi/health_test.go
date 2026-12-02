@@ -93,7 +93,7 @@ func dueDelivery(t *testing.T, k *kit, due time.Time) {
 	ctx := context.Background()
 	g := k.addParent("gwen")
 	kid, err := k.Store.CreateKid(ctx, model.Kid{Name: "Kid K", BirthDate: "2026-03-04", Sex: "female", TimeZone: "UTC", GrowthSource: "who",
-		ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes}, g.ID, due)
+		ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes, TummyGoalMinutes: constants.DefaultTummyGoalMinutes}, g.ID, due)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -175,7 +175,7 @@ func TestRemindersHealthWithNoChannelConfigured(t *testing.T) {
 	g := k.addParent("gwen")
 	due := t0
 	kid, err := k.Store.CreateKid(ctx, model.Kid{Name: "Kid K", BirthDate: "2026-03-04", Sex: "female", TimeZone: "UTC", GrowthSource: "who",
-		ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes}, g.ID, due)
+		ReminderOverdueMinutes: constants.DefaultReminderOverdueMinutes, TummyGoalMinutes: constants.DefaultTummyGoalMinutes}, g.ID, due)
 	if err != nil {
 		t.Fatal(err)
 	}

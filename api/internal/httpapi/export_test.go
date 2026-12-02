@@ -28,7 +28,7 @@ const (
 	notice      = "Some characters cannot be shown in this PDF and appear as ?"
 )
 
-var sectionTitles = []string{"Bottles", "Nursing", "Pumping", "Diapers", "Sleep", "Feeding", "Milestones", "Growth", "Vaccination", "Sickness", "Medication", "Medical visits"}
+var sectionTitles = []string{"Bottles", "Nursing", "Pumping", "Diapers", "Sleep", "Tummy time", "Feeding", "Milestones", "Growth", "Vaccination", "Sickness", "Medication", "Medical visits"}
 
 func exportBody(from, to string, modules ...string) map[string]any {
 	return map[string]any{"from": from, "to": to, "modules": modules}
@@ -224,6 +224,7 @@ func (k *kit) filterKid() (kid, ana string) {
 	for _, typ := range []string{"bottle", "nursing", "pumping", "sleep", "diaper", "meal"} {
 		k.seedEntry(kid, "ana", typ, at)
 	}
+	k.seedEntry(kid, "ana", "tummy", at.Add(3*time.Hour))
 	k.createGrowth(ana, kid, nil)
 	k.reach(ana, kid, map[string]any{"text": "Waves bye", "reached_on": "2026-10-01"})
 	k.seedEntry(kid, "ana", "symptom", at)
@@ -268,7 +269,7 @@ func TestExportModuleFilter(t *testing.T) {
 
 	rows := map[string]string{
 		"bottles": "Bottle 120 ml, formula", "nursing": "Nursing L 1 min · R 1 min", "pumping": "Pumping 10 min, 120 ml (both)",
-		"diapers": "Diaper wet", "sleep": "Sleep until 2026-11-18 10:30 (30 min)", "feeding": "Solids: pear",
+		"diapers": "Diaper wet", "sleep": "Sleep until 2026-11-18 10:30 (30 min)", "tummy": "Tummy time until 2026-11-18 13:30 (30 min)", "feeding": "Solids: pear",
 		"growth": "Mon 1 Jun 2026", "milestones": "Waves bye", "vaccination": "Hepatitis B, dose 1",
 		"sickness": "Cough", "medication": "Zentrolex", "visits": "Dr. Orsolya",
 	}
@@ -498,15 +499,15 @@ func TestExportEmptyKid(t *testing.T) {
 			t.Errorf("%q appears %d times, want once", empty, n)
 		}
 	}
-	if n := countOf(strs, noEntries); n != 9 {
+	if n := countOf(strs, noEntries); n != 10 {
 		t.Errorf("%q appears %d times, want once per daily tracker, sickness, medication and visits", noEntries, n)
 	}
 	if n := countOf(strs, "No measurements recorded."); n != 1 {
 		t.Errorf("the empty growth text appears %d times, want once", n)
 	}
 	wantStrings(t, "profile", strs, "Profile", testKidName, "2026-03-04", "Female", "Europe/Madrid", "8 months 16 days",
-		"2026-11-01 to 2026-11-20", "Bottles, Nursing, Pumping, Diapers, Sleep, Feeding, Milestones, Growth, Vaccination,",
-		"Sickness, Medication, Medical visits",
+		"2026-11-01 to 2026-11-20", "Bottles, Nursing, Pumping, Diapers, Sleep, Tummy time, Feeding, Milestones, Growth,",
+		"Vaccination, Sickness, Medication, Medical visits",
 		"No schedule chosen", "WHO Child Growth Standards (2006) and Growth Reference (2007)",
 		"Generated 2026-11-20 13:00 (Europe/Madrid) by happybabytracker · Page 1 of 2",
 		"Generated 2026-11-20 13:00 (Europe/Madrid) by happybabytracker · Page 2 of 2")
@@ -893,4 +894,18 @@ func TestExportVisitsSection(t *testing.T) {
 	strs, _ := pdfStrings(t, k.exportPDF(ana, kid, "visits"))
 	wantStrings(t, "visits", strs, "Medical visits", "Dr. Ivo", "Sick visit, cancelled", "2026-11-10 09:00", "Doctor or clinic")
 	wantNoSubstring(t, "visits", strs, "Dr. Before", "Dr. Lee")
+}
+
+func TestExportTummyTime(t *testing.T) {
+	k := newKit(t)
+	kid, ana, _ := k.trackerKid()
+	k.seedEntry(kid, "ana", "tummy", time.Date(2026, 11, 18, 9, 0, 0, 0, time.UTC))
+	if _, err := k.Store.CreateTummy(context.Background(), kid, k.parentID("ana"), model.TummySession{StartedAt: k.now.Add(-5 * time.Minute)}, k.now); err != nil {
+		t.Fatal(err)
+	}
+	strs, _ := pdfStrings(t, k.exportPDF(ana, kid, "tummy"))
+	if got := headings(strs); !slices.Equal(got, []string{"Tummy time"}) {
+		t.Errorf("headings = %q", got)
+	}
+	wantStrings(t, "tummy", strs, "Tummy time until 2026-11-18 10:30 (30 min)", "Tummy time, running", "30 min", "5 min")
 }
