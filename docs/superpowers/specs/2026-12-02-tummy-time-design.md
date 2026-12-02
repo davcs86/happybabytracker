@@ -134,10 +134,12 @@ Growth chart
 
 7.2 Home progress
 - The Today row for tummy time is the **full-width last row** of the `TodaySummary` grid (`col-span-2`;
-  `dt` "Tummy time", `dd` the text, Progress beneath) **(owner)**, using shadcn-svelte **Progress** inside
-  **Field** as in the docs' "Label" example **(owner)**: right-aligned muted tabular "18 / 30 min", bar value
+  `dt` "Tummy time", `dd` the text, Progress beneath) **(owner)**, using shadcn-svelte **Progress** laid out
+  as the docs' "Label" example **(owner)**: right-aligned muted tabular "18 / 30 min", bar value
   `min(total/goal, 1)`. Past the goal the text keeps counting ("42 / 30 min") and the bar stays full.
-- Add the components with the shadcn-svelte CLI (`add progress field`), styled through tokens only.
+- Add Progress with the shadcn-svelte CLI, styled through tokens only. As built: Field is not used — its
+  generated markup carries `dark:` utilities (AGENTS rule 3) and a label/group wrapper that would break
+  Today's `dl`; the same layout is built with `dt`/`dd`.
 - Timeline day totals show "18 / 30 min" as text, no bar.
 
 7.3 Child settings
@@ -170,9 +172,11 @@ Growth chart
 - **Zoom/pan** on the age axis; the y-axis rescales to the points and percentile lines in view
   **(owner)**; zoom is not in the URL (kept while SvelteKit keeps the page mounted, reset on a measure
   change) **(owner)**; zoom-out clamped at the full view; **wheel zoom off** (wheel scrolls
-  the page); drag pans; **TransformControls** (zoom in, zoom out, reset) as 44 px targets for WCAG 2.5.1
+  the page); drag pans; transform controls (zoom in, zoom out, reset; as built, three icon buttons calling
+  LayerChart's transform state, since 2.15.0 ships no controls component) as 44 px targets for WCAG 2.5.1
   and 2.5.7 **(owner)**.
-- Fixed width/height (today's 340×250 viewBox, scaled by CSS) so SSR emits the full SVG. **Gate:** the
+- Fixed width/height (340×250) until mounted so SSR emits the full SVG; as built the no-JS chart stays at
+  that size, and once mounted it fills the column. **Gate:** the
   first chart task proves no-JS output; if impossible, stop and return to the owner.
 - `growth-chart.ts` helpers that LayerChart replaces are removed; those it still needs stay with their
   tests.

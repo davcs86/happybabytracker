@@ -61,3 +61,9 @@ Phone frame 390 px wide, content height 1311 px; side-nav frame 980 px wide, con
 - axe clean per state; targets ≥ 44 px; no horizontal scroll at 390 px and 200 % zoom; at ≥ 1280 px the content block is 920 px wide and the left column precedes the right in the DOM (`DESIGN.md` §2.1).
 - Accessible names equal the `Name` column (or are listed in `IMPLEMENTATION.md` section 6).
 - The no-JS path in the notes above works with JavaScript disabled.
+
+## Owner decision 2026-12-02: tummy-time goal
+
+- After the overdue-minutes field: a number input "Daily tummy time goal (minutes)", 5 to 120 in steps of
+  5, default 30, with the hint "WHO recommends at least 30 minutes a day for babies who aren't crawling
+  yet." Error: "Enter minutes from 5 to 120, in steps of 5".

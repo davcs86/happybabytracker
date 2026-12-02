@@ -92,3 +92,18 @@ Phone frame 390 px wide, content height 1806 px; side-nav frame 980 px wide, con
 - axe clean per state; targets ≥ 44 px; no horizontal scroll at 390 px and 200 % zoom; at ≥ 1280 px the content block is 920 px wide and the left column precedes the right in the DOM (`DESIGN.md` §2.1).
 - Accessible names equal the `Name` column (or are listed in `IMPLEMENTATION.md` section 6).
 - The no-JS path in the notes above works with JavaScript disabled.
+
+## Owner decision 2026-12-02: zoom and shared tooltip (LayerChart)
+
+Supersedes "the chart is server-built SVG; tapping a row or point is a link" for the chart's points.
+
+- The chart is drawn with LayerChart. Server-rendered at its fixed 340 × 250 size, so the no-JS page keeps
+  the whole SVG; once mounted it fills the column.
+- **Zoom** is on the age axis only (pinch, drag to pan); it never zooms out past the full chart; the value
+  axis fits the ages in view; the mouse wheel scrolls the page. Three 48 px outline icon buttons above the
+  chart, right-aligned: "Zoom in" (`zoom-in`), "Zoom out" (`zoom-out`), "Reset zoom" (`rotate-ccw`), shown
+  only once JavaScript runs.
+- **Shared tooltip:** hovering or tapping the plot snaps to the nearest measurement and shows its date,
+  "{age label}: {age}", "{measure (unit)}: {value}, {nth} percentile", one line per percentile line
+  "{nth}: {value}", and a 44 px link "Show this measurement" to `?sel=<id>`. A tap keeps it open; another
+  tap releases it. Points are no longer links; table rows still are.

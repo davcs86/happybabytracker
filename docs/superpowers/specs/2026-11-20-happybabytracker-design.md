@@ -507,13 +507,14 @@ logs in.
 | `identities` | credentials (5.4, 5.5) | provider, subject, secret hash |
 | `admins`, `admin_identities` | the admin principal and its credentials (5.5, amended 2026-11-24) | username; provider, subject, secret hash |
 | `sessions`, `one_time_tokens` | login state (5.3) | token hash, kind, expiry; sessions gain `admin_id` and `reauth_at` (5.5) |
-| `kids` | profile and settings | name, birth date, birth sex (`female`/`male`), gestational age at birth (weeks, days; optional), time zone, growth source, vaccine schema (nullable) |
+| `kids` | profile and settings | name, birth date, birth sex (`female`/`male`), gestational age at birth (weeks, days; optional), time zone, growth source, vaccine schema (nullable), daily tummy-time goal in minutes (amended 2026-12-02) |
 | `kid_access` | grants | kid, parent, role |
 | `kid_modules` | per-kid overrides (7.2) | kid, module, enabled |
 | `bottle_feeds` | bottles | time, contents (`breast_milk`/`formula`/`other`), volume |
 | `nursing_sessions` | nursing | start, end (null while running), left seconds, right seconds, side in use and since when (while running) |
 | `pumping_sessions` | pumping, recorded on the kid it is for **(call)** | start, duration, volume, side |
 | `sleep_sessions` | sleep | start, end (null while asleep) |
+| `tummy_sessions` | tummy time (amended 2026-12-02, tummy-time spec) | start, end (null while running) |
 | `diapers` | diapers | time, kind (`wet`/`dirty`/`both`/`dry`) |
 | `meals` | feeding (solids) | time, what was eaten (text), reaction (text, optional) |
 | `growth_measurements` | growth | date, any of weight, length/height, head circumference, visit (optional, amended 2026-11-25) |
@@ -533,14 +534,16 @@ BMI is never stored; it is computed from a weight and a length/height measured o
 
 A running sleep or nursing timer is a row with a null end, so it is shared: every parent with access
 sees it, can switch the nursing side and can end it, from any device **(call)**. A kid has at most one
-running row per table.
+running row per table. A running tummy-time timer and a running sleep timer exclude each other (amended
+2026-12-02).
 
 ### 6.4 Querying by time range
 
 - `GET /v1/kids/{kid}/timeline?from=&to=&types=` returns entries of the chosen trackers merged in
   time order, paged by cursor. Each tracker also has its own list endpoint with the same `from`/`to`.
 - Each tracker table is indexed on `(kid_id, <its time column>)`.
-- Daily summaries (bottle volume, nursing minutes, sleep hours, diaper counts per day) are computed
+- Daily summaries (bottle volume, nursing minutes, sleep hours, tummy-time count and minutes, diaper counts
+  per day; amended 2026-12-02) are computed
   by the API over a range, using the kid's time zone for day boundaries.
 
 ## 7. Age-adaptive experience
@@ -564,6 +567,7 @@ reminders; its data stays and reappears when it is turned on.
 | Bottles, nursing, pumping | on | on | off |
 | Diapers | on | on | off |
 | Sleep | on | on | off |
+| Tummy time (amended 2026-12-02) | on | off | off |
 | Feeding (solids) | on | on | off |
 | Milestones | on | on | off |
 | Growth | on | on | on |
@@ -583,10 +587,10 @@ when it is no longer wanted.
 ### 7.3 Home screen
 
 One home screen per kid, with a kid switcher at the top. It shows, in order: quick-log buttons, what
-is running now (a sleep or nursing timer), what is due (medication, vaccines), and today's summary.
+is running now (a sleep, nursing or tummy-time timer), what is due (medication, vaccines), and today's summary.
 The quick-log buttons are the enabled modules in a fixed order per age band **(call)**:
 
-- 0–11 months: bottle, nursing, diaper, sleep, then the rest.
+- 0–11 months: bottle, nursing, diaper, sleep, tummy time (amended 2026-12-02), then the rest.
 - 12–23 months: feeding, bottle, sleep, diaper, then the rest.
 - 24 months and over: sickness, medication, growth, vaccination.
 
