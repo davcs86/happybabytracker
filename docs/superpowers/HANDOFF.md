@@ -28,7 +28,7 @@ what a new session needs to start correctly.
 ## What to do next
 
 1. Plan 6 is merged (PR #9); CI publishes both images on the merge (not checked in this session); the edge's
-   `bump-happybabytracker` PR changes the two pins and a deploy makes plan 6 live. Plan 6 changes `api/` and
+   `bump-tenants` PR changes the two pins and a deploy makes plan 6 live. Plan 6 changes `api/` and
    `ui/` sources only (no Dockerfile or dependency change; migration 0006 runs at the API's start) and deploys
    with the edge unchanged: no `VAPID_*` and no `NTFY_*`, so both channels are off and reminders show only in
    the app (the home Due list and the Medication page). Migration 0006 is forward-only (an older API refuses
@@ -53,7 +53,7 @@ what a new session needs to start correctly.
 4. **Plan 7** (PR #10): the owner reviews it, with `docs/milestones/cdc.md` (the catalog's review document), and
    merges it. It changes `api/` and `ui/` sources, the embedded catalog and fonts, a new Go module
    (`codeberg.org/go-pdf/fpdf` v0.12.0) and the API Dockerfile (licence files and label); no npm change. Merging
-   deploys nothing: the edge still needs its `bump-happybabytracker` PR merged and a deploy, and nothing else on
+   deploys nothing: the edge still needs its `bump-tenants` PR merged and a deploy, and nothing else on
    the edge changes. Migration `0007_milestones.sql` runs at the API's start and is forward-only (an older API
    refuses the newer schema): take an `edge-backup` archive right before the deploy; a rollback is both pins
    back plus a restore of that archive. Open owner items, in the order they matter:
@@ -275,7 +275,7 @@ One plan per item, each its own PR, each written just before it is built.
 |---|---|---|
 | `davcs86/happybabytracker` | the app | a new branch from `main` per plan |
 | `davcs86/commsgun` | the architecture and tooling to mirror; read-only reference | none needed |
-| `davcs86/homelab-edge` | deployment (Ansible); image pins change through its `bump-happybabytracker` PR | a new branch from its `main` only when a plan changes the edge (plan 6) |
+| `davcs86/homelab-edge` | deployment (Ansible); image pins change through its `bump-tenants` PR | a new branch from its `main` only when a plan changes the edge (plan 6) |
 | `davcs86/xstockstrat` | public; reference for Web Push with VAPID (`services/xstockstrat-notify/src/fanout/webPush.ts`, `services/xstockstrat-ui/docs/pwa-push.md`) | read-only |
 
 Both `commsgun` and `homelab-edge` have a `CLAUDE.md` whose rules bind any work there: list

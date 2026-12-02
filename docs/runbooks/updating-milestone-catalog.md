@@ -5,7 +5,7 @@ milestone checklists, transcribed from the twelve HTML age pages. It starts with
 and its generated review document is `docs/milestones/cdc.md`. An update is a pull request that changes
 the CSV, the review document and the tests that pin the data; the owner reviews the review document's
 diff in that pull request. The catalog is embedded in the API image, so an update is live only after CI
-publishes the image, the edge's `bump-happybabytracker` PR changes the pin and the edge is deployed.
+publishes the image, the edge's `bump-tenants` PR changes the pin and the edge is deployed.
 
 ## Where to look
 
@@ -92,4 +92,4 @@ findings and the traps.
       has reviewed it.
 - [ ] No item matches the denylist, or the owner has ruled on each match.
 - [ ] The pinned data tests were updated, and the whole pipeline passed, with its output in the PR.
-- [ ] After the merge: the edge's `bump-happybabytracker` PR and a deploy.
+- [ ] After the merge: the edge's `bump-tenants` PR and a deploy.
