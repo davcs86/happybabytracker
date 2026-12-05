@@ -7,7 +7,7 @@ These four behaviors are the operating defaults; the rest of this file is contex
    are making on your own — scope, interpretation, defaults, a choice between options — each with
    its basis, or say "none". On ambiguity, a missing detail, or a design fork, stop and raise it.
    *Red flag:* "it's obvious" / "too small to ask" — that *is* the assumption; list it.
-   *(Enforced by the contract with `davcs86/homelab-edge` in Rule 1, where a one-sided guess breaks
+   *(Enforced by the contract with the edge in Rule 1, where a one-sided guess breaks
    the deployment, and by the design spec's **(owner)** items.)*
 2. **Write the minimum that solves the stated problem.** Nothing speculative — no abstraction,
    option, or "while I'm here" scaffolding. *Red flag:* "might need it later", "for flexibility".
@@ -50,10 +50,11 @@ with `INTERNAL_API_TOKEN` and the person's session token. Design:
 
 ## Rules
 
-1. **Contract with `davcs86/homelab-edge`**: API port 9210 (never published), UI port 9212, the env
+1. **Contract with the edge** (`davcs86/homelab-node-edge`, deploying from the owner's private config repo): API port 9210 (never published), UI port 9212, the env
    var names of spec 13.1/13.2, health paths `/healthz` and `/healthz/api`, data path `/data`, image
    names `ghcr.io/davcs86/happybabytracker-api` and `-ui`, uid 10001, read-only root filesystem. The
-   edge declares them in `tenants/happybabytracker/manifest.yml`. Never change one here alone.
+   edge declares them in this repo's `edge-tenant.yml` (checked by `scripts/edge-manifest-test.sh`); a change to one
+   changes the other in the same PR.
 2. **The admin never sees a kid.** The admin is not a row in `parents` and never holds a `kid_access`
    row; admin sessions are refused by every route outside `/v1/admin/*` and `/v1/session`.
 3. **No grant is 404**, byte-identical to an unknown kid. A disabled actor counts as having no grant.
@@ -77,6 +78,6 @@ with `INTERNAL_API_TOKEN` and the person's session token. Design:
 ## Release
 
 Merging to `main` deploys nothing; CI publishes both images and prints their digests, and the edge
-pins digests in `davcs86/homelab-edge`. When you finish a change, say in your report which image
+pins digests in the owner's private config repo. When you finish a change, say in your report which image
 content changed (`api/` or `ui/` sources, Dockerfile, dependencies) and that the edge still needs its
 pins bumped and a deploy.
