@@ -475,7 +475,7 @@ docker build -t hbt-api:dev api && docker build -t hbt-ui:dev ui && \
 runs the real API and the real UI together and prints one `PASS:` line per assertion. The e2e run and
 `pnpm screenshots` also need `openssl`, which makes the stub issuer's TLS certificate. CI
 (`.github/workflows/ci.yml`) runs all three on every pull request and on `main`. Its `CI Gate` job fails when
-any of the `api`, `ui` or `images` jobs fails or is cancelled; it is the one check `main` should require.
+any of the `edge-manifest`, `api`, `ui` or `images` jobs fails or is cancelled; it is the one check `main` should require.
 
 Memory readings: the smoke's step 10 reads each container's cgroup high-water mark
 (`memory.max_usage_in_bytes`), which includes page cache, so it varies between runs. Three runs on
@@ -489,8 +489,12 @@ process, so the owner raised the API ceiling to 64 MiB on 2026-11-24 (the edge's
 Merging to `main` deploys nothing. CI builds both images, smoke-tests them together, pushes
 `ghcr.io/davcs86/happybabytracker-api` and `ghcr.io/davcs86/happybabytracker-ui` (`:<sha>`, plus the
 moving tag `main`, labelled with `org.opencontainers.image.revision`) and prints both `@sha256:…`
-references in the `images` job summary. The edge runs the digests pinned in `davcs86/homelab-edge`; a
-change is live only after those pins are changed there and the edge is deployed.
+references in the `images` job summary. The edge runs the digests pinned in the owner's private config repo; a
+change is live only after those pins are changed there and the edge is deployed. The platform's `bump-tenants` bump
+also vendors `edge-tenant.yml` as it was at the images' commit: that file is this app's manifest for the edge, so a
+contract change and the image that implements it arrive together, and a commit without the file is not bumped.
+`scripts/edge-manifest-test.sh` (CI job `edge-manifest`) checks it against the platform's schema and the Dockerfiles'
+`EXPOSE` lines.
 
 Deploy and rollback: both images ship together (the bump PR pins both). Migrations 0006 (sickness, medication,
 reminders) and 0007 (milestones) are forward-only: an older API refuses a database whose schema is newer than
