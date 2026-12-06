@@ -50,10 +50,10 @@ with `INTERNAL_API_TOKEN` and the person's session token. Design:
 
 ## Rules
 
-1. **Contract with the edge** (`davcs86/homelab-node-edge`, deploying from the owner's private config repo): API port 9210 (never published), UI port 9212, the env
+1. **Contract with the edge** (`davcs86/homelab-platform`, deploying from the owner's private config repo): API port 9210 (never published), UI port 9212, the env
    var names of spec 13.1/13.2, health paths `/healthz` and `/healthz/api`, data path `/data`, image
    names `ghcr.io/davcs86/happybabytracker-api` and `-ui`, uid 10001, read-only root filesystem. The
-   edge declares them in this repo's `edge-tenant.yml` (checked by `scripts/edge-manifest-test.sh`); a change to one
+   edge declares them in this repo's `platform-tenant.yml` (checked by `scripts/platform-manifest-test.sh`); a change to one
    changes the other in the same PR.
 2. **The admin never sees a kid.** The admin is not a row in `parents` and never holds a `kid_access`
    row; admin sessions are refused by every route outside `/v1/admin/*` and `/v1/session`.
