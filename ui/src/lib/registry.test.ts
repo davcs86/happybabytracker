@@ -7,7 +7,6 @@ import {
 	QUICK_LOG_FIRST,
 	TIMELINE_TYPE,
 	TIMER_KINDS,
-	TRACKER_KINDS,
 	TRACKER_LABEL,
 	TRACKER_ROUTE,
 	TRACKER_TITLE
@@ -70,31 +69,6 @@ describe('the module registry', () => {
 	});
 
 	it('derives the constants with their former values', () => {
-		expect(MODULES).toEqual([
-			'bottles',
-			'nursing',
-			'pumping',
-			'diapers',
-			'sleep',
-			'tummy',
-			'feeding',
-			'milestones',
-			'growth',
-			'vaccination',
-			'sickness',
-			'medication',
-			'visits'
-		]);
-		expect(TRACKER_KINDS).toEqual([
-			'bottles',
-			'nursing',
-			'pumping',
-			'sleep',
-			'tummy',
-			'diapers',
-			'meals',
-			'symptoms'
-		]);
 		expect([...TIMER_KINDS].sort()).toEqual(['nursing', 'sleep', 'tummy']);
 		expect(TIMELINE_TYPE).toEqual({
 			bottles: 'bottle',

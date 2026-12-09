@@ -62,11 +62,15 @@ deletion or a scratch-only check.
    start until `timers.go` skips an empty `other`; the tests show it before merge.
 6. Ruling: F2's helper lives in a new `api/internal/store/timers_test.go` — why: it sits beside `timers.go`,
    which held it, and `sleep_test.go` stays byte-identical — cost if wrong: none.
-7. Ruling: F3 deletes the whole `derives the constants with their former values` block, including the
-   label/title literals the golden file does not carry — why: the triage names the block; those values are
-   the registry literals mapped one to one, and e2e (`trackers.spec.ts`, `timeline.spec.ts`, `home.spec.ts`)
-   and the visual baselines assert them — cost if wrong: a label typo in `registry.ts` is caught by e2e
-   rather than a unit test.
+7. Ruling (controller, plan review 1 Minor 1): F3 deletes from the `derives the constants with their former
+   values` block only the assertions whose values the golden pin already carries: `MODULES` (the
+   `MODULE_REGISTRY` ids the first test pins) and `TRACKER_KINDS` (it is `TRACKER_ORDER`, pinned as
+   `tracker_order`). It keeps every exact assertion the golden file does not carry: `TIMER_KINDS`,
+   `TIMELINE_TYPE`, `TRACKER_ROUTE`, `MODULE_LABEL`, `TRACKER_LABEL` and `TRACKER_TITLE` (the derived exports
+   of `constants.ts`, the labels and titles, and the edit titles `Edit bottle`, `Edit nursing`, `Edit pumping`,
+   `Edit sleep` and `Edit meal`, which e2e checks only as `/^Edit /`) — why: the golden pin reads
+   `MODULE_REGISTRY` and `TRACKER_ORDER`, not these exports, so the block is their only direct value check —
+   cost if wrong: two lists stay that a later change to `MODULES` or `TRACKER_KINDS` need not touch.
 8. Ruling: F4 runs a scratch harness, not committed, and `smoke.sh` is not edited — why: the triage allows
    it, `smoke.sh` cannot be sourced (it starts Docker at top level), and extracting a function edits the
    script for no runtime gain — cost if wrong: the failure-path check is not repeatable from the repo; this
@@ -309,21 +313,18 @@ Claude-Session: https://claude.ai/code/session_01NpS3HSgjwqKwRaS5wGhkd1"
 ### Task 3: F3 — drop the duplicate UI literal list; keep and explain the Go one
 
 **Files:**
-- Modify: `ui/src/lib/registry.test.ts:3-14` (imports), `:69-153` (the blank line and the
-  `derives the constants with their former values` block)
+- Modify: `ui/src/lib/registry.test.ts:3-14` (imports), the `MODULES` and `TRACKER_KINDS` assertions in the
+  `derives the constants with their former values` block (Ruling 7)
 - Modify: `api/internal/model/registry_test.go`, the line above `func TestDerivedLists`
 
-- [ ] **Step 1: Delete the UI block and its now-unused imports**
+- [ ] **Step 1: Delete the golden-covered assertions and the now-unused import**
 
-Delete the `it('derives the constants with their former values', …)` block and the blank line before it.
-The import becomes:
-
-```ts
-import { AGE_BANDS, MODULES, QUICK_LOG_FIRST, TRACKER_ROUTE } from './constants';
-```
+In `it('derives the constants with their former values', …)` delete `expect(MODULES).toEqual([…])` and
+`expect(TRACKER_KINDS).toEqual([…])`; keep every other assertion. Drop `TRACKER_KINDS` from the import
+(`MODULES` stays: other tests in the file use it).
 
 Run: `cd ui && pnpm test src/lib/registry.test.ts && pnpm exec prettier --check src/lib/registry.test.ts && pnpm exec eslint src/lib/registry.test.ts`
-Expected: `Tests  4 passed (4)`; prettier clean; eslint prints nothing.
+Expected: `Tests  5 passed (5)`; prettier clean; eslint prints nothing.
 
 - [ ] **Step 2: Add the Go comment** (one line, Rule 9) directly above `func TestDerivedLists`:
 
@@ -453,8 +454,8 @@ Expected: `gofmt -l` prints nothing, staticcheck prints nothing, every package `
 ```bash
 cd ui && export PATH=/opt/node24/bin:$PATH && pnpm install --frozen-lockfile && pnpm check && pnpm lint && pnpm test && PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm test:e2e --trace off; echo "exit $?"
 ```
-Expected: svelte-check `0 ERRORS 0 WARNINGS`; lint clean; vitest `Tests  1785 passed (1785)` (1786 before,
-minus the deleted F3 test); e2e `1413 passed`, `12 skipped`, 0 failed; `exit 0`.
+Expected: svelte-check `0 ERRORS 0 WARNINGS`; lint clean; vitest `Tests  1786 passed (1786)` (no test
+is deleted: Ruling 7); e2e `1413 passed`, `12 skipped`, 0 failed; `exit 0`.
 
 - [ ] **Step 3: Images and smoke** (Ruling 10)
 

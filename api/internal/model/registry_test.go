@@ -127,6 +127,7 @@ func TestRegistryInvariants(t *testing.T) {
 	}
 }
 
+// TestDerivedLists keeps hand-written literals: a careless -update rewrites testdata/modules.json, never these.
 func TestDerivedLists(t *testing.T) {
 	want := []Module{"bottles", "nursing", "pumping", "diapers", "sleep", "tummy", "feeding",
 		"milestones", "growth", "vaccination", "sickness", "medication", "visits"}
