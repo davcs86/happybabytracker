@@ -1,0 +1,105 @@
+{
+  "modules": [
+    {
+      "id": "bottles",
+      "route": "bottles",
+      "timeline_type": "bottle",
+      "feed_only": false,
+      "timer": false
+    },
+    {
+      "id": "nursing",
+      "route": "nursing",
+      "timeline_type": "nursing",
+      "feed_only": false,
+      "timer": true
+    },
+    {
+      "id": "pumping",
+      "route": "pumping",
+      "timeline_type": "pumping",
+      "feed_only": false,
+      "timer": false
+    },
+    {
+      "id": "diapers",
+      "route": "diapers",
+      "timeline_type": "diaper",
+      "feed_only": false,
+      "timer": false
+    },
+    {
+      "id": "sleep",
+      "route": "sleep",
+      "timeline_type": "sleep",
+      "feed_only": false,
+      "timer": true
+    },
+    {
+      "id": "tummy",
+      "route": "tummy",
+      "timeline_type": "tummy",
+      "feed_only": false,
+      "timer": true
+    },
+    {
+      "id": "feeding",
+      "route": "meals",
+      "timeline_type": "meal",
+      "feed_only": false,
+      "timer": false
+    },
+    {
+      "id": "milestones",
+      "route": "",
+      "timeline_type": "",
+      "feed_only": false,
+      "timer": false
+    },
+    {
+      "id": "growth",
+      "route": "",
+      "timeline_type": "",
+      "feed_only": false,
+      "timer": false
+    },
+    {
+      "id": "vaccination",
+      "route": "",
+      "timeline_type": "",
+      "feed_only": false,
+      "timer": false
+    },
+    {
+      "id": "sickness",
+      "route": "symptoms",
+      "timeline_type": "symptom",
+      "feed_only": false,
+      "timer": false
+    },
+    {
+      "id": "medication",
+      "route": "",
+      "timeline_type": "",
+      "feed_only": false,
+      "timer": false
+    },
+    {
+      "id": "visits",
+      "route": "",
+      "timeline_type": "visit",
+      "feed_only": true,
+      "timer": false
+    }
+  ],
+  "tracker_order": [
+    "bottles",
+    "nursing",
+    "pumping",
+    "sleep",
+    "tummy",
+    "diapers",
+    "meals",
+    "symptoms"
+  ]
+}

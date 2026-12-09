@@ -329,12 +329,6 @@ func DerivedPumpingSide(sides []PumpingSide) (string, bool) {
 // Module is a switchable tracker.
 type Module string
 
-// Modules lists every module id in display order.
-var Modules = []Module{
-	"bottles", "nursing", "pumping", "diapers", "sleep", "tummy", "feeding",
-	"milestones", "growth", "vaccination", "sickness", "medication", "visits",
-}
-
 // VisitKind is what a medical visit was for.
 type VisitKind string
 
