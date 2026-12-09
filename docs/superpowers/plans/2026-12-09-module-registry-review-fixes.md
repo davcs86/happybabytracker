@@ -57,9 +57,11 @@ deletion or a scratch-only check.
    literal table beside a derived `other` would keep a hand-kept copy — cost if wrong: one extra derived
    field, covered by every sleep/tummy store test.
 5. Ruling: no fallback for a timer table whose module excludes nothing (`other == ""`) — why: only sleep and
-   tummy use `timerTable` and both are exclusive by design; a removal fails `TestRegistryInvariants` and both
-   `Refused` store tests (SQL syntax error) — cost if wrong: a deliberate future un-exclusion answers 500 on
-   start until `timers.go` skips an empty `other`; the tests show it before merge.
+   tummy use `timerTable` and both are exclusive by design; removing one entry fails `TestRegistryInvariants`,
+   and removing both entries (a deliberate un-exclusion) passes `TestRegistryInvariants` and then every sleep
+   and tummy start test fails with an SQL error (`near "WHERE": syntax error`); no code guard — cost if wrong:
+   a deliberate future un-exclusion answers 500 on start until `timers.go` skips an empty `other`; the tests
+   show it before merge.
 6. Ruling: F2's helper lives in a new `api/internal/store/timers_test.go` — why: it sits beside `timers.go`,
    which held it, and `sleep_test.go` stays byte-identical — cost if wrong: none.
 7. Ruling (controller, plan review 1 Minor 1): F3 deletes from the `derives the constants with their former
@@ -102,7 +104,8 @@ deletion or a scratch-only check.
 ### Task 1: F1 — the sleep/tummy exclusivity is pinned on both sides
 
 **Files:**
-- Modify: `api/internal/model/registry.go:8-17` (field), `:30-31` (sleep and tummy entries)
+- Modify: `api/internal/model/registry.go:7-16` (struct; the field goes after `:12`), `:30-31` (sleep and tummy
+  entries)
 - Modify: `api/internal/model/registry_test.go:17-23` (`goldenModule`), `:33-35` (`renderGolden` loop),
   `:106-108` (invariant, after the timer check)
 - Regenerate: `api/internal/model/testdata/modules.json`
@@ -238,8 +241,11 @@ Claude-Session: https://claude.ai/code/session_01NpS3HSgjwqKwRaS5wGhkd1"
   - **N1a, Go only, one entry:** remove `Excludes: "sleep", ` from the tummy entry in `registry.go`. Run
     `go test ./internal/model -count=1; go test ./internal/store -run 'Refused' -count=1`. Expected:
     `timer "sleep" excludes "tummy", which must be a timer that excludes it back` (TestRegistryInvariants),
-    `testdata/modules.json is stale`, and
-    `tummy start while asleep: SQL logic error: near "WHERE": syntax error (1), want ErrOtherTimerRunning`.
+    `testdata/modules.json is stale`, then in the store run
+    `--- FAIL: TestTummyRefusedWhileSleepRuns` with
+    `tummy_test.go:141: tummy start while asleep: SQL logic error: near "WHERE": syntax error (1), want ErrOtherTimerRunning`
+    and `--- FAIL: TestSleepRefusedWhileTummyRuns` with
+    `tummy_test.go:150: SQL logic error: near "WHERE": syntax error (1)` (every tummy start fails).
   - **N1b, Go only, both entries, golden regenerated** (the careless `-update`): remove both `Excludes`
     values, run `go test ./internal/model -run TestRegistryGolden -update -count=1`, then
     `cd ui && pnpm test src/lib/registry.test.ts`. Expected: `× matches the API registry field for field`
@@ -350,12 +356,18 @@ Claude-Session: https://claude.ai/code/session_01NpS3HSgjwqKwRaS5wGhkd1"
   - **N3a, the UI pin still catches what the deleted block caught:** swap `'sleep'` and `'tummy'` in
     `TRACKER_ORDER` (`ui/src/lib/registry.ts`). Run `pnpm test src/lib/registry.test.ts`. Expected:
     `× matches the API registry field for field` with, under `"tracker_order"`, `-     "sleep",` before
-    `"tummy",` and `+     "sleep",` after it.
+    `"tummy",` and `+     "sleep",` after it; `Tests  1 failed | 4 passed (5)`.
   - **N3b, the kept Go literals catch a careless `-update`:** swap `"sleep", "tummy"` in Go's `TrackerOrder`,
     run `go test ./internal/model -run TestRegistryGolden -update -count=1`, then
     `go test ./internal/model -count=1`. Expected: `--- FAIL: TestDerivedLists` with
-    `TimelineTypes = ["bottle" "nursing" "pumping" "tummy" "sleep" "diaper" "meal" "symptom"], want ["bottle" "nursing" "pumping" "sleep" "tummy" "diaper" "meal" "symptom"]`.
+    `TimelineTypes = ["bottle" "nursing" "pumping" "tummy" "sleep" "diaper" "meal" "symptom"], want ["bottle" "nursing" "pumping" "sleep" "tummy" "diaper" "meal" "symptom"]`
+    and
+    `TimelineFeedTypes = ["bottle" "nursing" "pumping" "tummy" "sleep" "diaper" "meal" "symptom" "visit"], want ["bottle" "nursing" "pumping" "sleep" "tummy" "diaper" "meal" "symptom" "visit"]`.
     Restore `registry.go` and `testdata/modules.json`.
+  - **N3c, a kept edit title still fails a unit test by name (Ruling 7):** in `ui/src/lib/registry.ts` change
+    `edit: 'Edit bottle'` to `edit: 'Edit bottles'`. Run `pnpm test src/lib/registry.test.ts`. Expected:
+    `FAIL  |server| src/lib/registry.test.ts > the module registry > derives the constants with their former values`
+    with `-     "edit": "Edit bottle",` / `+     "edit": "Edit bottles",`; `Tests  1 failed | 4 passed (5)`.
 
 ---
 
