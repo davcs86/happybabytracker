@@ -101,63 +101,64 @@ const blankWeights = (unit: Units['weight']): EntryValues =>
 		])
 	);
 
+type CreateContext = { at: string; unit: VolumeUnit; units: FormUnits };
+const timerCreate = ({ at }: CreateContext): EntryValues => ({
+	started_at: at,
+	ended_at: '',
+	note: ''
+});
+
+// A missing tracker is a type error here.
+const CREATE_VALUES = {
+	bottles: ({ at, unit }) => ({
+		at,
+		contents: [],
+		volume: '',
+		volume_unit: unit,
+		...blankSources(),
+		note: ''
+	}),
+	diapers: ({ at }) => ({ at, kind: '', note: '' }),
+	meals: ({ at }) => ({ at, what: '', reaction: '', note: '' }),
+	symptoms: ({ at, units }) => ({
+		at,
+		symptom: '',
+		severity: '',
+		other_text: '',
+		temperature: '',
+		temperature_unit: units.temp,
+		method: '',
+		note: ''
+	}),
+	pumping: ({ at, unit }) => ({
+		started_at: at,
+		duration_minutes: '',
+		volume: '',
+		volume_unit: unit,
+		...blankSides(),
+		side: '',
+		note: ''
+	}),
+	sleep: timerCreate,
+	tummy: timerCreate,
+	nursing: ({ at, units }) => ({
+		started_at: at,
+		ended_at: '',
+		left_minutes: '',
+		right_minutes: '',
+		side: '',
+		...blankWeights(units.weight),
+		note: ''
+	})
+} satisfies Record<TrackerKind, (c: CreateContext) => EntryValues>;
+
 export function createValues(
 	kind: TrackerKind,
 	now: string,
 	zone: string,
 	units: FormUnits
 ): EntryValues {
-	const at = instantToLocalInput(now, zone);
-	const unit = units.volume;
-	switch (kind) {
-		case 'bottles':
-			return {
-				at,
-				contents: [],
-				volume: '',
-				volume_unit: unit,
-				...blankSources(),
-				note: ''
-			};
-		case 'diapers':
-			return { at, kind: '', note: '' };
-		case 'meals':
-			return { at, what: '', reaction: '', note: '' };
-		case 'symptoms':
-			return {
-				at,
-				symptom: '',
-				severity: '',
-				other_text: '',
-				temperature: '',
-				temperature_unit: units.temp,
-				method: '',
-				note: ''
-			};
-		case 'pumping':
-			return {
-				started_at: at,
-				duration_minutes: '',
-				volume: '',
-				volume_unit: unit,
-				...blankSides(),
-				side: '',
-				note: ''
-			};
-		case 'sleep':
-		case 'tummy':
-			return { started_at: at, ended_at: '', note: '' };
-		case 'nursing':
-			return {
-				started_at: at,
-				ended_at: '',
-				left_minutes: '',
-				right_minutes: '',
-				side: '',
-				...blankWeights(units.weight),
-				note: ''
-			};
-	}
+	return CREATE_VALUES[kind]({ at: instantToLocalInput(now, zone), unit: units.volume, units });
 }
 
 // A field the form can leave alone keeps its shown text beside it as <name>_original.
@@ -268,6 +269,99 @@ export function milkStatus(kind: TrackerKind, entry: Entry, units: FormUnits): s
 const instantValues = (name: string, instant: string | null, zone: string): EntryValues =>
 	withOriginal(name, instant === null ? '' : instantToLocalInput(instant, zone));
 
+type EditContext = { zone: string; units: FormUnits; unit: VolumeUnit; note: { note: string } };
+const timerEdit = (entry: Entry, { zone, note }: EditContext): EntryValues => {
+	const e = entry as TrackerEntries['sleep'];
+	return {
+		...instantValues('started_at', e.startedAt, zone),
+		...instantValues('ended_at', e.endedAt, zone),
+		...note
+	};
+};
+
+// A missing tracker is a type error here.
+const EDIT_VALUES = {
+	bottles: (entry, { zone, unit, note }) => {
+		const e = entry as TrackerEntries['bottles'];
+		return {
+			...instantValues('at', e.at, zone),
+			contents: [...e.contents],
+			...volumeValues(e.volume, unit),
+			...sourceValues(e, unit),
+			// The stored total, which the typed sources may differ from by rounding.
+			...(e.sources.length > 0 ? { sources_total: formatVolume(e.volume, unit) } : {}),
+			...note
+		};
+	},
+	diapers: (entry, { zone, note }) => {
+		const e = entry as TrackerEntries['diapers'];
+		return { ...instantValues('at', e.at, zone), kind: e.kind, ...note };
+	},
+	meals: (entry, { zone, note }) => {
+		const e = entry as TrackerEntries['meals'];
+		return {
+			...instantValues('at', e.at, zone),
+			what: e.what,
+			reaction: e.reaction ?? '',
+			...note
+		};
+	},
+	symptoms: (entry, { zone, units, note }) => {
+		const e = entry as TrackerEntries['symptoms'];
+		return {
+			...instantValues('at', e.at, zone),
+			...withOriginal('symptom', e.symptom),
+			...withOriginal('severity', e.severity ?? ''),
+			...withOriginal('other_text', e.otherText ?? ''),
+			...withOriginal(
+				'temperature',
+				e.temperature ? temperatureText(e.temperature, units.temp) : ''
+			),
+			...withOriginal('temperature_unit', units.temp),
+			...withOriginal('method', e.method ?? ''),
+			...note
+		};
+	},
+	pumping: (entry, { zone, unit, note }) => {
+		const e = entry as TrackerEntries['pumping'];
+		return {
+			...instantValues('started_at', e.startedAt, zone),
+			duration_minutes: String(floorMinutes(e.durationSeconds)),
+			duration_seconds_original: String(e.durationSeconds),
+			...volumeValues(e.volume, unit),
+			...sideValues(e, unit),
+			// The stored total, which the typed sides may differ from by rounding.
+			...(e.sides.length > 0 ? { sides_total: formatVolume(e.volume, unit) } : {}),
+			side: e.side,
+			...note
+		};
+	},
+	sleep: timerEdit,
+	tummy: timerEdit,
+	nursing: (entry, { zone, units, note }) => {
+		const e = entry as TrackerEntries['nursing'];
+		const times = {
+			...instantValues('started_at', e.startedAt, zone),
+			...instantValues('ended_at', e.endedAt, zone)
+		};
+		const weights = {
+			...weightValues('weight_before', e.weightBefore, units.weight),
+			...weightValues('weight_after', e.weightAfter, units.weight)
+		};
+		// A running session has no minutes to show or keep.
+		if (e.endedAt === null) return { ...times, ...weights, ...note };
+		return {
+			...times,
+			left_minutes: String(floorMinutes(e.leftSeconds)),
+			right_minutes: String(floorMinutes(e.rightSeconds)),
+			left_seconds_original: String(e.leftSeconds),
+			right_seconds_original: String(e.rightSeconds),
+			...weights,
+			...note
+		};
+	}
+} satisfies Record<TrackerKind, (entry: Entry, c: EditContext) => EntryValues>;
+
 // The volume is shown in the parent's unit, whichever unit it was typed in.
 export function editValues(
 	kind: TrackerKind,
@@ -275,94 +369,10 @@ export function editValues(
 	zone: string,
 	units: FormUnits
 ): EntryValues {
-	const unit = units.volume;
-	const note = { note: entry.note ?? '' };
-	switch (kind) {
-		case 'bottles': {
-			const e = entry as TrackerEntries['bottles'];
-			return {
-				...instantValues('at', e.at, zone),
-				contents: [...e.contents],
-				...volumeValues(e.volume, unit),
-				...sourceValues(e, unit),
-				// The stored total, which the typed sources may differ from by rounding.
-				...(e.sources.length > 0 ? { sources_total: formatVolume(e.volume, unit) } : {}),
-				...note
-			};
-		}
-		case 'diapers': {
-			const e = entry as TrackerEntries['diapers'];
-			return { ...instantValues('at', e.at, zone), kind: e.kind, ...note };
-		}
-		case 'meals': {
-			const e = entry as TrackerEntries['meals'];
-			return {
-				...instantValues('at', e.at, zone),
-				what: e.what,
-				reaction: e.reaction ?? '',
-				...note
-			};
-		}
-		case 'symptoms': {
-			const e = entry as TrackerEntries['symptoms'];
-			return {
-				...instantValues('at', e.at, zone),
-				...withOriginal('symptom', e.symptom),
-				...withOriginal('severity', e.severity ?? ''),
-				...withOriginal('other_text', e.otherText ?? ''),
-				...withOriginal(
-					'temperature',
-					e.temperature ? temperatureText(e.temperature, units.temp) : ''
-				),
-				...withOriginal('temperature_unit', units.temp),
-				...withOriginal('method', e.method ?? ''),
-				...note
-			};
-		}
-		case 'pumping': {
-			const e = entry as TrackerEntries['pumping'];
-			return {
-				...instantValues('started_at', e.startedAt, zone),
-				duration_minutes: String(floorMinutes(e.durationSeconds)),
-				duration_seconds_original: String(e.durationSeconds),
-				...volumeValues(e.volume, unit),
-				...sideValues(e, unit),
-				// The stored total, which the typed sides may differ from by rounding.
-				...(e.sides.length > 0 ? { sides_total: formatVolume(e.volume, unit) } : {}),
-				side: e.side,
-				...note
-			};
-		}
-		case 'sleep':
-		case 'tummy': {
-			const e = entry as TrackerEntries['sleep'];
-			return {
-				...instantValues('started_at', e.startedAt, zone),
-				...instantValues('ended_at', e.endedAt, zone),
-				...note
-			};
-		}
-		case 'nursing': {
-			const e = entry as TrackerEntries['nursing'];
-			const times = {
-				...instantValues('started_at', e.startedAt, zone),
-				...instantValues('ended_at', e.endedAt, zone)
-			};
-			const weights = {
-				...weightValues('weight_before', e.weightBefore, units.weight),
-				...weightValues('weight_after', e.weightAfter, units.weight)
-			};
-			// A running session has no minutes to show or keep.
-			if (e.endedAt === null) return { ...times, ...weights, ...note };
-			return {
-				...times,
-				left_minutes: String(floorMinutes(e.leftSeconds)),
-				right_minutes: String(floorMinutes(e.rightSeconds)),
-				left_seconds_original: String(e.leftSeconds),
-				right_seconds_original: String(e.rightSeconds),
-				...weights,
-				...note
-			};
-		}
-	}
+	return EDIT_VALUES[kind](entry, {
+		zone,
+		units,
+		unit: units.volume,
+		note: { note: entry.note ?? '' }
+	});
 }

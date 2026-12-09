@@ -366,6 +366,111 @@ function readSymptom(v: EntryFormValues, edit: boolean): { send: EntryBody } | R
 	return { send };
 }
 
+type BuildContext = {
+	v: EntryFormValues;
+	s: (k: string) => string;
+	input: EntryBody;
+	zone: string;
+	mode: EntryMode;
+	bad: (field: string, message?: string | null) => Refusal;
+	reopened: () => boolean;
+};
+
+const timerFields = ({ s, input, zone, bad, reopened }: BuildContext): Refusal | null => {
+	if (reopened()) return bad('ended_at', REOPEN_MESSAGE);
+	if (!putTime(input, 'ended_at', s('ended_at'), zone)) return bad('ended_at');
+	return null;
+};
+
+// Each tracker's fields after its time, or the refusal; a missing tracker is a type error here.
+const BUILD = {
+	bottles: ({ v, s, input, mode, bad }) => {
+		const contents = v.contents as string[];
+		if (contents.length === 0 || !contents.every((c) => includes(BOTTLE_CONTENTS, c))) {
+			return bad('contents');
+		}
+		if (s('advanced') === '1') {
+			const r = readSources(v, contents, mode.kind === 'edit');
+			if ('field' in r) return r;
+			if (r.send) input.sources = r.send;
+			return null;
+		}
+		const vol = volume(s('volume_unit'), s('volume'));
+		if (!vol) return bad('volume');
+		const range = volumeRange('bottles', vol);
+		if (range) return bad('volume', range);
+		Object.assign(input, { contents, volume: vol });
+		return null;
+	},
+	diapers: ({ s, input, bad }) => {
+		if (!includes(DIAPER_KINDS, s('kind'))) return bad('kind');
+		input.kind = s('kind');
+		return null;
+	},
+	meals: ({ s, input, bad }) => {
+		const what = s('what').trim();
+		if (what === '') return bad('what', WHAT_MISSING_MESSAGE);
+		if ([...what].length > MEAL_TEXT_MAX_LEN) return bad('what', WHAT_TOO_LONG_MESSAGE);
+		Object.assign(input, { what, reaction: orNull(s('reaction')) });
+		return null;
+	},
+	symptoms: ({ v, input, mode }) => {
+		const r = readSymptom(v, mode.kind === 'edit');
+		if ('field' in r) return r;
+		Object.assign(input, r.send);
+		return null;
+	},
+	pumping: ({ v, s, input, mode, bad }) => {
+		const duration = seconds(s('duration_minutes'), false);
+		if (duration === null) return bad('duration_seconds');
+		if (s('advanced') === '1') {
+			const r = readSides(v, mode.kind === 'edit');
+			if ('field' in r) return r;
+			input.duration_seconds = duration;
+			if (r.send) input.sides = r.send;
+			return null;
+		}
+		const vol = volume(s('volume_unit'), s('volume'));
+		if (!vol) return bad('volume');
+		const range = volumeRange('pumping', vol);
+		if (range) return bad('volume', range);
+		if (!includes(PUMPING_SIDES, s('side'))) return bad('side');
+		Object.assign(input, { duration_seconds: duration, volume: vol, side: s('side') });
+		return null;
+	},
+	sleep: timerFields,
+	tummy: timerFields,
+	nursing: ({ v, s, input, zone, mode, bad, reopened }) => {
+		if (reopened()) return bad('ended_at', REOPEN_MESSAGE);
+		if (!putTime(input, 'ended_at', s('ended_at'), zone)) return bad('ended_at');
+		// A running edit never sends seconds; a finished edit sends a side's only once its minutes changed.
+		const finishedCreate = mode.kind === 'create' && input.ended_at !== undefined;
+		const finishedEdit = mode.kind === 'edit' && !mode.running;
+		for (const side of finishedCreate || finishedEdit ? (['left', 'right'] as const) : []) {
+			const typed = seconds(s(`${side}_minutes`), true);
+			if (typed === null) return bad(`${side}_seconds`);
+			if (finishedCreate) {
+				input[`${side}_seconds`] = typed;
+				continue;
+			}
+			const stored = storedSeconds(s(`${side}_seconds_original`));
+			if (stored === null) return bad(`${side}_seconds`);
+			if (typed !== floorMinutes(stored) * SECONDS_PER_MINUTE) input[`${side}_seconds`] = typed;
+		}
+		if (s('side') !== '') {
+			if (!includes(NURSING_SIDES, s('side'))) return bad('side');
+			if (input.ended_at !== undefined) return bad('side', FINISHED_SIDE_MESSAGE);
+			input.side = s('side');
+		}
+		for (const name of s('advanced') === '1' ? WEIGHT_NAMES : []) {
+			const r = readWeighIn(v, name, mode.kind === 'edit');
+			if ('field' in r) return r;
+			if (r.send !== undefined) input[name] = r.send;
+		}
+		return null;
+	}
+} satisfies Record<TrackerKind, (c: BuildContext) => Refusal | null>;
+
 // Fields are checked in the API's order, so the one named is the one the API would name. endShown is true when
 // the form was loaded with an end time, which a blank one would silently keep.
 function build(
@@ -377,103 +482,15 @@ function build(
 ): Outcome {
 	const s = (k: string) => v[k] as string;
 	const input: EntryBody = {};
-	const bad = (field: string, message: string | null = null): Outcome => ({ field, message });
+	const bad = (field: string, message: string | null = null): Refusal => ({ field, message });
 	const reopened = () => mode.kind === 'edit' && endShown && s('ended_at').trim() === '';
 	const timeKey =
 		kind === 'bottles' || kind === 'diapers' || kind === 'meals' || kind === 'symptoms'
 			? 'at'
 			: 'started_at';
 	if (!putTime(input, timeKey, s(timeKey), zone)) return bad(timeKey);
-
-	switch (kind) {
-		case 'bottles': {
-			const contents = v.contents as string[];
-			if (contents.length === 0 || !contents.every((c) => includes(BOTTLE_CONTENTS, c))) {
-				return bad('contents');
-			}
-			if (s('advanced') === '1') {
-				const r = readSources(v, contents, mode.kind === 'edit');
-				if ('field' in r) return r;
-				if (r.send) input.sources = r.send;
-				break;
-			}
-			const vol = volume(s('volume_unit'), s('volume'));
-			if (!vol) return bad('volume');
-			const range = volumeRange(kind, vol);
-			if (range) return bad('volume', range);
-			Object.assign(input, { contents, volume: vol });
-			break;
-		}
-		case 'diapers':
-			if (!includes(DIAPER_KINDS, s('kind'))) return bad('kind');
-			input.kind = s('kind');
-			break;
-		case 'meals': {
-			const what = s('what').trim();
-			if (what === '') return bad('what', WHAT_MISSING_MESSAGE);
-			if ([...what].length > MEAL_TEXT_MAX_LEN) return bad('what', WHAT_TOO_LONG_MESSAGE);
-			Object.assign(input, { what, reaction: orNull(s('reaction')) });
-			break;
-		}
-		case 'symptoms': {
-			const r = readSymptom(v, mode.kind === 'edit');
-			if ('field' in r) return r;
-			Object.assign(input, r.send);
-			break;
-		}
-		case 'pumping': {
-			const duration = seconds(s('duration_minutes'), false);
-			if (duration === null) return bad('duration_seconds');
-			if (s('advanced') === '1') {
-				const r = readSides(v, mode.kind === 'edit');
-				if ('field' in r) return r;
-				input.duration_seconds = duration;
-				if (r.send) input.sides = r.send;
-				break;
-			}
-			const vol = volume(s('volume_unit'), s('volume'));
-			if (!vol) return bad('volume');
-			const range = volumeRange(kind, vol);
-			if (range) return bad('volume', range);
-			if (!includes(PUMPING_SIDES, s('side'))) return bad('side');
-			Object.assign(input, { duration_seconds: duration, volume: vol, side: s('side') });
-			break;
-		}
-		case 'sleep':
-		case 'tummy':
-			if (reopened()) return bad('ended_at', REOPEN_MESSAGE);
-			if (!putTime(input, 'ended_at', s('ended_at'), zone)) return bad('ended_at');
-			break;
-		case 'nursing': {
-			if (reopened()) return bad('ended_at', REOPEN_MESSAGE);
-			if (!putTime(input, 'ended_at', s('ended_at'), zone)) return bad('ended_at');
-			// A running edit never sends seconds; a finished edit sends a side's only once its minutes changed.
-			const finishedCreate = mode.kind === 'create' && input.ended_at !== undefined;
-			const finishedEdit = mode.kind === 'edit' && !mode.running;
-			for (const side of finishedCreate || finishedEdit ? (['left', 'right'] as const) : []) {
-				const typed = seconds(s(`${side}_minutes`), true);
-				if (typed === null) return bad(`${side}_seconds`);
-				if (finishedCreate) {
-					input[`${side}_seconds`] = typed;
-					continue;
-				}
-				const stored = storedSeconds(s(`${side}_seconds_original`));
-				if (stored === null) return bad(`${side}_seconds`);
-				if (typed !== floorMinutes(stored) * SECONDS_PER_MINUTE) input[`${side}_seconds`] = typed;
-			}
-			if (s('side') !== '') {
-				if (!includes(NURSING_SIDES, s('side'))) return bad('side');
-				if (input.ended_at !== undefined) return bad('side', FINISHED_SIDE_MESSAGE);
-				input.side = s('side');
-			}
-			for (const name of s('advanced') === '1' ? WEIGHT_NAMES : []) {
-				const r = readWeighIn(v, name, mode.kind === 'edit');
-				if ('field' in r) return r;
-				if (r.send !== undefined) input[name] = r.send;
-			}
-			break;
-		}
-	}
+	const refused = BUILD[kind]({ v, s, input, zone, mode, bad, reopened });
+	if (refused) return refused;
 	input.note = orNull(s('note'));
 	return { input };
 }

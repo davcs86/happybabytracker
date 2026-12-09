@@ -27,6 +27,7 @@ import type {
 	TimelineKind,
 	TimelineQuery,
 	TimelineType,
+	TrackerKind,
 	TrackerTimelineItem,
 	Units,
 	VisitRow,
@@ -43,72 +44,90 @@ export const INVALID_CURSOR = 'That page link no longer works';
 const REVERSED_RANGE = 'The end date is before the start date';
 const LONG_RANGE = `Pick at most ${SUMMARY_MAX_DAYS} days`;
 
+type LineContext = {
+	clock: string;
+	label: string;
+	zone: string;
+	units: Pick<Units, 'weight' | 'volume' | 'temp'>;
+};
+type ItemOf<K extends TrackerKind> = Extract<TrackerTimelineItem, { kind: K }>;
+
+const timerLine = (
+	item: ItemOf<'sleep'> | ItemOf<'tummy'>,
+	{ clock, label, zone }: LineContext
+): string => {
+	const { startedAt, endedAt } = item.entry;
+	if (endedAt === null) return `${label} since ${clock}`;
+	const seconds = (Date.parse(endedAt) - Date.parse(startedAt)) / MS_PER_SECOND;
+	const days =
+		(Date.parse(localDate(endedAt, zone)) - Date.parse(localDate(startedAt, zone))) / MS_PER_DAY;
+	const later = days > 0 ? ` +${days} day${days === 1 ? '' : 's'}` : '';
+	return `${label} ${clock}–${formatClock(endedAt, zone)}${later} (${formatDuration(seconds)})`;
+};
+
+// A missing tracker is a type error here.
+const LINES = {
+	bottles: (item, { clock, label, units }) => {
+		const contents = item.entry.contents
+			.map((c) => BOTTLE_CONTENT_LABEL[c].toLowerCase())
+			.join(' + ');
+		const volume = formatVolume(item.entry.volume, units.volume);
+		return `${clock} ${label} ${volume}${contents ? `, ${contents}` : ''}`;
+	},
+	nursing: (item, { clock, label, units }) => {
+		const { leftSeconds, rightSeconds, endedAt, side, milk } = item.entry;
+		const sides = [
+			...(leftSeconds > 0 ? [`${SIDE_INITIAL.left} ${formatDuration(leftSeconds)}`] : []),
+			...(rightSeconds > 0 ? [`${SIDE_INITIAL.right} ${formatDuration(rightSeconds)}`] : [])
+		];
+		const running = endedAt === null ? `, running${side ? ` on ${SIDE_INITIAL[side]}` : ''}` : '';
+		const estimate = milk ? `, ${formatMilk(milk, units)}` : '';
+		return `${clock} ${label}${sides.length > 0 ? ` ${sides.join(' · ')}` : ''}${running}${estimate}`;
+	},
+	pumping: (item, { clock, label, units }) => {
+		const { durationSeconds, volume, side, sides } = item.entry;
+		const where =
+			sides.length > 0
+				? sides
+						.map((s) => `${SIDE_INITIAL[s.side]} ${formatVolume(s.volume, units.volume)}`)
+						.join(' · ')
+				: side;
+		return `${clock} ${label} ${formatDuration(durationSeconds)}, ${formatVolume(volume, units.volume)} (${where})`;
+	},
+	sleep: timerLine,
+	tummy: timerLine,
+	diapers: (item, { clock, label }) => `${clock} ${label} ${item.entry.kind}`,
+	meals: (item, { clock, label }) => {
+		const { what, reaction } = item.entry;
+		return `${clock} ${label}: ${what}${reaction ? ` · ${reaction}` : ''}`;
+	},
+	symptoms: (item, { clock, units }) => {
+		const { symptom, severity, otherText, temperature, method } = item.entry;
+		const name =
+			symptom === 'other' && otherText
+				? `${SYMPTOM_LABEL.other}: ${otherText}`
+				: SYMPTOM_LABEL[symptom];
+		const how = method ? ` (${TEMP_METHOD_LABEL[method].toLowerCase()})` : '';
+		const reading = temperature
+			? ` ${temperatureText(temperature, units.temp)} ${TEMP_UNIT_LABEL[units.temp]}${how}`
+			: '';
+		return `${clock} ${name}${reading}${severity ? `, ${severity}` : ''}`;
+	}
+} satisfies { [K in TrackerKind]: (item: ItemOf<K>, c: LineContext) => string };
+
 // One line per entry. A point entry leads with its clock; a sleep carries its own range.
 export function timelineLine(
 	item: TrackerTimelineItem,
 	zone: string,
 	units: Pick<Units, 'weight' | 'volume' | 'temp'>
 ): string {
-	const clock = formatClock(item.at, zone);
-	const label = TRACKER_LABEL[item.kind];
-	switch (item.kind) {
-		case 'bottles': {
-			const contents = item.entry.contents
-				.map((c) => BOTTLE_CONTENT_LABEL[c].toLowerCase())
-				.join(' + ');
-			const volume = formatVolume(item.entry.volume, units.volume);
-			return `${clock} ${label} ${volume}${contents ? `, ${contents}` : ''}`;
-		}
-		case 'nursing': {
-			const { leftSeconds, rightSeconds, endedAt, side, milk } = item.entry;
-			const sides = [
-				...(leftSeconds > 0 ? [`${SIDE_INITIAL.left} ${formatDuration(leftSeconds)}`] : []),
-				...(rightSeconds > 0 ? [`${SIDE_INITIAL.right} ${formatDuration(rightSeconds)}`] : [])
-			];
-			const running = endedAt === null ? `, running${side ? ` on ${SIDE_INITIAL[side]}` : ''}` : '';
-			const estimate = milk ? `, ${formatMilk(milk, units)}` : '';
-			return `${clock} ${label}${sides.length > 0 ? ` ${sides.join(' · ')}` : ''}${running}${estimate}`;
-		}
-		case 'pumping': {
-			const { durationSeconds, volume, side, sides } = item.entry;
-			const where =
-				sides.length > 0
-					? sides
-							.map((s) => `${SIDE_INITIAL[s.side]} ${formatVolume(s.volume, units.volume)}`)
-							.join(' · ')
-					: side;
-			return `${clock} ${label} ${formatDuration(durationSeconds)}, ${formatVolume(volume, units.volume)} (${where})`;
-		}
-		case 'sleep':
-		case 'tummy': {
-			const { startedAt, endedAt } = item.entry;
-			if (endedAt === null) return `${label} since ${clock}`;
-			const seconds = (Date.parse(endedAt) - Date.parse(startedAt)) / MS_PER_SECOND;
-			const days =
-				(Date.parse(localDate(endedAt, zone)) - Date.parse(localDate(startedAt, zone))) /
-				MS_PER_DAY;
-			const later = days > 0 ? ` +${days} day${days === 1 ? '' : 's'}` : '';
-			return `${label} ${clock}–${formatClock(endedAt, zone)}${later} (${formatDuration(seconds)})`;
-		}
-		case 'diapers':
-			return `${clock} ${label} ${item.entry.kind}`;
-		case 'meals': {
-			const { what, reaction } = item.entry;
-			return `${clock} ${label}: ${what}${reaction ? ` · ${reaction}` : ''}`;
-		}
-		case 'symptoms': {
-			const { symptom, severity, otherText, temperature, method } = item.entry;
-			const name =
-				symptom === 'other' && otherText
-					? `${SYMPTOM_LABEL.other}: ${otherText}`
-					: SYMPTOM_LABEL[symptom];
-			const how = method ? ` (${TEMP_METHOD_LABEL[method].toLowerCase()})` : '';
-			const reading = temperature
-				? ` ${temperatureText(temperature, units.temp)} ${TEMP_UNIT_LABEL[units.temp]}${how}`
-				: '';
-			return `${clock} ${name}${reading}${severity ? `, ${severity}` : ''}`;
-		}
-	}
+	const line = LINES[item.kind] as (item: TrackerTimelineItem, c: LineContext) => string;
+	return line(item, {
+		clock: formatClock(item.at, zone),
+		label: TRACKER_LABEL[item.kind],
+		zone,
+		units
+	});
 }
 
 // A visit row: its kind, and "Cancelled" when it is.
