@@ -79,10 +79,6 @@ func (t timerTable[T]) insert(ctx context.Context, tx *sql.Tx, in T) error {
 	return runningConflict(err)
 }
 
-func insertSleep(ctx context.Context, tx *sql.Tx, v model.SleepSession) error {
-	return sleepTimers.insert(ctx, tx, v)
-}
-
 func (t timerTable[T]) get(ctx context.Context, q querier, kidID, id string) (T, error) {
 	return t.scan(q.QueryRowContext(ctx, `SELECT `+timerColumns+` FROM `+t.table+` WHERE kid_id = ? AND id = ?`, kidID, id))
 }
