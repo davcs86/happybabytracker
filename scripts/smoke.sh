@@ -1268,7 +1268,12 @@ done
 pass "4m the Milestones page shows CDC's attribution and sentence, no judgement word, $MS_LISTS $USER_A adds two custom milestones, edits one's date and deletes the other; $USER_C gets 404 and the admin a 303 on the milestone pages"
 
 # 4n. The PDF export without JavaScript: every module, the module filter, a switched-off module, refusals, access.
-ALL_MODULES=(bottles nursing pumping diapers sleep feeding milestones growth vaccination sickness medication visits)
+# Every module the API lists, which must be the registry's golden ids in order.
+code="$(api_call modules-all "$SESSION_A" GET "/v1/kids/$KID_ID/modules")"
+mapfile -t ALL_MODULES < <(grep -oE '"module":"[a-z_]+"' "$WORK/modules-all.body" | cut -d'"' -f4)
+mapfile -t GOLDEN_MODULES < <(grep -oE '"id": *"[a-z_]+"' "$REPO/api/internal/model/testdata/modules.json" | cut -d'"' -f4)
+{ [ "$code" = 200 ] && [ "${#ALL_MODULES[@]}" -gt 0 ] && [ "${ALL_MODULES[*]}" = "${GOLDEN_MODULES[*]}" ]; } ||
+  fail "4n module list" "status $code, API '${ALL_MODULES[*]}' vs golden '${GOLDEN_MODULES[*]}'"
 EXPORT_FROM="$(ago 240 | cut -c1-10)"
 EXPORT_TO="$(today)"
 PAST_FROM=2026-02-03
