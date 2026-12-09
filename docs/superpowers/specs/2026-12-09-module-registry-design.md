@@ -59,8 +59,7 @@ Several touch points are lists kept by hand. A miss in any of them fails silentl
    `ALL_MODULES`, so smoke covers every module, `tummy` included.
 6. **Sleep and tummy share one generic timer-session implementation** in Go (store and handlers), over their
    two existing tables.
-7. **Guard the silent misses beyond the main lists** (ruling: option B, the controller's call, which the owner
-   may overrule). Each of these places misses a new tracker silently today, and must derive from the registry
+7. **Guard the silent misses beyond the main lists** (owner decision: option B). Each of these places misses a new tracker silently today, and must derive from the registry
    or fail a test naming the module:
    - `api/internal/store/timeline.go` — the per-type query `switch` (its fallback is a runtime
      `errUnknownTimelineType`). A test runs every registry timeline type through it.
