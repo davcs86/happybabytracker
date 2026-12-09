@@ -60,10 +60,10 @@ func exportEntries(ctx context.Context, q querier, typ, kidID string, lq ListQue
 		}
 		return timelineItems(typ, rows, err, func(v model.PumpingSession) (time.Time, string) { return v.StartedAt, v.ID })
 	case "sleep":
-		rows, err := listEntries(ctx, q, `SELECT `+sleepColumns+` FROM sleep_sessions`, "started_at", kidID, lq, scanSleep)
+		rows, err := sleepTimers.list(ctx, q, kidID, lq)
 		return timelineItems(typ, rows, err, func(v model.SleepSession) (time.Time, string) { return v.StartedAt, v.ID })
 	case "tummy":
-		rows, err := listEntries(ctx, q, `SELECT `+tummyColumns+` FROM tummy_sessions`, "started_at", kidID, lq, scanTummy)
+		rows, err := tummyTimers.list(ctx, q, kidID, lq)
 		return timelineItems(typ, rows, err, func(v model.TummySession) (time.Time, string) { return v.StartedAt, v.ID })
 	case "diaper":
 		rows, err := listEntries(ctx, q, `SELECT `+diaperColumns+` FROM diapers`, "at", kidID, lq, scanDiaper)

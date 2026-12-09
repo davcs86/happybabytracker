@@ -69,14 +69,14 @@ func newTimelineView(it store.TimelineItem, now time.Time) any {
 		return struct {
 			Type string `json:"type"`
 			At   string `json:"at"`
-			sleepView
-		}{it.Type, at, newSleepView(e)}
+			timerView
+		}{it.Type, at, newTimerView(e)}
 	case model.TummySession:
 		return struct {
 			Type string `json:"type"`
 			At   string `json:"at"`
-			tummyView
-		}{it.Type, at, newTummyView(e)}
+			timerView
+		}{it.Type, at, newTimerView(e)}
 	case model.Diaper:
 		return struct {
 			Type string `json:"type"`
