@@ -20,6 +20,7 @@ type goldenModule struct {
 	TimelineType string `json:"timeline_type"`
 	FeedOnly     bool   `json:"feed_only"`
 	Timer        bool   `json:"timer"`
+	Excludes     string `json:"excludes"`
 }
 
 type golden struct {
@@ -31,7 +32,8 @@ func renderGolden(t *testing.T) []byte {
 	t.Helper()
 	var g golden
 	for _, m := range Registry {
-		g.Modules = append(g.Modules, goldenModule{ID: string(m.ID), Route: m.Route, TimelineType: m.TimelineType, FeedOnly: m.FeedOnly, Timer: m.Timer})
+		excluded, _ := Info(m.Excludes)
+		g.Modules = append(g.Modules, goldenModule{ID: string(m.ID), Route: m.Route, TimelineType: m.TimelineType, FeedOnly: m.FeedOnly, Timer: m.Timer, Excludes: excluded.Route})
 	}
 	for _, id := range TrackerOrder {
 		info, _ := Info(id)
@@ -105,6 +107,9 @@ func TestRegistryInvariants(t *testing.T) {
 		}
 		if m.Timer && m.Route == "" {
 			t.Errorf("timer module %q is not a tracker", m.ID)
+		}
+		if other, ok := Info(m.Excludes); m.Excludes != "" && (!ok || !m.Timer || !other.Timer || other.Excludes != m.ID) {
+			t.Errorf("timer %q excludes %q, which must be a timer that excludes it back", m.ID, m.Excludes)
 		}
 		if m.Title == "" || len(m.DefaultBands) == 0 {
 			t.Errorf("module %q needs a title and default bands", m.ID)

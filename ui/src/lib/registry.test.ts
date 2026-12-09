@@ -22,6 +22,7 @@ type Golden = {
 		timeline_type: string;
 		feed_only: boolean;
 		timer: boolean;
+		excludes: string;
 	}[];
 	tracker_order: string[];
 };
@@ -46,7 +47,8 @@ describe('the module registry', () => {
 				route: 'tracker' in m ? m.tracker.kind : '',
 				timeline_type: 'timeline' in m ? m.timeline : '',
 				feed_only: 'feedOnly' in m ? m.feedOnly : false,
-				timer: 'tracker' in m ? m.tracker.timer : false
+				timer: 'tracker' in m ? m.tracker.timer : false,
+				excludes: 'tracker' in m && 'excludes' in m.tracker ? m.tracker.excludes : ''
 			})),
 			tracker_order: [...TRACKER_ORDER]
 		};

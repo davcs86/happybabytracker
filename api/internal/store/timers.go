@@ -17,9 +17,16 @@ type timerTable[T model.SleepSession | model.TummySession] struct {
 }
 
 var (
-	sleepTimers = timerTable[model.SleepSession]{"sleep_sessions", "tummy_sessions"}
-	tummyTimers = timerTable[model.TummySession]{"tummy_sessions", "sleep_sessions"}
+	sleepTimers = newTimerTable[model.SleepSession]("sleep")
+	tummyTimers = newTimerTable[model.TummySession]("tummy")
 )
+
+// newTimerTable is module m's table; other is the table of the module the registry says m excludes.
+func newTimerTable[T model.SleepSession | model.TummySession](m model.Module) timerTable[T] {
+	info, _ := model.Info(m)
+	excluded, _ := model.Info(info.Excludes)
+	return timerTable[T]{table: info.Table, other: excluded.Table}
+}
 
 func (timerTable[T]) scan(row rowScanner) (T, error) {
 	var (

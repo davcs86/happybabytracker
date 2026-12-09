@@ -10,6 +10,7 @@ type ModuleInfo struct {
 	DefaultBands   []kidtime.Band
 	Table, TimeCol string
 	Timer          bool
+	Excludes       Module // the timer whose running row refuses this one's start, and the reverse
 	Route          string
 	TimelineType   string
 	FeedOnly       bool
@@ -27,8 +28,8 @@ var Registry = []ModuleInfo{
 	{ID: "nursing", Title: "Nursing", DefaultBands: under24, Table: "nursing_sessions", TimeCol: "started_at", Timer: true, Route: "nursing", TimelineType: "nursing"},
 	{ID: "pumping", Title: "Pumping", DefaultBands: under24, Table: "pumping_sessions", TimeCol: "started_at", Route: "pumping", TimelineType: "pumping"},
 	{ID: "diapers", Title: "Diapers", DefaultBands: under24, Table: "diapers", TimeCol: "at", Route: "diapers", TimelineType: "diaper"},
-	{ID: "sleep", Title: "Sleep", DefaultBands: under24, Table: "sleep_sessions", TimeCol: "started_at", Timer: true, Route: "sleep", TimelineType: "sleep"},
-	{ID: "tummy", Title: "Tummy time", DefaultBands: infantBands, Table: "tummy_sessions", TimeCol: "started_at", Timer: true, Route: "tummy", TimelineType: "tummy"},
+	{ID: "sleep", Title: "Sleep", DefaultBands: under24, Table: "sleep_sessions", TimeCol: "started_at", Timer: true, Excludes: "tummy", Route: "sleep", TimelineType: "sleep"},
+	{ID: "tummy", Title: "Tummy time", DefaultBands: infantBands, Table: "tummy_sessions", TimeCol: "started_at", Timer: true, Excludes: "sleep", Route: "tummy", TimelineType: "tummy"},
 	{ID: "feeding", Title: "Feeding", DefaultBands: under24, Table: "meals", TimeCol: "at", Route: "meals", TimelineType: "meal"},
 	{ID: "milestones", Title: "Milestones", DefaultBands: under24, Table: "milestones_reached", TimeCol: "created_at"},
 	{ID: "growth", Title: "Growth", DefaultBands: everyBand},
