@@ -19,16 +19,10 @@ type ModuleState struct {
 	Enabled, Default, Overridden bool
 }
 
-// DefaultEnabled is the spec's 7.2 table: every module is on below 24 months; from 24 months only growth,
-// vaccination, sickness, medication and visits stay on.
+// DefaultEnabled is the spec's 7.2 table, held by the registry's DefaultBands; false for an unknown module.
 func DefaultEnabled(m model.Module, b kidtime.Band) bool {
-	if m == "tummy" {
-		return b == kidtime.Band0to11
-	}
-	if b != kidtime.Band24Plus {
-		return true
-	}
-	return slices.Contains([]model.Module{"growth", "vaccination", "sickness", "medication", "visits"}, m)
+	info, ok := model.Info(m)
+	return ok && slices.Contains(info.DefaultBands, b)
 }
 
 // moduleTable is a module's entry table, its time column and whether it holds timers; code constants.
@@ -37,16 +31,15 @@ type moduleTable struct {
 	timer          bool
 }
 
-var moduleTables = map[model.Module]moduleTable{
-	"bottles":    {"bottle_feeds", "at", false},
-	"nursing":    {"nursing_sessions", "started_at", true},
-	"pumping":    {"pumping_sessions", "started_at", false},
-	"diapers":    {"diapers", "at", false},
-	"sleep":      {"sleep_sessions", "started_at", true},
-	"tummy":      {"tummy_sessions", "started_at", true},
-	"feeding":    {"meals", "at", false},
-	"milestones": {"milestones_reached", "created_at", false},
-}
+var moduleTables = func() map[model.Module]moduleTable {
+	out := map[model.Module]moduleTable{}
+	for _, m := range model.Registry {
+		if m.Table != "" {
+			out[m.ID] = moduleTable{m.Table, m.TimeCol, m.Timer}
+		}
+	}
+	return out
+}()
 
 // KidModules is a kid's age at a read and its module states in model.Modules order.
 type KidModules struct {

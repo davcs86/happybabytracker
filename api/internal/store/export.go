@@ -32,10 +32,15 @@ type ExportDismissal struct {
 }
 
 // exportTables names each exportable type's table and time column, both code constants.
-var exportTables = map[string]struct{ table, timeCol string }{
-	"bottle": {"bottle_feeds", "at"}, "nursing": {"nursing_sessions", "started_at"}, "pumping": {"pumping_sessions", "started_at"},
-	"sleep": {"sleep_sessions", "started_at"}, "tummy": {"tummy_sessions", "started_at"}, "diaper": {"diapers", "at"}, "meal": {"meals", "at"}, "symptom": {"symptoms", "at"},
-}
+var exportTables = func() map[string]struct{ table, timeCol string } {
+	out := map[string]struct{ table, timeCol string }{}
+	for _, m := range model.Registry {
+		if m.Route != "" {
+			out[m.TimelineType] = struct{ table, timeCol string }{m.Table, m.TimeCol}
+		}
+	}
+	return out
+}()
 
 func exportEntries(ctx context.Context, q querier, typ, kidID string, lq ListQuery) ([]TimelineItem, error) {
 	switch typ {
