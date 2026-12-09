@@ -1,6 +1,6 @@
 # Module registry — design
 
-> Status: draft for owner approval · 2026-12-09
+> Status: approved for execution (owner opted out of further questions; rulings marked) · 2026-12-09
 > Source: `docs/repo-surveyor/debt-radar-findings.md` (survey at `50df73b`) — the module-list, per-tracker
 > switch and sleep/tummy findings.
 
@@ -59,6 +59,25 @@ Several touch points are lists kept by hand. A miss in any of them fails silentl
    `ALL_MODULES`, so smoke covers every module, `tummy` included.
 6. **Sleep and tummy share one generic timer-session implementation** in Go (store and handlers), over their
    two existing tables.
+7. **Guard the silent misses beyond the main lists** (ruling: option B, the controller's call, which the owner
+   may overrule). Each of these places misses a new tracker silently today, and must derive from the registry
+   or fail a test naming the module:
+   - `api/internal/store/timeline.go` — the per-type query `switch` (its fallback is a runtime
+     `errUnknownTimelineType`). A test runs every registry timeline type through it.
+   - `api/internal/store/summary.go` — the per-type aggregates. A type with no query is skipped silently. A
+     test asserts every `TimelineTypes` entry has an aggregate.
+   - `ui/src/lib/quick-log.ts` — `busy()` hard-codes the timer kinds. It derives from the registry's timer
+     flag. `PAGE_ROUTE` is pinned: every module has either a tracker route or a page route.
+   - `ui/src/lib/timeline.ts#moduleKind` — the `visits` special case derives from the registry's timeline
+     type.
+
+   **Still wired by hand, by design** (a miss there already fails loudly, or the place is wire shape). The
+   spec lists them as the "adding a module" checklist, unguarded:
+   - `routes.go`, already pinned by `matrix_test.go#routeClasses`
+   - the per-tracker endpoints in `ui/src/lib/server/api.ts`
+   - `httpapi/home.go`'s running-timer JSON (wire shape)
+   - `DaySummary` fields (wire shape)
+   - the smoke script's per-module assertions
 
 ## Non-goals
 
@@ -121,7 +140,9 @@ descriptor carries what the scattered lists carry today:
 | `Title string` | `export.moduleTitle` | |
 | `DefaultOn func(kidtime.Band) bool` (or an equivalent band set) | `store.DefaultEnabled`, including its `tummy` special case | Spec §7.2 table |
 | `Table`, `TimeCol string`, `Timer bool` (trackers and milestones only) | `store.moduleTables` | |
-| `TimelineType string` (empty when not on the timeline) | `httpapi.timelineModules`, `store.TimelineTypes` | `sickness` → `symptom`, `feeding` → `meal` |
+| `TimelineType string` (empty when not on the timeline) | `httpapi.timelineModules`, `store.TimelineTypes` | `sickness` → `symptom`, `feeding` → `meal`, `visits` → `visit` |
+| `FeedOnly bool` | the `visit` append in `store.TimelineFeedTypes` | Ruling: on the timeline feed, but not in summary/export `TimelineTypes`. True only for `visits` |
+| Tracker order (an explicit ordered list of tracker modules, separate from display order) | `store.TimelineTypes` order | Ruling: keeps today's tracker order (bottles, nursing, pumping, sleep, tummy, diapers, meals, symptoms), so the timeline filter order stays unchanged. A new tracker's place is decided when it is added |
 
 - **Export writers stay in `export`** (`model` must not import `export`). `sectionWriters` stays a map, but a
   test asserts it has exactly one writer per registry id. That closes the silent-drop path.
@@ -132,8 +153,11 @@ descriptor carries what the scattered lists carry today:
 
 ### UI registry — `ui/src/lib/`
 
-- **Client-safe registry.** One `as const` table of modules: id, label and, for trackers, the route kind,
-  tracker label, titles, timeline type, timer flag and quick-log bands.
+- **Client-safe registry.** One `as const` table of modules: id, label, timeline type (including `visits` →
+  `visit`, feed-only) and, for trackers, the route kind, tracker label, titles and timer flag. The table also
+  carries the explicit tracker order (as in Go).
+- **`QUICK_LOG_FIRST` stays hand-written.** Ruling: its per-band lists hold non-trackers and their own order,
+  which a band set cannot reproduce. A test asserts it names only registry ids.
   - `MODULES`, `MODULE_LABEL`, `TRACKER_ROUTE`, `TRACKER_KINDS`, `TIMER_KINDS`, `TIMELINE_TYPE`,
     `TRACKER_TITLE`, `TRACKER_LABEL` and `QUICK_LOG_FIRST` become derived exports with the same names and
     values. Call sites don't change.
@@ -147,9 +171,10 @@ descriptor carries what the scattered lists carry today:
 
 - **Go → golden file.** A Go test renders the registry's agreed fields to a checked-in JSON file under
   `api/internal/model/testdata/`:
-  - ids in order
+  - ids in display order
+  - the tracker order
   - tracker route kind
-  - timeline type
+  - timeline type and feed-only flag
   - timer flag
 
   The test fails when the file is stale, with the usual `-update` flag to regenerate it.
