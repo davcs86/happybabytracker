@@ -125,3 +125,17 @@ func TestOverflowLine(t *testing.T) {
 		}
 	}
 }
+
+// TestSectionWritersMatchRegistry closes the silent drop: Render skips a requested module that has no writer.
+func TestSectionWritersMatchRegistry(t *testing.T) {
+	for _, m := range model.Modules {
+		if sectionWriters[m] == nil {
+			t.Errorf("module %q has no section writer", m)
+		}
+	}
+	for m := range sectionWriters {
+		if _, ok := model.Info(m); !ok {
+			t.Errorf("section writer %q names no registry module", m)
+		}
+	}
+}

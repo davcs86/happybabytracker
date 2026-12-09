@@ -38,11 +38,13 @@ const (
 )
 
 // moduleTitle is each module's section heading and its name in the profile.
-var moduleTitle = map[model.Module]string{
-	"bottles": "Bottles", "nursing": "Nursing", "pumping": "Pumping", "diapers": "Diapers", "sleep": "Sleep", "tummy": "Tummy time",
-	"feeding": "Feeding", "milestones": "Milestones", "growth": "Growth", "vaccination": "Vaccination",
-	"sickness": "Sickness", "medication": "Medication", "visits": "Medical visits",
-}
+var moduleTitle = func() map[model.Module]string {
+	out := map[model.Module]string{}
+	for _, m := range model.Registry {
+		out[m.ID] = m.Title
+	}
+	return out
+}()
 
 // item is one drawn element: a chart or a table when set, else a heading, a profile line, body text or a paragraph.
 type item struct {

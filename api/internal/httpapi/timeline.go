@@ -12,10 +12,7 @@ import (
 )
 
 // timelineModules maps each TimelineFeedTypes name to the module that switches it.
-var timelineModules = map[string]model.Module{
-	"bottle": "bottles", "nursing": "nursing", "pumping": "pumping", "sleep": "sleep", "tummy": "tummy", "diaper": "diapers", "meal": "feeding",
-	"symptom": "sickness", "visit": "visits",
-}
+var timelineModules = model.TimelineModule
 
 // defaultTimelineTypes is the trackers an absent types parameter selects: those whose module is enabled.
 func defaultTimelineTypes(states []store.ModuleState) []string {
