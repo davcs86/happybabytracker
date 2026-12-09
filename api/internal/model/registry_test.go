@@ -108,7 +108,7 @@ func TestRegistryInvariants(t *testing.T) {
 		if m.Timer && m.Route == "" {
 			t.Errorf("timer module %q is not a tracker", m.ID)
 		}
-		if other, ok := Info(m.Excludes); m.Excludes != "" && (!ok || !m.Timer || !other.Timer || other.Excludes != m.ID) {
+		if other, ok := Info(m.Excludes); m.Excludes != "" && (!ok || m.Excludes == m.ID || !m.Timer || !other.Timer || other.Excludes != m.ID) {
 			t.Errorf("timer %q excludes %q, which must be a timer that excludes it back", m.ID, m.Excludes)
 		}
 		if m.Title == "" || len(m.DefaultBands) == 0 {
