@@ -296,8 +296,8 @@ const TRACKER_MODULES = MODULE_REGISTRY.filter((m) => 'tracker' in m);
 export const TRACKER_INFO = Object.fromEntries(
 	TRACKER_MODULES.map((m) => [m.tracker.kind, m.tracker])
 ) as Record<TrackerKind, TrackerInfo>;
-export const TIMER_KINDS = TRACKER_KINDS.filter(
-	(k) => TRACKER_INFO[k].timer
+export const TIMER_KINDS = TRACKER_MODULES.filter((m) => m.tracker.timer).map(
+	(m) => m.tracker.kind
 ) as readonly TimerKind[];
 // The timeline's filter boxes, in this order.
 export const TIMELINE_KINDS: readonly TimelineKind[] = [...TRACKER_KINDS, 'visit'];
