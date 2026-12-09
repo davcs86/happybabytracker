@@ -15,9 +15,9 @@ import (
 var bandNames = map[kidtime.Band]string{kidtime.Band0to11: "0-11", kidtime.Band12to23: "12-23", kidtime.Band24Plus: "24+"}
 
 type runningView struct {
-	Sleep   *sleepView   `json:"sleep"`
+	Sleep   *timerView   `json:"sleep"`
 	Nursing *nursingView `json:"nursing"`
-	Tummy   *tummyView   `json:"tummy"`
+	Tummy   *timerView   `json:"tummy"`
 }
 
 const (
@@ -180,7 +180,7 @@ func (d Deps) home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if sleep != nil {
-		view := newSleepView(*sleep)
+		view := newTimerView(*sleep)
 		v.Running.Sleep = &view
 	}
 	nursing, err := d.Store.RunningNursing(r.Context(), kid.ID)
@@ -196,7 +196,7 @@ func (d Deps) home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if tummy != nil {
-		view := newTummyView(*tummy)
+		view := newTimerView(*tummy)
 		v.Running.Tummy = &view
 	}
 	days, err := d.Store.Summaries(r.Context(), kid.ID, loc, start, start, now)

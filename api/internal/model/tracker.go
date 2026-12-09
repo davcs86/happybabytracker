@@ -111,12 +111,23 @@ type PumpingSession struct {
 	Sides           []PumpingSide
 }
 
-// SleepSession is running while EndedAt is nil.
-type SleepSession struct {
+// TimerSession is a sleep or tummy-time session: running while EndedAt is nil.
+type TimerSession struct {
 	Entry
 	StartedAt time.Time
 	EndedAt   *time.Time
 }
+
+// InvalidField names the field that breaks a timer-session invariant, "" when none does.
+func (v TimerSession) InvalidField() string {
+	if v.EndedAt != nil {
+		return durationField(v.StartedAt, *v.EndedAt)
+	}
+	return ""
+}
+
+// SleepSession is running while EndedAt is nil.
+type SleepSession TimerSession
 
 // NursingSession is running while EndedAt is nil; Side and SideSince name the side now being fed.
 type NursingSession struct {
@@ -129,28 +140,8 @@ type NursingSession struct {
 	WeightBefore, WeightAfter *units.Weight
 }
 
-// InvalidField names the field that breaks a sleep invariant, "" when none does.
-func (v SleepSession) InvalidField() string {
-	if v.EndedAt != nil {
-		return durationField(v.StartedAt, *v.EndedAt)
-	}
-	return ""
-}
-
 // TummySession is running while EndedAt is nil.
-type TummySession struct {
-	Entry
-	StartedAt time.Time
-	EndedAt   *time.Time
-}
-
-// InvalidField names the field that breaks a tummy-time invariant, "" when none does.
-func (v TummySession) InvalidField() string {
-	if v.EndedAt != nil {
-		return durationField(v.StartedAt, *v.EndedAt)
-	}
-	return ""
-}
+type TummySession TimerSession
 
 func durationField(start, end time.Time) string {
 	if end.Before(start) || end.Sub(start) > constants.MaxSessionDuration {
@@ -328,12 +319,6 @@ func DerivedPumpingSide(sides []PumpingSide) (string, bool) {
 
 // Module is a switchable tracker.
 type Module string
-
-// Modules lists every module id in display order.
-var Modules = []Module{
-	"bottles", "nursing", "pumping", "diapers", "sleep", "tummy", "feeding",
-	"milestones", "growth", "vaccination", "sickness", "medication", "visits",
-}
 
 // VisitKind is what a medical visit was for.
 type VisitKind string

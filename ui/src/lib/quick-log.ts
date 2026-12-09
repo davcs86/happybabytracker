@@ -1,7 +1,14 @@
-import { MODULE_LABEL, MODULES, QUICK_LOG_FIRST, TIMELINE_TYPE, TRACKER_ROUTE } from './constants';
+import {
+	MODULE_LABEL,
+	MODULES,
+	QUICK_LOG_FIRST,
+	TIMELINE_TYPE,
+	TRACKER_INFO,
+	TRACKER_ROUTE
+} from './constants';
 import { sinceAt } from './today';
 import { growthNewPath, medicationPath, milestonesPath, vaccinesPath, visitNewPath } from './paths';
-import type { AgeBand, Home, ModuleId, ModuleState, TrackerKind } from './types';
+import type { AgeBand, Home, ModuleId, ModuleState, TimerKind, TrackerKind } from './types';
 
 // Modules whose entry point is a page of their own rather than a tracker's log form.
 export const PAGE_ROUTE: Partial<Record<ModuleId, (kidId: string) => string>> = {
@@ -31,11 +38,11 @@ export function quickLog(
 	const on = new Set(modules.filter((m) => m.enabled).map((m) => m.module));
 	const first = QUICK_LOG_FIRST[band];
 	const ordered = [...first, ...MODULES.filter((m) => !first.includes(m))];
-	// Sleep and tummy time exclude each other, so either running hides both start tiles.
-	const busy = (kind: TrackerKind) =>
-		kind === 'sleep' || kind === 'tummy'
-			? !!(running.sleep || running.tummy)
-			: kind === 'nursing' && !!running.nursing;
+	// A running timer hides its start tile, and that of a timer it excludes (sleep and tummy time).
+	const busy = (kind: TrackerKind) => {
+		const t: { timer: boolean; excludes?: TimerKind } = TRACKER_INFO[kind];
+		return t.timer && !!(running[kind as TimerKind] || (t.excludes && running[t.excludes]));
+	};
 	return ordered.flatMap((module) => {
 		const kind = TRACKER_ROUTE[module] ?? null;
 		if (!on.has(module) || (kind ? busy(kind) : !PAGE_ROUTE[module])) return [];

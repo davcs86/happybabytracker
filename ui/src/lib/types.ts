@@ -1,4 +1,5 @@
 import type { AUTH_MODES } from './constants';
+import type { MODULE_REGISTRY } from './registry';
 
 export type SessionKind = 'admin' | 'parent';
 
@@ -98,11 +99,11 @@ export type SessionInfo = {
 	deviceLabel: string | null;
 };
 
-export type TrackerKind =
-	'bottles' | 'nursing' | 'pumping' | 'sleep' | 'tummy' | 'diapers' | 'meals' | 'symptoms';
-
-export type TimelineType =
-	'bottle' | 'nursing' | 'pumping' | 'sleep' | 'tummy' | 'diaper' | 'meal' | 'symptom' | 'visit';
+// The module registry's unions (registry.ts).
+type RegisteredModule = (typeof MODULE_REGISTRY)[number];
+type RegisteredTracker = Extract<RegisteredModule, { tracker: unknown }>['tracker'];
+export type TrackerKind = RegisteredTracker['kind'];
+export type TimelineType = Extract<RegisteredModule, { timeline: unknown }>['timeline'];
 
 export type VolumeUnit = Units['volume'];
 
@@ -283,7 +284,7 @@ export type TrackerEntries = {
 	meals: Meal;
 	symptoms: Symptom;
 };
-export type TimerKind = 'sleep' | 'nursing' | 'tummy';
+export type TimerKind = Extract<RegisteredTracker, { timer: true }>['kind'];
 
 // The JSON body of a create or update, in the API's names.
 export type EntryBody = Record<string, unknown>;
@@ -298,20 +299,7 @@ export type TrackerTimelineItem = {
 export type TimelineItem = TrackerTimelineItem | { kind: 'visit'; at: string; entry: VisitRow };
 export type TimelineKind = TimelineItem['kind'];
 
-export type ModuleId =
-	| 'bottles'
-	| 'nursing'
-	| 'pumping'
-	| 'diapers'
-	| 'sleep'
-	| 'tummy'
-	| 'feeding'
-	| 'milestones'
-	| 'growth'
-	| 'vaccination'
-	| 'sickness'
-	| 'medication'
-	| 'visits';
+export type ModuleId = RegisteredModule['id'];
 // The export's JSON body: kid-local dates, ids in EXPORT_MODULES order.
 export type ExportInput = { from: string; to: string; modules: ModuleId[] };
 export type ModuleState = {

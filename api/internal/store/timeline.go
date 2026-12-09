@@ -11,10 +11,10 @@ import (
 )
 
 // TimelineTypes names every tracker the timeline merges, as the wire spells them.
-var TimelineTypes = []string{"bottle", "nursing", "pumping", "sleep", "tummy", "diaper", "meal", "symptom"}
+var TimelineTypes = model.TimelineTypes
 
 // TimelineFeedTypes is every type the timeline merges: the trackers, then records with no daily summary or export rows.
-var TimelineFeedTypes = append(slices.Clone(TimelineTypes), "visit")
+var TimelineFeedTypes = model.TimelineFeedTypes
 
 var errUnknownTimelineType = errors.New("store: unknown timeline type")
 

@@ -53,11 +53,27 @@ func summaries(ctx context.Context, q querier, kidID string, loc *time.Location,
 		return out, nil
 	}
 	days := `WITH days(i, s, e) AS (VALUES ` + strings.Join(values, ", ") + `) `
-	queries := []struct {
-		typ, aggs, join string
-		args            []any
-		fill            func(*DaySummary, []int64)
-	}{
+	for _, agg := range summaryQueries(now) {
+		if !slices.Contains(types, agg.typ) {
+			continue
+		}
+		args := append(append(append([]any{}, dayArgs...), agg.args...), kidID)
+		if err := bucketed(ctx, q, days+`SELECT d.i, `+agg.aggs+` FROM days d JOIN `+agg.join+` GROUP BY d.i`, args, out, agg.fill); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// summaryQuery is one tracker's daily aggregate; typ is its TimelineTypes name.
+type summaryQuery struct {
+	typ, aggs, join string
+	args            []any
+	fill            func(*DaySummary, []int64)
+}
+
+func summaryQueries(now time.Time) []summaryQuery {
+	return []summaryQuery{
 		{"bottle", `COUNT(*), SUM(t.volume_ml), SUM(t.volume_floz_h)`, `bottle_feeds t ON t.kid_id = ? AND t.at >= d.s AND t.at < d.e`, nil,
 			func(v *DaySummary, n []int64) {
 				v.Bottles.Count, v.Bottles.ML, v.Bottles.FlOzHundredths = n[0], n[1], n[2]
@@ -82,16 +98,6 @@ func summaries(ctx context.Context, q querier, kidID string, loc *time.Location,
 		{"meal", `COUNT(*)`, `meals t ON t.kid_id = ? AND t.at >= d.s AND t.at < d.e`, nil,
 			func(v *DaySummary, n []int64) { v.Meals.Count = n[0] }},
 	}
-	for _, agg := range queries {
-		if !slices.Contains(types, agg.typ) {
-			continue
-		}
-		args := append(append(append([]any{}, dayArgs...), agg.args...), kidID)
-		if err := bucketed(ctx, q, days+`SELECT d.i, `+agg.aggs+` FROM days d JOIN `+agg.join+` GROUP BY d.i`, args, out, agg.fill); err != nil {
-			return nil, err
-		}
-	}
-	return out, nil
 }
 
 // bucketed runs query, whose rows are a day index then int64 aggregates, and fills out[index] with them.

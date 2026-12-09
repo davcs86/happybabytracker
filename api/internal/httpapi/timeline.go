@@ -12,10 +12,7 @@ import (
 )
 
 // timelineModules maps each TimelineFeedTypes name to the module that switches it.
-var timelineModules = map[string]model.Module{
-	"bottle": "bottles", "nursing": "nursing", "pumping": "pumping", "sleep": "sleep", "tummy": "tummy", "diaper": "diapers", "meal": "feeding",
-	"symptom": "sickness", "visit": "visits",
-}
+var timelineModules = model.TimelineModule
 
 // defaultTimelineTypes is the trackers an absent types parameter selects: those whose module is enabled.
 func defaultTimelineTypes(states []store.ModuleState) []string {
@@ -72,14 +69,14 @@ func newTimelineView(it store.TimelineItem, now time.Time) any {
 		return struct {
 			Type string `json:"type"`
 			At   string `json:"at"`
-			sleepView
-		}{it.Type, at, newSleepView(e)}
+			timerView
+		}{it.Type, at, newTimerView(e)}
 	case model.TummySession:
 		return struct {
 			Type string `json:"type"`
 			At   string `json:"at"`
-			tummyView
-		}{it.Type, at, newTummyView(e)}
+			timerView
+		}{it.Type, at, newTimerView(e)}
 	case model.Diaper:
 		return struct {
 			Type string `json:"type"`
