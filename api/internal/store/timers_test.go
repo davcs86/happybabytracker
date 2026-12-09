@@ -13,8 +13,8 @@ func insertSleep(ctx context.Context, tx *sql.Tx, v model.SleepSession) error {
 	return sleepTimers.insert(ctx, tx, v)
 }
 
-// A registry exclusion only holds if a timer table enforces it on start.
-func TestEveryRegistryExclusionIsEnforced(t *testing.T) {
+// Every registry exclusion needs a timer table that carries it; the Refused tests prove the refusal.
+func TestEveryRegistryExclusionHasATimerTable(t *testing.T) {
 	enforced := map[string]string{sleepTimers.table: sleepTimers.other, tummyTimers.table: tummyTimers.other}
 	for _, m := range model.Registry {
 		if m.Excludes == "" {
@@ -22,7 +22,7 @@ func TestEveryRegistryExclusionIsEnforced(t *testing.T) {
 		}
 		excluded, _ := model.Info(m.Excludes)
 		if got, ok := enforced[m.Table]; !ok || got != excluded.Table {
-			t.Errorf("module %q excludes %q, but no timer table refuses its start on that", m.ID, m.Excludes)
+			t.Errorf("module %q excludes %q, but no timer table carries that exclusion", m.ID, m.Excludes)
 		}
 	}
 }
