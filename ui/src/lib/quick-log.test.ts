@@ -147,6 +147,13 @@ describe('quickLog', () => {
 		}
 	});
 
+	it('a running nursing session hides only the nursing start button', () => {
+		const nursing = { id: 'n', startedAt: '2026-11-22T10:00:00Z', endedAt: null } as never;
+		const shown = labels('0-11', undefined, { sleep: null, nursing, tummy: null });
+		expect(shown).not.toContain('Nursing');
+		expect(shown).toEqual(expect.arrayContaining(['Bottle', 'Sleep', 'Tummy time']));
+	});
+
 	it('a running timer replaces its own start button only', () => {
 		const sleep = { id: 's', startedAt: '2026-11-22T10:00:00Z', endedAt: null, note: null };
 		expect(labels('0-11', undefined, { sleep, nursing: null, tummy: null })).toEqual([

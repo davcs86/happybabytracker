@@ -13,6 +13,7 @@ import {
 	VISIT_KIND_LABEL,
 	VISIT_STATUS_LABEL
 } from './constants';
+import { MODULE_REGISTRY } from './registry';
 import { formatAgo, formatDuration, formatMilk, formatVolume } from './format';
 import { sinceAt } from './today';
 import { formatClock, zonedLocalToInstant } from './time-zone';
@@ -148,8 +149,12 @@ export function formatDayHeading(date: string): string {
 	return `${part('weekday')} ${part('day')} ${part('month')} ${part('year')}`;
 }
 
+// A tracker's route kind, else a feed-only module's timeline type (visits).
 const moduleKind = (module: ModuleId): TimelineKind | undefined =>
-	module === 'visits' ? 'visit' : TRACKER_ROUTE[module];
+	TRACKER_ROUTE[module] ?? FEED_KIND[module];
+const FEED_KIND: Partial<Record<ModuleId, TimelineKind>> = Object.fromEntries(
+	MODULE_REGISTRY.flatMap((m) => ('feedOnly' in m ? [[m.id, m.timeline]] : []))
+);
 
 // The kinds a kid's enabled modules switch on, in filter order.
 export function defaultKinds(modules: readonly ModuleState[]): TimelineKind[] {

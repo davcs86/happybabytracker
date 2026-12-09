@@ -28,6 +28,8 @@ import type {
 	VolumeUnit,
 	WeightUnit
 } from './types';
+// With its extension: src/params loads this file natively at build time.
+import { MODULE_REGISTRY, TRACKER_ORDER } from './registry.ts';
 
 // Client-safe: the browser checks these too, so they cannot live under lib/server.
 export const THEMES = ['light', 'dark', 'auto'] as const;
@@ -287,51 +289,29 @@ export const HOME_DUE_MAX = 3;
 export const INVITE_VALIDITY = '72 hours';
 export const RESET_VALIDITY = '1 hour';
 
-export const TRACKER_KINDS: readonly TrackerKind[] = [
-	'bottles',
-	'nursing',
-	'pumping',
-	'sleep',
-	'tummy',
-	'diapers',
-	'meals',
-	'symptoms'
-];
-export const TIMER_KINDS = ['sleep', 'nursing', 'tummy'] as const satisfies readonly TimerKind[];
+// The registry's trackers, in the timeline's filter order.
+export const TRACKER_KINDS: readonly TrackerKind[] = TRACKER_ORDER;
+type TrackerInfo = Extract<(typeof MODULE_REGISTRY)[number], { tracker: unknown }>['tracker'];
+const TRACKER_MODULES = MODULE_REGISTRY.filter((m) => 'tracker' in m);
+export const TRACKER_INFO = Object.fromEntries(
+	TRACKER_MODULES.map((m) => [m.tracker.kind, m.tracker])
+) as Record<TrackerKind, TrackerInfo>;
+export const TIMER_KINDS = TRACKER_KINDS.filter(
+	(k) => TRACKER_INFO[k].timer
+) as readonly TimerKind[];
 // The timeline's filter boxes, in this order.
 export const TIMELINE_KINDS: readonly TimelineKind[] = [...TRACKER_KINDS, 'visit'];
 // The one place the timeline's singular type names meet the route names that paths and TrackerKind use.
-export const TIMELINE_TYPE: Record<TimelineKind, TimelineType> = {
-	bottles: 'bottle',
-	nursing: 'nursing',
-	pumping: 'pumping',
-	sleep: 'sleep',
-	tummy: 'tummy',
-	diapers: 'diaper',
-	meals: 'meal',
-	symptoms: 'symptom',
-	visit: 'visit'
-};
-export const TRACKER_TITLE: Record<TrackerKind, { log: string; edit: string }> = {
-	bottles: { log: 'Log a bottle', edit: 'Edit bottle' },
-	nursing: { log: 'Log nursing', edit: 'Edit nursing' },
-	pumping: { log: 'Log pumping', edit: 'Edit pumping' },
-	sleep: { log: 'Log sleep', edit: 'Edit sleep' },
-	tummy: { log: 'Log tummy time', edit: 'Edit tummy time' },
-	diapers: { log: 'Log a diaper', edit: 'Edit diaper' },
-	meals: { log: 'Log a meal', edit: 'Edit meal' },
-	symptoms: { log: 'Log a symptom', edit: 'Edit symptom' }
-};
-export const TRACKER_LABEL: Record<TrackerKind, string> = {
-	bottles: 'Bottle',
-	nursing: 'Nursing',
-	pumping: 'Pumping',
-	sleep: 'Sleep',
-	tummy: 'Tummy time',
-	diapers: 'Diaper',
-	meals: 'Solids',
-	symptoms: 'Symptom'
-};
+export const TIMELINE_TYPE = Object.fromEntries([
+	...TRACKER_MODULES.map((m) => [m.tracker.kind, m.timeline]),
+	...MODULE_REGISTRY.flatMap((m) => ('feedOnly' in m ? [[m.timeline, m.timeline]] : []))
+]) as Record<TimelineKind, TimelineType>;
+export const TRACKER_TITLE = Object.fromEntries(
+	TRACKER_MODULES.map((m) => [m.tracker.kind, m.tracker.title])
+) as Record<TrackerKind, { log: string; edit: string }>;
+export const TRACKER_LABEL = Object.fromEntries(
+	TRACKER_MODULES.map((m) => [m.tracker.kind, m.tracker.label])
+) as Record<TrackerKind, string>;
 export const TIMELINE_LABEL: Record<TimelineKind, string> = { ...TRACKER_LABEL, visit: 'Visits' };
 // Longest range the summary endpoint answers (SummaryMaxDays), so a longer timeline range is refused here.
 export const SUMMARY_MAX_DAYS = 93;
@@ -401,50 +381,17 @@ export const TEMP_METHOD_LABEL: Record<TempMethod, string> = {
 };
 export const NURSING_SIDES = ['left', 'right'] as const satisfies readonly NursingSide[];
 export const PUMPING_SIDES = ['left', 'right', 'both'] as const satisfies readonly PumpingSide[];
-export const MODULES = [
-	'bottles',
-	'nursing',
-	'pumping',
-	'diapers',
-	'sleep',
-	'tummy',
-	'feeding',
-	'milestones',
-	'growth',
-	'vaccination',
-	'sickness',
-	'medication',
-	'visits'
-] as const satisfies readonly ModuleId[];
+export const MODULES: readonly ModuleId[] = MODULE_REGISTRY.map((m) => m.id);
 // Mirrors ExportMaxDays and ExportModules (constants.go): every module id, in MODULES order.
 export const EXPORT_MAX_DAYS = 93;
 export const EXPORT_MODULES = MODULES;
-export const MODULE_LABEL: Record<ModuleId, string> = {
-	bottles: 'Bottle',
-	nursing: 'Nursing',
-	pumping: 'Pumping',
-	diapers: 'Diaper',
-	sleep: 'Sleep',
-	tummy: 'Tummy time',
-	feeding: 'Feeding',
-	milestones: 'Milestones',
-	growth: 'Growth',
-	vaccination: 'Vaccination',
-	sickness: 'Sickness',
-	medication: 'Medication',
-	visits: 'Medical visits'
-};
+export const MODULE_LABEL = Object.fromEntries(
+	MODULE_REGISTRY.map((m) => [m.id, m.label])
+) as Record<ModuleId, string>;
 // Only modules whose tracker exists in this build have an entry point.
-export const TRACKER_ROUTE: Partial<Record<ModuleId, TrackerKind>> = {
-	bottles: 'bottles',
-	nursing: 'nursing',
-	pumping: 'pumping',
-	diapers: 'diapers',
-	sleep: 'sleep',
-	tummy: 'tummy',
-	feeding: 'meals',
-	sickness: 'symptoms'
-};
+export const TRACKER_ROUTE: Partial<Record<ModuleId, TrackerKind>> = Object.fromEntries(
+	TRACKER_MODULES.map((m) => [m.id, m.tracker.kind])
+);
 // Spec 7.3: the quick-log buttons lead with these per age band; the other modules follow in MODULES order.
 export const QUICK_LOG_FIRST: Record<AgeBand, readonly ModuleId[]> = {
 	'0-11': ['bottles', 'nursing', 'diapers', 'sleep', 'tummy'],
