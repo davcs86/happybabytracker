@@ -496,6 +496,10 @@ contract change and the image that implements it arrive together, and a commit w
 `scripts/platform-manifest-test.sh` (CI job `platform-manifest`) checks it against the platform's schema and the Dockerfiles'
 `EXPOSE` lines.
 
+`release/legacy` carries today's code while `main` moves to the tenant kit (the migration's preparatory release and
+any legacy fix until the cutover). CI publishes it the same way, `:<sha>` only: the moving tag `main` follows `main`
+(`scripts/ci-publish-test.sh`, CI job `platform-manifest`).
+
 Deploy and rollback: both images ship together (the bump PR pins both). Migrations 0006 (sickness, medication,
 reminders) and 0007 (milestones) are forward-only: an older API refuses a database whose schema is newer than
 its own, and the previous UI rejects the home list's medication entries, so rolling back the UI alone breaks
