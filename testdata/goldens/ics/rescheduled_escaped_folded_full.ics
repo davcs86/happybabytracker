@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//happybabytracker//visits//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:visit-01a27b1d-b40e-7e99-aff3-813c48c8e8ce@hbt.example.test
+SEQUENCE:1
+DTSTAMP:20261201T100300Z
+LAST-MODIFIED:20261201T100300Z
+DTSTART:20270107T193000Z
+DTEND:20270107T203000Z
+STATUS:CONFIRMED
+SUMMARY:Fixture Kid: Specialist visit with Dr. Comma\, Semi\; Back\\slash
+LOCATION:Clínica Ficticia — Edificio Norte\, Planta 3\, Consultorio 12\,
+  Avenida Ejemplo 123\, Ciudad Ficticia
+DESCRIPTION:Line one\nLine two\; with\, punctuation
+URL:https://hbt.example.test/kids/01a27b1d-b3de-7581-be86-6c97f39cafc2/visi
+ ts/01a27b1d-b40e-7e99-aff3-813c48c8e8ce
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Fixture Kid: Specialist visit with Dr. Comma\, Semi\; Back\\sla
+ sh
+TRIGGER:-PT24H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

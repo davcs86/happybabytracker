@@ -1,0 +1,26 @@
+{
+  "fixture": "hbt-v12-full.db",
+  "as": "parent-three",
+  "request": {
+    "method": "POST",
+    "path": "/v1/kids/01a27b1d-b3de-7581-be86-6c97f39cafc2/export",
+    "body": {
+      "from": "2026-11-01",
+      "modules": [
+        "visits",
+        "medication"
+      ],
+      "to": "2026-11-30"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "content-disposition": "attachment; filename=\"happybabytracker-2026-11-01-2026-11-30.pdf\"",
+      "content-type": "application/pdf",
+      "x-content-type-options": "nosniff"
+    }
+  },
+  "body_file": "caregiver_visits_medication.pdf"
+}

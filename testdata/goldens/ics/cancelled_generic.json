@@ -1,0 +1,18 @@
+{
+  "fixture": "hbt-v12-full.db",
+  "as": "parent-one",
+  "request": {
+    "method": "GET",
+    "path": "/v1/kids/01a27b1d-b3de-7581-be86-6c97f39cafc2/visits/01a27b1d-b40d-73f7-bb92-5f47e3e682fc/calendar?detail=generic"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "content-disposition": "attachment; filename=\"visit-2026-12-28.ics\"",
+      "content-type": "text/calendar; charset=utf-8",
+      "x-content-type-options": "nosniff"
+    }
+  },
+  "body_file": "cancelled_generic.ics"
+}

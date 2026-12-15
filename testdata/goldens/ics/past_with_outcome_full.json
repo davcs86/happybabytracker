@@ -1,0 +1,18 @@
+{
+  "fixture": "hbt-v12-full.db",
+  "as": "parent-one",
+  "request": {
+    "method": "GET",
+    "path": "/v1/kids/01a27b1d-b3de-7581-be86-6c97f39cafc2/visits/01a27b1d-b408-7ab1-8800-9fa8e76aac0c/calendar?detail=full"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "content-disposition": "attachment; filename=\"visit-2026-11-26.ics\"",
+      "content-type": "text/calendar; charset=utf-8",
+      "x-content-type-options": "nosniff"
+    }
+  },
+  "body_file": "past_with_outcome_full.ics"
+}
