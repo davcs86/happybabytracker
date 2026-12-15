@@ -3,6 +3,10 @@
 # published, only the UI reaches the API.
 schema: 1
 name: happybabytracker
+# The kit cutover's preparatory step (tenant-kit migration spec 7.1): one directory group happybabytracker-<role> per
+# role, a read-only directory account for the API, and the groups claim. This image reads none of them; the kit's does.
+roles: [admin, parent]
+ldap: true
 images:
   api: {repository: ghcr.io/davcs86/happybabytracker-api}
   ui: {repository: ghcr.io/davcs86/happybabytracker-ui}
@@ -10,6 +14,8 @@ secrets:
   internal_api_token: {source: generated, kind: token, length: 48, min_length: 32}
   session_seal_key: {source: generated, kind: token, length: 48, min_length: 32}
   vapid_private_key: {source: generated, kind: p256_scalar, pattern: '^[A-Za-z0-9_-]{43}$'}
+  # The kit's audit hashing key (spec 6.7), generated now so the cutover adds no secret; this image does not read it.
+  audit_key: {source: generated, kind: token, length: 48, min_length: 32}
 settings:
   npi_search: {type: boolean, default: false}
   auth_mode: {type: string, enum: [local, oidc, both]}
@@ -24,7 +30,7 @@ routes:
       - {name: login, methods: [POST], paths: [/login, /invite/*, /reset/*, /account, /account/link-sso, /admin/account/link-sso]}
       - {name: login_hourly, methods: [POST], paths: [/login, /invite/*, /reset/*, /account, /account/link-sso, /admin/account/link-sso]}
 oidc:
-  - {client: web, route: ui, redirect_path: /auth/callback}
+  - {client: web, route: ui, redirect_path: /auth/callback, groups: true}
 services:
   api:
     image: api
