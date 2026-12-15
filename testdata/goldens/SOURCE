@@ -1,0 +1,7 @@
+commit eed11778185941a32cc5f8a5edc2263cc9f6caab
+recorded in process by api/tools/record-goldens from this commit's api/internal packages (Phase 5b OQ-1's
+method); no image, no container. ui/ is this commit's ui/ built by `pnpm build` (node v24.22.3, pnpm 10.28.0).
+This commit was main's head. Task B1's release/legacy (the preparatory commit) branches from it and, by the
+Phase 6 plan, changes no file under api/ or ui/, so the preparatory commit's code is this commit's.
+release/legacy did not exist when this was recorded, so its SHA and images are not named here.
+T0 2026-12-02T18:00:00Z

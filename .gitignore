@@ -5,6 +5,7 @@ ui/test-results/
 ui/playwright-report/
 ui/flaky-report/
 *.db
+!testdata/legacy/*.db
 *.db-wal
 *.db-shm
 .env*

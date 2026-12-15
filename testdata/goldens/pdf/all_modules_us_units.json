@@ -1,0 +1,37 @@
+{
+  "fixture": "hbt-v12-full.db",
+  "as": "parent-two",
+  "request": {
+    "method": "POST",
+    "path": "/v1/kids/01a27b1d-b3de-7581-be86-6c97f39cafc2/export",
+    "body": {
+      "from": "2026-09-03",
+      "modules": [
+        "bottles",
+        "nursing",
+        "pumping",
+        "diapers",
+        "sleep",
+        "tummy",
+        "feeding",
+        "milestones",
+        "growth",
+        "vaccination",
+        "sickness",
+        "medication",
+        "visits"
+      ],
+      "to": "2026-12-02"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "content-disposition": "attachment; filename=\"happybabytracker-2026-09-03-2026-12-02.pdf\"",
+      "content-type": "application/pdf",
+      "x-content-type-options": "nosniff"
+    }
+  },
+  "body_file": "all_modules_us_units.pdf"
+}
