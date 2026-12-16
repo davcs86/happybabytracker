@@ -3,7 +3,7 @@
 # asserts happybabytracker's public contract end to end: the parts of eed1177's scripts/smoke.sh the plan keeps on the
 # kit images (the service worker and the manifest, the three health paths, an invite link, the PDF download).
 # Tenant-owned. The shared settings are scripts/smoke-contract.sh's.
-# A check marked pending needs a page a later task adds (B9b); it fails until that page is here, and the run fails.
+# A check marked pending needs a page a later task adds (B9); it fails until that page is here, and the run fails.
 # Prints PASS and FAIL lines and enumerated outcomes only: never a token, password or session.
 # Needs Linux, bash, curl, perl, Go and a Docker daemon.
 set -euo pipefail
@@ -234,7 +234,7 @@ reminders_healthy() {
   code="$(get healthz-reminders /healthz/reminders)"
   [ "$code" = 200 ] && ! has_header healthz-reminders set-cookie
 }
-pending "ui /healthz/reminders is 200 without a session" B9b reminders_healthy
+if reminders_healthy; then pass "ui /healthz/reminders is 200 without a session"; else fail "ui /healthz/reminders is 200 without a session"; fi
 
 # The service worker and the web manifest: public static files, no cookie, the recorded goldens byte for byte (the
 # worker's build version normalised as api/tools/record-goldens/golden.NormaliseServiceWorker does).
@@ -307,7 +307,7 @@ invite_page() {
   [ "$code" = 200 ] && header_is invite-page 'cache-control: no-store' &&
     header_is invite-page 'referrer-policy: same-origin' && grep -qF -- "$PARENT" "${WORK}/invite-page.body"
 }
-pending "the invite page renders for its link, no-store and same-origin" B9b invite_page
+if invite_page; then pass "the invite page renders for its link, no-store and same-origin"; else fail "the invite page renders for its link, no-store and same-origin"; fi
 
 # The invitee redeems it (RedeemLink, as the invite page's form does) and creates a kid.
 out="$(rpc happybabytracker.v1.HappybabytrackerService/RedeemLink "" \
@@ -361,7 +361,7 @@ pdf_download() {
     header_is export 'cache-control: no-store' && [ "$(head -c 7 "${WORK}/export.body")" = '%PDF-1.' ] &&
     tail -c 8 "${WORK}/export.body" | grep -aF '%%EOF' >/dev/null
 }
-pending "the UI's PDF export is an attachment named by its two dates, no-store" B9b pdf_download
+if pdf_download; then pass "the UI's PDF export is an attachment named by its two dates, no-store"; else fail "the UI's PDF export is an attachment named by its two dates, no-store"; fi
 
 # A restart keeps the data and the sessions.
 api_peak_before="$(peak_mib "$API")"

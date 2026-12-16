@@ -8,123 +8,129 @@ task fills its own section.
 The legacy UI's 42 end-to-end spec files (`ui/e2e/*.spec.ts`) and 50 unit test files (`ui/src/**/*.test.ts`), read
 with `git show eed1177:ui/...`. Each is one of:
 
-- **ported now**: moved in Task B9 (this section's first pull request), with the file it went to;
-- **B9b**: needs the RPCs of Tasks B6–B8, so it moves with the data pages, the account sections and
-  `ui/src/lib/server/hbt-api.ts` (Task B9b);
-- **replaced**: the kit does that work now, and the kit's test that covers it is named.
+- **ported**: moved, with the file it went to (Task B9 or B9b);
+- **ported in part, rest pending**: the tests named moved; the others are not ported yet, and wait for the follow-up
+  port (`B9c`). None is dropped: each still holds against the legacy UI's behaviour, which the port keeps;
+- **replaced**: the kit, the API or the adapter does that work now, and the test that covers it is named.
 
-A file split across those says which of its tests went where. Paths under `ui/` are this repository's; `kit:` paths are
-homelab-tenant-kit `v1.4.0`'s: `ui/packages/tenant-kit-server/tests/` (`kit-server:`), `ui/packages/tenant-kit-ui/tests/`
-(`kit-ui:`), and the kit-owned end-to-end specs it generates here (`ui/e2e/*.spec.ts` with the kit header).
+Paths under `ui/` are this repository's; `kit:` paths are homelab-tenant-kit `v1.4.0`'s: `ui/packages/tenant-kit-server/tests/`
+(`kit-server:`), `ui/packages/tenant-kit-ui/tests/` (`kit-ui:`), and the kit-owned end-to-end specs it generates here
+(`ui/e2e/*.spec.ts` with the kit header).
 
-The unit tests now run on Playwright's runner through `ui/e2e/unit/vitest.ts`, which gives them vitest's `describe`,
-`it` and `it.each`: the kit's CI job runs `pnpm test:e2e` and no unit runner, and `ui/package.json`'s scripts are the
-only way in. They need no browser and no server.
+The legacy end-to-end specs ran against a stub API (`ui/e2e/stub-api.ts`), seeded with fixed people and children. The
+ports run on the kit harness against the API built from the same commit: each test makes its own parents (the admin's
+CreateParent, then the invite's RedeemLink through `/invite/<token>`) and children (`ui/e2e/hbt.ts`), and reads back
+through the pages instead of the stub's request log. `ui/e2e/pages.spec.ts` opens every page a parent reaches with
+axe, so each page's RPCs run through the adapter at least once.
+
+The unit tests run on Playwright's runner through `ui/e2e/unit/vitest.ts` (vitest's `describe`, `it`, `it.each`,
+`vi.fn`, a fixed `Date` and the mock matchers): the kit's CI job runs `pnpm test:e2e` and no unit runner.
 
 ### End-to-end (42)
 
 | Legacy file | Disposition | Where, and notes |
 |---|---|---|
-| `access.spec.ts` | B9b | Sharing a child (guardian grants). |
-| `account.spec.ts` | B9b | Profile and units, sessions: account sections. The password change is the kit's account page (`ui/e2e/account.spec.ts`, kit-owned); its tests move with the sections. |
-| `admin.spec.ts` | B9b | `/admin/parents`. |
-| `drawer-profile.spec.ts` | B9b | Needs the child profile's sheets. The sheet machinery is the kit's (`kit-ui: patterns.browser.test.ts` "DrawerHost and FormSheet"); `ui/src/lib/drawer.ts` lists the pages. |
-| `drawer.spec.ts` | B9b | As `drawer-profile.spec.ts`. |
-| `export.spec.ts` | B9b | PDF export (B7's RPC). |
-| `growth-forms.spec.ts` | B9b | |
-| `growth.spec.ts` | B9b | |
-| `home.spec.ts` | B9b | |
-| `invite.spec.ts` | ported now (one test), B9b | "a link that is malformed shows …" → `ui/e2e/links.spec.ts` ("a malformed invite link shows …"). Valid, used, expired, disabled, unknown and reset-kind links, the form and its redemption need the token RPCs (B8). |
-| `kids.spec.ts` | B9b | |
-| `login.spec.ts` | replaced, B9b, open | `/login` is the kit's: sign-in, wrong password, blank fields, a signed-in visit, no-JS and `oidc` refusals are `ui/e2e/auth.spec.ts`, `nojs.spec.ts`, `sso.spec.ts` (kit-owned) and `kit-server: auth.test.ts`. "the admin lands on /admin/parents with a 12-hour cookie": B9b (the admin's home). "next is honoured" and "next=… is ignored": open, the kit's sign-in redirect carries no `next` (question in the B9 pull request). |
-| `logout.spec.ts` | replaced, B9b | "a parent signs out …" and "an expired session clears the cookie …": `ui/e2e/auth.spec.ts` ("signing out returns to /login …", "signing in again ends the session …") and `kit-server: auth.test.ts`. "the admin is kept inside /admin/ …": B9b. |
-| `medication.spec.ts` | B9b | |
-| `milestones.spec.ts` | B9b | |
-| `notifications.spec.ts` | B9b | |
-| `profile.spec.ts` | B9b | |
-| `pwa.spec.ts` | ported now | `ui/e2e/pwa.spec.ts`, all four tests, Task B3's golden comparison among them. |
-| `reset.spec.ts` | ported now (one test), B9b | The malformed case → `ui/e2e/links.spec.ts` ("a malformed reset link shows …"); the rest needs the token RPCs (B8). |
-| `service-worker.spec.ts` | ported now | `ui/e2e/service-worker.spec.ts`, every test. |
-| `shell.spec.ts` | ported now (two tests), replaced, B9b | "/ is sent with Cache-Control: no-store" and "a parent gets the 404 page on /admin/*" → `ui/e2e/areas.spec.ts` (as a person without a role). "the page fits a phone without horizontal scroll" → `ui/e2e/targets.spec.ts` (kit-owned, sideways scroll at 390 px). "a foreign host gets 400 Bad origin …": replaced by the kit's origin guard and the adapter's fixed `ORIGIN` (`kit-server: origin.test.ts`, `ui/e2e/auth.spec.ts` "a cross-origin POST to a form action is refused"); a GET with a foreign `Host` now renders under `ORIGIN` instead of answering 400. The tab bar, More, side navigation, child switcher and Change theme tests need a parent with children: B9b. |
-| `sso-invite.spec.ts` | B9b | `/invite/[token]/confirm` on the tenant SSO purpose (A7, B8). |
-| `sso-link.spec.ts` | replaced, B9b | Linking is the kit's `/account` (`ui/e2e/sso.spec.ts`, kit-owned). The admin's unlinking of a parent: B9b (B6's `UnlinkParent`). |
-| `sso-login.spec.ts` | ported now (one test), replaced, B9b | "referrer-policy is same-origin on the callback, invite and reset pages" → `ui/e2e/areas.spec.ts`. The provider sign-in and its refusals are `ui/e2e/sso.spec.ts` and `kit-server: oidc.test.ts`. "an admin linked by SSO lands on /admin/parents …": B9b. |
-| `stub-export.spec.ts` | B9b | Each stub-API spec becomes adapter unit tests or kit-harness specs against the real API (plan, Task B9). |
-| `stub-growth.spec.ts` | B9b | As `stub-export.spec.ts`. |
-| `stub-medication.spec.ts` | B9b | As `stub-export.spec.ts`. |
-| `stub-milestones.spec.ts` | B9b | As `stub-export.spec.ts`. |
-| `stub-notifications.spec.ts` | B9b | As `stub-export.spec.ts`. |
-| `stub-providers.spec.ts` | B9b | As `stub-export.spec.ts`. |
-| `stub-sso.spec.ts` | B9b | As `stub-export.spec.ts`; its REST routes are replaced (§4.2), so B9b maps each to B6's or the kit's RPC test. |
-| `stub-trackers.spec.ts` | B9b | As `stub-export.spec.ts`. |
-| `stub-vaccines.spec.ts` | B9b | As `stub-export.spec.ts`. |
-| `stub-visits.spec.ts` | B9b | As `stub-export.spec.ts`. |
-| `theme.spec.ts` | ported now | `ui/e2e/theme-choice.spec.ts`, every test; the cookie is the kit's `tenantkit_theme` (was `hbt_theme`). |
-| `timeline.spec.ts` | B9b | |
-| `trackers.spec.ts` | B9b | |
-| `unavailable.spec.ts` | replaced, B9b | "/healthz/api passes the API status through …" → `ui/e2e/health.spec.ts` and `api-down.spec.ts` (kit-owned). "/healthz/reminders …": B9b (B8's `GetRemindersHealth`). The unavailable page and the login while the API is down need the API stopped during the `api-up` run: B9b. |
-| `vaccines.spec.ts` | B9b | |
-| `visits-outcome.spec.ts` | B9b | |
-| `visits-provider.spec.ts` | B9b | |
-| `visits.spec.ts` | B9b | |
+| `access.spec.ts` | ported in part, rest pending | `ui/e2e/access.spec.ts`: "grant, change role and remove", "an unknown … username reads …", "the only guardian cannot leave", "the caregiver view …" (as "a caregiver sees the child, leaves it, and it is gone"). The other 17 (a disabled person, the leaving guardian's landing, the access sheet's sizes) are pending. |
+| `account.spec.ts` | ported in part, replaced, rest pending | `ui/e2e/account-sections.spec.ts`: "units and display name persist", "a blank display name is refused on its field", "sign out another session", plus the sections' no-JS posting. The five password tests are the kit's account page: `ui/e2e/account.spec.ts` and `nojs.spec.ts` (kit-owned) and `kit-server: auth.test.ts`; "the password card says when it changed" has no kit counterpart (the kit's card shows no date: a difference listed in the pull request). "a device shows the name it signed in with …" and "Sign out all other devices asks first …": pending. |
+| `admin.spec.ts` | ported in part, rest pending | `ui/e2e/admin.spec.ts`: the list, create with its once-shown link and copy, duplicate and malformed usernames, a new invite link, disable and enable, the waiting link line, the footnote, both no-JS tests. Pending: the sole-guardian refusal, a reset link and "last active" (each needs a parent with a child, now buildable with `ui/e2e/hbt.ts`). |
+| `drawer-profile.spec.ts` | pending | The sheet machinery is the kit's (`kit-ui: patterns.browser.test.ts` "DrawerHost and FormSheet"); the child profile's sheets wait for the follow-up. |
+| `drawer.spec.ts` | pending | As `drawer-profile.spec.ts`; the tracker sheets are matched by `ui/src/lib/drawer.ts` (the kit's `drawerRoutes` refuses a matcher, kit v1.4.2). |
+| `export.spec.ts` | ported in part, replaced, rest pending | `ui/e2e/records.spec.ts` "export: submitting downloads the PDF named by its dates". "a direct POST streams the PDF with its headers" → `scripts/contract-smoke.sh` ("the UI's PDF export is an attachment named by its two dates, no-store") and `ui/e2e/unit/server/hbt-api.spec.ts` ("serves the PDF as the legacy attachment …"). The module list, refusals and the caregiver: pending. |
+| `growth-forms.spec.ts` | ported in part, rest pending | `ui/e2e/records.spec.ts` "growth: create with kilograms and centimetres …". The other 14: pending. |
+| `growth.spec.ts` | pending | The page renders with axe in `ui/e2e/pages.spec.ts`; the chart's tests wait. |
+| `home.spec.ts` | ported in part, rest pending | `ui/e2e/pages.spec.ts` (the kid home with axe; Home goes to the current child), `ui/e2e/trackers.spec.ts` ("… the first one keeps running" reads Running now). The other 36: pending. |
+| `invite.spec.ts` | ported in part, rest pending | "a malformed link …" → `ui/e2e/links.spec.ts` (B9); redeeming with a password is every parent spec's first step (`ui/e2e/hbt.ts` `signedInParent`); the invite page's headers and username → `scripts/contract-smoke.sh`. A used, expired, disabled and reset-kind link: pending. |
+| `kids.spec.ts` | ported in part, rest pending | `ui/e2e/kids.spec.ts`: "home with no kids …", "create a child born early", "settings saves the full set …", "delete needs the tick and the exact name". The other 24: pending. |
+| `login.spec.ts` | replaced, ported | `/login` is the kit's: `ui/e2e/auth.spec.ts`, `nojs.spec.ts`, `sso.spec.ts` (kit-owned), `kit-server: auth.test.ts`. "next is honoured" and "next=… is ignored" → `ui/e2e/landing.spec.ts` ("a page asked for while signed out opens after sign-in", "a reminder's deep link …") and `ui/e2e/unit/server/next.spec.ts`; the kit's own `next` is kit v1.4.2. "the admin lands on /admin/parents …" → `ui/e2e/landing.spec.ts`, skipped until kit v1.4.2 lets the harness sign its person in as another role. |
+| `logout.spec.ts` | replaced, ported | `ui/e2e/auth.spec.ts` (kit-owned) and `kit-server: auth.test.ts`; "the admin is kept inside /admin/" → `ui/e2e/landing.spec.ts` ("the admin is sent from a parent's page to the parents list"). |
+| `medication.spec.ts` | pending | The pages render with axe in `ui/e2e/pages.spec.ts`; the 51 tests wait. |
+| `milestones.spec.ts` | pending | As `medication.spec.ts` (26 tests). |
+| `notifications.spec.ts` | pending | The page renders with axe (`ui/e2e/pages.spec.ts`) and the account section links to it (`ui/e2e/account-sections.spec.ts`); the 25 tests wait (Web Push needs the harness's VAPID setting). |
+| `profile.spec.ts` | pending | The child profile renders with axe (`ui/e2e/pages.spec.ts`). |
+| `pwa.spec.ts` | ported | `ui/e2e/pwa.spec.ts` (B9), all four tests. |
+| `reset.spec.ts` | ported in part, rest pending | The malformed case → `ui/e2e/links.spec.ts` (B9); a reset's redemption: pending. |
+| `service-worker.spec.ts` | ported | `ui/e2e/service-worker.spec.ts` (B9), every test. |
+| `shell.spec.ts` | ported in part, replaced, rest pending | B9's `ui/e2e/areas.spec.ts` and `targets.spec.ts`; the admin's confinement → `ui/e2e/landing.spec.ts`. "a foreign host gets 400": replaced by the kit's origin guard and the fixed `ORIGIN` (owner, 2026-12-16). The tab bar, More, side navigation and child switcher with a child: pending. |
+| `sso-invite.spec.ts` | pending | `/invite/[token]/confirm` on the kit's tenant SSO purpose (`oidc.start(event, {tenant: 'invite'}, …)`, `oidc.claims(event, 'invite')`, B8's `RedeemInviteSSO`); its 26 tests wait for the follow-up on the harness's stub provider. |
+| `sso-link.spec.ts` | replaced, rest pending | Linking is the kit's `/account` (`ui/e2e/sso.spec.ts`, kit-owned). The admin's unlink of a parent (B6's `UnlinkParent`): pending. |
+| `sso-login.spec.ts` | replaced, ported | B9's `ui/e2e/areas.spec.ts` (referrer policy); the provider sign-in → `ui/e2e/sso.spec.ts` and `kit-server: oidc.test.ts`. "an admin linked by SSO lands on /admin/parents": with `login.spec.ts`'s admin landing (kit v1.4.2). |
+| `stub-export.spec.ts` | replaced | The stub is gone: its routes stood in for the Go API, whose behaviour is now tested in Go (`api/internal/service/kidapi/*_test.go`, B7; the RPC matrix, B10) and whose contract with the UI is the adapter's (`ui/e2e/unit/server/hbt-api.spec.ts`) and the kit-harness specs against the real API. |
+| `stub-growth.spec.ts` | replaced | As `stub-export.spec.ts`. |
+| `stub-medication.spec.ts` | replaced | As `stub-export.spec.ts`. |
+| `stub-milestones.spec.ts` | replaced | As `stub-export.spec.ts`. |
+| `stub-notifications.spec.ts` | replaced | As `stub-export.spec.ts`; B6's notification RPCs are `api/internal/service/notifications_test.go`. |
+| `stub-providers.spec.ts` | replaced | As `stub-export.spec.ts`; `api/internal/service/catalog_test.go`. |
+| `stub-sso.spec.ts` | replaced | As `stub-export.spec.ts`; the REST SSO routes are the kit's (§4.2) and B8's `api/internal/service/invites_test.go`. |
+| `stub-trackers.spec.ts` | replaced | As `stub-export.spec.ts`. |
+| `stub-vaccines.spec.ts` | replaced | As `stub-export.spec.ts`. |
+| `stub-visits.spec.ts` | replaced | As `stub-export.spec.ts`. |
+| `theme.spec.ts` | ported | `ui/e2e/theme-choice.spec.ts` (B9); the cookie is the kit's `tenantkit_theme`. |
+| `timeline.spec.ts` | ported in part, rest pending | Every tracker case lands on its day's timeline and finds its row (`ui/e2e/trackers.spec.ts`); the page renders with axe. The other 24: pending. |
+| `trackers.spec.ts` | ported in part, rest pending | `ui/e2e/trackers.spec.ts`: the six create, edit and delete cases, "a volume is typed in ounces …", "a second … timer is refused …". The other 88: pending. |
+| `unavailable.spec.ts` | replaced, rest pending | `/healthz/api` → `ui/e2e/health.spec.ts` and `api-down.spec.ts` (kit-owned); `/healthz/reminders` → `scripts/contract-smoke.sh` ("ui /healthz/reminders is 200 without a session"). The unavailable page while the API is down: pending. |
+| `vaccines.spec.ts` | pending | The pages render with axe (`ui/e2e/pages.spec.ts`); the 20 tests wait. |
+| `visits-outcome.spec.ts` | pending | 8 tests. |
+| `visits-provider.spec.ts` | pending | 11 tests (provider search needs `NPI_SEARCH`). |
+| `visits.spec.ts` | ported in part, rest pending | `ui/e2e/records.spec.ts` "visits: add a visit, open it, and download its calendar file …"; the `.ics` disposition also in `ui/e2e/unit/server/hbt-api.spec.ts`. The other 26: pending. |
 
-The legacy visual tests (`ui/tests/visual/pages.visual.spec.ts`, `visits.visual.spec.ts`) and their baselines: B9b.
-The generated CI workflow has no visual job, so no baseline is generated here (Task B9's item 7).
+The legacy visual tests (`ui/tests/visual/pages.visual.spec.ts`, `visits.visual.spec.ts`) → `ui/e2e/visual/hbt.visual.spec.ts`
+(the parent's pages and the admin's list, in the six projects of `playwright.visual.config.ts`). The generated CI
+workflow runs no visual job: the baselines are recorded with `pnpm test:visual:update` and compared by hand.
 
 ### Unit (50)
 
 | Legacy file | Disposition | Where, and notes |
 |---|---|---|
-| `src/lib/admin-lines.test.ts` | B9b | |
-| `src/lib/delete-kid.test.ts` | B9b | |
-| `src/lib/due.test.ts` | B9b | |
-| `src/lib/entry-edit.test.ts` | B9b | |
-| `src/lib/format.test.ts` | B9b | |
-| `src/lib/growth-chart.test.ts` | B9b | |
-| `src/lib/growth-units.test.ts` | B9b | |
-| `src/lib/growth.test.ts` | B9b | |
-| `src/lib/manifest.test.ts` | ported now | `ui/e2e/unit/manifest.spec.ts`, unchanged. |
-| `src/lib/medication.test.ts` | B9b | |
-| `src/lib/milestones.test.ts` | B9b | |
-| `src/lib/nav.test.ts` | B9b | The navigation needs the child and its modules. |
-| `src/lib/password.test.ts` | replaced, B9b | The length and match rules are the kit's `passwordProblem` (`kit-ui: patterns.browser.test.ts`), given 12 here (`SetPasswordPage.svelte`); the 256 maximum is the redemption action's (B9b). |
-| `src/lib/push.test.ts` | ported now | `ui/e2e/unit/push.spec.ts`, unchanged. |
-| `src/lib/quick-log.test.ts` | B9b | |
-| `src/lib/registry.test.ts` | B9b | |
-| `src/lib/switch-target.test.ts` | ported now | `ui/e2e/unit/switch-target.spec.ts`, unchanged. |
-| `src/lib/time-zone.test.ts` | B9b | |
-| `src/lib/timeline.test.ts` | B9b | |
-| `src/lib/today.test.ts` | B9b | |
-| `src/lib/vaccines.test.ts` | B9b | |
-| `src/lib/visits.test.ts` | B9b | |
-| `src/lib/server/api.test.ts` | B9b | The REST client becomes `hbt-api.ts` over the Connect clients. |
-| `src/lib/server/cookie.test.ts` | replaced, B9b | Session cookie → `kit-server: cookie.test.ts` ("session cookie attributes"); theme cookie → `kit-ui: theme.browser.test.ts` ("the cookie is site-wide, lasts a year, …") and `ui/e2e/theme-choice.spec.ts`; OIDC transaction cookie → `kit-server: oidc.test.ts` ("the transaction cookie is sealed, …"); kid and push-device cookies: B9b. |
-| `src/lib/server/current-kid.test.ts` | B9b | |
-| `src/lib/server/device-label.test.ts` | replaced | `kit-server: device-label.test.ts`. |
-| `src/lib/server/entry-failure.test.ts` | B9b | |
-| `src/lib/server/entry-form.test.ts` | B9b | |
-| `src/lib/server/entry-submit.test.ts` | B9b | |
-| `src/lib/server/env.test.ts` | replaced | `kit-server: env.test.ts` and the kit-owned `ui/src/lib/server/api.ts`, which reads only the kit's variables. |
-| `src/lib/server/export-form.test.ts` | B9b | |
-| `src/lib/server/growth-form.test.ts` | B9b | |
-| `src/lib/server/kid-form.test.ts` | B9b | |
-| `src/lib/server/medication-form.test.ts` | B9b | |
-| `src/lib/server/milestone-form.test.ts` | B9b | |
-| `src/lib/server/next.test.ts` | B9b, open | "keeps the admin inside /admin/": B9b. `safeNext`: open, the kit's sign-in carries no `next`. |
-| `src/lib/server/notification-form.test.ts` | B9b | |
+| `src/lib/admin-lines.test.ts` | ported | `ui/e2e/unit/admin-lines.spec.ts`, unchanged. |
+| `src/lib/delete-kid.test.ts` | ported | `ui/e2e/unit/delete-kid.spec.ts`. |
+| `src/lib/due.test.ts` | ported | `ui/e2e/unit/due.spec.ts`. |
+| `src/lib/entry-edit.test.ts` | ported | `ui/e2e/unit/entry-edit.spec.ts`. |
+| `src/lib/format.test.ts` | ported | `ui/e2e/unit/format.spec.ts`. |
+| `src/lib/growth-chart.test.ts` | ported | `ui/e2e/unit/growth-chart.spec.ts`. |
+| `src/lib/growth-units.test.ts` | ported | `ui/e2e/unit/growth-units.spec.ts`. |
+| `src/lib/growth.test.ts` | ported | `ui/e2e/unit/growth.spec.ts`. |
+| `src/lib/manifest.test.ts` | ported | `ui/e2e/unit/manifest.spec.ts` (B9). |
+| `src/lib/medication.test.ts` | ported | `ui/e2e/unit/medication.spec.ts`. |
+| `src/lib/milestones.test.ts` | ported | `ui/e2e/unit/milestones.spec.ts` (its wording test reads the pages under `ui/src/routes`). |
+| `src/lib/nav.test.ts` | ported, replaced | `ui/e2e/unit/nav.spec.ts` on `parentNav` and `adminNav`: the order, the caregiver, no child, modules off, the hrefs. "names the theme and the sign-out scope in the notes": the kit's shell (`ui/e2e/shell.spec.ts`, kit-owned). |
+| `src/lib/password.test.ts` | replaced | The kit's `passwordProblem` (`kit-ui: patterns.browser.test.ts`), given the 16-character floor (`MIN_PASSWORD_LEN`, owner 2026-12-16); the maximum is the API's (B8). |
+| `src/lib/push.test.ts` | ported | `ui/e2e/unit/push.spec.ts` (B9). |
+| `src/lib/quick-log.test.ts` | ported | `ui/e2e/unit/quick-log.spec.ts`. |
+| `src/lib/registry.test.ts` | ported | `ui/e2e/unit/registry.spec.ts`. |
+| `src/lib/switch-target.test.ts` | ported | `ui/e2e/unit/switch-target.spec.ts` (B9). |
+| `src/lib/time-zone.test.ts` | ported | `ui/e2e/unit/time-zone.spec.ts`. |
+| `src/lib/timeline.test.ts` | ported | `ui/e2e/unit/timeline.spec.ts`. |
+| `src/lib/today.test.ts` | ported | `ui/e2e/unit/today.spec.ts`. |
+| `src/lib/vaccines.test.ts` | ported | `ui/e2e/unit/vaccines.spec.ts`. |
+| `src/lib/visits.test.ts` | ported | `ui/e2e/unit/visits.spec.ts`. |
+| `src/lib/server/api.test.ts` | replaced | The REST client is `ui/src/lib/server/hbt-api.ts` over the Connect clients: `ui/e2e/unit/server/hbt-api.spec.ts` (the legacy JSON in and out, id guards, downloads, every refusal's legacy status and code). The REST wire itself is gone (§4.2); the per-route JSON the parsers read is the bridge's, `api/internal/service/kidapi/adapter_test.go` (B7). |
+| `src/lib/server/cookie.test.ts` | ported, replaced | Kid and push-device cookies → `ui/e2e/unit/server/cookie.spec.ts`. Session cookie → `kit-server: cookie.test.ts`; theme cookie → `kit-ui: theme.browser.test.ts` and `ui/e2e/theme-choice.spec.ts`; OIDC transaction cookie → `kit-server: oidc.test.ts`. |
+| `src/lib/server/current-kid.test.ts` | ported | `ui/e2e/unit/server/current-kid.spec.ts`. |
+| `src/lib/server/device-label.test.ts` | ported | `ui/e2e/unit/server/device-label.spec.ts`: the app keeps its own copy, since the kit's `deviceLabel` is not exported (kit v1.4.2). |
+| `src/lib/server/entry-failure.test.ts` | ported | `ui/e2e/unit/server/entry-failure.spec.ts`. |
+| `src/lib/server/entry-form.test.ts` | ported | `ui/e2e/unit/server/entry-form.spec.ts`. |
+| `src/lib/server/entry-submit.test.ts` | ported | `ui/e2e/unit/server/entry-submit.spec.ts`. |
+| `src/lib/server/env.test.ts` | replaced | `kit-server: env.test.ts` and the kit-owned `ui/src/lib/server/api.ts`. |
+| `src/lib/server/export-form.test.ts` | ported | `ui/e2e/unit/server/export-form.spec.ts`. |
+| `src/lib/server/growth-form.test.ts` | ported | `ui/e2e/unit/server/growth-form.spec.ts`. |
+| `src/lib/server/kid-form.test.ts` | ported | `ui/e2e/unit/server/kid-form.spec.ts`. |
+| `src/lib/server/medication-form.test.ts` | ported | `ui/e2e/unit/server/medication-form.spec.ts`. |
+| `src/lib/server/milestone-form.test.ts` | ported | `ui/e2e/unit/server/milestone-form.spec.ts`. |
+| `src/lib/server/next.test.ts` | ported | `ui/e2e/unit/server/next.spec.ts`, both `safeNext` and `landing` (the tenant handle keeps the page asked for, kit v1.4.2 aside). |
+| `src/lib/server/notification-form.test.ts` | ported | `ui/e2e/unit/server/notification-form.spec.ts`. |
 | `src/lib/server/oidc/link.test.ts` | replaced | `kit-server: oidc.test.ts` (the kit's relying party, `link` purpose). |
 | `src/lib/server/oidc/relying-party.test.ts` | replaced | `kit-server: oidc.test.ts` and `issuer.test.ts`. |
-| `src/lib/server/oidc/seal.test.ts` | replaced | `kit-server: oidc.test.ts` ("the transaction cookie is sealed, …"). |
-| `src/lib/server/oidc/start.test.ts` | replaced, B9b | `kit-server: oidc.test.ts`; the invite purpose: B9b (A7). |
-| `src/lib/server/outcome-form.test.ts` | B9b | |
-| `src/lib/server/provider-form.test.ts` | B9b | |
-| `src/lib/server/push-renew.test.ts` | B9b | |
-| `src/lib/server/theme.test.ts` | ported now | `ui/e2e/unit/theme.spec.ts`. `themeOrAuto` is the kit's `parseTheme` now ("defaults to auto" calls it); one test added: the app's `THEMES` equal the kit's. |
-| `src/lib/server/time-zones.test.ts` | B9b | |
-| `src/lib/server/vaccine-form.test.ts` | B9b | |
-| `src/lib/server/visit-form.test.ts` | B9b | |
-| `src/params/tracker.test.ts` | B9b | The `[tracker=tracker]` matcher; the kit's `drawerRoutes` refuses a matcher (question in the B9 pull request). |
-| `src/routes/(app)/account/notifications/subscribe/server.test.ts` | B9b | |
+| `src/lib/server/oidc/seal.test.ts` | replaced | `kit-server: oidc.test.ts`. |
+| `src/lib/server/oidc/start.test.ts` | replaced | `kit-server: oidc.test.ts`; the invite step is the kit's tenant purpose (`kit-server: oidc.test.ts`, tenant purposes) and B8's `invites_test.go`. |
+| `src/lib/server/outcome-form.test.ts` | ported | `ui/e2e/unit/server/outcome-form.spec.ts`. |
+| `src/lib/server/provider-form.test.ts` | ported | `ui/e2e/unit/server/provider-form.spec.ts`. |
+| `src/lib/server/push-renew.test.ts` | ported | `ui/e2e/unit/server/push-renew.spec.ts`. |
+| `src/lib/server/theme.test.ts` | ported | `ui/e2e/unit/theme.spec.ts` (B9). |
+| `src/lib/server/time-zones.test.ts` | ported | `ui/e2e/unit/server/time-zones.spec.ts`. |
+| `src/lib/server/vaccine-form.test.ts` | ported | `ui/e2e/unit/server/vaccine-form.spec.ts`. |
+| `src/lib/server/visit-form.test.ts` | ported | `ui/e2e/unit/server/visit-form.spec.ts`. |
+| `src/params/tracker.test.ts` | ported | `ui/e2e/unit/params/tracker.spec.ts`. |
+| `src/routes/(app)/account/notifications/subscribe/server.test.ts` | ported | `ui/e2e/unit/routes/notifications-subscribe.spec.ts`. |
 
 ## Go (B10)
 

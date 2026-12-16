@@ -65,7 +65,7 @@
 			{:else if page.finishBy === 'sso'}
 				<form method="POST" action="?/sso" class="flex flex-col gap-3.5">
 					{#if form?.message}
-						<Alert.Root variant="destructive">
+						<Alert.Root role="alert" variant="destructive">
 							<Alert.Description>{form.message}</Alert.Description>
 						</Alert.Root>
 					{/if}

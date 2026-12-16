@@ -1,0 +1,53 @@
+import { redirect } from '@sveltejs/kit';
+import { milestonesPath } from '#lib/paths.js';
+import { setKidCookie } from '#lib/server/cookie.js';
+import {
+	milestoneApiFailure,
+	milestoneFieldFailure,
+	milestoneReachedPath,
+	readMilestoneForm,
+	readOpenItem
+} from '#lib/server/milestone-form.js';
+import { failPage } from '#lib/server/outcome.js';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ locals, params, cookies, url }) => {
+	const [kid, milestones, modules] = await Promise.all([
+		locals.api.getKid(params.kid),
+		locals.api.milestones.list(params.kid),
+		locals.api.modules(params.kid)
+	]);
+	if (!kid.ok) failPage(kid);
+	if (!milestones.ok) failPage(milestones);
+	setKidCookie(cookies, kid.data.id);
+	return {
+		kid: kid.data,
+		milestones: milestones.data,
+		open: readOpenItem(url),
+		// The off note is advisory: a failed modules call shows no note.
+		milestonesOff: modules.ok && modules.data.some((m) => m.module === 'milestones' && !m.enabled)
+	};
+};
+
+export const actions: Actions = {
+	reach: async ({ request, locals, params }) => {
+		const kid = await locals.api.getKid(params.kid);
+		if (!kid.ok) failPage(kid);
+		const { values, input, field, message } = readMilestoneForm(
+			await request.formData(),
+			{ kind: 'create' },
+			kid.data.timeZone
+		);
+		const extra = { form: 'reach' as const };
+		if (!input) return milestoneFieldFailure(values, field!, extra, message);
+		const r = await locals.api.milestones.create(kid.data.id, input);
+		if (!r.ok) return milestoneApiFailure(values, r, extra);
+		const item = input.item;
+		redirect(
+			303,
+			typeof item === 'string'
+				? milestoneReachedPath(kid.data.id, item)
+				: milestonesPath(kid.data.id)
+		);
+	}
+};
