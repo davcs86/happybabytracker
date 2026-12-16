@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+message GetPushStateRequest {}
+
+// GetPushStateResponse carries the VAPID public key only while Web Push is on.
+message GetPushStateResponse {
+  bool enabled = 1;
+  string public_key = 2;
+}
+
+// PushDevice never carries the endpoint or the keys.
+message PushDevice {
+  string id = 1;
+  string label = 2;
+  google.protobuf.Timestamp created_at = 3;
+  // Kids the device is opted in for that the parent still holds a grant on.
+  repeated string kids = 4;
+}
+
+message ListPushDevicesRequest {}
+
+message ListPushDevicesResponse {
+  repeated PushDevice devices = 1;
+}
+
+// UpsertPushDeviceRequest is checked endpoint, keys, then label.
+message UpsertPushDeviceRequest {
+  string endpoint = 1 [(buf.validate.field).string.max_len = 4096];
+  PushKeys keys = 2;
+  // Unset keeps a known device's name and names a new one "This device".
+  optional string label = 3 [(buf.validate.field).string.max_len = 256];
+}
+
+// PushKeys are the subscription's keys, base64url with or without padding.
+message PushKeys {
+  string p256dh = 1 [(buf.validate.field).string.max_len = 256];
+  string auth = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message UpsertPushDeviceResponse {
+  PushDevice device = 1;
+  // True when the endpoint was new to the caller.
+  bool created = 2;
+}
+
+message RenamePushDeviceRequest {
+  string device_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  optional string label = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message RenamePushDeviceResponse {
+  PushDevice device = 1;
+}
+
+message DeletePushDeviceRequest {
+  string device_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message DeletePushDeviceResponse {}
+
+// NtfyState is served only to its parent: the topic is a capability. While ntfy is off it says only whether a topic
+// is still stored.
+message NtfyState {
+  bool enabled = 1;
+  bool has_topic = 2;
+  string server = 3;
+  optional string topic = 4;
+  repeated string kids = 5;
+}
+
+message GetNtfyStateRequest {}
+
+message GetNtfyStateResponse {
+  NtfyState ntfy = 1;
+}
+
+message EnableNtfyRequest {}
+
+message EnableNtfyResponse {
+  NtfyState ntfy = 1;
+  // True when the topic was new; an existing topic is kept.
+  bool created = 2;
+}
+
+message RegenerateNtfyTopicRequest {}
+
+message RegenerateNtfyTopicResponse {
+  NtfyState ntfy = 1;
+}
+
+message DeleteNtfyTopicRequest {}
+
+message DeleteNtfyTopicResponse {}

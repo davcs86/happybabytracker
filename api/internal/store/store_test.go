@@ -31,17 +31,17 @@ func tenantVersion(t *testing.T, s *Store) int {
 }
 
 // TestOpenAppliesMigrations: Open applies the kit's stream and the tenant's, whose tables are the legacy ones the kit
-// does not replace, profiles, and the kit example's items.
+// does not replace, and profiles.
 func TestOpenAppliesMigrations(t *testing.T) {
 	s, err := Open(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := tenantVersion(t, s); v != 2 {
-		t.Fatalf("tenant version = %d, want 2", v)
+	if v := tenantVersion(t, s); v != 1 {
+		t.Fatalf("tenant version = %d, want 1", v)
 	}
-	want := []string{"users", "identities", "sessions", "assignments", "grants", "profiles", "items"}
+	want := []string{"users", "identities", "sessions", "assignments", "grants", "profiles"}
 	for _, name := range wantTables {
 		if !slices.Contains(replacedTables, name) {
 			want = append(want, name)
@@ -62,8 +62,8 @@ func TestOpenIsIdempotent(t *testing.T) {
 		if err != nil {
 			t.Fatalf("open %d: %v", i, err)
 		}
-		if v := tenantVersion(t, s); v != 2 {
-			t.Fatalf("open %d: tenant version = %d, want 2", i, v)
+		if v := tenantVersion(t, s); v != 1 {
+			t.Fatalf("open %d: tenant version = %d, want 1", i, v)
 		}
 		if err := s.Close(); err != nil {
 			t.Fatal(err)

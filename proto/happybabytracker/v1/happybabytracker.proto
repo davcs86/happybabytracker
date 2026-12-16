@@ -2,11 +2,14 @@ syntax = "proto3";
 
 package happybabytracker.v1;
 
-import "buf/validate/validate.proto";
 import "happybabytracker/v1/access.proto";
+import "happybabytracker/v1/admin.proto";
+import "happybabytracker/v1/catalog.proto";
 import "happybabytracker/v1/export.proto";
 import "happybabytracker/v1/health_records.proto";
 import "happybabytracker/v1/kids.proto";
+import "happybabytracker/v1/me.proto";
+import "happybabytracker/v1/notifications.proto";
 import "happybabytracker/v1/timeline.proto";
 import "happybabytracker/v1/trackers.proto";
 import "tenantkit/auth/v1/options.proto";
@@ -20,18 +23,109 @@ service HappybabytrackerService {
     option (tenantkit.auth.v1.access) = {public: true};
   }
 
-  // Adds an item.
-  rpc CreateItem(CreateItemRequest) returns (CreateItemResponse) {
-    option (tenantkit.auth.v1.access) = {permission: "item:write"};
+  // Lists every parent, by username: facts about the account, never a kid.
+  rpc ListParents(ListParentsRequest) returns (ListParentsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "parent:read"};
   }
 
-  // Lists the items the caller may see. Also an MCP tool, served when tenantkit.yaml's parts hold mcp.
-  rpc ListItems(ListItemsRequest) returns (ListItemsResponse) {
-    option (tenantkit.auth.v1.access) = {
-      permission: "item:read"
-      resource_type: "item"
-    };
-    option (tenantkit.auth.v1.mcp_tool) = {description: "List the items the caller may see."};
+  // Creates a parent holding the parent role, with their profile and an invite link, in one transaction.
+  rpc CreateParent(CreateParentRequest) returns (CreateParentResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "parent:manage"};
+  }
+
+  // Issues a reset link, or an invite link to a parent who never set a password, replacing their unused one.
+  rpc IssueResetLink(IssueResetLinkRequest) returns (IssueResetLinkResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "invite:issue"};
+  }
+
+  // Disables or enables a parent; a disable ends their sessions, push devices and ntfy topic and keeps their grants.
+  rpc SetParentDisabled(SetParentDisabledRequest) returns (SetParentDisabledResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "parent:manage"};
+  }
+
+  // Unlinks a parent's single sign-on identities, ending their sessions, push devices and ntfy topic.
+  rpc UnlinkParent(UnlinkParentRequest) returns (UnlinkParentResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "parent:manage"};
+  }
+
+  // The caller's own profile.
+  rpc GetProfile(GetProfileRequest) returns (GetProfileResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "profile:read"};
+  }
+
+  // Changes the caller's display name and units.
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "profile:update"};
+  }
+
+  // Whether Web Push is on, and its public key.
+  rpc GetPushState(GetPushStateRequest) returns (GetPushStateResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "push:manage"};
+  }
+
+  // The caller's push devices.
+  rpc ListPushDevices(ListPushDevicesRequest) returns (ListPushDevicesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "push:manage"};
+  }
+
+  // Registers a push subscription, or renews a known one; a subscription another parent held moves to the caller.
+  rpc UpsertPushDevice(UpsertPushDeviceRequest) returns (UpsertPushDeviceResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "push:manage"};
+  }
+
+  // Renames one of the caller's push devices.
+  rpc RenamePushDevice(RenamePushDeviceRequest) returns (RenamePushDeviceResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "push:manage"};
+  }
+
+  // Deletes one of the caller's push devices.
+  rpc DeletePushDevice(DeletePushDeviceRequest) returns (DeletePushDeviceResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "push:manage"};
+  }
+
+  // Whether ntfy is on, and the caller's topic.
+  rpc GetNtfyState(GetNtfyStateRequest) returns (GetNtfyStateResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "ntfy:manage"};
+  }
+
+  // Gives the caller an ntfy topic; an existing topic is kept.
+  rpc EnableNtfy(EnableNtfyRequest) returns (EnableNtfyResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "ntfy:manage"};
+  }
+
+  // Replaces the caller's ntfy topic, keeping its opt-ins.
+  rpc RegenerateNtfyTopic(RegenerateNtfyTopicRequest) returns (RegenerateNtfyTopicResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "ntfy:manage"};
+  }
+
+  // Deletes the caller's ntfy topic and its opt-ins.
+  rpc DeleteNtfyTopic(DeleteNtfyTopicRequest) returns (DeleteNtfyTopicResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "ntfy:manage"};
+  }
+
+  // The growth reference sources a kid can use.
+  rpc ListGrowthSources(ListGrowthSourcesRequest) returns (ListGrowthSourcesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
+  }
+
+  // The vaccine schedules a kid can follow.
+  rpc ListVaccineSchemas(ListVaccineSchemasRequest) returns (ListVaccineSchemasResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
+  }
+
+  // The vaccine antigens and products an administration can name.
+  rpc GetVaccineCatalogue(GetVaccineCatalogueRequest) returns (GetVaccineCatalogueResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
+  }
+
+  // Whether provider search is on.
+  rpc GetProviderState(GetProviderStateRequest) returns (GetProviderStateResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
+  }
+
+  // Searches the NPI registry for a provider; unimplemented unless NPI_SEARCH is set.
+  rpc SearchProviders(SearchProvidersRequest) returns (SearchProvidersResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
   }
 
   // ---- kids.proto: Kids, their modules and reminder opt-ins.
@@ -555,30 +649,8 @@ service HappybabytrackerService {
   }
 }
 
-message Item {
-  string id = 1;
-  string title = 2;
-}
-
 message GetStatusRequest {}
 
 message GetStatusResponse {
   bool ok = 1;
-}
-
-message CreateItemRequest {
-  string title = 1 [(buf.validate.field).string = {
-    min_len: 1
-    max_len: 200
-  }];
-}
-
-message CreateItemResponse {
-  Item item = 1;
-}
-
-message ListItemsRequest {}
-
-message ListItemsResponse {
-  repeated Item items = 1;
 }

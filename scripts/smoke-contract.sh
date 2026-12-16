@@ -5,18 +5,20 @@
 
 # A method the smoke's signed-in person may call (package.v1.Service/Method), and its JSON request. That person holds
 # the role in api/acl/roles.yaml that manages users, or else the first that `happybabytracker-api admin roles` lists.
-SMOKE_GUARDED_METHOD=happybabytracker.v1.HappybabytrackerService/ListItems
+SMOKE_GUARDED_METHOD=happybabytracker.v1.HappybabytrackerService/ListParents
 SMOKE_GUARDED_BODY='{}'
 
 # With the mcp part: a scope from api/acl/roles.yaml for the person's access token, and a tool the token may call
 # that succeeds with these arguments (a JSON object on one line).
-SMOKE_MCP_SCOPE=items.read
-SMOKE_MCP_TOOL=list_items
-SMOKE_MCP_TOOL_ARGS='{}'
+# happybabytracker has no mcp part and no scope.
+SMOKE_MCP_SCOPE=
+SMOKE_MCP_TOOL=
+SMOKE_MCP_TOOL_ARGS=
 
 # Settings of your own that serve needs to start, as NAME=value, passed with -e to every docker run of the API image;
 # none by default. For example: SMOKE_ENV=(REGION=eu "GREETING=hello there")
-SMOKE_ENV=()
+# serve's service settings (config.Load) need PUBLIC_ORIGIN, the origin invite and reset links name.
+SMOKE_ENV=(PUBLIC_ORIGIN=https://smoke.invalid)
 
 # Services of your own beyond one per service class, as name:class: each gets a throwaway SERVICE_KEYS entry next to
 # the one per class, in the smoke and in scripts/ui-e2e.sh, when your serve needs a service by name. For example:

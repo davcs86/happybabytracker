@@ -2,12 +2,10 @@ package httpapi
 
 import (
 	"context"
-	"encoding/json"
 	"maps"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
-	"strings"
 	"testing"
 	"time"
 
@@ -57,11 +55,6 @@ func (k *kit) parentID(username string) string {
 	return p.ID
 }
 
-func (k *kit) disable(admin, username string) *httptest.ResponseRecorder {
-	k.t.Helper()
-	return k.do(http.MethodPost, "/v1/admin/parents/"+k.parentID(username)+"/disable", admin, nil)
-}
-
 func sameResponse(t *testing.T, what string, got, want *httptest.ResponseRecorder) {
 	t.Helper()
 	if got.Code != want.Code || !reflect.DeepEqual(got.Header(), want.Header()) || got.Body.String() != want.Body.String() {
@@ -90,27 +83,6 @@ func withOverrides(base, over map[string]any) map[string]any {
 		}
 	}
 	return b
-}
-
-func equalJSON(a, b any) bool {
-	x, _ := json.Marshal(a)
-	y, _ := json.Marshal(b)
-	return string(x) == string(y)
-}
-
-func wantInvalid2(t *testing.T, name string, rec *httptest.ResponseRecorder, field string) {
-	t.Helper()
-	want := `{"error":"invalid","field":"` + field + `"}`
-	if rec.Code != http.StatusUnprocessableEntity || strings.TrimSpace(rec.Body.String()) != want {
-		t.Errorf("%s: got %d %q, want 422 %s", name, rec.Code, rec.Body.String(), want)
-	}
-}
-
-func wantUnknownField(t *testing.T, rec *httptest.ResponseRecorder, field string) {
-	t.Helper()
-	if want := `{"error":"unknown_field","field":"` + field + `"}`; rec.Code != http.StatusUnprocessableEntity || strings.TrimSpace(rec.Body.String()) != want {
-		t.Errorf("got %d %q, want 422 %s", rec.Code, rec.Body.String(), want)
-	}
 }
 
 // tick moves the clock and runs the worker's store steps with the kit's channels; it returns the deliveries opened.
