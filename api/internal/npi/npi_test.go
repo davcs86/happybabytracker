@@ -92,7 +92,7 @@ func page(t *testing.T, records ...map[string]any) string {
 
 func search(t *testing.T, rt http.RoundTripper, q Query) (Page, Outcome, error) {
 	t.Helper()
-	return New(rt, fixedNow).Search(context.Background(), q)
+	return New(rt, fixedNow, "").Search(context.Background(), q)
 }
 
 func names(p Page) []string {
@@ -101,6 +101,19 @@ func names(p Page) []string {
 		out = append(out, r.Name)
 	}
 	return out
+}
+
+// A registry from config (NPI_REGISTRY_URL, a test's stub) takes the place of NPPES, with the same query.
+func TestSearchUsesConfiguredRegistry(t *testing.T) {
+	f := okFake(page(t))
+	if _, _, err := New(f, fixedNow, "http://127.0.0.1:13050/api/").Search(context.Background(), waQuery()); err != nil {
+		t.Fatal(err)
+	}
+	r := f.reqs[0]
+	want := "version=2.1&enumeration_type=NPI-1&last_name=quill*&state=WA&limit=20"
+	if r.URL.Scheme != "http" || r.URL.Host != "127.0.0.1:13050" || r.URL.Path != "/api/" || r.URL.RawQuery != want {
+		t.Errorf("request %s, want GET http://127.0.0.1:13050/api/?%s", r.URL, want)
+	}
 }
 
 func TestSearchRequest(t *testing.T) {
@@ -302,7 +315,7 @@ func TestUpstreamFailures(t *testing.T) {
 	})
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
 	defer cancel()
-	_, outcome, err := New(block, fixedNow).Search(ctx, waQuery())
+	_, outcome, err := New(block, fixedNow, "").Search(ctx, waQuery())
 	if !errors.Is(err, ErrUnavailable) || outcome != Timeout {
 		t.Errorf("a blocked transport: %s %v, want timeout", outcome, err)
 	}
@@ -327,7 +340,7 @@ func TestInFlightCap(t *testing.T) {
 		<-release
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"results":[]}`)), Request: r}, nil
 	})
-	s := New(rt, fixedNow)
+	s := New(rt, fixedNow, "")
 	finished := make(chan error, constants.NPIMaxInFlight+1)
 	n := 0
 	// Each call is a distinct query, so none is answered from the cache.
@@ -377,7 +390,7 @@ func TestEmpty(t *testing.T) {
 func TestSearchCachesNormalisedQuery(t *testing.T) {
 	now := clock
 	f := okFake(page(t, person("9123456789", "ANA", "QUILL", addr("LOCATION", "1 A ST", "PORT ANGELES", "WA", "98362"))))
-	s := New(f, func() time.Time { return now })
+	s := New(f, func() time.Time { return now }, "")
 	first, outcome, err := s.Search(context.Background(), Query{Kind: Person, LastName: " Quill ", State: "wa", City: "Port  Angeles"})
 	if err != nil || outcome != OK {
 		t.Fatalf("first: %s %v", outcome, err)
@@ -406,7 +419,7 @@ func TestSearchCachesNormalisedQuery(t *testing.T) {
 	}
 
 	empty := okFake(page(t))
-	s = New(empty, fixedNow)
+	s = New(empty, fixedNow, "")
 	for range 2 {
 		s.Search(context.Background(), waQuery())
 	}
@@ -428,7 +441,7 @@ func TestSearchErrorsAreNotCached(t *testing.T) {
 			}
 			return okFake(page(t)).RoundTrip(r)
 		})
-		s := New(rt, fixedNow)
+		s := New(rt, fixedNow, "")
 		if _, outcome, err := s.Search(context.Background(), waQuery()); err == nil || outcome != UpstreamError {
 			t.Fatalf("%s: first: %s %v", name, outcome, err)
 		}
@@ -440,7 +453,7 @@ func TestSearchErrorsAreNotCached(t *testing.T) {
 
 func TestCacheBound(t *testing.T) {
 	f := okFake(page(t))
-	s := New(f, fixedNow)
+	s := New(f, fixedNow, "")
 	q := func(i int) Query {
 		return Query{Kind: Person, LastName: "quill", State: "WA", PostalCode: strconv.Itoa(10000 + i)}
 	}
@@ -463,7 +476,7 @@ func TestCacheBound(t *testing.T) {
 
 func TestCacheEvictsExpiredFirst(t *testing.T) {
 	now := clock
-	s := New(okFake(page(t)), func() time.Time { return now })
+	s := New(okFake(page(t)), func() time.Time { return now }, "")
 	q := func(i int) Query {
 		return Query{Kind: Person, LastName: "quill", State: "WA", PostalCode: strconv.Itoa(10000 + i)}
 	}

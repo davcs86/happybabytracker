@@ -114,7 +114,7 @@ func (s *Service) Open(_ context.Context, d app.Deps, o Options) error {
 	}
 	rt.LinkLimiter = auth.NewLimiter(constants.LoginAttemptsPerMinute, rt.Now)
 	if cfg.NPISearch {
-		rt.NPI, rt.NPILimiter = npi.New(o.NPITransport, rt.Now), auth.NewLimiter(constants.NPISearchesPerMinute, rt.Now)
+		rt.NPI, rt.NPILimiter = npi.New(o.NPITransport, rt.Now, cfg.NPIRegistryURL), auth.NewLimiter(constants.NPISearchesPerMinute, rt.Now)
 	}
 	s.rt = rt
 	s.API = kidapi.New(kidapi.Deps{Store: rt.Store, Cfg: cfg, Now: rt.Now, PushOn: rt.Push != nil}, s.log)
