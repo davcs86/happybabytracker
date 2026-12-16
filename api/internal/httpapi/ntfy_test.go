@@ -168,5 +168,6 @@ func TestNtfyTopicNeverLogged(t *testing.T) {
 		t.Fatalf("off: %d", rec.Code)
 	}
 	random := func(s string) string { return strings.TrimPrefix(s, "hbt-test-") }
-	wantCleanLog(t, k.Log.String(), len(reqs)+3, topic, random(topic), next, random(next))
+	// The two opt-in routes are RPCs now (service/kidapi, whose log tests cover them): they write no request line here.
+	wantCleanLog(t, k.Log.String(), len(reqs)+1, topic, random(topic), next, random(next))
 }

@@ -604,7 +604,7 @@ func TestAdminGroupPersonRedeemingAParentInviteIsRefused(t *testing.T) {
 }
 
 // TestInvitedParentWhoRedeemsCanCreateAKidAndIsGrantedIt (plan 6 B8 matrix): the session RedeemInviteSSO starts holds
-// parent, so kid:create, and the kid the parent creates is theirs at once, as its active guardian.
+// parent, so CreateKid succeeds, and the kid is theirs at once: they read it, and they are its active guardian.
 func TestInvitedParentWhoRedeemsCanCreateAKidAndIsGrantedIt(t *testing.T) {
 	e := newLinkEnv(t, config.AuthOIDC)
 	ctx := context.Background()
@@ -613,10 +613,16 @@ func TestInvitedParentWhoRedeemsCanCreateAKidAndIsGrantedIt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if u := e.whoAmI(t, res.GetSessionToken()); !slices.Contains(u.GetPermissions(), "kid:create") {
-		t.Fatalf("permissions %v, want %s", u.GetPermissions(), "kid:create")
+	token := res.GetSessionToken()
+	created, err := e.client.CreateKid(ctx, as(token, &apiv1.CreateKidRequest{Name: ptrTo("Nova"), BirthDate: ptrTo("2026-01-02"),
+		Sex: ptrTo("female"), TimeZone: ptrTo("Europe/Madrid")}))
+	if err != nil {
+		t.Fatalf("CreateKid as the redeemed parent: %v", err)
 	}
-	kid := e.mustKid(t, id)
+	kid := created.Msg.GetKid().GetId()
+	if got, err := e.client.GetKid(ctx, as(token, &apiv1.GetKidRequest{KidId: kid})); err != nil || got.Msg.GetKid().GetRole() != "guardian" {
+		t.Fatalf("GetKid: %v, %v; want the redeemed parent as guardian", got, err)
+	}
 	tx, err := e.db.Reader().BeginTx(ctx, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -625,9 +631,6 @@ func TestInvitedParentWhoRedeemsCanCreateAKidAndIsGrantedIt(t *testing.T) {
 	holders, err := acl.ActiveHolders(ctx, tx, testRoles(t), "kid", kid, "guardian", time.Now())
 	if err != nil || !slices.Equal(holders, []string{id}) {
 		t.Errorf("the kid's active guardians %v (%v), want the redeemed parent", holders, err)
-	}
-	if _, err := e.client.GetProfile(ctx, as(res.GetSessionToken(), &apiv1.GetProfileRequest{})); err != nil {
-		t.Errorf("the redeemed session's own profile: %v", err)
 	}
 }
 

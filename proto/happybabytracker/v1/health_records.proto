@@ -1,0 +1,985 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+import "happybabytracker/v1/trackers.proto";
+import "buf/validate/validate.proto";
+import "tenantkit/auth/v1/options.proto";
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+// Health records: growth, visits, symptoms, medications, doses, vaccinations and milestones.
+
+message Length {
+  int32 mm = 1;
+  int32 in_hundredths = 2;
+  string typed_unit = 3;
+}
+
+message GrowthAge {
+  int32 days = 1;
+  optional int32 corrected_days = 2;
+}
+
+// GrowthScore is a measure's z-score and percentile, or why it has none; unset fields are left out.
+message GrowthScore {
+  bool scored = 1;
+  optional double z = 2;
+  optional double percentile = 3;
+  optional string reason = 4;
+  optional double value = 5;
+}
+
+message GrowthScores {
+  GrowthScore weight = 1;
+  GrowthScore length = 2;
+  GrowthScore head = 3;
+  GrowthScore bmi = 4;
+}
+
+message Growth {
+  string id = 1;
+  string measured_on = 2;
+  Weight weight = 3;
+  Length length = 4;
+  Length head = 5;
+  optional string note = 6;
+  GrowthAge age = 7;
+  GrowthScores scores = 8;
+  optional string visit_id = 9;
+}
+
+// GrowthFields is a growth measurement's input; clear names the fields set to null.
+message GrowthFields {
+  optional string measured_on = 1 [(buf.validate.field).string.max_len = 64];
+  MeasureInput weight = 2;
+  MeasureInput length = 3;
+  MeasureInput head = 4;
+  optional string note = 5 [(buf.validate.field).string.max_len = 16384];
+  repeated string clear = 6 [(buf.validate.field).repeated = {max_items: 8, items: {string: {in: ["weight", "length", "head", "note"]}}}];
+}
+
+message CurvePoint {
+  double age_months = 1;
+  double metric = 2;
+  optional double imperial = 3;
+  optional bool gap = 4;
+}
+
+message CurveLine {
+  double percentile = 1;
+  repeated CurvePoint points = 2;
+}
+
+message LinkedGrowth {
+  string id = 1;
+  string measured_on = 2;
+}
+
+message LinkedVaccination {
+  string id = 1;
+  string given_on = 2;
+  repeated string antigens = 3;
+}
+
+message LinkedMedication {
+  string id = 1;
+  string name = 2;
+  int32 dose_count = 3;
+}
+
+// VisitLinks are the records a visit's outcome created.
+message VisitLinks {
+  repeated LinkedGrowth growth = 1;
+  repeated LinkedVaccination vaccinations = 2;
+  repeated LinkedMedication medications = 3;
+}
+
+// VisitCounts counts the records a visit's outcome created.
+message VisitCounts {
+  int32 growth = 1;
+  int32 vaccinations = 2;
+  int32 medications = 3;
+}
+
+// Visit is one visit with the records its outcome created.
+message Visit {
+  string id = 1;
+  string starts_at = 2;
+  int32 duration_min = 3;
+  string kind = 4;
+  string status = 5;
+  optional string cancelled_at = 6;
+  optional string provider = 7;
+  optional string location = 8;
+  optional string provider_npi = 9;
+  optional string note = 10;
+  optional string outcome_notes = 11;
+  int32 revision = 12;
+  VisitLinks linked = 13;
+}
+
+// VisitRow is a visit in a list, with the counts of the records its outcome created.
+message VisitRow {
+  string id = 1;
+  string starts_at = 2;
+  int32 duration_min = 3;
+  string kind = 4;
+  string status = 5;
+  optional string cancelled_at = 6;
+  optional string provider = 7;
+  optional string location = 8;
+  optional string provider_npi = 9;
+  optional string note = 10;
+  optional string outcome_notes = 11;
+  int32 revision = 12;
+  VisitCounts linked = 13;
+}
+
+message Temperature {
+  int32 c_hundredths = 1;
+  int32 f_hundredths = 2;
+  string typed_unit = 3;
+}
+
+message Symptom {
+  string id = 1;
+  string at = 2;
+  string symptom = 3;
+  optional string severity = 4;
+  optional string other_text = 5;
+  Temperature temperature = 6;
+  optional string method = 7;
+  optional string note = 8;
+}
+
+// MedicationSchedule: times for a daily schedule, hours for an interval one; the other is left out.
+message MedicationSchedule {
+  string kind = 1;
+  repeated string times = 2;
+  optional int32 hours = 3;
+}
+
+message ScheduleInput {
+  string kind = 1 [(buf.validate.field).string.max_len = 32];
+  repeated string times = 2 [(buf.validate.field).repeated = {max_items: 64, items: {string: {max_len: 16}}}];
+  optional int64 hours = 3 [jstype = JS_NUMBER];
+}
+
+message LastDose {
+  string id = 1;
+  string given_at = 2;
+  optional string amount = 3;
+}
+
+message NextDue {
+  string due_at = 1;
+}
+
+message Medication {
+  string id = 1;
+  string name = 2;
+  string dose = 3;
+  MedicationSchedule schedule = 4;
+  string start_at = 5;
+  optional string end_on = 6;
+  bool active = 7;
+  optional string note = 8;
+  LastDose last_dose = 9;
+  NextDue next_due = 10;
+  int32 dose_count = 11;
+  optional string visit_id = 12;
+}
+
+// MedicationFields is a medication's input; clear names the fields set to null.
+message MedicationFields {
+  optional string name = 1 [(buf.validate.field).string.max_len = 16384];
+  optional string dose = 2 [(buf.validate.field).string.max_len = 16384];
+  ScheduleInput schedule = 3;
+  optional string start_at = 4 [(buf.validate.field).string.max_len = 64];
+  optional string end_on = 5 [(buf.validate.field).string.max_len = 64];
+  optional bool active = 6;
+  optional string note = 7 [(buf.validate.field).string.max_len = 16384];
+  repeated string clear = 8 [(buf.validate.field).repeated = {max_items: 8, items: {string: {in: ["end_on", "note"]}}}];
+}
+
+message Dose {
+  string id = 1;
+  string medication = 2;
+  string given_at = 3;
+  optional string amount = 4;
+  optional string note = 5;
+}
+
+message Vaccination {
+  string id = 1;
+  string given_on = 2;
+  repeated string antigens = 3;
+  optional string lot = 4;
+  optional string product = 5;
+  optional string note = 6;
+  optional string visit_id = 7;
+}
+
+// VaccinationFields is a vaccination's input; clear names the fields set to null.
+message VaccinationFields {
+  optional string given_on = 1 [(buf.validate.field).string.max_len = 64];
+  StringList antigens = 2;
+  optional string lot = 3 [(buf.validate.field).string.max_len = 16384];
+  optional string product = 4 [(buf.validate.field).string.max_len = 16384];
+  optional string note = 5 [(buf.validate.field).string.max_len = 16384];
+  repeated string clear = 6 [(buf.validate.field).repeated = {max_items: 8, items: {string: {in: ["given_on", "antigens", "lot", "product", "note"]}}}];
+}
+
+// KidVaccineSchema is the schedule a kid follows, with the antigens it leaves out.
+message KidVaccineSchema {
+  string id = 1;
+  string name = 2;
+  string authority = 3;
+  string edition = 4;
+  string retrieved = 5;
+  string origin_url = 6;
+  string licence = 7;
+  string attribution = 8;
+  repeated string omitted = 9;
+}
+
+message VaccineAge {
+  int32 n = 1;
+  string unit = 2;
+}
+
+message VaccineDismissal {
+  string reason = 1;
+}
+
+message VaccineLine {
+  string id = 1;
+  string group = 2;
+  string antigen = 3;
+  int32 series = 4;
+  string kind = 5;
+  string status = 6;
+  string from_date = 7;
+  string until_date = 8;
+  optional string given_on = 9;
+  optional string administration = 10;
+  VaccineDismissal dismissal = 11;
+  string note = 12;
+}
+
+message VaccineLineGroup {
+  VaccineAge from = 1;
+  string from_date = 2;
+  string status = 3;
+  repeated VaccineLine lines = 4;
+}
+
+message RecurringDose {
+  string administration = 1;
+  string given_on = 2;
+}
+
+message RecurringVaccine {
+  string antigen = 1;
+  string line_id = 2;
+  repeated RecurringDose doses = 3;
+}
+
+message OtherVaccineDose {
+  string administration = 1;
+  string antigen = 2;
+  string given_on = 3;
+  optional string product = 4;
+}
+
+message MilestoneCatalog {
+  string id = 1;
+  string name = 2;
+  string authority = 3;
+  string edition = 4;
+  string retrieved = 5;
+  string origin_url = 6;
+  string licence = 7;
+  string attribution = 8;
+  string screening_note = 9;
+}
+
+message MilestoneAge {
+  int32 chronological_months = 1;
+  optional int32 corrected_months = 2;
+  int32 basis_months = 3;
+}
+
+message ItemReached {
+  string id = 1;
+  string reached_on = 2;
+  optional string note = 3;
+}
+
+message ChecklistItem {
+  string id = 1;
+  string domain = 2;
+  string text = 3;
+  ItemReached reached = 4;
+}
+
+message MilestoneChecklist {
+  int32 age_months = 1;
+  string position = 2;
+  repeated ChecklistItem items = 3;
+}
+
+message CustomMilestone {
+  string id = 1;
+  string text = 2;
+  string reached_on = 3;
+  optional string note = 4;
+}
+
+message RetiredMilestone {
+  string id = 1;
+  string item = 2;
+  string text = 3;
+  string reached_on = 4;
+  optional string note = 5;
+}
+
+message ReachedMilestone {
+  string id = 1;
+  string item = 2;
+  int32 age_months = 3;
+  string domain = 4;
+  string text = 5;
+  string reached_on = 6;
+  optional string note = 7;
+}
+
+message Milestone {
+  string id = 1;
+  optional string item = 2;
+  string text = 3;
+  string reached_on = 4;
+  optional string note = 5;
+}
+
+message ListGrowthRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message ListGrowthResponse {
+  repeated Growth growth = 1;
+}
+
+message CreateGrowthRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string measured_on = 2 [(buf.validate.field).string.max_len = 64];
+  MeasureInput weight = 3;
+  MeasureInput length = 4;
+  MeasureInput head = 5;
+  optional string note = 6 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 7 [(buf.validate.field).repeated = {max_items: 4, items: {string: {in: ["weight", "length", "head", "note"]}}}];
+}
+
+message CreateGrowthResponse {
+  Growth growth = 1;
+}
+
+message GetGrowthCurvesRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string measure = 2 [(buf.validate.field).string.max_len = 32];
+  optional double from_months = 3;
+  optional double to_months = 4;
+}
+
+message GetGrowthCurvesResponse {
+  string source = 1;
+  string measure = 2;
+  string sex = 3;
+  bool covered = 4;
+  optional string reason = 5;
+  double from_months = 6;
+  double to_months = 7;
+  repeated CurveLine lines = 8;
+  bool corrected_age_axis = 9;
+}
+
+message GetGrowthRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetGrowthResponse {
+  Growth growth = 1;
+}
+
+message UpdateGrowthRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string measured_on = 3 [(buf.validate.field).string.max_len = 64];
+  MeasureInput weight = 4;
+  MeasureInput length = 5;
+  MeasureInput head = 6;
+  optional string note = 7 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 8 [(buf.validate.field).repeated = {max_items: 4, items: {string: {in: ["weight", "length", "head", "note"]}}}];
+}
+
+message UpdateGrowthResponse {
+  Growth growth = 1;
+}
+
+message DeleteGrowthRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteGrowthResponse {}
+
+message ListVisitsRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 limit = 4 [jstype = JS_NUMBER];
+  optional string cursor = 5 [(buf.validate.field).string.max_len = 256];
+  optional string order = 6 [(buf.validate.field).string.max_len = 8];
+}
+
+message ListVisitsResponse {
+  repeated VisitRow visits = 1;
+  // Absent on the last page.
+  optional string next_cursor = 2;
+}
+
+message CreateVisitRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string starts_at = 2 [(buf.validate.field).string.max_len = 64];
+  optional int64 duration_min = 3 [jstype = JS_NUMBER];
+  optional string kind = 4 [(buf.validate.field).string.max_len = 32];
+  optional string provider = 5 [(buf.validate.field).string.max_len = 16384];
+  optional string location = 6 [(buf.validate.field).string.max_len = 16384];
+  optional string provider_npi = 7 [(buf.validate.field).string.max_len = 64];
+  optional string note = 8 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 9 [(buf.validate.field).repeated = {max_items: 4, items: {string: {in: ["provider", "location", "provider_npi", "note"]}}}];
+}
+
+message CreateVisitResponse {
+  Visit visit = 1;
+}
+
+message GetVisitRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetVisitResponse {
+  Visit visit = 1;
+}
+
+message UpdateVisitRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string starts_at = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 duration_min = 4 [jstype = JS_NUMBER];
+  optional string kind = 5 [(buf.validate.field).string.max_len = 32];
+  optional string provider = 6 [(buf.validate.field).string.max_len = 16384];
+  optional string location = 7 [(buf.validate.field).string.max_len = 16384];
+  optional string provider_npi = 8 [(buf.validate.field).string.max_len = 64];
+  optional string note = 9 [(buf.validate.field).string.max_len = 16384];
+  optional string outcome_notes = 10 [(buf.validate.field).string.max_len = 16384];
+  optional bool cancelled = 11;
+  // The fields set to null.
+  repeated string clear = 12 [(buf.validate.field).repeated = {max_items: 6, items: {string: {in: ["provider", "location", "provider_npi", "note", "outcome_notes", "cancelled"]}}}];
+}
+
+message UpdateVisitResponse {
+  Visit visit = 1;
+}
+
+message DeleteVisitRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string linked = 3 [(buf.validate.field).string.max_len = 8];
+}
+
+message DeleteVisitResponse {}
+
+message RecordVisitOutcomeRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional int64 revision = 3 [jstype = JS_NUMBER];
+  optional string outcome_notes = 4 [(buf.validate.field).string.max_len = 16384];
+  GrowthFields growth = 5;
+  repeated VaccinationFields vaccinations = 6 [(buf.validate.field).repeated.max_items = 64];
+  repeated MedicationFields medications = 7 [(buf.validate.field).repeated.max_items = 64];
+  // The fields set to null.
+  repeated string clear = 8 [(buf.validate.field).repeated = {max_items: 1, items: {string: {in: ["outcome_notes"]}}}];
+}
+
+message RecordVisitOutcomeResponse {
+  Visit visit = 1;
+}
+
+message ListSymptomsRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 limit = 4 [jstype = JS_NUMBER];
+  optional string cursor = 5 [(buf.validate.field).string.max_len = 256];
+}
+
+message ListSymptomsResponse {
+  repeated Symptom symptoms = 1;
+  // Absent on the last page.
+  optional string next_cursor = 2;
+}
+
+message CreateSymptomRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string at = 2 [(buf.validate.field).string.max_len = 64];
+  optional string symptom = 3 [(buf.validate.field).string.max_len = 64];
+  optional string severity = 4 [(buf.validate.field).string.max_len = 32];
+  optional string other_text = 5 [(buf.validate.field).string.max_len = 16384];
+  MeasureInput temperature = 6;
+  optional string method = 7 [(buf.validate.field).string.max_len = 32];
+  optional string note = 8 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 9 [(buf.validate.field).repeated = {max_items: 5, items: {string: {in: ["severity", "other_text", "temperature", "method", "note"]}}}];
+}
+
+message CreateSymptomResponse {
+  Symptom symptom = 1;
+}
+
+message GetSymptomRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetSymptomResponse {
+  Symptom symptom = 1;
+}
+
+message UpdateSymptomRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string at = 3 [(buf.validate.field).string.max_len = 64];
+  optional string symptom = 4 [(buf.validate.field).string.max_len = 64];
+  optional string severity = 5 [(buf.validate.field).string.max_len = 32];
+  optional string other_text = 6 [(buf.validate.field).string.max_len = 16384];
+  MeasureInput temperature = 7;
+  optional string method = 8 [(buf.validate.field).string.max_len = 32];
+  optional string note = 9 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 10 [(buf.validate.field).repeated = {max_items: 5, items: {string: {in: ["severity", "other_text", "temperature", "method", "note"]}}}];
+}
+
+message UpdateSymptomResponse {
+  Symptom symptom = 1;
+}
+
+message DeleteSymptomRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteSymptomResponse {}
+
+message ListMedicationsRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message ListMedicationsResponse {
+  repeated Medication medications = 1;
+}
+
+message CreateMedicationRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string name = 2 [(buf.validate.field).string.max_len = 16384];
+  optional string dose = 3 [(buf.validate.field).string.max_len = 16384];
+  ScheduleInput schedule = 4;
+  optional string start_at = 5 [(buf.validate.field).string.max_len = 64];
+  optional string end_on = 6 [(buf.validate.field).string.max_len = 64];
+  optional bool active = 7;
+  optional string note = 8 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 9 [(buf.validate.field).repeated = {max_items: 2, items: {string: {in: ["end_on", "note"]}}}];
+}
+
+message CreateMedicationResponse {
+  Medication medication = 1;
+}
+
+message GetMedicationRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetMedicationResponse {
+  Medication medication = 1;
+}
+
+message UpdateMedicationRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string name = 3 [(buf.validate.field).string.max_len = 16384];
+  optional string dose = 4 [(buf.validate.field).string.max_len = 16384];
+  ScheduleInput schedule = 5;
+  optional string start_at = 6 [(buf.validate.field).string.max_len = 64];
+  optional string end_on = 7 [(buf.validate.field).string.max_len = 64];
+  optional bool active = 8;
+  optional string note = 9 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 10 [(buf.validate.field).repeated = {max_items: 2, items: {string: {in: ["end_on", "note"]}}}];
+}
+
+message UpdateMedicationResponse {
+  Medication medication = 1;
+}
+
+message DeleteMedicationRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteMedicationResponse {}
+
+message ListDosesRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 limit = 4 [jstype = JS_NUMBER];
+  optional string cursor = 5 [(buf.validate.field).string.max_len = 256];
+  optional string medication = 6 [(buf.validate.field).string.max_len = 256];
+}
+
+message ListDosesResponse {
+  repeated Dose doses = 1;
+  // Absent on the last page.
+  optional string next_cursor = 2;
+}
+
+message CreateDoseRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string medication = 2 [(buf.validate.field).string.max_len = 256];
+  optional string given_at = 3 [(buf.validate.field).string.max_len = 64];
+  optional string amount = 4 [(buf.validate.field).string.max_len = 16384];
+  optional string note = 5 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 6 [(buf.validate.field).repeated = {max_items: 2, items: {string: {in: ["amount", "note"]}}}];
+}
+
+message CreateDoseResponse {
+  Dose dose = 1;
+}
+
+message GetDoseRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetDoseResponse {
+  Dose dose = 1;
+}
+
+message UpdateDoseRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string medication = 3 [(buf.validate.field).string.max_len = 256];
+  optional string given_at = 4 [(buf.validate.field).string.max_len = 64];
+  optional string amount = 5 [(buf.validate.field).string.max_len = 16384];
+  optional string note = 6 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 7 [(buf.validate.field).repeated = {max_items: 2, items: {string: {in: ["amount", "note"]}}}];
+}
+
+message UpdateDoseResponse {
+  Dose dose = 1;
+}
+
+message DeleteDoseRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteDoseResponse {}
+
+message GetKidVaccinesRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message GetKidVaccinesResponse {
+  KidVaccineSchema schema = 1;
+  string today = 2;
+  repeated VaccineLineGroup groups = 3;
+  repeated VaccineLine also = 4;
+  repeated RecurringVaccine recurring = 5;
+  repeated OtherVaccineDose other = 6;
+}
+
+message ListVaccinationsRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message ListVaccinationsResponse {
+  repeated Vaccination vaccinations = 1;
+}
+
+message CreateVaccinationRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string given_on = 2 [(buf.validate.field).string.max_len = 64];
+  StringList antigens = 3;
+  optional string lot = 4 [(buf.validate.field).string.max_len = 16384];
+  optional string product = 5 [(buf.validate.field).string.max_len = 16384];
+  optional string note = 6 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 7 [(buf.validate.field).repeated = {max_items: 5, items: {string: {in: ["given_on", "antigens", "lot", "product", "note"]}}}];
+}
+
+message CreateVaccinationResponse {
+  Vaccination vaccination = 1;
+}
+
+message GetVaccinationRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string administration_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetVaccinationResponse {
+  Vaccination vaccination = 1;
+}
+
+message UpdateVaccinationRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string administration_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string given_on = 3 [(buf.validate.field).string.max_len = 64];
+  StringList antigens = 4;
+  optional string lot = 5 [(buf.validate.field).string.max_len = 16384];
+  optional string product = 6 [(buf.validate.field).string.max_len = 16384];
+  optional string note = 7 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 8 [(buf.validate.field).repeated = {max_items: 5, items: {string: {in: ["given_on", "antigens", "lot", "product", "note"]}}}];
+}
+
+message UpdateVaccinationResponse {
+  Vaccination vaccination = 1;
+}
+
+message DeleteVaccinationRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string administration_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteVaccinationResponse {}
+
+message SetVaccineDismissalRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string line = 2 [(buf.validate.field).string.max_len = 256];
+  string reason = 3 [(buf.validate.field).string.max_len = 16384];
+}
+
+message SetVaccineDismissalResponse {
+  string line = 1;
+  string reason = 2;
+}
+
+message ClearVaccineDismissalRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string line = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message ClearVaccineDismissalResponse {}
+
+message DismissVaccinesBeforeRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string before = 2 [(buf.validate.field).string.max_len = 64];
+  string reason = 3 [(buf.validate.field).string.max_len = 16384];
+}
+
+message DismissVaccinesBeforeResponse {
+  int32 dismissed = 1;
+}
+
+message GetMilestonesRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message GetMilestonesResponse {
+  MilestoneCatalog catalog = 1;
+  MilestoneAge age = 2;
+  bool catalog_shown = 3;
+  repeated MilestoneChecklist checklists = 4;
+  repeated CustomMilestone custom = 5;
+  repeated RetiredMilestone retired = 6;
+  repeated ReachedMilestone reached = 7;
+}
+
+message CreateMilestoneRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string item = 2 [(buf.validate.field).string.max_len = 256];
+  optional string text = 3 [(buf.validate.field).string.max_len = 16384];
+  optional string reached_on = 4 [(buf.validate.field).string.max_len = 64];
+  optional string note = 5 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 6 [(buf.validate.field).repeated = {max_items: 4, items: {string: {in: ["item", "text", "reached_on", "note"]}}}];
+}
+
+message CreateMilestoneResponse {
+  Milestone milestone = 1;
+}
+
+message GetMilestoneRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetMilestoneResponse {
+  Milestone milestone = 1;
+}
+
+message UpdateMilestoneRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string item = 3 [(buf.validate.field).string.max_len = 256];
+  optional string text = 4 [(buf.validate.field).string.max_len = 16384];
+  optional string reached_on = 5 [(buf.validate.field).string.max_len = 64];
+  optional string note = 6 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 7 [(buf.validate.field).repeated = {max_items: 4, items: {string: {in: ["item", "text", "reached_on", "note"]}}}];
+}
+
+message UpdateMilestoneResponse {
+  Milestone milestone = 1;
+}
+
+message DeleteMilestoneRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteMilestoneResponse {}

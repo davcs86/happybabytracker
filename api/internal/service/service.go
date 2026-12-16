@@ -10,6 +10,7 @@ import (
 	"connectrpc.com/connect"
 	kitstore "github.com/davcs86/homelab-tenant-kit/go/store"
 
+	"github.com/davcs86/happybabytracker/api/internal/service/kidapi"
 	apiv1 "github.com/davcs86/happybabytracker/gen/happybabytracker/v1"
 	apiv1connect "github.com/davcs86/happybabytracker/gen/happybabytracker/v1/happybabytrackerv1connect"
 )
@@ -19,6 +20,8 @@ type Service struct {
 	db  *kitstore.DB
 	log *slog.Logger
 	rt  *Runtime
+	// The kid and tracker RPCs; Open builds it over the runtime.
+	*kidapi.API
 }
 
 var _ apiv1connect.HappybabytrackerServiceHandler = (*Service)(nil)

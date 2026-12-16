@@ -1,0 +1,173 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+import "buf/validate/validate.proto";
+import "tenantkit/auth/v1/options.proto";
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+// Kids, their modules and reminder opt-ins.
+
+message Kid {
+  string id = 1;
+  string name = 2;
+  string birth_date = 3;
+  string sex = 4;
+  optional int32 gestation_weeks = 5;
+  optional int32 gestation_days = 6;
+  string time_zone = 7;
+  string growth_source = 8;
+  optional string vaccine_schema = 9;
+  int32 reminder_overdue_minutes = 10;
+  int32 tummy_goal_minutes = 11;
+  // The caller's role on the kid: guardian or caregiver.
+  string role = 12;
+}
+
+message KidModule {
+  string module = 1;
+  bool enabled = 2;
+  bool default = 3;
+  bool overridden = 4;
+}
+
+message ListKidsRequest {}
+
+message ListKidsResponse {
+  repeated Kid kids = 1;
+}
+
+message CreateKidRequest {
+  optional string name = 1 [(buf.validate.field).string.max_len = 16384];
+  optional string birth_date = 2 [(buf.validate.field).string.max_len = 64];
+  optional string sex = 3 [(buf.validate.field).string.max_len = 32];
+  optional int64 gestation_weeks = 4 [jstype = JS_NUMBER];
+  optional int64 gestation_days = 5 [jstype = JS_NUMBER];
+  optional string time_zone = 6 [(buf.validate.field).string.max_len = 128];
+  optional string growth_source = 7 [(buf.validate.field).string.max_len = 64];
+  optional string vaccine_schema = 8 [(buf.validate.field).string.max_len = 128];
+  optional int64 reminder_overdue_minutes = 9 [jstype = JS_NUMBER];
+  optional int64 tummy_goal_minutes = 10 [jstype = JS_NUMBER];
+  // The fields set to null.
+  repeated string clear = 11 [(buf.validate.field).repeated = {max_items: 5, items: {string: {in: ["gestation_weeks", "gestation_days", "vaccine_schema", "reminder_overdue_minutes", "tummy_goal_minutes"]}}}];
+}
+
+message CreateKidResponse {
+  Kid kid = 1;
+}
+
+message GetKidRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message GetKidResponse {
+  Kid kid = 1;
+}
+
+message UpdateKidRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string name = 2 [(buf.validate.field).string.max_len = 16384];
+  optional string birth_date = 3 [(buf.validate.field).string.max_len = 64];
+  optional string sex = 4 [(buf.validate.field).string.max_len = 32];
+  optional int64 gestation_weeks = 5 [jstype = JS_NUMBER];
+  optional int64 gestation_days = 6 [jstype = JS_NUMBER];
+  optional string time_zone = 7 [(buf.validate.field).string.max_len = 128];
+  optional string growth_source = 8 [(buf.validate.field).string.max_len = 64];
+  optional string vaccine_schema = 9 [(buf.validate.field).string.max_len = 128];
+  optional int64 reminder_overdue_minutes = 10 [jstype = JS_NUMBER];
+  optional int64 tummy_goal_minutes = 11 [jstype = JS_NUMBER];
+  // The fields set to null.
+  repeated string clear = 12 [(buf.validate.field).repeated = {max_items: 5, items: {string: {in: ["gestation_weeks", "gestation_days", "vaccine_schema", "reminder_overdue_minutes", "tummy_goal_minutes"]}}}];
+}
+
+message UpdateKidResponse {
+  Kid kid = 1;
+}
+
+message DeleteKidRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string confirm_name = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteKidResponse {}
+
+message GetKidCountsRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message GetKidCountsResponse {
+  int32 entries = 1;
+}
+
+message ListModulesRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message ListModulesResponse {
+  repeated KidModule modules = 1;
+}
+
+message SetModuleRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string module = 2 [(buf.validate.field).string.max_len = 256];
+  optional bool enabled = 3;
+}
+
+message SetModuleResponse {}
+
+message SetPushOptinRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string device_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message SetPushOptinResponse {}
+
+message ClearPushOptinRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string device_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message ClearPushOptinResponse {}
+
+message SetNtfyOptinRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message SetNtfyOptinResponse {}
+
+message ClearNtfyOptinRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message ClearNtfyOptinResponse {}

@@ -211,21 +211,3 @@ func (d Deps) deleteDevice(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
-
-// setOptin and clearOptin answer a device that is not the caller's with the unknown-kid 404.
-func (d Deps) setOptin(w http.ResponseWriter, r *http.Request) {
-	if !d.pushOn(w) {
-		return
-	}
-	err := d.Store.SetPushOptin(r.Context(), r.PathValue("kid"), PrincipalFrom(r.Context()).ParentID, r.PathValue("device"))
-	if kidWriteOK(w, err) {
-		w.WriteHeader(http.StatusNoContent)
-	}
-}
-
-func (d Deps) clearOptin(w http.ResponseWriter, r *http.Request) {
-	err := d.Store.ClearPushOptin(r.Context(), r.PathValue("kid"), PrincipalFrom(r.Context()).ParentID, r.PathValue("device"))
-	if kidWriteOK(w, err) {
-		w.WriteHeader(http.StatusNoContent)
-	}
-}
