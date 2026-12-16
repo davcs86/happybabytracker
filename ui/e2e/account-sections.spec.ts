@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectAccessible } from './accessible';
-import { addKid, signedInParent, signInParent } from './hbt';
+import { ownAddress } from './env';
+import { addKid, adminPage, newLink, signedInParent, signInParent } from './hbt';
 
 // The legacy /account page (account.spec.ts) as the kit account page's sections: Details, Signed-in devices,
 // Children you can see, Notifications. The password card is the kit's (ui/e2e/account.spec.ts, kit-owned).
@@ -109,7 +110,7 @@ test('a device shows the name it signed in with and when it was last active', as
 	page,
 	browser
 }) => {
-	// The invite's redemption is the other session, as the legacy test's session opened through the API: no label.
+	// The invite's redemption is the other session; it is named as a sign-in is (owner, 2026-12-16).
 	const redeemed = await browser.newContext();
 	const parent = await signedInParent(await redeemed.newPage());
 	// This browser signs in through the form, as a person does: its session carries the user agent's label.
@@ -120,7 +121,7 @@ test('a device shows the name it signed in with and when it was last active', as
 	await expect(current).toContainText(/^(Chrome|Safari|Firefox|Edge|Browser)\b.*This device/);
 	const other = sessions(page).filter({ hasText: 'Last active' });
 	await expect(other).toHaveCount(1);
-	await expect(other).toContainText('Another device');
+	await expect(other).toContainText(/^Chrome on Linux\b/);
 	await expect(other).toContainText(/Last active (Just now|\d+ min ago)/);
 	await redeemed.close();
 });
@@ -146,4 +147,30 @@ test('Sign out all other devices asks first, then ends every other session', asy
 		await context.close();
 	}
 	await expectAccessible(page);
+});
+
+// A session made by redeeming an invite or a reset link with a password is named as a sign-in names it (owner,
+// 2026-12-16).
+test('a session made by redeeming a link carries the device label a sign-in gets', async ({
+	page,
+	browser
+}) => {
+	const parent = await signedInParent(page);
+	await page.goto('/account');
+	const current = () => sessions(page).filter({ hasText: 'Active now' });
+	await expect(current()).toContainText(/^Chrome on Linux\b/);
+
+	const admin = await adminPage(browser);
+	const link = await newLink(admin, parent.username, 'reset');
+	await admin.context().close();
+	await page.context().clearCookies();
+	await page.context().setExtraHTTPHeaders(ownAddress(`label reset ${parent.username}`));
+	await page.goto(link);
+	const password = 'another password, long enough';
+	await page.getByLabel('New password').fill(password);
+	await page.getByLabel('Confirm password').fill(password);
+	await page.getByRole('button', { name: 'Set password' }).click();
+	await page.waitForURL((u) => !u.pathname.startsWith('/reset/'));
+	await page.goto('/account');
+	await expect(current()).toContainText(/^Chrome on Linux\b/);
 });

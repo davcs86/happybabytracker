@@ -29,6 +29,8 @@ message RedeemLinkRequest {
   string password = 2 [(buf.validate.field).string.max_bytes = 4096];
   // The browser's address: redemptions are limited per address; empty shares one limit.
   string client_address = 3 [(buf.validate.field).string.max_bytes = 64];
+  // A coarse name for the browser, such as "Firefox on Linux", as a sign-in records it; empty when none.
+  string device_label = 4 [(buf.validate.field).string.max_bytes = 256];
 }
 
 message RedeemLinkResponse {

@@ -5,6 +5,7 @@ import { appName } from '../app.js';
 import { MIN_PASSWORD_LEN } from '../constants.js';
 import type { FinishBy, SetPasswordPage } from '../set-password.js';
 import { server } from './api.js';
+import { deviceLabel } from './device-label.js';
 import { PARENT_HOME, TOKEN_PATTERN, UNAVAILABLE_MESSAGE } from './constants.js';
 
 /** Which link: an invite sets a new parent's first password, a reset a forgotten one. */
@@ -47,10 +48,12 @@ export async function redeemWithPassword(event: Event) {
 	const password = String(form.get('password') ?? '');
 	const problem = passwordProblem(password, String(form.get('confirm') ?? ''), MIN_PASSWORD_LEN);
 	if (problem) return fail(400, problem);
+	// The session is named as a sign-in names it (owner, 2026-12-16).
 	const r = await event.locals.api.redeemToken(
 		event.params.token,
 		password,
-		event.getClientAddress()
+		event.getClientAddress(),
+		deviceLabel(event.request.headers.get('user-agent') ?? '')
 	);
 	if (r.ok) {
 		sessionCookie.set(event.cookies, r.data.token, r.data.expiresAt, appName);

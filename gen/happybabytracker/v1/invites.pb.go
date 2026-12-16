@@ -127,6 +127,8 @@ type RedeemLinkRequest struct {
 	Password string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
 	// The browser's address: redemptions are limited per address; empty shares one limit.
 	ClientAddress string `protobuf:"bytes,3,opt,name=client_address,json=clientAddress,proto3" json:"client_address,omitempty"`
+	// A coarse name for the browser, such as "Firefox on Linux", as a sign-in records it; empty when none.
+	DeviceLabel   string `protobuf:"bytes,4,opt,name=device_label,json=deviceLabel,proto3" json:"device_label,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -178,6 +180,13 @@ func (x *RedeemLinkRequest) GetPassword() string {
 func (x *RedeemLinkRequest) GetClientAddress() string {
 	if x != nil {
 		return x.ClientAddress
+	}
+	return ""
+}
+
+func (x *RedeemLinkRequest) GetDeviceLabel() string {
+	if x != nil {
+		return x.DeviceLabel
 	}
 	return ""
 }
@@ -436,12 +445,13 @@ const file_happybabytracker_v1_invites_proto_rawDesc = "" +
 	"\xbaH\ar\x05\x10\x01\x18\x80\x02R\x05token\"B\n" +
 	"\x10PeekLinkResponse\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1a\n" +
-	"\busername\x18\x02 \x01(\tR\busername\"\x8b\x01\n" +
+	"\busername\x18\x02 \x01(\tR\busername\"\xb8\x01\n" +
 	"\x11RedeemLinkRequest\x12 \n" +
 	"\x05token\x18\x01 \x01(\tB\n" +
 	"\xbaH\ar\x05\x10\x01\x18\x80\x02R\x05token\x12$\n" +
 	"\bpassword\x18\x02 \x01(\tB\b\xbaH\x05r\x03(\x80 R\bpassword\x12.\n" +
-	"\x0eclient_address\x18\x03 \x01(\tB\a\xbaH\x04r\x02(@R\rclientAddress\"t\n" +
+	"\x0eclient_address\x18\x03 \x01(\tB\a\xbaH\x04r\x02(@R\rclientAddress\x12+\n" +
+	"\fdevice_label\x18\x04 \x01(\tB\b\xbaH\x05r\x03(\x80\x02R\vdeviceLabel\"t\n" +
 	"\x12RedeemLinkResponse\x12#\n" +
 	"\rsession_token\x18\x01 \x01(\tR\fsessionToken\x129\n" +
 	"\n" +

@@ -1582,12 +1582,12 @@ export function createApi(clients: ApiClients) {
 					{ svc: hbtService }
 				)
 			),
-		redeemToken: (token: string, password: string, clientAddress: string) =>
+		redeemToken: (token: string, password: string, clientAddress: string, deviceLabel: string) =>
 			withToken(token, (t) =>
 				call(
 					'redeem_token',
 					M.redeemLink,
-					{ token: t, password, client_address: clientAddress },
+					{ token: t, password, client_address: clientAddress, device_label: deviceLabel },
 					toRedeemed,
 					{ svc: hbtService }
 				)
