@@ -1,85 +1,69 @@
+// tenantkit: generated, do not edit
 import { expect, test, type Page } from '@playwright/test';
-import { expectAccessible } from './helpers.js';
-import { UI_ORIGIN } from './stub-api.js';
+import { origin } from './env';
 
-const attr = (page: Page, name: string) => page.locator('html').getAttribute(name);
-const colorScheme = (page: Page) =>
-	page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+// The theme is right before first paint: the kit's hook puts the resolution script first in <head>, and without
+// JavaScript the tokens' prefers-color-scheme block serves auto.
 
-async function choose(page: Page, theme: string, back: string) {
-	return page.request.post('/theme', {
-		form: { theme, return: back },
-		headers: { origin: UI_ORIGIN },
-		maxRedirects: 0
+const themeCookie = (value: string) => [{ name: 'tenantkit_theme', value, url: origin }];
+
+const background = (page: Page) =>
+	page
+		.locator('html')
+		.evaluate((el) => getComputedStyle(el).getPropertyValue('--background').trim());
+
+test('the first response carries the theme script before any stylesheet', async ({ request }) => {
+	const html = await (await request.get('/login')).text();
+	const head = html.slice(0, html.indexOf('</head>'));
+	const script = head.indexOf('<script');
+	const stylesheet = head.search(/<link[^>]*rel="stylesheet"|<style/);
+	expect(script, 'a script in <head>').toBeGreaterThan(-1);
+	expect(head.slice(script, head.indexOf('</script>', script)), 'the first script').toContain(
+		'data-resolved'
+	);
+	expect(stylesheet, 'a stylesheet in <head>').toBeGreaterThan(-1);
+	expect(script).toBeLessThan(stylesheet);
+});
+
+for (const [theme, device, resolved] of [
+	['light', 'dark', 'light'],
+	['dark', 'light', 'dark'],
+	['auto', 'light', 'light'],
+	['auto', 'dark', 'dark']
+] as const) {
+	test.describe(`${theme} on a ${device} device`, () => {
+		test.use({ colorScheme: device });
+
+		test(`with JavaScript, the page is ${resolved} before DOMContentLoaded`, async ({
+			context,
+			page
+		}) => {
+			await context.addCookies(themeCookie(theme));
+			await page.addInitScript(() => {
+				document.addEventListener('DOMContentLoaded', () => {
+					document.documentElement.dataset.resolvedAtLoad =
+						document.documentElement.dataset.resolved ?? 'unset';
+				});
+			});
+			await page.goto('/login');
+			await expect(page.locator('html')).toHaveAttribute('data-resolved-at-load', resolved);
+		});
 	});
 }
 
-test.describe('no choice made', () => {
-	test.use({ colorScheme: 'dark' });
+test.describe('without JavaScript on a dark device', () => {
+	test.use({ javaScriptEnabled: false, colorScheme: 'dark' });
 
-	test('auto follows the device before first paint and live', async ({ page }) => {
-		await page.goto('/login');
-		expect(await attr(page, 'data-theme')).toBe('auto');
-		expect(await attr(page, 'data-resolved')).toBe('dark');
-		expect(await colorScheme(page)).toBe('dark');
-		await expectAccessible(page);
-
-		await page.emulateMedia({ colorScheme: 'light' });
-		await expect(page.locator('html')).toHaveAttribute('data-resolved', 'light');
-		expect(await colorScheme(page)).toBe('light');
-		await expectAccessible(page);
+	test('auto shows the dark tokens, served by the media block', async ({ context, page }) => {
+		const backgroundOf = async (theme: string) => {
+			await context.addCookies(themeCookie(theme));
+			await page.goto('/login');
+			await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+			expect(await page.locator('html').getAttribute('data-resolved'), 'no script ran').toBeNull();
+			return background(page);
+		};
+		const auto = await backgroundOf('auto');
+		expect(auto).toBe(await backgroundOf('dark'));
+		expect(auto).not.toBe(await backgroundOf('light'));
 	});
-});
-
-test('a choice is stored in a cookie and rendered by the server', async ({ page }) => {
-	const response = await choose(page, 'dark', '/login');
-	expect(response.status()).toBe(303);
-	expect(response.headers()['location']).toBe('/login');
-	expect(response.headers()['set-cookie']).toMatch(/^hbt_theme=dark;/);
-
-	await page.goto('/login');
-	expect(await attr(page, 'data-theme')).toBe('dark');
-	expect(await attr(page, 'data-resolved')).toBe('dark');
-	expect(await colorScheme(page)).toBe('dark');
-	await expectAccessible(page);
-
-	await choose(page, 'light', '/login');
-	await page.goto('/login');
-	expect(await attr(page, 'data-theme')).toBe('light');
-	expect(await colorScheme(page)).toBe('light');
-	await expectAccessible(page);
-});
-
-test('the choice applies with JavaScript off', async ({ browser }) => {
-	const context = await browser.newContext({ javaScriptEnabled: false, baseURL: UI_ORIGIN });
-	const page = await context.newPage();
-	await choose(page, 'dark', '/login');
-	await page.goto('/login');
-	expect(await attr(page, 'data-theme')).toBe('dark');
-	expect(await attr(page, 'data-resolved')).toBeNull();
-	expect(await colorScheme(page)).toBe('dark');
-	await context.close();
-});
-
-test('JavaScript off with no choice follows the device', async ({ browser }) => {
-	const context = await browser.newContext({
-		javaScriptEnabled: false,
-		baseURL: UI_ORIGIN,
-		colorScheme: 'dark'
-	});
-	const page = await context.newPage();
-	await page.goto('/login');
-	expect(await colorScheme(page)).toBe('dark');
-	await context.close();
-});
-
-test('a value that is not a theme is ignored and a return outside the app goes home', async ({
-	page
-}) => {
-	for (const back of ['//evil.example', 'https://evil.example', '/\\evil.example']) {
-		const response = await choose(page, 'sepia', back);
-		expect(response.status()).toBe(303);
-		expect(response.headers()['location']).toBe('/');
-		expect(response.headers()['set-cookie']).toBeUndefined();
-	}
 });

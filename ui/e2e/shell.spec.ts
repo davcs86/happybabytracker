@@ -1,175 +1,137 @@
-import { request as httpRequest } from 'node:http';
-import { expect, test, type Page } from '@playwright/test';
-import { expectAccessible, expectLanding, login } from './helpers.js';
-import { ANA, LEO, MIA, UI_PORT, resetStub } from './stub-api.js';
+// tenantkit: generated, do not edit
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { person, signIn } from './env';
+import { viewport } from './views';
 
-test.beforeEach(async ({ page }) => {
-	await resetStub();
-	await page.goto('/login');
-	await login(page, ANA.username, ANA.password);
-	await expectLanding(page, { kid: MIA });
-});
+// The design system's shell around every kit page: below 768 px a Primary navigation along the bottom whose More
+// sheet holds every entry that is not a tab; from 768 px a side navigation with every entry. Change theme and Sign
+// out come last in both. The app's own entries (src/lib/nav.ts) may add tabs and rows, so the kit's are checked in
+// their order wherever they stand, not as the whole list.
 
-const primary = (page: Page) => page.getByRole('navigation', { name: 'Primary' });
+/** The kit's entries, in order: tenantkit.yaml's ui.user_screens is false, so there are no Users and Roles. */
+async function kitEntries(_page: Page): Promise<string[]> {
+	return ['Account'];
+}
 
-test('a tab bar at phone width: Home, Timeline, Growth and More', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
-	const nav = primary(page);
-	await expect(nav).toHaveCount(1);
-	const box = await nav.boundingBox();
-	expect(box!.y + box!.height).toBeCloseTo(844, 0);
-	expect(box!.width).toBeCloseTo(390, 0);
-	await expect(nav.getByRole('link')).toHaveText(['Home', 'Timeline', 'Growth']);
-	await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
-	await expect(nav.getByRole('button', { name: 'More' })).toBeVisible();
-	await expectAccessible(page);
-});
+/** labels appear in texts in this order, next to each other. */
+function expectRun(texts: string[], labels: string[]) {
+	const at = texts.indexOf(labels[0]);
+	expect(at, `${labels[0]} in ${JSON.stringify(texts)}`).toBeGreaterThanOrEqual(0);
+	expect(texts.slice(at, at + labels.length)).toEqual(labels);
+}
 
-test('the More sheet lists the other pages, Sign out last', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
-	const sheet = page.getByRole('dialog', { name: 'More' });
-	await expect(async () => {
-		await page.getByRole('button', { name: 'More', exact: true }).click();
-		await expect(sheet).toBeVisible({ timeout: 1000 });
-	}).toPass();
-	await expect(sheet.getByRole('link')).toHaveText([
-		/^\s*Vaccines/,
-		/^\s*Medication/,
-		/^\s*Visits/,
-		/^\s*Milestones/,
-		/^\s*Export PDF/,
-		/^\s*Modules/,
-		/^\s*Child profile/,
-		/^\s*My profile/
-	]);
-	await expect(sheet.getByRole('button')).toHaveText([
-		/^\s*Change theme/,
-		/^\s*Sign out/,
-		/^\s*Close$/
-	]);
-	await expectAccessible(page);
-	await page.keyboard.press('Escape');
-	await expect(sheet).toBeHidden();
-});
+const trimmed = async (items: Locator) =>
+	(await items.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
 
-test('a side navigation from 768 px carries the same entries inline and no More', async ({
-	page
-}) => {
-	await page.setViewportSize({ width: 1280, height: 800 });
-	const nav = primary(page);
-	await expect(nav).toHaveCount(1);
-	const box = await nav.boundingBox();
-	expect(box).toMatchObject({ x: 0, width: 225 });
-	expect(box!.height).toBeCloseTo(800, 0);
-	await expect(nav.getByRole('link')).toHaveText([
-		'Home',
-		'Timeline',
-		'Growth',
-		'Vaccines',
-		'Medication',
-		'Visits',
-		'Milestones',
-		'Export PDF',
-		'Modules',
-		'Child profile',
-		'My profile'
-	]);
-	await expect(nav.getByRole('button')).toHaveText(['Change theme', 'Sign out']);
-	await expect(page.getByRole('button', { name: 'More' })).toHaveCount(0);
-	await expectAccessible(page);
-});
+async function atAccount(page: Page) {
+	await page.goto('/account');
+	// Hydrated, so the shell's buttons open their sheets.
+	await page.waitForLoadState('networkidle');
+}
 
-test('the header names the child and the switcher offers every child', async ({ page }) => {
-	const switcher = page.getByRole('link', { name: new RegExp(`^Child: ${MIA.name}[,.]`) });
-	await expect(switcher).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Notification settings' })).toBeVisible();
-	const sheet = page.getByRole('dialog', { name: 'Switch child' });
-	await expect(async () => {
-		await switcher.click();
-		await expect(sheet).toBeVisible({ timeout: 1000 });
-	}).toPass();
-	await expect(sheet.getByRole('link', { name: new RegExp(`^${MIA.name}`) })).toHaveAttribute(
-		'aria-current',
-		'true'
-	);
-	await expectAccessible(page);
-});
+test.describe('at 390 px', () => {
+	test.use({ viewport: viewport(390) });
 
-test('the switcher link is the Choose a child page without JavaScript', async ({ browser }) => {
-	const context = await browser.newContext({ javaScriptEnabled: false });
-	const page = await context.newPage();
-	await page.goto('/login');
-	await login(page, ANA.username, ANA.password);
-	await page.getByRole('link', { name: new RegExp(`^Child: ${MIA.name}[,.]`) }).click();
-	await expect(page).toHaveURL(/\/kids\?to=$/);
-	await expect(page.getByRole('heading', { name: 'Choose a child', level: 1 })).toBeVisible();
-	await page.getByRole('link', { name: new RegExp(`^${LEO.name}`) }).click();
-	await expect(page).toHaveURL(new RegExp(`/kids/${LEO.id}$`));
-	await context.close();
-});
+	test('the Primary navigation runs along the bottom, and its More sheet lists the entries, then Change theme, then Sign out', async ({
+		page
+	}) => {
+		await signIn(page, person);
+		const entries = await kitEntries(page);
+		await atAccount(page);
 
-test('Change theme applies at once and persists', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
-	const more = page.getByRole('dialog', { name: 'More' });
-	await expect(async () => {
-		await page.getByRole('button', { name: 'More', exact: true }).click();
-		await expect(more).toBeVisible({ timeout: 1000 });
-	}).toPass();
-	await more.getByRole('button', { name: /^Change theme/ }).click();
-	const sheet = page.getByRole('dialog', { name: 'Change theme' });
-	await sheet.getByRole('radio', { name: 'Dark' }).click();
-	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-	await expect(page.locator('html')).toHaveAttribute('data-resolved', 'dark');
-	await expectAccessible(page);
-	await sheet.getByRole('button', { name: 'Done' }).click();
-	await page.reload();
-	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-});
+		const nav = page.getByRole('navigation', { name: 'Primary' });
+		await expect(nav).toHaveCount(1);
+		const box = (await nav.boundingBox())!;
+		expect(box.x).toBe(0);
+		expect(box.width).toBeCloseTo(390, 0);
+		expect(box.y + box.height).toBeCloseTo(844, 0);
+		// At most three tabs, then More.
+		expect(await nav.getByRole('link').count()).toBeLessThanOrEqual(3);
+		await expect(nav.getByRole('button')).toHaveText(['More']);
+		await expect(nav.getByRole('link', { name: 'Account', exact: true })).toHaveCount(0);
 
-test('the page fits a phone without horizontal scroll', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
-	const overflow = await page.evaluate(
-		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-	);
-	expect(overflow).toBe(0);
-});
-
-test('/ is sent with Cache-Control: no-store', async ({ page }) => {
-	const response = await page.request.get('/');
-	expect(response.status()).toBe(200);
-	expect(response.headers()['cache-control']).toBe('no-store');
-});
-
-test('a foreign host gets 400 Bad origin, except on /healthz', async ({ request }) => {
-	const forwarded = await request.get('/', { headers: { 'x-forwarded-host': 'evil.example' } });
-	expect(forwarded.status()).toBe(400);
-	expect(await forwarded.text()).toBe('Bad origin');
-
-	const raw = await new Promise<{ status: number; body: string }>((resolve, reject) => {
-		const req = httpRequest(
-			{ host: '127.0.0.1', port: UI_PORT, path: '/login', headers: { host: 'evil.example' } },
-			(res) => {
-				let body = '';
-				res.on('data', (c) => (body += c));
-				res.on('end', () => resolve({ status: res.statusCode ?? 0, body }));
-			}
+		const more = page.getByRole('dialog', { name: 'More' });
+		await expect(async () => {
+			if (!(await more.isVisible())) await nav.getByRole('button', { name: 'More' }).click();
+			await expect(more).toBeVisible({ timeout: 1000 });
+		}).toPass();
+		const rows = await trimmed(more.getByRole('listitem'));
+		expectRun(
+			rows.map((r) => r.replace(/ (Light|Dark|Auto|This device)$/, '')),
+			entries
 		);
-		req.on('error', reject);
-		req.setHeader('x-forwarded-proto', 'http');
-		req.setHeader('x-forwarded-for', '203.0.113.10');
-		req.end();
-	});
-	expect(raw).toEqual({ status: 400, body: 'Bad origin' });
+		expect(rows.at(-2)).toMatch(/^Change theme (Light|Dark|Auto)$/);
+		expect(rows.at(-1)).toBe('Sign out This device');
+		await expect(more.getByRole('link', { name: 'Account', exact: true })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
 
-	const health = await request.get('/healthz', { headers: { 'x-forwarded-host': 'evil.example' } });
-	expect(health.status()).toBe(200);
+		// Change theme replaces More with its own sheet.
+		await more.getByRole('button', { name: /^Change theme/ }).click();
+		const theme = page.getByRole('dialog', { name: 'Change theme' });
+		await expect(theme).toBeVisible();
+		await expect(more).toBeHidden();
+		await theme.getByRole('button', { name: 'Done' }).click();
+		await expect(theme).toBeHidden();
+
+		// Sign out, last in More, signs out.
+		await expect(async () => {
+			if (!(await more.isVisible())) await nav.getByRole('button', { name: 'More' }).click();
+			await expect(more).toBeVisible({ timeout: 1000 });
+		}).toPass();
+		await more.getByRole('button', { name: /^Sign out/ }).click();
+		await expect(page).toHaveURL('/login');
+		await page.goto('/account');
+		await expect(page).toHaveURL('/login');
+	});
 });
 
-test('a parent gets the 404 page on /admin/*', async ({ page }) => {
-	for (const path of ['/admin', '/admin/parents', '/admin/account', '/admin/account/link-sso']) {
-		const response = await page.goto(path);
-		expect(response?.status()).toBe(404);
-		await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
-		await expectAccessible(page);
+for (const width of [980, 1280] as const) {
+	test.describe(`at ${width} px`, () => {
+		test.use({ viewport: viewport(width) });
+
+		test('a side navigation holds every entry, then Change theme, then Sign out, and there is no More', async ({
+			page
+		}) => {
+			await signIn(page, person);
+			const entries = await kitEntries(page);
+			await atAccount(page);
+
+			const nav = page.getByRole('navigation', { name: 'Primary' });
+			await expect(nav).toHaveCount(1);
+			const box = (await nav.boundingBox())!;
+			expect(box).toMatchObject({ x: 0, y: 0, width: 225 });
+			expect(box.height).toBeCloseTo(viewport(width).height, 0);
+			await expect(page.getByRole('button', { name: 'More', exact: true })).toHaveCount(0);
+
+			expectRun(await trimmed(nav.getByRole('link')), entries);
+			await expect(nav.getByRole('button')).toHaveText(['Change theme', 'Sign out']);
+			await expect(nav.locator('a, button').last()).toHaveText('Sign out');
+			await expect(nav.getByRole('link', { name: 'Account', exact: true })).toHaveAttribute(
+				'aria-current',
+				'page'
+			);
+
+			await nav.getByRole('button', { name: 'Change theme' }).click();
+			const theme = page.getByRole('dialog', { name: 'Change theme' });
+			await expect(theme).toBeVisible();
+			await theme.getByRole('button', { name: 'Done' }).click();
+			await expect(theme).toBeHidden();
+		});
+	});
+}
+
+// tenantkit.yaml's ui switches these screens off: their pages are not served.
+test('the screens switched off are not served', async ({ page }) => {
+	await signIn(page, person);
+	const off = [
+		'/admin/users',
+		'/admin/roles',
+		'/account/tokens',
+		'/account/tokens/new',
+	];
+	for (const path of off) {
+		expect((await page.goto(path))?.status(), path).toBe(404);
 	}
 });

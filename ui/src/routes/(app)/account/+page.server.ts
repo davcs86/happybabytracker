@@ -1,104 +1,64 @@
+// tenantkit: generated, do not edit
 import { fail } from '@sveltejs/kit';
-import { DISPLAY_NAME_MAX_LEN, MAX_PASSWORD_LEN, MIN_PASSWORD_LEN } from '#lib/constants.js';
-import { createApi } from '#lib/server/api.js';
-import { SESSION_COOKIE } from '#lib/server/constants.js';
-import { getEnv } from '#lib/server/env.js';
-import { TOO_MANY_ATTEMPTS } from '#lib/server/oidc/link.js';
-import { ssoOffered } from '#lib/server/oidc/start.js';
-import { failAction, failPage } from '#lib/server/outcome.js';
-import { passwordProblem } from '#lib/password.js';
-import type { AuthMode, Units } from '#lib/types.js';
+import { toHttpError } from '@hom3lab/tenant-kit-server';
+import { server } from '../../../lib/server/api.js';
+import { sections } from '../../../lib/slots/account.js';
 import type { Actions, PageServerLoad } from './$types';
 
-const UNIT_KEYS = ['weight', 'length', 'volume', 'temp'] as const;
-const DISPLAY_NAME_MESSAGE = `Use 1 to ${DISPLAY_NAME_MAX_LEN} characters`;
-const UNIT_MESSAGE = 'Choose one of the listed units';
+/** The app's account sections' data (lib/slots/account.ts), by id: what each one's load returned. */
+async function sectionData(event: Parameters<PageServerLoad>[0]): Promise<Record<string, unknown>> {
+	const api = server().api.forRequest(event);
+	return Object.fromEntries(await Promise.all(sections.map(async (s) => [s.id, await s.load?.(event, api)])));
+}
 
-export const load: PageServerLoad = async ({ locals }) => {
-	const [r, m] = await Promise.all([locals.api.listSessions(), locals.api.authMode()]);
-	if (!r.ok) failPage(r);
-	const mode: AuthMode = m.ok ? m.data : 'local';
-	return { sessions: r.data, mode, sso: m.ok && ssoOffered(mode, getEnv().oidc) };
+// Each reason the single sign-on callback sends back here after a link, as the person reads it.
+const LINK_MESSAGES: Record<string, string> = {
+	already_linked: 'That single sign-on account is already linked to a user here.',
+	no_access: 'That single sign-on account holds no role here.',
+	last_manager:
+		'Linking would leave no one able to manage users: that single sign-on account lacks the role that manages them.',
+	session_ended: 'Your session ended, sign in again',
+	unavailable: 'Single sign-on is not available right now, try again later',
+	no_groups: 'Single sign-on did not say which groups you are in, so the account was not linked.',
+	retry: 'That link was interrupted or replaced by another one. Link again.',
+	failed: 'Linking failed, try again'
+};
+
+export const load: PageServerLoad = async (event) => {
+	const { mode, offer } = server();
+	const reason = event.url.searchParams.get('sso');
+	return {
+		passwordChange: offer.password,
+		ssoLink: mode === 'both',
+		ssoLinked: reason === 'linked',
+		ssoLinkError:
+			reason === null || reason === 'linked' ? undefined : (LINK_MESSAGES[reason] ?? LINK_MESSAGES.failed),
+		sections: await sectionData(event)
+	};
 };
 
 export const actions: Actions = {
-	profile: async ({ request, locals }) => {
-		const form = await request.formData();
-		const displayName = String(form.get('display_name') ?? '');
-		const units = Object.fromEntries(
-			UNIT_KEYS.map((k) => [k, String(form.get(k) ?? '')])
-		) as unknown as Units;
-		const values = { displayName, units };
-		const r = await locals.api.updateProfile(displayName, units);
-		if (r.ok) return { action: 'profile' as const, saved: true };
-		if (r.reason === 'invalid' && r.field === 'display_name') {
-			return fail(400, {
-				action: 'profile' as const,
-				values,
-				field: 'display_name',
-				message: DISPLAY_NAME_MESSAGE
-			});
+	default: async (event) => {
+		const form = await event.request.formData();
+		const current = form.get('current');
+		const next = form.get('next');
+		if (typeof current !== 'string' || !current || typeof next !== 'string' || !next) {
+			return fail(400, { message: 'Enter your current and your new password' });
 		}
-		if (r.reason === 'invalid' && r.field?.startsWith('units.')) {
-			return fail(400, {
-				action: 'profile' as const,
-				values,
-				field: r.field.slice(6),
-				message: UNIT_MESSAGE
-			});
+		// The page checks this with JavaScript; without it the form posts the repeat too.
+		if (form.get('confirm') !== next) return fail(400, { message: 'The two new passwords do not match.' });
+		try {
+			await server()
+				.api.forRequest(event)
+				.session.changePassword({ currentPassword: current, newPassword: next });
+		} catch (e) {
+			const err = toHttpError(e);
+			const message =
+				err.status === 400
+					? 'The current password is wrong, or the new one is not allowed'
+					: err.body.message;
+			return fail(err.status, { message });
 		}
-		return failAction(r, { action: 'profile' as const, values, field: null });
-	},
-	password: async ({ request, cookies, getClientAddress }) => {
-		const form = await request.formData();
-		const current = String(form.get('current') ?? '');
-		const next = String(form.get('new') ?? '');
-		const problem = passwordProblem(next, String(form.get('confirm') ?? ''));
-		if (problem) {
-			const field = problem.field === 'password' ? 'new' : 'confirm';
-			return fail(400, { action: 'password' as const, field, message: problem.message });
-		}
-		// The address is the limiter's addr: key; without it every parent would share one.
-		const api = createApi(getEnv(), fetch, cookies.get(SESSION_COOKIE), getClientAddress());
-		const r = await api.changePassword(current, next);
-		if (r.ok) return { action: 'password' as const, changed: true };
-		if (r.code === 'wrong_password') {
-			return fail(403, {
-				action: 'password' as const,
-				field: 'current',
-				message: 'The current password is incorrect'
-			});
-		}
-		if (r.status === 429) {
-			return fail(429, { action: 'password' as const, field: null, message: TOO_MANY_ATTEMPTS });
-		}
-		if (r.reason === 'invalid' && r.field === 'new') {
-			return fail(400, {
-				action: 'password' as const,
-				field: 'new',
-				message: `Use ${MIN_PASSWORD_LEN} to ${MAX_PASSWORD_LEN} characters`
-			});
-		}
-		return failAction(r, { action: 'password' as const, field: null });
-	},
-	// One call per other session: the list is read once, and a session that is already gone is no failure.
-	signoutOthers: async ({ locals }) => {
-		const list = await locals.api.listSessions();
-		if (!list.ok) return failAction(list, { action: 'signout' as const, field: null });
-		for (const s of list.data.filter((x) => !x.current)) {
-			const r = await locals.api.deleteSession(s.id);
-			if (!r.ok && r.reason !== 'not_found') {
-				return failAction(r, { action: 'signout' as const, field: null });
-			}
-		}
-		return { action: 'signout' as const, done: true };
-	},
-	signout: async ({ request, locals }) => {
-		const id = String((await request.formData()).get('session_id') ?? '');
-		const r = await locals.api.deleteSession(id);
-		if (r.ok) return { action: 'signout' as const, done: true };
-		// Already gone (another device signed out): the reloaded list shows the truth.
-		if (r.reason === 'not_found') return { action: 'signout' as const, done: true };
-		return failAction(r, { action: 'signout' as const, field: null });
+		return { saved: true };
 	}
 };

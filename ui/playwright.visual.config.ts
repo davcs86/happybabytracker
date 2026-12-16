@@ -1,34 +1,21 @@
+// tenantkit: generated, do not edit
 import { defineConfig } from '@playwright/test';
-import main from './playwright.config.ts';
-// Its servers, and the workers once imported, run frozen at the screenshots' instant, so the
-// baselines made from the build (visits) keep their dates and ages.
-import shots from './playwright.screenshots.config.ts';
+import main from './playwright.config';
 
-const base = {
-	...main.use,
-	deviceScaleFactor: 1,
-	locale: 'en-US',
-	timezoneId: 'America/Los_Angeles'
-};
-const variant = (name: string, width: number, colorScheme: 'light' | 'dark') => ({
-	name,
-	use: { ...base, viewport: { width, height: width === 390 ? 800 : 780 }, colorScheme }
-});
-
+// Baselines live in e2e/visual/__screenshots__/<project>/; `pnpm test:visual:update` writes them. The design system's
+// three layouts: wide at 1280 px (light, dark), the side navigation at 980 px (desktop-*), the phone at 390 px (phone-*).
 export default defineConfig({
-	testDir: 'tests/visual',
-	testMatch: '**/*.visual.spec.ts',
-	// Baselines: tests/visual/__baselines__/<variant>/<page>/NN-<state>.png, kept in git LFS.
-	snapshotPathTemplate: '{testDir}/__baselines__/{projectName}/{arg}{ext}',
+	testDir: 'e2e/visual',
+	snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
 	workers: 1,
 	retries: 0,
-	webServer: shots.webServer,
+	use: { ...main.use, deviceScaleFactor: 1, locale: 'en-US', timezoneId: 'UTC' },
 	projects: [
-		variant('phone-light', 390, 'light'),
-		variant('phone-dark', 390, 'dark'),
-		variant('desktop-light', 980, 'light'),
-		variant('desktop-dark', 980, 'dark'),
-		variant('wide-light', 1280, 'light'),
-		variant('wide-dark', 1280, 'dark')
+		{ name: 'light', use: { viewport: { width: 1280, height: 800 }, colorScheme: 'light' } },
+		{ name: 'dark', use: { viewport: { width: 1280, height: 800 }, colorScheme: 'dark' } },
+		{ name: 'desktop-light', use: { viewport: { width: 980, height: 800 }, colorScheme: 'light' } },
+		{ name: 'desktop-dark', use: { viewport: { width: 980, height: 800 }, colorScheme: 'dark' } },
+		{ name: 'phone-light', use: { viewport: { width: 390, height: 844 }, colorScheme: 'light' } },
+		{ name: 'phone-dark', use: { viewport: { width: 390, height: 844 }, colorScheme: 'dark' } }
 	]
 });

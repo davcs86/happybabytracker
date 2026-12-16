@@ -1,0 +1,123 @@
+// tenantkit: generated, do not edit
+import { expect, test } from '@playwright/test';
+import { nobody, origin, ownAddress, person, sessionCookie, signIn } from './env';
+
+test('an anonymous visitor is sent to /login', async ({ page }) => {
+	for (const path of ['/', '/account', '/no-such-page']) {
+		await page.goto(path);
+		await expect(page).toHaveURL('/login');
+	}
+	await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+});
+
+test.describe(() => {
+	test.use({ extraHTTPHeaders: ownAddress('auth: wrong password') });
+
+	test('a wrong password shows the error and keeps the username', async ({ page }) => {
+		await page.goto('/login');
+		await page.getByLabel('Username').fill(person.username);
+		await page.getByLabel('Password').fill(`${person.password}-wrong`);
+		await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+		await expect(page.getByText('The username or password is not right')).toBeVisible();
+		await expect(page).toHaveURL('/login');
+		await expect(page.getByLabel('Username')).toHaveValue(person.username);
+		expect((await page.context().cookies()).map((c) => c.name)).not.toContain(sessionCookie);
+	});
+});
+
+test('signing in lands on the home page, which names the user', async ({ page }) => {
+	await signIn(page, person);
+	await expect(page.getByText(`Signed in as ${person.username}`)).toBeVisible();
+});
+
+test('signing out returns to /login and removes the session cookie', async ({ page }) => {
+	await signIn(page, person);
+	expect((await page.context().cookies()).map((c) => c.name)).toContain(sessionCookie);
+	await page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: 'Sign out' }).click();
+	await expect(page).toHaveURL('/login');
+	expect((await page.context().cookies()).map((c) => c.name)).not.toContain(sessionCookie);
+	await page.goto('/');
+	await expect(page).toHaveURL('/login');
+});
+
+test('signing in again ends the session the browser held', async ({ page }) => {
+	const session = async () =>
+		(await page.context().cookies()).find((c) => c.name === sessionCookie);
+	await signIn(page, person);
+	const old = await session();
+	expect(old).toBeDefined();
+	await signIn(page, person);
+	expect((await session())?.value).not.toBe(old?.value);
+	await page.context().clearCookies();
+	await page.context().addCookies([old!]);
+	await page.goto('/');
+	await expect(page).toHaveURL('/login');
+});
+
+test.describe(() => {
+	test.use({ extraHTTPHeaders: ownAddress('auth: failed sign-in keeps the session') });
+
+	test('a failed sign-in leaves the session the browser holds working', async ({ page }) => {
+		await signIn(page, person);
+		await page.goto('/login');
+		await page.getByLabel('Username').fill(nobody());
+		await page.getByLabel('Password').fill(`${person.password}-wrong`);
+		await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+		await expect(page.getByText('The username or password is not right')).toBeVisible();
+		await page.goto('/');
+		await expect(page.getByText(`Signed in as ${person.username}`)).toBeVisible();
+	});
+});
+
+test('a cross-origin POST to a form action is refused', async ({ request }) => {
+	const foreign: Record<string, string>[] = [
+		{ origin: 'https://elsewhere.example' },
+		{ referer: 'https://elsewhere.example/login' }
+	];
+	for (const headers of foreign) {
+		const res = await request.post('/login', {
+			form: { username: person.username, password: person.password },
+			headers,
+			maxRedirects: 0
+		});
+		// SvelteKit refuses a cross-site form post itself; the origin guard refuses the rest.
+		expect([400, 403]).toContain(res.status());
+		expect(res.headers()['set-cookie'] ?? '').not.toContain(sessionCookie);
+		const json = await request.post('/login', {
+			data: { username: person.username, password: person.password },
+			headers,
+			maxRedirects: 0
+		});
+		expect(json.status()).toBe(400);
+		expect(await json.text()).toBe('Bad origin');
+	}
+	const same = await request.post('/login', {
+		form: { username: nobody(), password: `${person.password}-wrong` },
+		headers: { origin, ...ownAddress('auth: same-origin post') },
+		maxRedirects: 0
+	});
+	expect(same.status()).toBe(401);
+});
+
+test('the server renders the theme cookie', async ({ request }) => {
+	for (const theme of ['light', 'dark']) {
+		const res = await request.get('/login', { headers: { cookie: `tenantkit_theme=${theme}` } });
+		expect(await res.text()).toContain(`data-theme="${theme}"`);
+	}
+});
+
+// tenantkit.yaml's ui.public_paths: each path, and every path below a pattern ending in /*, is reached without a
+// session; next to them (below an exact path, a pattern's own path, a sibling) an anonymous visitor goes to /login.
+test('ui.public_paths admit an anonymous visitor there and nowhere else', async ({ request }) => {
+	const admitted = ['/healthz/reminders', '/theme', '/invite/e2e-public', '/reset/e2e-public'];
+	const refused = ['/healthz/reminders/e2e', '/theme/e2e', '/invite', '/invite-e2e', '/reset', '/reset-e2e'];
+	for (const path of admitted) {
+		const res = await request.get(path, { maxRedirects: 0 });
+		expect(res.headers().location ?? '', `${path} is public`).not.toBe('/login');
+	}
+	for (const path of refused) {
+		const res = await request.get(path, { maxRedirects: 0 });
+		expect(res.status(), `${path} is not public`).toBe(303);
+		expect(res.headers().location, `${path} is not public`).toBe('/login');
+	}
+});

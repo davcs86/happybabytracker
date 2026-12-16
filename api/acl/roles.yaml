@@ -1,0 +1,8 @@
+roles:
+  admin: [parent:read, parent:manage, invite:issue, item:read, item:write]
+  parent: [kid:create, profile:read, profile:update, push:manage, ntfy:manage, session:manage, catalog:read]
+  guardian: [kid:read, kid:update, kid:delete, kid:share, entry:read, entry:write, module:manage, dismissal:manage]
+  caregiver: [kid:read, entry:read, entry:write, kid:leave]
+resource_types: {kid: {deny_as_not_found: true}}
+grant_only: {guardian: {holders: [parent]}, caregiver: {holders: [parent]}}
+exclusive: [[admin, parent]]

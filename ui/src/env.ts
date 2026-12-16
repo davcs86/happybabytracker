@@ -1,19 +1,16 @@
+// tenantkit: generated, do not edit
 import { defineEnvVars } from '@sveltejs/kit/env';
 
-// Lenient on purpose: loadEnv() in lib/server/env.ts owns validation and its error messages.
-const optional = { schema: (value: string | undefined) => value ?? '' };
-// Keeps undefined: a variable that is present counts as set, even when empty.
-const presence = { schema: (value: string | undefined) => value };
+// Lenient here: loadEnv in lib/server/api.ts validates and names what is missing.
+const lenient = { schema: (value: string | undefined) => value ?? '' };
 
 export const variables = defineEnvVars({
-	INTERNAL_API_TOKEN: optional,
-	API_BASE_URL: optional,
-	ORIGIN: optional,
-	PORT: optional,
-	OIDC_ISSUER: presence,
-	OIDC_CLIENT_ID: presence,
-	OIDC_CLIENT_SECRET: presence,
-	OIDC_SCOPES: presence,
-	SESSION_SEAL_KEY: presence,
-	OIDC_AUTO_PROVISION: presence
+	API_BASE_URL: lenient,
+	INTERNAL_API_TOKEN: lenient,
+	ORIGIN: lenient,
+	AUTH_MODE: lenient,
+	OIDC_ISSUER: lenient,
+	OIDC_CLIENT_ID: lenient,
+	OIDC_CLIENT_SECRET: lenient,
+	SESSION_SEAL_KEY: lenient
 });

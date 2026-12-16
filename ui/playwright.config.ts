@@ -1,41 +1,37 @@
-import { defineConfig } from '@playwright/test';
-import { UI_ORIGIN } from './e2e/stub-api.js';
+// tenantkit: generated, do not edit
+import { defineConfig, type ReporterDescription } from '@playwright/test';
 
-const phone = { width: 390, height: 844 };
-const stubSpecs = /stub-[^/]*\.spec\.ts$/;
+// The list reporter leaves out skip reasons; report-skips prints them.
+const listReporter: ReporterDescription = ['list'];
+const skipsReporter: ReporterDescription = ['./e2e/report-skips.ts'];
+
+// scripts/ui-e2e.sh starts the API and the UI and sets these.
+const baseURL = process.env.E2E_ORIGIN;
+const executablePath = process.env.PW_CHROMIUM;
 
 export default defineConfig({
 	testDir: 'e2e',
-	// Every test starts from its own reset stub state, so any worker may run it.
-	fullyParallel: true,
+	testIgnore: 'visual/**',
+	workers: 1,
 	retries: 0,
-	// Starts one stub API and one UI per worker; E2E_SKIP_BUILD=1 reuses ./build, stale or not.
-	globalSetup: './e2e/stacks.ts',
+	reporter: [listReporter, skipsReporter],
 	use: {
-		// Read in each worker: its own UI.
-		baseURL: UI_ORIGIN,
-		// The design's motion is user-triggered and honours this; tests assert the settled page.
+		baseURL,
+		// scripts/ui-e2e.sh starts the UI reading the client address from this header, as the image does.
+		extraHTTPHeaders: { 'x-forwarded-for': '198.51.100.10' },
 		reducedMotion: 'reduce',
-		extraHTTPHeaders: { 'x-forwarded-proto': 'http', 'x-forwarded-for': '203.0.113.10' },
-		// The browser follows the authorize URL to the slot's self-signed stub issuer.
-		ignoreHTTPSErrors: true,
-		launchOptions: process.env.PW_CHROMIUM_PATH
-			? { executablePath: process.env.PW_CHROMIUM_PATH }
-			: {}
+		// A failed test leaves a screenshot next to its error context in test-results/, which scripts/ui-e2e.sh copies
+		// to E2E_ARTIFACTS for CI to keep.
+		screenshot: 'only-on-failure',
+		launchOptions: executablePath ? { executablePath } : {}
 	},
 	projects: [
-		// The stub's own contract does not depend on the viewport: one run.
-		{ name: 'stub', testMatch: stubSpecs, use: { viewport: phone } },
-		{ name: 'phone', testIgnore: stubSpecs, use: { viewport: phone } },
 		{
-			name: 'desktop',
-			testIgnore: stubSpecs,
-			use: { viewport: { width: 1280, height: 800 } }
+			name: 'api-up',
+			testIgnore: ['visual/**', 'api-down.spec.ts', 'nojs.spec.ts']
 		},
-		{
-			name: 'side-nav',
-			testMatch: /(shell|theme)\.spec\.ts/,
-			use: { viewport: { width: 980, height: 800 } }
-		}
+		// Every kit form posts and answers without JavaScript.
+		{ name: 'no-js', testMatch: 'nojs.spec.ts', use: { javaScriptEnabled: false } },
+		{ name: 'api-down', testMatch: 'api-down.spec.ts' }
 	]
 });

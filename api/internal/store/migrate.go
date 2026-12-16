@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-//go:embed migrations/*.sql
+//go:embed legacy/*.sql
 var migrationFS embed.FS
 
 type migration struct {
@@ -21,7 +21,7 @@ type migration struct {
 }
 
 func loadMigrations() ([]migration, error) {
-	entries, err := migrationFS.ReadDir("migrations")
+	entries, err := migrationFS.ReadDir("legacy")
 	if err != nil {
 		return nil, err
 	}
@@ -32,7 +32,7 @@ func loadMigrations() ([]migration, error) {
 		if !ok || convErr != nil {
 			return nil, fmt.Errorf("store: migration %q is not NNNN_name.sql", e.Name())
 		}
-		body, err := migrationFS.ReadFile("migrations/" + e.Name())
+		body, err := migrationFS.ReadFile("legacy/" + e.Name())
 		if err != nil {
 			return nil, err
 		}
