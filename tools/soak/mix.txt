@@ -1,0 +1,16 @@
+# The CI soak's synthetic request mix (plan 6 Task B12, OQ-10 (b)), played by tools/soak in proportion to the weights.
+# Each line: <class> <weight> <as>. A class is played as a synthetic user of a role (role:<role>, signed in through the
+# kit's CreateOIDCSession) or as nobody (none). It names roles and classes only: never a person or a kid.
+# Every class tools/soak knows is listed; it refuses a mix that leaves one out.
+tracker-write      30  role:parent
+timeline-read      25  role:parent
+kid-create          2  role:parent
+export              3  role:parent
+reminder-arm        2  role:parent
+sign-in             3  role:parent
+sign-in             1  role:admin
+admin-parents       6  role:admin
+admin-kid-refused   2  role:admin
+parent-enrol        1  role:admin
+health             10  none
+ui-pages            6  none
