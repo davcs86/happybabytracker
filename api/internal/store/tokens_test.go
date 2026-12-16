@@ -216,7 +216,7 @@ func TestRedeemTokenRace(t *testing.T) {
 func localHash(t *testing.T, s *Store, parentID string) string {
 	t.Helper()
 	var hash string
-	if err := s.r.QueryRow(`SELECT secret_hash FROM identities WHERE parent_id = ? AND provider = 'local'`, parentID).Scan(&hash); err != nil {
+	if err := s.r.QueryRow(`SELECT secret_hash FROM identities WHERE user_id = ? AND issuer = 'local'`, parentID).Scan(&hash); err != nil {
 		t.Fatal(err)
 	}
 	return hash

@@ -284,7 +284,7 @@ func (e *fixtureEnv) link(kind, username string) error {
 	if kind == "admin" {
 		p = model.Principal{Kind: kind, AdminID: e.ids[username]}
 	}
-	if err := e.st.LinkIdentity(e.ctx, p, golden.Issuer, "sub-"+username); err != nil {
+	if err := e.st.LinkIdentity(e.ctx, p, golden.Issuer, "sub-"+username, e.now()); err != nil {
 		return fmt.Errorf("link %s: %w", username, err)
 	}
 	e.tick()

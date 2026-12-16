@@ -38,8 +38,8 @@ func mustGrant(t *testing.T, s *Store, kidID, actorID, username string, role mod
 func activeGuardians(t *testing.T, s *Store, kidID string) int {
 	t.Helper()
 	var n int
-	if err := s.w.QueryRow(`SELECT COUNT(*) FROM kid_access a JOIN parents p ON p.id = a.parent_id
-		WHERE a.kid_id = ? AND a.role = 'guardian' AND p.disabled = 0`, kidID).Scan(&n); err != nil {
+	if err := s.w.QueryRow(`SELECT COUNT(*) FROM grants a JOIN users u ON u.id = a.user_id
+		WHERE a.resource_type = 'kid' AND a.resource_id = ? AND a.role = 'guardian' AND u.disabled = 0`, kidID).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	return n
@@ -163,8 +163,8 @@ func TestDeleteKidCascadesOnlyItsGrants(t *testing.T) {
 		t.Fatal(err)
 	}
 	var n int
-	if err := s.w.QueryRow(`SELECT COUNT(*) FROM kid_access WHERE kid_id = ?`, gone.ID).Scan(&n); err != nil || n != 0 {
-		t.Errorf("grants of the deleted kid = %d, %v; the cascade did not fire", n, err)
+	if err := s.w.QueryRow(`SELECT COUNT(*) FROM grants WHERE resource_type = 'kid' AND resource_id = ?`, gone.ID).Scan(&n); err != nil || n != 0 {
+		t.Errorf("grants of the deleted kid = %d, %v; the delete left them", n, err)
 	}
 	if _, err := s.Kid(ctx, gone.ID); !errors.Is(err, ErrNotFound) {
 		t.Errorf("deleted kid: %v", err)
@@ -273,13 +273,13 @@ func TestLastGuardianInTheStore(t *testing.T) {
 	if err := s.SetAccess(ctx, k.ID, ana.ID, "ana", model.RoleCaregiver, t0); !errors.Is(err, ErrLastGuardian) {
 		t.Errorf("sole guardian downgrade: %v", err)
 	}
-	if err := s.RemoveAccess(ctx, k.ID, ana.ID, ana.ID); !errors.Is(err, ErrLastGuardian) {
+	if err := s.RemoveAccess(ctx, k.ID, ana.ID, ana.ID, t0); !errors.Is(err, ErrLastGuardian) {
 		t.Errorf("sole guardian leaves: %v", err)
 	}
 	if role, _ := s.RoleFor(ctx, k.ID, ana.ID); role != model.RoleGuardian {
 		t.Errorf("refusal was not rolled back: %q", role)
 	}
-	if err := s.RemoveAccess(ctx, k.ID, ana.ID, bo.ID); !errors.Is(err, ErrNotFound) {
+	if err := s.RemoveAccess(ctx, k.ID, ana.ID, bo.ID, t0); !errors.Is(err, ErrNotFound) {
 		t.Errorf("no grant: %v", err)
 	}
 
@@ -288,7 +288,7 @@ func TestLastGuardianInTheStore(t *testing.T) {
 		t.Fatal(err)
 	}
 	// A disabled guardian does not count.
-	if err := s.RemoveAccess(ctx, k.ID, ana.ID, ana.ID); !errors.Is(err, ErrLastGuardian) {
+	if err := s.RemoveAccess(ctx, k.ID, ana.ID, ana.ID, t0); !errors.Is(err, ErrLastGuardian) {
 		t.Errorf("leave with only a disabled co-guardian: %v", err)
 	}
 	if err := s.SetParentDisabled(ctx, bo.ID, false, t0); err != nil {
@@ -297,7 +297,7 @@ func TestLastGuardianInTheStore(t *testing.T) {
 	if err := s.SetAccess(ctx, k.ID, ana.ID, "ana", model.RoleCaregiver, t0); err != nil {
 		t.Errorf("downgrade with a co-guardian: %v", err)
 	}
-	if err := s.RemoveAccess(ctx, k.ID, ana.ID, ana.ID); err != nil {
+	if err := s.RemoveAccess(ctx, k.ID, ana.ID, ana.ID, t0); err != nil {
 		t.Errorf("caregiver leaves: %v", err)
 	}
 	if activeGuardians(t, s, k.ID) != 1 {
@@ -392,8 +392,8 @@ func TestConcurrentRevokes(t *testing.T) {
 	for round := range 50 {
 		kid, a, b := armPair(t, s, round)
 		e1, e2 := race(
-			func() error { return s.RemoveAccess(ctx, kid.ID, a.ID, b.ID) },
-			func() error { return s.RemoveAccess(ctx, kid.ID, b.ID, a.ID) },
+			func() error { return s.RemoveAccess(ctx, kid.ID, a.ID, b.ID, t0) },
+			func() error { return s.RemoveAccess(ctx, kid.ID, b.ID, a.ID, t0) },
 		)
 		// The loser's own grant is already gone, so its actor check refuses it before the guardian count.
 		exactlyOneWins(t, round, e1, e2, ErrNotFound)
@@ -408,7 +408,7 @@ func TestConcurrentLeaveAndDisable(t *testing.T) {
 	for round := range 50 {
 		kid, a, b := armPair(t, s, round)
 		e1, e2 := race(
-			func() error { return s.RemoveAccess(ctx, kid.ID, b.ID, b.ID) },
+			func() error { return s.RemoveAccess(ctx, kid.ID, b.ID, b.ID, t0) },
 			func() error { return s.SetParentDisabled(ctx, a.ID, true, t0) },
 		)
 		exactlyOneWins(t, round, e1, e2, ErrLastGuardian)
@@ -440,7 +440,7 @@ func TestCreateKidByDisabledCreatorStoresNothing(t *testing.T) {
 		t.Fatalf("%d kids stored", n)
 	}
 	var grants int
-	if err := s.w.QueryRow(`SELECT COUNT(*) FROM kid_access`).Scan(&grants); err != nil || grants != 0 {
+	if err := s.w.QueryRow(`SELECT COUNT(*) FROM grants`).Scan(&grants); err != nil || grants != 0 {
 		t.Errorf("grants = %d, %v", grants, err)
 	}
 }
@@ -449,7 +449,7 @@ func TestRevokedActorCannotRegrant(t *testing.T) {
 	s := openMem(t)
 	kid, a, b := armPair(t, s, 0)
 	mustParent(t, s, "cal")
-	if err := s.RemoveAccess(ctx, kid.ID, b.ID, a.ID); err != nil {
+	if err := s.RemoveAccess(ctx, kid.ID, b.ID, a.ID, t0); err != nil {
 		t.Fatal(err)
 	}
 	for _, target := range []string{a.Username, "cal"} {
@@ -468,7 +468,7 @@ func TestRevokedActorCannotRegrant(t *testing.T) {
 	if err := s.UpdateKid(ctx, k, a.ID, t0); !errors.Is(err, ErrNotFound) {
 		t.Errorf("revoked actor updates: %v", err)
 	}
-	if err := s.RemoveAccess(ctx, kid.ID, a.ID, b.ID); !errors.Is(err, ErrNotFound) {
+	if err := s.RemoveAccess(ctx, kid.ID, a.ID, b.ID, t0); !errors.Is(err, ErrNotFound) {
 		t.Errorf("revoked actor removes: %v", err)
 	}
 	if err := s.DeleteKid(ctx, kid.ID, a.ID); !errors.Is(err, ErrNotFound) {
@@ -504,7 +504,7 @@ func TestDowngradedActorIsForbidden(t *testing.T) {
 			t.Errorf("caregiver grants %s: %v, want ErrForbidden", target, err)
 		}
 	}
-	if err := s.RemoveAccess(ctx, kid.ID, a.ID, b.ID); !errors.Is(err, ErrForbidden) {
+	if err := s.RemoveAccess(ctx, kid.ID, a.ID, b.ID, t0); !errors.Is(err, ErrForbidden) {
 		t.Errorf("caregiver removes a guardian: %v, want ErrForbidden", err)
 	}
 	if got, _ := s.Kid(ctx, kid.ID); got.Name != "Lía" {
@@ -518,7 +518,7 @@ func TestDowngradedActorIsForbidden(t *testing.T) {
 		t.Errorf("unknown target: %v, want ErrParentNotFound (an ErrNotFound)", err)
 	}
 	// Leaving needs no role.
-	if err := s.RemoveAccess(ctx, kid.ID, a.ID, a.ID); err != nil {
+	if err := s.RemoveAccess(ctx, kid.ID, a.ID, a.ID, t0); err != nil {
 		t.Errorf("caregiver leaves: %v", err)
 	}
 }
@@ -528,7 +528,7 @@ func TestConcurrentRevokeAndRegrant(t *testing.T) {
 	for round := range 50 {
 		kid, a, b := armPair(t, s, round)
 		removed, granted := race(
-			func() error { return s.RemoveAccess(ctx, kid.ID, b.ID, a.ID) },
+			func() error { return s.RemoveAccess(ctx, kid.ID, b.ID, a.ID, t0) },
 			func() error { return s.SetAccess(ctx, kid.ID, a.ID, a.Username, model.RoleGuardian, t0) },
 		)
 		if removed != nil {
@@ -563,8 +563,8 @@ func TestDisabledActorHasNoGrant(t *testing.T) {
 		{"update", func() error { return s.UpdateKid(ctx, k, a.ID, t0) }},
 		{"grant self", func() error { return s.SetAccess(ctx, kid.ID, a.ID, a.Username, model.RoleCaregiver, t0) }},
 		{"grant other", func() error { return s.SetAccess(ctx, kid.ID, a.ID, "cal", model.RoleGuardian, t0) }},
-		{"remove B", func() error { return s.RemoveAccess(ctx, kid.ID, a.ID, b.ID) }},
-		{"leave", func() error { return s.RemoveAccess(ctx, kid.ID, a.ID, a.ID) }},
+		{"remove B", func() error { return s.RemoveAccess(ctx, kid.ID, a.ID, b.ID, t0) }},
+		{"leave", func() error { return s.RemoveAccess(ctx, kid.ID, a.ID, a.ID, t0) }},
 		{"delete", func() error { return s.DeleteKid(ctx, kid.ID, a.ID) }},
 	} {
 		if err := op.f(); !errors.Is(err, ErrNotFound) || errors.Is(err, ErrParentNotFound) {
@@ -592,7 +592,7 @@ func logWrites(t *testing.T, s *Store) {
 	t.Helper()
 	for _, q := range []string{
 		`CREATE TABLE test_log (seq INTEGER PRIMARY KEY AUTOINCREMENT, what TEXT NOT NULL)`,
-		`CREATE TRIGGER test_log_disable AFTER UPDATE OF disabled ON parents WHEN NEW.disabled = 1
+		`CREATE TRIGGER test_log_disable AFTER UPDATE OF disabled ON users WHEN NEW.disabled = 1
 		 BEGIN INSERT INTO test_log(what) VALUES ('disable:' || NEW.id); END`,
 		`CREATE TRIGGER test_log_delete AFTER DELETE ON kids
 		 BEGIN INSERT INTO test_log(what) VALUES ('delete:' || OLD.id); END`,
@@ -672,5 +672,28 @@ func TestEntryCountCoversTheDailyTrackersOfOneKid(t *testing.T) {
 	}
 	if n, err := s.EntryCount(ctx, "nobody"); err != nil || n != 0 {
 		t.Fatalf("unknown kid = %d, %v; want 0", n, err)
+	}
+}
+
+// TestGuardianCannotGrantTheAdmin: the admin is a kit user, never a parent; a guardian naming the admin gets the answer
+// an unknown name gets, and no grant is written.
+func TestGuardianCannotGrantTheAdmin(t *testing.T) {
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
+	a := mustAdmin(t, s)
+	k := mustKid(t, s, ana.ID, "Lía")
+	for _, role := range []model.Role{model.RoleGuardian, model.RoleCaregiver} {
+		if err := s.SetAccess(ctx, k.ID, ana.ID, a.Username, role, t0); !errors.Is(err, ErrParentNotFound) {
+			t.Errorf("grant %s to the admin: %v, want ErrParentNotFound", role, err)
+		}
+		if err := s.SetAccess(ctx, k.ID, ana.ID, "nobody", role, t0); !errors.Is(err, ErrParentNotFound) {
+			t.Errorf("grant %s to an unknown name: %v, want ErrParentNotFound", role, err)
+		}
+	}
+	if n := scalar(t, s, `SELECT COUNT(*) FROM grants WHERE user_id = ?`, a.ID); n != 0 {
+		t.Errorf("the admin holds %d grants, want 0", n)
+	}
+	if kids, err := s.KidsFor(ctx, a.ID); err != nil || len(kids) != 0 {
+		t.Errorf("the admin's kids = %v, %v; want none", kids, err)
 	}
 }

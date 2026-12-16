@@ -66,7 +66,7 @@ func (d Deps) removeAccess(w http.ResponseWriter, r *http.Request) {
 		respondError(w, http.StatusForbidden, "forbidden")
 		return
 	}
-	if kidWriteOK(w, d.Store.RemoveAccess(r.Context(), r.PathValue("kid"), PrincipalFrom(r.Context()).ParentID, target)) {
+	if kidWriteOK(w, d.Store.RemoveAccess(r.Context(), r.PathValue("kid"), PrincipalFrom(r.Context()).ParentID, target, d.Now())) {
 		w.WriteHeader(http.StatusNoContent)
 	}
 }

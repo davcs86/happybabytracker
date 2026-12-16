@@ -168,7 +168,7 @@ func (d Deps) checkCredentials(r *http.Request, username string, valid bool, pas
 	return kind, principalID, true, nil
 }
 
-// limitedSecret counts addr: then user: against the login limiter and returns the caller's local
+// limitedSecret counts addr: then user: against the login limiter and returns the calling parent's local
 // password hash, "" when none; on false it has answered.
 func (d Deps) limitedSecret(w http.ResponseWriter, r *http.Request) (string, bool) {
 	if !d.Limiter.Allow("addr:" + r.Header.Get(headerClientAddress)) {
@@ -176,26 +176,17 @@ func (d Deps) limitedSecret(w http.ResponseWriter, r *http.Request) (string, boo
 		return "", false
 	}
 	ctx, p := r.Context(), PrincipalFrom(r.Context())
-	var username, hash string
-	if p.Kind == kindAdmin {
-		a, secret, err := d.Store.AdminByID(ctx, p.AdminID)
-		if err != nil {
-			respondPrincipalErr(w, err)
-			return "", false
-		}
-		username, hash = a.Username, secret
-	} else {
-		parent, err := d.Store.ParentByID(ctx, p.ParentID)
-		if err != nil {
-			respondPrincipalErr(w, err)
-			return "", false
-		}
-		username = parent.Username
-		if hash, err = d.Store.LocalSecret(ctx, p.ParentID); err != nil && !errors.Is(err, store.ErrNotFound) {
-			respondInternal(w, err)
-			return "", false
-		}
+	parent, err := d.Store.ParentByID(ctx, p.ParentID)
+	if err != nil {
+		respondPrincipalErr(w, err)
+		return "", false
 	}
+	hash, err := d.Store.LocalSecret(ctx, p.ParentID)
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
+		respondInternal(w, err)
+		return "", false
+	}
+	username := parent.Username
 	if !d.Limiter.Allow("user:" + username) {
 		respondRateLimited(w)
 		return "", false

@@ -396,12 +396,12 @@ func TestUnlinkParentSSO(t *testing.T) {
 		t.Fatalf("unlink: %d %q", rec.Code, rec.Body.String())
 	}
 	for q, want := range map[string]int{
-		`SELECT COUNT(*) FROM identities WHERE parent_id = ? AND provider <> 'local'`: 0,
-		`SELECT COUNT(*) FROM identities WHERE parent_id = ? AND provider = 'local'`:  1,
-		`SELECT COUNT(*) FROM sessions WHERE parent_id = ?`:                           0,
-		`SELECT COUNT(*) FROM push_subscriptions WHERE parent_id = ?`:                 0,
-		`SELECT COUNT(*) FROM ntfy_topics WHERE parent_id = ?`:                        0,
-		`SELECT COUNT(*) FROM ntfy_kid_optins WHERE parent_id = ?`:                    0,
+		`SELECT COUNT(*) FROM identities WHERE user_id = ? AND issuer <> 'local'`: 0,
+		`SELECT COUNT(*) FROM identities WHERE user_id = ? AND issuer = 'local'`:  1,
+		`SELECT COUNT(*) FROM sessions WHERE user_id = ?`:                         0,
+		`SELECT COUNT(*) FROM push_subscriptions WHERE parent_id = ?`:             0,
+		`SELECT COUNT(*) FROM ntfy_topics WHERE parent_id = ?`:                    0,
+		`SELECT COUNT(*) FROM ntfy_kid_optins WHERE parent_id = ?`:                0,
 	} {
 		var n int
 		if err := db.QueryRow(q, ana.ID).Scan(&n); err != nil {

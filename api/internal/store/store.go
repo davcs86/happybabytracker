@@ -1,4 +1,5 @@
-// Package store is the SQLite persistence layer: one writer connection, a read-only pool.
+// Package store is happybabytracker's persistence layer on the kit's SQLite database: its one writer connection and its
+// read-only pool.
 package store
 
 import (
@@ -7,14 +8,17 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"time"
 
-	"github.com/davcs86/happybabytracker/api/internal/constants"
-	_ "modernc.org/sqlite"
+	"github.com/davcs86/homelab-tenant-kit/go/acl"
+	kitstore "github.com/davcs86/homelab-tenant-kit/go/store"
+
+	aclfiles "github.com/davcs86/happybabytracker/api/acl"
+	"github.com/davcs86/happybabytracker/api/internal/store/migrations"
 )
 
-const dbFile = "happybabytracker.db"
+// dbName names the kit's database file in the data dir: happybabytracker.db, as before.
+const dbName = "happybabytracker"
 
 var (
 	ErrNotFound     = errors.New("store: not found")
@@ -71,40 +75,36 @@ type ListQuery struct {
 
 type Store struct {
 	w, r    *sql.DB
+	db      *kitstore.DB
+	roles   acl.RoleSet
+	owned   bool
 	cleanup string
 }
 
-// Open opens (creating if needed) dataDir/happybabytracker.db and applies pending migrations.
+// New is the store over the kit's database, which serve opens and migrates (migrations/0001_happybabytracker.sql):
+// its writer and its read-only pool, with roles.yaml's rules for grants. Close leaves them to the kit.
+func New(db *kitstore.DB, roles acl.RoleSet) *Store {
+	return &Store{w: db.Writer(), r: db.Reader(), db: db, roles: roles}
+}
+
+// Open opens (creating if needed) dataDir/happybabytracker.db through the kit and applies its migrations and the
+// tenant's, as serve does; Close closes it.
 func Open(dataDir string) (*Store, error) {
-	if err := os.MkdirAll(dataDir, 0o750); err != nil {
-		return nil, fmt.Errorf("store: create data dir: %w", err)
-	}
-	path := filepath.Join(dataDir, dbFile)
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
-	if err != nil {
-		return nil, fmt.Errorf("store: create db file: %w", err)
-	}
-	f.Close()
-	// auto_vacuum must precede journal_mode so it applies before any page is written.
-	busy := constants.SQLiteBusyTimeout.Milliseconds()
-	wdsn := fmt.Sprintf("file:%s?_txlock=immediate&_pragma=auto_vacuum(INCREMENTAL)&_pragma=busy_timeout(%d)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)&_pragma=secure_delete(ON)", path, busy)
-	w, err := sql.Open("sqlite", wdsn)
+	ctx := context.Background()
+	roles, err := acl.LoadRoles(aclfiles.FS, "roles.yaml")
 	if err != nil {
 		return nil, err
 	}
-	w.SetMaxOpenConns(1)
-	if err := migrate(context.Background(), w); err != nil {
-		w.Close()
-		return nil, err
-	}
-	rdsn := fmt.Sprintf("file:%s?mode=ro&_pragma=busy_timeout(%d)&_pragma=foreign_keys(1)", path, busy)
-	r, err := sql.Open("sqlite", rdsn)
+	db, err := kitstore.Open(ctx, kitstore.Config{Driver: "sqlite", DataDir: dataDir, Name: dbName, SecureDelete: true})
 	if err != nil {
-		w.Close()
 		return nil, err
 	}
-	r.SetMaxOpenConns(constants.ReadPoolMax)
-	return &Store{w: w, r: r}, nil
+	if err := migrations.Run(ctx, db, roles); err != nil {
+		return nil, errors.Join(err, db.Close())
+	}
+	s := New(db, roles)
+	s.owned = true
+	return s, nil
 }
 
 // OpenMemory returns a throwaway store backed by a temp dir removed on Close.
@@ -122,13 +122,23 @@ func OpenMemory() (*Store, error) {
 	return s, nil
 }
 
+// Close closes a store Open opened; a store New made leaves the kit's database open.
 func (s *Store) Close() error {
-	err := errors.Join(s.r.Close(), s.w.Close())
+	if !s.owned {
+		return nil
+	}
+	err := s.db.Close()
 	if s.cleanup != "" {
 		err = errors.Join(err, os.RemoveAll(s.cleanup))
 	}
 	return err
 }
+
+// DB is the kit's database the store reads and writes.
+func (s *Store) DB() *kitstore.DB { return s.db }
+
+// Roles is roles.yaml's role set the store grants under.
+func (s *Store) Roles() acl.RoleSet { return s.roles }
 
 // Ping runs a trivial query on the read pool.
 func (s *Store) Ping(ctx context.Context) error {

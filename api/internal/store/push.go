@@ -20,7 +20,7 @@ type PushTarget struct {
 func (s *Store) UpsertDevice(ctx context.Context, parentID, endpoint, p256dh, auth, label string, now time.Time) (d model.PushDevice, created bool, err error) {
 	err = s.inTx(ctx, func(tx *sql.Tx) error {
 		var enabled int
-		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM parents WHERE id = ? AND disabled = 0`, parentID).Scan(&enabled); err != nil {
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = ? AND u.disabled = 0`, parentID).Scan(&enabled); err != nil {
 			return err
 		}
 		if enabled == 0 {
@@ -168,7 +168,7 @@ func readDevices(ctx context.Context, q querier, parentID, id string) ([]model.P
 	}
 	err = eachRow(ctx, q, `SELECT o.subscription_id, o.kid_id FROM push_kid_optins o
 		JOIN push_subscriptions s ON s.id = o.subscription_id
-		JOIN kid_access a ON a.kid_id = o.kid_id AND a.parent_id = s.parent_id
+		JOIN grants a ON a.resource_type = 'kid' AND a.resource_id = o.kid_id AND a.user_id = s.parent_id
 		WHERE s.parent_id = ?1 AND (?2 = '' OR s.id = ?2) ORDER BY o.kid_id`, []any{parentID, id}, func(row rowScanner) error {
 		var sub, kid string
 		if err := row.Scan(&sub, &kid); err != nil {
@@ -185,8 +185,8 @@ func PushTargets(ctx context.Context, q querier, kidID string) ([]PushTarget, er
 	out := []PushTarget{}
 	err := eachRow(ctx, q, `SELECT s.id, s.parent_id, s.endpoint, s.p256dh, s.auth FROM push_kid_optins o
 		JOIN push_subscriptions s ON s.id = o.subscription_id
-		JOIN parents p ON p.id = s.parent_id AND p.disabled = 0
-		JOIN kid_access a ON a.kid_id = o.kid_id AND a.parent_id = s.parent_id
+		JOIN users p ON p.id = s.parent_id AND p.disabled = 0
+		JOIN grants a ON a.resource_type = 'kid' AND a.resource_id = o.kid_id AND a.user_id = s.parent_id
 		WHERE o.kid_id = ? ORDER BY s.id`, []any{kidID}, func(row rowScanner) error {
 		var t PushTarget
 		if err := row.Scan(&t.ID, &t.ParentID, &t.Endpoint, &t.P256dh, &t.Auth); err != nil {

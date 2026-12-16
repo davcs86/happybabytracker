@@ -6,11 +6,17 @@ import (
 	"embed"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
+	"testing"
+
+	"github.com/davcs86/happybabytracker/api/internal/model"
 )
 
+// migrationFS is the legacy store's migrations, schema versions 1 to 12, which the importer's source database is at.
+//
 //go:embed legacy/*.sql
 var migrationFS embed.FS
 
@@ -102,4 +108,43 @@ func apply(ctx context.Context, w *sql.DB, m migration) error {
 		return err
 	}
 	return tx.Commit()
+}
+
+// dbFile is the legacy store's database file in its data dir.
+const dbFile = "happybabytracker.db"
+
+// openLegacy migrates dir's legacy database to schema version 12, as the legacy store's Open did, and returns a Store
+// over it for the calls that read and write only the domain tables; the test closes it.
+func openLegacy(t *testing.T, dir string) *Store {
+	t.Helper()
+	db, err := sql.Open("sqlite", "file:"+filepath.Join(dir, dbFile)+"?_pragma=foreign_keys(1)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.SetMaxOpenConns(1)
+	t.Cleanup(func() { db.Close() })
+	if err := migrate(context.Background(), db); err != nil {
+		t.Fatal(err)
+	}
+	return &Store{w: db, r: db}
+}
+
+// version is a legacy database's meta.schema_version.
+func version(t *testing.T, s *Store) string {
+	t.Helper()
+	var v string
+	if err := s.r.QueryRow(`SELECT value FROM meta WHERE key = 'schema_version'`).Scan(&v); err != nil {
+		t.Fatalf("schema_version: %v", err)
+	}
+	return v
+}
+
+// legacyRole is parentID's kid_access role on kidID in a legacy database.
+func legacyRole(t *testing.T, s *Store, kidID, parentID string) model.Role {
+	t.Helper()
+	var role model.Role
+	if err := s.r.QueryRow(`SELECT role FROM kid_access WHERE kid_id = ? AND parent_id = ?`, kidID, parentID).Scan(&role); err != nil {
+		t.Fatalf("kid_access %s %s: %v", kidID, parentID, err)
+	}
+	return role
 }

@@ -82,7 +82,7 @@ func TestSessionByTokenRefusals(t *testing.T) {
 		t.Errorf("at expiry: %v, want ErrNotFound", err)
 	}
 	// Disabling removes the sessions, but a row that survives must still be refused.
-	if _, err := s.w.ExecContext(ctx, `UPDATE parents SET disabled = 1 WHERE id = ?`, p.ID); err != nil {
+	if _, err := s.w.ExecContext(ctx, `UPDATE users SET disabled = 1 WHERE id = ?`, p.ID); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.SessionByToken(ctx, []byte("h1"), t0); !errors.Is(err, ErrNotFound) {
@@ -251,43 +251,18 @@ func TestSetPassword(t *testing.T) {
 	}
 	_, hash, _ := s.ParentByUsername(ctx, "ana")
 	var n int
-	if err := s.r.QueryRow(`SELECT COUNT(*) FROM identities WHERE parent_id = ?`, p.ID).Scan(&n); err != nil || n != 1 || hash != "$hash$two" {
+	if err := s.r.QueryRow(`SELECT COUNT(*) FROM identities WHERE user_id = ?`, p.ID).Scan(&n); err != nil || n != 1 || hash != "$hash$two" {
 		t.Fatalf("identities = %d, hash %q, err %v", n, hash, err)
 	}
 	var provider, subject string
-	if err := s.r.QueryRow(`SELECT provider, subject FROM identities WHERE parent_id = ?`, p.ID).Scan(&provider, &subject); err != nil || provider != "local" || subject != "ana" {
-		t.Fatalf("identity = %q/%q, %v; want local/ana", provider, subject, err)
+	if err := s.r.QueryRow(`SELECT issuer, subject FROM identities WHERE user_id = ?`, p.ID).Scan(&provider, &subject); err != nil || provider != "local" || subject != p.ID {
+		t.Fatalf("identity = %q/%q, %v; want local/<the user id>, the kit's local subject", provider, subject, err)
 	}
 	if _, err := s.SessionByToken(ctx, []byte("keep"), t0); !errors.Is(err, ErrNotFound) {
 		t.Errorf(`keepSessionID "" must keep none; keep survived: %v`, err)
 	}
 	if err := s.SetPassword(ctx, "nobody", "$hash", "", t0); !errors.Is(err, ErrNotFound) {
 		t.Errorf("unknown parent: %v, want ErrNotFound", err)
-	}
-}
-
-func TestPasswordChangedAt(t *testing.T) {
-	s := openMem(t)
-	p := mustParent(t, s, "ana")
-	if got, err := s.ParentByID(ctx, p.ID); err != nil || got.PasswordChangedAt != nil {
-		t.Fatalf("before any password: %v, %v; want nil", got.PasswordChangedAt, err)
-	}
-	at := t0.Add(5 * time.Minute)
-	if err := s.SetPassword(ctx, p.ID, "$hash$one", "", at); err != nil {
-		t.Fatal(err)
-	}
-	got, err := s.ParentByID(ctx, p.ID)
-	if err != nil || got.PasswordChangedAt == nil || !got.PasswordChangedAt.Equal(at) {
-		t.Fatalf("after SetPassword: %v, %v; want %v", got.PasswordChangedAt, err, at)
-	}
-	mustIssue(t, s, model.TokenReset, p.ID, "tok", t0.Add(time.Hour))
-	later := t0.Add(10 * time.Minute)
-	if _, err := s.RedeemToken(ctx, []byte("tok"), "$hash$two", later); err != nil {
-		t.Fatal(err)
-	}
-	got, _ = s.ParentByID(ctx, p.ID)
-	if got.PasswordChangedAt == nil || !got.PasswordChangedAt.Equal(later) {
-		t.Fatalf("after RedeemToken: %v; want %v", got.PasswordChangedAt, later)
 	}
 }
 
@@ -314,7 +289,7 @@ func TestSetParentDisabled(t *testing.T) {
 		t.Errorf("another parent's session was removed: %v", err)
 	}
 	var updated int64
-	if err := s.r.QueryRow(`SELECT updated_at FROM parents WHERE id = ?`, p.ID).Scan(&updated); err != nil || updated != later.Unix() {
+	if err := s.r.QueryRow(`SELECT updated_at FROM users WHERE id = ?`, p.ID).Scan(&updated); err != nil || updated != later.Unix() {
 		t.Errorf("updated_at = %d, %v; want %d", updated, err, later.Unix())
 	}
 
@@ -337,13 +312,13 @@ func TestInstantsAreStoredAsUnixSeconds(t *testing.T) {
 	id := mustSession(t, s, "parent", p.ID, []byte("h"), exp)
 
 	var created, updated, sCreated, seen, expires int64
-	if err := s.r.QueryRow(`SELECT created_at, updated_at FROM parents WHERE id = ?`, p.ID).Scan(&created, &updated); err != nil {
+	if err := s.r.QueryRow(`SELECT created_at, updated_at FROM users WHERE id = ?`, p.ID).Scan(&created, &updated); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.r.QueryRow(`SELECT created_at, last_seen_at, expires_at FROM sessions WHERE id = ?`, id).Scan(&sCreated, &seen, &expires); err != nil {
 		t.Fatal(err)
 	}
-	for name, got := range map[string]int64{"parents.created_at": created, "parents.updated_at": updated, "sessions.created_at": sCreated, "sessions.last_seen_at": seen} {
+	for name, got := range map[string]int64{"users.created_at": created, "users.updated_at": updated, "sessions.created_at": sCreated, "sessions.last_seen_at": seen} {
 		if got != t0.Unix() {
 			t.Errorf("%s = %d, want %d (unix seconds)", name, got, t0.Unix())
 		}
@@ -438,34 +413,5 @@ func TestParentActivity(t *testing.T) {
 	}
 	if got, _ := s.ParentActivity(ctx); len(got) != 1 {
 		t.Errorf("after disabling ana: %v", got)
-	}
-}
-
-func TestStampReauth(t *testing.T) {
-	s := openMem(t)
-	p := mustParent(t, s, "ana")
-	id, err := s.CreateSession(ctx, "parent", p.ID, []byte("tok"), t0, t0.Add(time.Hour), "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	other, err := s.CreateSession(ctx, "parent", p.ID, []byte("tok-2"), t0, t0.Add(time.Hour), "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got, err := s.SessionByToken(ctx, []byte("tok"), t0); err != nil || !got.ReauthAt.IsZero() {
-		t.Fatalf("before: %+v, %v; want a zero ReauthAt", got, err)
-	}
-	at := t0.Add(90*time.Second + 500*time.Millisecond)
-	if err := s.StampReauth(ctx, id, at); err != nil {
-		t.Fatal(err)
-	}
-	if n := scalar(t, s, `SELECT reauth_at FROM sessions WHERE id = ?`, id); int64(n) != at.Unix() {
-		t.Errorf("reauth_at = %d, want %d", n, at.Unix())
-	}
-	if got, err := s.SessionByToken(ctx, []byte("tok"), t0); err != nil || !got.ReauthAt.Equal(time.Unix(at.Unix(), 0)) || got.ReauthAt.Location() != time.UTC {
-		t.Errorf("after: %+v, %v; want ReauthAt %v UTC", got, err, time.Unix(at.Unix(), 0).UTC())
-	}
-	if n := scalar(t, s, `SELECT COUNT(*) FROM sessions WHERE id = ? AND reauth_at IS NULL`, other); n != 1 {
-		t.Error("the stamp reached another session")
 	}
 }

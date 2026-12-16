@@ -92,7 +92,7 @@ func TestSetNtfyTopic(t *testing.T) {
 func TestSetNtfyTopicRefusesADisabledParent(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")
-	if _, err := s.w.Exec(`UPDATE parents SET disabled = 1 WHERE id = ?`, ana.ID); err != nil {
+	if _, err := s.w.Exec(`UPDATE users SET disabled = 1 WHERE id = ?`, ana.ID); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, err := s.SetNtfyTopic(ctx, ana.ID, testPrefix, false, t0); !errors.Is(err, ErrNotFound) {
@@ -212,10 +212,10 @@ func TestNtfyTargetsExcludeRevokedDisabledAndNotOptedIn(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := s.w.Exec(`UPDATE parents SET disabled = 1 WHERE id = ?`, ben.ID); err != nil {
+	if _, err := s.w.Exec(`UPDATE users SET disabled = 1 WHERE id = ?`, ben.ID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.w.Exec(`DELETE FROM kid_access WHERE kid_id = ? AND parent_id = ?`, kid.ID, cid.ID); err != nil {
+	if _, err := s.w.Exec(`DELETE FROM grants WHERE resource_type = 'kid' AND resource_id = ? AND user_id = ?`, kid.ID, cid.ID); err != nil {
 		t.Fatal(err)
 	}
 	got := ntfyTargets(t, s, kid.ID)
@@ -237,7 +237,7 @@ func TestRevokeRemovesOnlyThatKidsNtfyOptin(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := s.RemoveAccess(ctx, kid.ID, ana.ID, ben.ID); err != nil {
+	if err := s.RemoveAccess(ctx, kid.ID, ana.ID, ben.ID, t0); err != nil {
 		t.Fatal(err)
 	}
 	got, err := s.NtfyTopic(ctx, ben.ID)
@@ -267,7 +267,7 @@ func TestLeaveRemovesOnlyThatKidsNtfyOptin(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := s.RemoveAccess(ctx, kid.ID, ben.ID, ben.ID); err != nil {
+	if err := s.RemoveAccess(ctx, kid.ID, ben.ID, ben.ID, t0); err != nil {
 		t.Fatal(err)
 	}
 	got, err := s.NtfyTopic(ctx, ben.ID)

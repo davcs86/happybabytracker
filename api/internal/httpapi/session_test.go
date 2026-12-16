@@ -293,8 +293,9 @@ func TestSessionShape(t *testing.T) {
 	if parent["id"] != p.ID || parent["username"] != "ana" || parent["display_name"] != "Name of ana" || parent["sso_linked"] != false {
 		t.Fatalf("parent = %v", parent)
 	}
-	if parent["password_changed_at"] != stamp(k.now) {
-		t.Fatalf("password_changed_at = %v, want %v", parent["password_changed_at"], stamp(k.now))
+	// The kit keeps no password change time (plan 6 OQ-8): the field stays, always null.
+	if parent["password_changed_at"] != nil {
+		t.Fatalf("password_changed_at = %v, want null", parent["password_changed_at"])
 	}
 	units := parent["units"].(map[string]any)
 	sameKeys(t, units, "weight", "length", "volume", "temp")
@@ -549,11 +550,11 @@ func TestSessionViewsCarrySSOLinked(t *testing.T) {
 		}
 		return parent, admin
 	}
-	ana := k.reauthedParent("ana")
+	ana := k.asParent("ana")
 	if p, _ := linked(ana); p != false {
 		t.Fatalf("parent before the link: sso_linked = %v", p)
 	}
-	wantNoContent(t, k.link(linkPath, ana, "sub-ana"), "parent link")
+	k.linkPrincipal(ana, "sub-ana")
 	if p, _ := linked(ana); p != true {
 		t.Errorf("parent after the link: sso_linked = %v", p)
 	}
@@ -566,9 +567,20 @@ func TestSessionViewsCarrySSOLinked(t *testing.T) {
 	if _, a := linked(admin); a != false {
 		t.Fatalf("admin before the link: sso_linked = %v", a)
 	}
-	wantNoContent(t, k.reauthFrom(adminReauthPath, "203.0.113.84", admin, testAdminPass), "admin re-auth")
-	wantNoContent(t, k.link(adminLinkPath, admin, "sub-admin"), "admin link")
+	k.linkPrincipal(admin, "sub-admin")
 	if _, a := linked(admin); a != true {
 		t.Errorf("admin after the link: sso_linked = %v", a)
+	}
+}
+
+// linkPrincipal links (testIssuer, sub) to the principal of the session token through the store.
+func (k *kit) linkPrincipal(token, sub string) {
+	k.t.Helper()
+	p, err := k.Store.SessionByToken(context.Background(), auth.HashToken(token), k.now)
+	if err == nil {
+		err = k.Store.LinkIdentity(context.Background(), p, testIssuer, sub, k.now)
+	}
+	if err != nil {
+		k.t.Fatal(err)
 	}
 }

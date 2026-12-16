@@ -6,29 +6,35 @@ import (
 	"errors"
 	"time"
 
-	sqlite "modernc.org/sqlite"
-	sqlite3 "modernc.org/sqlite/lib"
+	"github.com/davcs86/homelab-tenant-kit/go/identity"
 
 	"github.com/davcs86/happybabytracker/api/internal/model"
 )
 
-const providerLocal = "local"
+// The kit's local issuer, and the roles.yaml names the store writes.
+const (
+	providerLocal = identity.LocalIssuer
+	RoleParent    = "parent"
+	RoleAdmin     = "admin"
+	resourceKid   = "kid"
+)
 
-const parentSelect = `SELECT p.id, p.username, p.display_name, p.disabled, p.unit_weight, p.unit_length, p.unit_volume, p.unit_temp, p.created_at, i.secret_hash, i.secret_changed_at,
-	EXISTS (SELECT 1 FROM identities o WHERE o.parent_id = p.id AND o.provider <> '` + providerLocal + `')
-	FROM parents p LEFT JOIN identities i ON i.parent_id = p.id AND i.provider = '` + providerLocal + `' `
+// A parent is a kit user with a profiles row; the kit's users hold the username, disabled and created_at.
+const parentSelect = `SELECT u.id, u.username, p.display_name, u.disabled, p.unit_weight, p.unit_length, p.unit_volume, p.unit_temp, u.created_at, i.secret_hash,
+	EXISTS (SELECT 1 FROM identities o WHERE o.user_id = u.id AND o.issuer <> '` + providerLocal + `')
+	FROM users u JOIN profiles p ON p.user_id = u.id LEFT JOIN identities i ON i.user_id = u.id AND i.issuer = '` + providerLocal + `' `
 
 type rowScanner interface{ Scan(dest ...any) error }
 
+// scanParent leaves PasswordChangedAt nil: the kit keeps no password change time (plan 6 OQ-8).
 func scanParent(row rowScanner) (model.Parent, string, error) {
 	var (
 		p       model.Parent
 		hash    sql.NullString
 		created int64
-		changed sql.NullInt64
 	)
 	err := row.Scan(&p.ID, &p.Username, &p.DisplayName, &p.Disabled,
-		&p.Units.Weight, &p.Units.Length, &p.Units.Volume, &p.Units.Temp, &created, &hash, &changed, &p.SSOLinked)
+		&p.Units.Weight, &p.Units.Length, &p.Units.Volume, &p.Units.Temp, &created, &hash, &p.SSOLinked)
 	if errors.Is(err, sql.ErrNoRows) {
 		return model.Parent{}, "", ErrNotFound
 	}
@@ -37,39 +43,30 @@ func scanParent(row rowScanner) (model.Parent, string, error) {
 	}
 	p.CreatedAt = time.Unix(created, 0).UTC()
 	p.HasPassword = hash.String != ""
-	if changed.Valid {
-		at := time.Unix(changed.Int64, 0).UTC()
-		p.PasswordChangedAt = &at
-	}
 	return p, hash.String, nil
 }
 
 // ParentByUsername returns the parent and its local password hash, empty when no password is set.
 func (s *Store) ParentByUsername(ctx context.Context, username string) (model.Parent, string, error) {
-	return scanParent(s.r.QueryRowContext(ctx, parentSelect+`WHERE p.username = ?`, username))
+	return scanParent(s.r.QueryRowContext(ctx, parentSelect+`WHERE u.username = ?`, username))
 }
 
 func (s *Store) ParentByID(ctx context.Context, id string) (model.Parent, error) {
-	p, _, err := scanParent(s.r.QueryRowContext(ctx, parentSelect+`WHERE p.id = ?`, id))
+	p, _, err := scanParent(s.r.QueryRowContext(ctx, parentSelect+`WHERE u.id = ?`, id))
 	return p, err
 }
 
-// CreateParent returns ErrConflict when a parent or the admin holds the username; the caller passes it normalised.
+// CreateParent returns ErrConflict when any user holds the username; the caller passes it normalised. The kit user
+// holds the parent role by assignment until an SSO identity is linked (plan 6 OQ-7).
 func (s *Store) CreateParent(ctx context.Context, username, displayName string, now time.Time) (model.Parent, error) {
-	id := model.NewID()
+	var id string
 	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if err := tx.QueryRowContext(ctx, `SELECT 1 FROM admins WHERE username = ?`, username).Scan(new(int)); err == nil {
-			return ErrConflict
-		} else if !errors.Is(err, sql.ErrNoRows) {
+		var err error
+		if id, err = createUser(ctx, tx, username, RoleParent, now); err != nil {
 			return err
 		}
-		_, err := tx.ExecContext(ctx,
-			`INSERT INTO parents(id, username, display_name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`,
-			id, username, displayName, now.Unix(), now.Unix())
-		var se *sqlite.Error
-		if errors.As(err, &se) && se.Code() == sqlite3.SQLITE_CONSTRAINT_UNIQUE {
-			return ErrConflict
-		}
+		_, err = tx.ExecContext(ctx, `INSERT INTO profiles(user_id, display_name, updated_at) VALUES (?, ?, ?)`,
+			id, displayName, now.Unix())
 		return err
 	})
 	if err != nil {
@@ -78,9 +75,23 @@ func (s *Store) CreateParent(ctx context.Context, username, displayName string, 
 	return s.ParentByID(ctx, id)
 }
 
+// createUser adds the kit user with role through the kit, its created_at and updated_at at now; ErrConflict when the
+// username is taken.
+func createUser(ctx context.Context, tx *sql.Tx, username, role string, now time.Time) (string, error) {
+	id, err := identity.CreateUserTx(ctx, tx, username, role)
+	if errors.Is(err, identity.ErrUsernameTaken) {
+		return "", ErrConflict
+	}
+	if err != nil {
+		return "", err
+	}
+	_, err = tx.ExecContext(ctx, `UPDATE users SET created_at = ?, updated_at = ? WHERE id = ?`, now.Unix(), now.Unix(), id)
+	return id, err
+}
+
 // ListParents returns every parent, by username; never nil.
 func (s *Store) ListParents(ctx context.Context) ([]model.Parent, error) {
-	rows, err := s.r.QueryContext(ctx, parentSelect+`ORDER BY p.username`)
+	rows, err := s.r.QueryContext(ctx, parentSelect+`ORDER BY u.username`)
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +110,7 @@ func (s *Store) ListParents(ctx context.Context) ([]model.Parent, error) {
 // LocalSecret returns the parent's local password hash; ErrNotFound when none is set.
 func (s *Store) LocalSecret(ctx context.Context, parentID string) (string, error) {
 	var hash sql.NullString
-	err := s.r.QueryRowContext(ctx, `SELECT secret_hash FROM identities WHERE parent_id = ? AND provider = ?`, parentID, providerLocal).Scan(&hash)
+	err := s.r.QueryRowContext(ctx, `SELECT secret_hash FROM identities WHERE user_id = ? AND issuer = ?`, parentID, providerLocal).Scan(&hash)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && hash.String == "") {
 		return "", ErrNotFound
 	}
@@ -109,7 +120,7 @@ func (s *Store) LocalSecret(ctx context.Context, parentID string) (string, error
 // UpdateParentProfile replaces the display name and units; the caller validates them.
 func (s *Store) UpdateParentProfile(ctx context.Context, id, displayName string, u model.Units, now time.Time) error {
 	res, err := s.w.ExecContext(ctx,
-		`UPDATE parents SET display_name = ?, unit_weight = ?, unit_length = ?, unit_volume = ?, unit_temp = ?, updated_at = ? WHERE id = ?`,
+		`UPDATE profiles SET display_name = ?, unit_weight = ?, unit_length = ?, unit_volume = ?, unit_temp = ?, updated_at = ? WHERE user_id = ?`,
 		displayName, u.Weight, u.Length, u.Volume, u.Temp, now.Unix(), id)
 	if err != nil {
 		return err
@@ -125,26 +136,38 @@ func (s *Store) UpdateParentProfile(ctx context.Context, id, displayName string,
 // SetPassword upserts the parent's local identity and deletes their sessions except keepSessionID ("" keeps none).
 func (s *Store) SetPassword(ctx context.Context, parentID, secretHash, keepSessionID string, now time.Time) error {
 	return s.inTx(ctx, func(tx *sql.Tx) error {
-		return setPassword(ctx, tx, parentID, secretHash, keepSessionID, now)
+		if err := isParent(ctx, tx, parentID); err != nil {
+			return err
+		}
+		return setLocalSecret(ctx, tx, parentID, secretHash, keepSessionID, now)
 	})
 }
 
-func setPassword(ctx context.Context, tx *sql.Tx, parentID, secretHash, keepSessionID string, now time.Time) error {
-	var username string
-	err := tx.QueryRowContext(ctx, `SELECT username FROM parents WHERE id = ?`, parentID).Scan(&username)
+// isParent is ErrNotFound unless userID has a profile.
+func isParent(ctx context.Context, tx *sql.Tx, userID string) error {
+	err := tx.QueryRowContext(ctx, `SELECT 1 FROM profiles WHERE user_id = ?`, userID).Scan(new(int))
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrNotFound
 	}
-	if err != nil {
-		return err
-	}
+	return err
+}
+
+// setLocalSecret upserts the user's kit local identity (its subject is the user id), records the change at now and ends
+// the user's access tokens and sessions except keepSessionID, as the kit's own password change does.
+func setLocalSecret(ctx context.Context, tx *sql.Tx, userID, secretHash, keepSessionID string, now time.Time) error {
 	if _, err := tx.ExecContext(ctx,
-		`INSERT INTO identities(parent_id, provider, subject, secret_hash, secret_changed_at) VALUES (?, ?, ?, ?, ?)
-		 ON CONFLICT(provider, subject) DO UPDATE SET secret_hash = excluded.secret_hash, secret_changed_at = excluded.secret_changed_at`,
-		parentID, providerLocal, username, secretHash, now.Unix()); err != nil {
+		`INSERT INTO identities(user_id, issuer, subject, secret_hash) VALUES (?, ?, ?, ?)
+		 ON CONFLICT(issuer, subject) DO UPDATE SET secret_hash = excluded.secret_hash`,
+		userID, providerLocal, userID, secretHash); err != nil {
 		return err
 	}
-	_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE parent_id = ? AND id <> ?`, parentID, keepSessionID)
+	if _, err := tx.ExecContext(ctx, `UPDATE users SET updated_at = ? WHERE id = ?`, now.Unix(), userID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM access_tokens WHERE user_id = ?`, userID); err != nil {
+		return err
+	}
+	_, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND id <> ?`, userID, keepSessionID)
 	return err
 }
 
@@ -152,22 +175,34 @@ func setPassword(ctx context.Context, tx *sql.Tx, parentID, secretHash, keepSess
 // is ErrLastGuardian when it would leave any kid without an active guardian.
 func (s *Store) SetParentDisabled(ctx context.Context, id string, disabled bool, now time.Time) error {
 	return s.inTx(ctx, func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx, `UPDATE parents SET disabled = ?, updated_at = ? WHERE id = ?`, disabled, now.Unix(), id)
-		if err := oneRow(res, err); err != nil {
+		if err := isParent(ctx, tx, id); err != nil {
+			return err
+		}
+		if disabled {
+			if err := RefuseLastGuardianTx(ctx, tx, s.roles, id, now); err != nil {
+				return err
+			}
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE users SET disabled = ?, updated_at = ? WHERE id = ?`, disabled, now.Unix(), id); err != nil {
 			return err
 		}
 		if !disabled {
 			return nil
 		}
-		if err := guardsEveryKidWithOthers(ctx, tx, id); err != nil {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM access_tokens WHERE user_id = ?`, id); err != nil {
 			return err
 		}
-		if err := deleteChannels(ctx, tx, id); err != nil {
-			return err
-		}
-		_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE parent_id = ?`, id)
-		return err
+		return EndParentAccessTx(ctx, tx, id)
 	})
+}
+
+// EndParentAccessTx deletes, inside tx, what a person keeps only while they are a parent: their sessions, push devices
+// and ntfy topic. Their grants stay (spec decision 16).
+func EndParentAccessTx(ctx context.Context, tx *sql.Tx, userID string) error {
+	if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userID); err != nil {
+		return err
+	}
+	return deleteChannels(ctx, tx, userID)
 }
 
 // inTx runs f in one write transaction and commits only when f returns nil.

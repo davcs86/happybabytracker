@@ -3,9 +3,21 @@ package hooks
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"sync"
+	"time"
 
 	"github.com/davcs86/homelab-tenant-kit/go/acl"
+
+	aclfiles "github.com/davcs86/happybabytracker/api/acl"
+	"github.com/davcs86/happybabytracker/api/internal/store"
 )
+
+// ErrAdminHoldsGrants refuses the admin role to a person holding a grant on a kid: the admin never sees a kid.
+var ErrAdminHoldsGrants = errors.New("hooks: the person holds a grant on a kid; the admin holds none")
+
+// roles is roles.yaml's role set, which acl.ActiveHolders reads holder roles and conflicts from.
+var roles = sync.OnceValues(func() (acl.RoleSet, error) { return acl.LoadRoles(aclfiles.FS, "roles.yaml") })
 
 // PreChange is the pre-change hook (spec 2026-12-09 §6.9, G19): the place for the tenant's own checks on a change to
 // a person's access, such as a rule that every resource keeps a holder (acl.ActiveHolders). The kit calls it first,
@@ -20,7 +32,27 @@ import (
 //     admin CLI's grant and ungrant or the tenant's own calls of the kit's user operations;
 //   - acl.OpUnlink: a user's last single sign-on or directory identity is unlinked (then the role-loss hook runs).
 //
-// This default allows every change.
+// happybabytracker refuses, with store.ErrLastGuardian, a disable or a last-identity unlink of the last active guardian
+// of any kid, and, with ErrAdminHoldsGrants, assigning admin to a person holding a grant.
 func PreChange(ctx context.Context, tx *sql.Tx, c acl.Change) error {
+	switch c.Op {
+	case acl.OpDisable, acl.OpUnlink:
+		rs, err := roles()
+		if err != nil {
+			return err
+		}
+		return store.RefuseLastGuardianTx(ctx, tx, rs, c.UserID, time.Now())
+	case acl.OpAssign:
+		if c.Role != store.RoleAdmin {
+			return nil
+		}
+		holds, err := store.HoldsGrantTx(ctx, tx, c.UserID)
+		if err != nil {
+			return err
+		}
+		if holds {
+			return ErrAdminHoldsGrants
+		}
+	}
 	return nil
 }

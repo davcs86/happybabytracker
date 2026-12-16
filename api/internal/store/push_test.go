@@ -240,10 +240,10 @@ func TestPushTargetsExcludeRevokedDisabledAndNotOptedIn(t *testing.T) {
 			}
 		}
 	}
-	if err := s.RemoveAccess(ctx, kid.ID, ana.ID, ben.ID); err != nil {
+	if err := s.RemoveAccess(ctx, kid.ID, ana.ID, ben.ID, t0); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.w.Exec(`UPDATE parents SET disabled = 1 WHERE id = ?`, cid.ID); err != nil {
+	if _, err := s.w.Exec(`UPDATE users SET disabled = 1 WHERE id = ?`, cid.ID); err != nil {
 		t.Fatal(err)
 	}
 	got := targetIDs(t, s, kid.ID)
@@ -276,7 +276,7 @@ func TestRevokeRemovesOptins(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := s.RemoveAccess(ctx, kid.ID, ana.ID, ben.ID); err != nil {
+	if err := s.RemoveAccess(ctx, kid.ID, ana.ID, ben.ID, t0); err != nil {
 		t.Fatal(err)
 	}
 	if n := scalar(t, s, `SELECT COUNT(*) FROM push_kid_optins WHERE subscription_id = ? AND kid_id = ?`, bd.ID, kid.ID); n != 0 {
@@ -299,7 +299,7 @@ func TestLeaveRemovesOptins(t *testing.T) {
 	if err := s.SetPushOptin(ctx, kid.ID, ben.ID, bd.ID); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.RemoveAccess(ctx, kid.ID, ben.ID, ben.ID); err != nil {
+	if err := s.RemoveAccess(ctx, kid.ID, ben.ID, ben.ID, t0); err != nil {
 		t.Fatal(err)
 	}
 	if n := scalar(t, s, `SELECT COUNT(*) FROM push_kid_optins WHERE subscription_id = ?`, bd.ID); n != 0 {

@@ -344,15 +344,15 @@ func TestOpenDueGates(t *testing.T) {
 	}
 	skipBo := map[string]func(t *testing.T, k remKit){
 		"revoked": func(t *testing.T, k remKit) {
-			if err := k.s.RemoveAccess(ctx, k.kid.ID, k.ana.ID, k.bo.ID); err != nil {
+			if err := k.s.RemoveAccess(ctx, k.kid.ID, k.ana.ID, k.bo.ID, t0); err != nil {
 				t.Fatal(err)
 			}
 		},
 		"grant row gone": func(t *testing.T, k remKit) {
-			execOK(t, k.s, `DELETE FROM kid_access WHERE kid_id = ? AND parent_id = ?`, k.kid.ID, k.bo.ID)
+			execOK(t, k.s, `DELETE FROM grants WHERE resource_type = 'kid' AND resource_id = ? AND user_id = ?`, k.kid.ID, k.bo.ID)
 		},
 		"disabled": func(t *testing.T, k remKit) {
-			execOK(t, k.s, `UPDATE parents SET disabled = 1 WHERE id = ?`, k.bo.ID)
+			execOK(t, k.s, `UPDATE users SET disabled = 1 WHERE id = ?`, k.bo.ID)
 		},
 		"not opted in": func(t *testing.T, k remKit) {
 			if err := errors.Join(k.s.ClearPushOptin(ctx, k.kid.ID, k.bo.ID, k.boDev.ID), k.s.ClearNtfyOptin(ctx, k.kid.ID, k.bo.ID)); err != nil {
@@ -821,7 +821,7 @@ func TestDeliveryTargetRefusesAfterARevokeBetweenClaimAndSend(t *testing.T) {
 	t.Run("RemoveAccess", func(t *testing.T) {
 		k := newRemKit(t)
 		refusesBo(t, k, false, func() {
-			if err := k.s.RemoveAccess(ctx, k.kid.ID, k.ana.ID, k.bo.ID); err != nil {
+			if err := k.s.RemoveAccess(ctx, k.kid.ID, k.ana.ID, k.bo.ID, t0); err != nil {
 				t.Fatal(err)
 			}
 		})
@@ -829,12 +829,12 @@ func TestDeliveryTargetRefusesAfterARevokeBetweenClaimAndSend(t *testing.T) {
 	t.Run("grant row only", func(t *testing.T) {
 		k := newRemKit(t)
 		refusesBo(t, k, false, func() {
-			execOK(t, k.s, `DELETE FROM kid_access WHERE kid_id = ? AND parent_id = ?`, k.kid.ID, k.bo.ID)
+			execOK(t, k.s, `DELETE FROM grants WHERE resource_type = 'kid' AND resource_id = ? AND user_id = ?`, k.kid.ID, k.bo.ID)
 		})
 	})
 	t.Run("disabled", func(t *testing.T) {
 		k := newRemKit(t)
-		refusesBo(t, k, false, func() { execOK(t, k.s, `UPDATE parents SET disabled = 1 WHERE id = ?`, k.bo.ID) })
+		refusesBo(t, k, false, func() { execOK(t, k.s, `UPDATE users SET disabled = 1 WHERE id = ?`, k.bo.ID) })
 	})
 }
 

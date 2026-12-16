@@ -3,73 +3,82 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"time"
 
 	"github.com/davcs86/happybabytracker/api/internal/model"
 )
 
-// CreateSession stores a session by token hash; principalID is the admin id when kind is "admin", else the parent id.
+// CreateSession stores a password sign-in's session by token hash in the kit's sessions; principalID is the admin's
+// user id when kind is "admin", else the parent's. A kind the user does not have is ErrConflict.
 func (s *Store) CreateSession(ctx context.Context, kind, principalID string, tokenHash []byte, now, expires time.Time, deviceLabel string) (string, error) {
-	return insertSession(ctx, s.w, kind, principalID, tokenHash, now, expires, deviceLabel)
+	check := `SELECT EXISTS (SELECT 1 FROM profiles p WHERE p.user_id = ?)`
+	if kind == "admin" {
+		check = `SELECT EXISTS (SELECT 1 FROM users u WHERE u.id = ? AND ` + holdsAdmin + `)`
+	} else if kind != "parent" {
+		return "", ErrConflict
+	}
+	var ok bool
+	if err := s.w.QueryRowContext(ctx, check, principalID).Scan(&ok); err != nil {
+		return "", err
+	}
+	if !ok {
+		return "", ErrConflict
+	}
+	return insertSession(ctx, s.w, providerLocal, principalID, tokenHash, now, expires, deviceLabel)
 }
 
 type execer interface {
 	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
 }
 
-func insertSession(ctx context.Context, q execer, kind, principalID string, tokenHash []byte, now, expires time.Time, deviceLabel string) (string, error) {
-	var parent, admin any
-	if principalID != "" && kind == "admin" {
-		admin = principalID
-	} else if principalID != "" {
-		parent = principalID
-	}
+// insertSession writes the kit's session row: the token hash hex-encoded, as the kit stores it; source names the issuer.
+func insertSession(ctx context.Context, q execer, source, userID string, tokenHash []byte, now, expires time.Time, deviceLabel string) (string, error) {
 	var label any
 	if deviceLabel != "" {
 		label = deviceLabel
 	}
 	id := model.NewID()
 	_, err := q.ExecContext(ctx,
-		`INSERT INTO sessions(id, token_hash, kind, parent_id, admin_id, created_at, last_seen_at, expires_at, device_label) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		id, tokenHash, kind, parent, admin, now.Unix(), now.Unix(), expires.Unix(), label)
+		`INSERT INTO sessions(token_hash, id, user_id, source, device_label, created_at, last_seen_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+		hex.EncodeToString(tokenHash), id, userID, source, label, now.Unix(), now.Unix(), expires.Unix())
 	if err != nil {
 		return "", err
 	}
 	return id, nil
 }
 
-// SessionByToken returns ErrNotFound for an unknown or expired token and for a disabled parent's session.
+// SessionByToken returns ErrNotFound for an unknown or expired token, a disabled user's session, and a user who is
+// neither a parent (a profile) nor the admin.
 func (s *Store) SessionByToken(ctx context.Context, tokenHash []byte, now time.Time) (model.Principal, error) {
 	var (
 		p             model.Principal
-		parent, admin sql.NullString
+		userID        string
 		expires       int64
-		reauth        sql.NullInt64
+		parent, admin bool
 	)
 	err := s.r.QueryRowContext(ctx,
-		`SELECT s.id, s.kind, s.parent_id, s.admin_id, s.expires_at, s.reauth_at
-		 FROM sessions s LEFT JOIN parents p ON p.id = s.parent_id
-		 WHERE s.token_hash = ? AND s.expires_at > ? AND (p.id IS NULL OR p.disabled = 0)`,
-		tokenHash, now.Unix()).Scan(&p.SessionID, &p.Kind, &parent, &admin, &expires, &reauth)
+		`SELECT s.id, s.user_id, s.expires_at, EXISTS (SELECT 1 FROM profiles p WHERE p.user_id = u.id), `+holdsAdmin+`
+		 FROM sessions s JOIN users u ON u.id = s.user_id
+		 WHERE s.token_hash = ? AND s.expires_at > ? AND u.disabled = 0`,
+		hex.EncodeToString(tokenHash), now.Unix()).Scan(&p.SessionID, &userID, &expires, &parent, &admin)
 	if errors.Is(err, sql.ErrNoRows) {
 		return model.Principal{}, ErrNotFound
 	}
 	if err != nil {
 		return model.Principal{}, err
 	}
-	p.ParentID, p.AdminID = parent.String, admin.String
-	p.ExpiresAt = time.Unix(expires, 0).UTC()
-	if reauth.Valid {
-		p.ReauthAt = time.Unix(reauth.Int64, 0).UTC()
+	switch {
+	case parent:
+		p.Kind, p.ParentID = "parent", userID
+	case admin:
+		p.Kind, p.AdminID = "admin", userID
+	default:
+		return model.Principal{}, ErrNotFound
 	}
+	p.ExpiresAt = time.Unix(expires, 0).UTC()
 	return p, nil
-}
-
-// StampReauth records a password re-authentication on one session; a vanished session is not an error.
-func (s *Store) StampReauth(ctx context.Context, sessionID string, now time.Time) error {
-	_, err := s.w.ExecContext(ctx, `UPDATE sessions SET reauth_at = ? WHERE id = ?`, now.Unix(), sessionID)
-	return err
 }
 
 // TouchSession records the use and moves the expiry; a vanished session is not an error.
@@ -86,7 +95,7 @@ func (s *Store) DeleteSession(ctx context.Context, id string) error {
 
 // ParentActivity maps each parent that has a session to the newest last_seen_at among them.
 func (s *Store) ParentActivity(ctx context.Context) (map[string]time.Time, error) {
-	rows, err := s.r.QueryContext(ctx, `SELECT parent_id, MAX(last_seen_at) FROM sessions WHERE parent_id IS NOT NULL GROUP BY parent_id`)
+	rows, err := s.r.QueryContext(ctx, `SELECT s.user_id, MAX(s.last_seen_at) FROM sessions s JOIN profiles p ON p.user_id = s.user_id GROUP BY s.user_id`)
 	if err != nil {
 		return nil, err
 	}
@@ -108,7 +117,7 @@ func (s *Store) ParentActivity(ctx context.Context) (map[string]time.Time, error
 // ListSessions returns the parent's unexpired sessions, newest first; never nil.
 func (s *Store) ListSessions(ctx context.Context, parentID string, now time.Time) ([]model.SessionInfo, error) {
 	rows, err := s.r.QueryContext(ctx,
-		`SELECT id, created_at, last_seen_at, device_label FROM sessions WHERE parent_id = ? AND expires_at > ? ORDER BY created_at DESC, id DESC`,
+		`SELECT id, created_at, last_seen_at, device_label FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY created_at DESC, id DESC`,
 		parentID, now.Unix())
 	if err != nil {
 		return nil, err
@@ -133,7 +142,7 @@ func (s *Store) ListSessions(ctx context.Context, parentID string, now time.Time
 
 // DeleteParentSession ends one of the parent's own sessions; ErrNotFound when it is not theirs.
 func (s *Store) DeleteParentSession(ctx context.Context, parentID, sessionID string) error {
-	res, err := s.w.ExecContext(ctx, `DELETE FROM sessions WHERE id = ? AND parent_id = ?`, sessionID, parentID)
+	res, err := s.w.ExecContext(ctx, `DELETE FROM sessions WHERE id = ? AND user_id = ?`, sessionID, parentID)
 	if err != nil {
 		return err
 	}

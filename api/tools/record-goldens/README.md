@@ -18,6 +18,10 @@ It needs `pnpm` and `node` on the PATH and `ui/node_modules` installed. It refus
 `api/internal`, `api/cmd` or `ui`, or `go.mod`/`go.sum`, differs from `HEAD`; `testdata/goldens/SOURCE` then names
 `HEAD`.
 
+**Since Phase 6 Task B5** the store is the kit's: the replay loads each fixture copy into the kit's store
+(`golden.LoadLegacy`, until the importer of Task B11) and serves it through today's `httpapi`. The recorder now writes
+the kit's schema, which `checkVersion` refuses, so only the commit `testdata/goldens/SOURCE` names can record.
+
 **Why `api/tools/`, not the plan's `tools/record-goldens/`.** Go lets only code under `api/` import `api/internal/...`.
 `go.mod` is at `api/`, so a program at the repository root cannot build from those packages.
 

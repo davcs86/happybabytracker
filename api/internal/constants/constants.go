@@ -30,17 +30,12 @@ const (
 
 	MaxConcurrentHashes = 2
 
-	SQLiteBusyTimeout = 5 * time.Second
-	ReadPoolMax       = 4
-
 	UsernamePattern = `^[a-z0-9._-]{3,32}$`
 
 	DeviceLabelPattern = `^[A-Za-z0-9 ]{1,48}$`
 
 	OIDCIssuerMaxLen  = 512
 	OIDCSubjectMaxLen = 255
-
-	ReauthWindow = 5 * time.Minute
 
 	DisplayNameMinLen = 1
 	DisplayNameMaxLen = 64

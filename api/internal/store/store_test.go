@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -12,31 +13,41 @@ import (
 	"github.com/davcs86/happybabytracker/api/internal/model"
 )
 
+// wantTables are the legacy store's tables at schema version 12.
 var wantTables = []string{"meta", "parents", "identities", "sessions", "one_time_tokens", "kids", "kid_access",
 	"bottle_feeds", "diapers", "meals", "pumping_sessions", "sleep_sessions", "nursing_sessions", "kid_modules", "growth_measurements",
 	"vaccine_doses", "vaccine_dismissals", "bottle_feed_sources", "pumping_session_sides",
 	"symptoms", "medications", "medication_doses", "reminders", "reminder_deliveries", "push_subscriptions", "push_kid_optins",
 	"ntfy_topics", "ntfy_kid_optins", "milestones_reached", "visits", "admins", "admin_identities", "tummy_sessions"}
 
-func version(t *testing.T, s *Store) string {
+// tenantVersion is the tenant migration stream's version in the kit's version table.
+func tenantVersion(t *testing.T, s *Store) int {
 	t.Helper()
-	v, ok, err := s.MetaGet(context.Background(), "schema_version")
-	if err != nil || !ok {
-		t.Fatalf("schema_version: %q %v %v", v, ok, err)
+	var v int
+	if err := s.r.QueryRow(`SELECT version FROM tenantkit_schema_version WHERE stream = 'tenant'`).Scan(&v); err != nil {
+		t.Fatalf("tenant version: %v", err)
 	}
 	return v
 }
 
+// TestOpenAppliesMigrations: Open applies the kit's stream and the tenant's, whose tables are the legacy ones the kit
+// does not replace, profiles, and the kit example's items.
 func TestOpenAppliesMigrations(t *testing.T) {
 	s, err := Open(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := version(t, s); v != "12" {
-		t.Fatalf("schema_version = %q, want 12", v)
+	if v := tenantVersion(t, s); v != 2 {
+		t.Fatalf("tenant version = %d, want 2", v)
 	}
+	want := []string{"users", "identities", "sessions", "assignments", "grants", "profiles", "items"}
 	for _, name := range wantTables {
+		if !slices.Contains(replacedTables, name) {
+			want = append(want, name)
+		}
+	}
+	for _, name := range want {
 		var n int
 		if err := s.r.QueryRow(`SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?`, name).Scan(&n); err != nil || n != 1 {
 			t.Errorf("table %s: count=%d err=%v", name, n, err)
@@ -51,8 +62,8 @@ func TestOpenIsIdempotent(t *testing.T) {
 		if err != nil {
 			t.Fatalf("open %d: %v", i, err)
 		}
-		if v := version(t, s); v != "12" {
-			t.Fatalf("open %d: schema_version = %q, want 12", i, v)
+		if v := tenantVersion(t, s); v != 2 {
+			t.Fatalf("open %d: tenant version = %d, want 2", i, v)
 		}
 		if err := s.Close(); err != nil {
 			t.Fatal(err)
@@ -66,7 +77,7 @@ func TestOpenRefusesNewerSchema(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.MetaSet(context.Background(), "schema_version", "99"); err != nil {
+	if _, err := s.w.Exec(`UPDATE tenantkit_schema_version SET version = 99 WHERE stream = 'tenant'`); err != nil {
 		t.Fatal(err)
 	}
 	s.Close()
@@ -82,39 +93,9 @@ func TestForeignKeysOn(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	_, err = s.w.Exec(`INSERT INTO kid_access(kid_id, parent_id, role, created_at) VALUES ('k', 'missing', 'guardian', 0)`)
+	_, err = s.w.Exec(`INSERT INTO profiles(user_id, display_name, updated_at) VALUES ('missing', 'P', 0)`)
 	if err == nil {
-		t.Fatal("kid_access for a missing parent was accepted")
-	}
-}
-
-func TestAdminSessionShape(t *testing.T) {
-	s, err := OpenMemory()
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
-	if _, err := s.w.Exec(`INSERT INTO parents(id, username, display_name, created_at, updated_at) VALUES ('p', 'parent1', 'P', 0, 0)`); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.w.Exec(`INSERT INTO admins(id, username, created_at, updated_at) VALUES ('a', 'admin1', 0, 0)`); err != nil {
-		t.Fatal(err)
-	}
-	const ins = `INSERT INTO sessions(id, token_hash, kind, parent_id, admin_id, created_at, last_seen_at, expires_at) VALUES (?, ?, ?, ?, ?, 0, 0, 1)`
-	if _, err := s.w.Exec(ins, "s1", []byte{1}, "admin", "p", "a"); err == nil {
-		t.Error("admin session with a parent_id was accepted")
-	}
-	if _, err := s.w.Exec(ins, "s2", []byte{2}, "parent", nil, nil); err == nil {
-		t.Error("parent session without a parent_id was accepted")
-	}
-	if _, err := s.w.Exec(ins, "s4", []byte{4}, "admin", nil, nil); err == nil {
-		t.Error("admin session without an admin_id was accepted")
-	}
-	if _, err := s.w.Exec(ins, "s5", []byte{5}, "parent", "p", "a"); err == nil {
-		t.Error("parent session with an admin_id was accepted")
-	}
-	if _, err := s.w.Exec(ins, "s3", []byte{3}, "admin", nil, "a"); err != nil {
-		t.Errorf("valid admin session rejected: %v", err)
+		t.Fatal("a profile for a missing user was accepted")
 	}
 }
 
@@ -128,11 +109,14 @@ func TestOpenMemoryIsolatedAndRemoved(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer b.Close()
-	if err := a.MetaSet(context.Background(), "k", "v"); err != nil {
+	if _, err := a.CreateParent(context.Background(), "ana", "Ana", t0); err != nil {
 		t.Fatal(err)
 	}
-	if _, ok, _ := b.MetaGet(context.Background(), "k"); ok {
+	if _, err := b.ParentByID(context.Background(), "ana"); err == nil {
 		t.Error("memory stores share data")
+	}
+	if ps, err := b.ListParents(context.Background()); err != nil || len(ps) != 0 {
+		t.Errorf("memory stores share data: %v, %v", ps, err)
 	}
 	dir := a.cleanup
 	if dir == "" || !strings.Contains(dir, "happybabytracker") {
@@ -146,23 +130,18 @@ func TestOpenMemoryIsolatedAndRemoved(t *testing.T) {
 	}
 }
 
-func TestMetaRoundTrip(t *testing.T) {
-	s, err := OpenMemory()
-	if err != nil {
+// TestNewLeavesTheKitDatabaseOpen: a store New makes over serve's database closes nothing.
+func TestNewLeavesTheKitDatabaseOpen(t *testing.T) {
+	owner := openMem(t)
+	s := New(owner.DB(), owner.Roles())
+	if err := s.Ping(ctx); err != nil {
 		t.Fatal(err)
 	}
-	defer s.Close()
-	ctx := context.Background()
-	if _, ok, err := s.MetaGet(ctx, "absent"); ok || err != nil {
-		t.Fatalf("absent key: ok=%v err=%v", ok, err)
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
 	}
-	for _, v := range []string{"one", "two"} {
-		if err := s.MetaSet(ctx, "k", v); err != nil {
-			t.Fatal(err)
-		}
-		if got, ok, err := s.MetaGet(ctx, "k"); got != v || !ok || err != nil {
-			t.Fatalf("got %q %v %v, want %q", got, ok, err, v)
-		}
+	if err := owner.DB().Writer().Ping(); err != nil {
+		t.Fatalf("Close closed the kit's writer: %v", err)
 	}
 }
 
@@ -401,11 +380,7 @@ func TestExistingKidsReadTheDefaultSource(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	s, err := Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
+	s := openLegacy(t, dir)
 	if v := version(t, s); v != "12" {
 		t.Fatalf("schema_version = %q, want 12", v)
 	}
@@ -419,10 +394,10 @@ func TestExistingKidsReadTheDefaultSource(t *testing.T) {
 			t.Errorf("%s: %d rows for the kid after 0003 (err %v)", table, n, err)
 		}
 	}
-	if role, err := s.RoleFor(ctx, "k1", "p1"); err != nil || role != model.RoleGuardian {
-		t.Errorf("grant after 0003 = %q, %v", role, err)
+	if role := legacyRole(t, s, "k1", "p1"); role != model.RoleGuardian {
+		t.Errorf("grant after 0003 = %q", role)
 	}
-	if err := s.DeleteKid(ctx, "k1", "p1"); err != nil {
+	if _, err := s.w.Exec(`DELETE FROM kids WHERE id = 'k1'`); err != nil {
 		t.Fatal(err)
 	}
 	for table := range trackerInserts {
@@ -550,11 +525,7 @@ func TestUpgradeFrom0003KeepsEveryRow(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	s, err := Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
+	s := openLegacy(t, dir)
 	if v := version(t, s); v != "12" {
 		t.Fatalf("schema_version = %q, want 12", v)
 	}
@@ -571,10 +542,13 @@ func TestUpgradeFrom0003KeepsEveryRow(t *testing.T) {
 	if g, err := s.ListGrowth(ctx, "k1"); err != nil || len(g) != 1 || g[0].ID != "g1" {
 		t.Errorf("growth after 0004 = %+v, %v", g, err)
 	}
-	if role, err := s.RoleFor(ctx, "k1", "p1"); err != nil || role != model.RoleGuardian {
-		t.Errorf("grant after 0004 = %q, %v", role, err)
+	if role := legacyRole(t, s, "k1", "p1"); role != model.RoleGuardian {
+		t.Errorf("grant after 0004 = %q", role)
 	}
-	if _, err := s.CreateAdministration(ctx, "k1", "p1", model.Administration{GivenOn: "2026-03-01", Antigens: []string{"dtap"}}, t0); err != nil {
+	if err := s.inTx(ctx, func(tx *sql.Tx) error {
+		_, err := createAdministrationTx(ctx, tx, "k1", "p1", model.Administration{GivenOn: "2026-03-01", Antigens: []string{"dtap"}}, nil, t0)
+		return err
+	}); err != nil {
 		t.Errorf("a dose for an upgraded kid: %v", err)
 	}
 }
@@ -750,11 +724,7 @@ func TestMigration0005KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	s, err := Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
+	s := openLegacy(t, dir)
 	if v := version(t, s); v != "12" {
 		t.Fatalf("schema_version = %q, want 12", v)
 	}
@@ -857,11 +827,7 @@ func TestMigration0006KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	s, err := Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
+	s := openLegacy(t, dir)
 	if v := version(t, s); v != "12" {
 		t.Fatalf("schema_version = %q, want 12", v)
 	}
@@ -976,11 +942,7 @@ func TestMigration0007KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	s, err := Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
+	s := openLegacy(t, dir)
 	if v := version(t, s); v != "12" {
 		t.Fatalf("schema_version = %q, want 12", v)
 	}
@@ -996,7 +958,8 @@ func TestMigration0007KeepsRows(t *testing.T) {
 			t.Errorf("index %s after 0007: table %q, err %v", idx, tbl, err)
 		}
 	}
-	if _, err := s.CreateMilestone(ctx, "k1", "p1", model.Milestone{Text: strp("Claps"), ReachedOn: "2026-03-01"}, t0); err != nil {
+	if _, err := s.w.Exec(`INSERT INTO milestones_reached(`+milestoneColumns+`) VALUES (?, 'k1', NULL, 'p1', 'p1', ?, ?, NULL, 'Claps', '2026-03-01')`,
+		model.NewID(), t0.Unix(), t0.Unix()); err != nil {
 		t.Errorf("a milestone for the kept kid after 0007: %v", err)
 	}
 	var bad int
@@ -1059,11 +1022,7 @@ func TestMigration0008KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	s, err := Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
+	s := openLegacy(t, dir)
 	if v := version(t, s); v != "12" {
 		t.Fatalf("schema_version = %q, want 12", v)
 	}
@@ -1308,7 +1267,7 @@ func TestCascades(t *testing.T) {
 	})
 	t.Run("parent", func(t *testing.T) {
 		s, _, bob, _ := seed(t)
-		if _, err := s.w.Exec(`DELETE FROM parents WHERE id = ?`, bob.ID); err != nil {
+		if _, err := s.w.Exec(`DELETE FROM users WHERE id = ?`, bob.ID); err != nil {
 			t.Fatal(err)
 		}
 		expect(t, s, map[string]int{"push_subscriptions": 0, "push_kid_optins": 0, "ntfy_topics": 0, "ntfy_kid_optins": 0,
@@ -1347,11 +1306,7 @@ func TestMigration0009KeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	s, err := Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
+	s := openLegacy(t, dir)
 	if v := version(t, s); v != "12" {
 		t.Fatalf("schema_version = %q, want 12", v)
 	}
@@ -1432,11 +1387,7 @@ func TestMigration0010KeepsRows(t *testing.T) {
 	if err := old.Close(); err != nil {
 		t.Fatal(err)
 	}
-	s, err := Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
+	s := openLegacy(t, dir)
 	if v := version(t, s); v != "12" {
 		t.Fatalf("schema_version = %q, want 12", v)
 	}
@@ -1490,11 +1441,7 @@ func TestMigration0011KeepsRows(t *testing.T) {
 	if err := old.Close(); err != nil {
 		t.Fatal(err)
 	}
-	s, err := Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
+	s := openLegacy(t, dir)
 	if v := version(t, s); v != "12" {
 		t.Fatalf("schema_version = %q, want 12", v)
 	}
@@ -1562,11 +1509,7 @@ func TestMigration0012KeepsRowsAndDefaultsTheGoal(t *testing.T) {
 	if err := old.Close(); err != nil {
 		t.Fatal(err)
 	}
-	s, err := Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
+	s := openLegacy(t, dir)
 	if v := version(t, s); v != "12" {
 		t.Fatalf("schema_version = %q, want 12", v)
 	}

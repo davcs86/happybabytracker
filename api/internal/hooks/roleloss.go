@@ -5,6 +5,9 @@ package hooks
 import (
 	"context"
 	"database/sql"
+	"slices"
+
+	"github.com/davcs86/happybabytracker/api/internal/store"
 )
 
 // RoleLoss is the role-loss hook (spec 2026-12-09 §6.9, decision 26): the place to delete or change the tenant's own
@@ -19,7 +22,11 @@ import (
 //   - when the user is disabled, or their last single sign-on or directory identity is unlinked, with every role the
 //     user held as oldRoles and newRoles empty. Here an error aborts the disable or the unlink.
 //
-// Either run may repeat after a failure, so it must be safe to run twice. This default does nothing.
+// Either run may repeat after a failure, so it must be safe to run twice. happybabytracker deletes, whenever parent is
+// not among newRoles, the person's sessions, push devices and ntfy topic; it keeps their grants (spec decision 16).
 func RoleLoss(ctx context.Context, tx *sql.Tx, userID string, oldRoles, newRoles []string) error {
-	return nil
+	if slices.Contains(newRoles, store.RoleParent) {
+		return nil
+	}
+	return store.EndParentAccessTx(ctx, tx, userID)
 }

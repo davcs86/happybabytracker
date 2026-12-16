@@ -49,8 +49,8 @@ func (s *Store) PendingLinks(ctx context.Context) (map[string]model.PendingLink,
 // PeekToken returns ErrNotFound for an unknown, used or expired token and for a disabled parent.
 func (s *Store) PeekToken(ctx context.Context, hash []byte, now time.Time) (kind, username string, err error) {
 	err = s.r.QueryRowContext(ctx,
-		`SELECT t.kind, p.username FROM one_time_tokens t JOIN parents p ON p.id = t.parent_id
-		 WHERE t.token_hash = ? AND t.used_at IS NULL AND t.expires_at > ? AND p.disabled = 0`,
+		`SELECT t.kind, u.username FROM one_time_tokens t JOIN users u ON u.id = t.parent_id
+		 WHERE t.token_hash = ? AND t.used_at IS NULL AND t.expires_at > ? AND u.disabled = 0`,
 		hash, now.Unix()).Scan(&kind, &username)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", "", ErrNotFound
@@ -65,7 +65,7 @@ func (s *Store) RedeemToken(ctx context.Context, hash []byte, secretHash string,
 		res, err := tx.ExecContext(ctx,
 			`UPDATE one_time_tokens SET used_at = ?
 			 WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?
-			   AND parent_id IN (SELECT id FROM parents WHERE disabled = 0)`,
+			   AND parent_id IN (SELECT id FROM users WHERE disabled = 0)`,
 			now.Unix(), hash, now.Unix())
 		if err != nil {
 			return err
@@ -78,7 +78,7 @@ func (s *Store) RedeemToken(ctx context.Context, hash []byte, secretHash string,
 		if err := tx.QueryRowContext(ctx, `SELECT parent_id FROM one_time_tokens WHERE token_hash = ?`, hash).Scan(&parentID); err != nil {
 			return err
 		}
-		return setPassword(ctx, tx, parentID, secretHash, "", now)
+		return setLocalSecret(ctx, tx, parentID, secretHash, "", now)
 	})
 	if err != nil {
 		return "", err
