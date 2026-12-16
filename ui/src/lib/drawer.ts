@@ -13,18 +13,19 @@ import { TOAST_FAILURE_MS, TOAST_MS, TRACKER_KINDS, UNDO_FAILED } from './consta
 
 export { isEmbed } from '@hom3lab/tenant-kit-ui';
 
-// happybabytracker's form pages that open in a sheet (AGENTS.md UI rule 1).
+// happybabytracker's form pages that open in a sheet (AGENTS.md UI rule 1). A glob reads [kid] as a character class:
+// the route directories' brackets are escaped (e2e/unit/sheet-routes.spec.ts).
 const pages: DrawerRoutes = drawerRoutes(
 	import.meta.glob([
 		'/src/routes/(app)/kids/new/+page.svelte',
-		'/src/routes/(app)/kids/[kid]/{settings,modules,access}/+page.svelte',
-		'/src/routes/(app)/kids/[kid]/{growth,vaccines,medication,visits,milestones}/new/+page.svelte',
-		'/src/routes/(app)/kids/[kid]/growth/[entry]/+page.svelte',
-		'/src/routes/(app)/kids/[kid]/vaccines/[administration]/+page.svelte',
-		'/src/routes/(app)/kids/[kid]/medication/[medication]/+page.svelte',
-		'/src/routes/(app)/kids/[kid]/medication/doses/[dose]/+page.svelte',
-		'/src/routes/(app)/kids/[kid]/visits/[visit]/{edit,outcome}/+page.svelte',
-		'/src/routes/(app)/kids/[kid]/milestones/[entry]/+page.svelte'
+		'/src/routes/(app)/kids/\\[kid\\]/{settings,modules,access}/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/{growth,vaccines,medication,visits,milestones}/new/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/growth/\\[entry\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/vaccines/\\[administration\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/medication/\\[medication\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/medication/doses/\\[dose\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/visits/\\[visit\\]/{edit,outcome}/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/milestones/\\[entry\\]/+page.svelte'
 	])
 );
 
