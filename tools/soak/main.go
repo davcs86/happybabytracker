@@ -82,7 +82,6 @@ type user struct {
 	mu                      sync.Mutex
 	session                 string
 	device                  string
-	p256dh, auth            string
 }
 
 type client struct {

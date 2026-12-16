@@ -61,8 +61,8 @@ trap cleanup EXIT
 
 pass() { echo "PASS $1"; }
 
-# fail stops the soak at a step every later one needs; check records a failed assertion, reported at the end, so one
-# failure never hides the other measurements.
+# fail stops the soak at a step every later one needs; check records a failed assertion, reported at the end on stdout
+# in order, so one failure never hides the other measurements.
 fail() {
   echo "FAIL $1${2:+: $2}" >&2
   # The API's log holds ids and codes only.
@@ -73,7 +73,7 @@ check() { # condition-status step detail
   if [ "$1" = 0 ]; then
     pass "$2"
   else
-    echo "FAIL $2${3:+: $3}" >&2
+    echo "FAIL $2${3:+: $3}"
     FAILED+=("$2")
   fi
 }
@@ -276,9 +276,9 @@ leak=1
 check "$leak" "logs hold no synthetic username, subject or kid name"
 
 if [ "${#FAILED[@]}" -gt 0 ]; then
-  echo "soak: ${#FAILED[@]} checks failed:" >&2
-  printf '  %s\n' "${FAILED[@]}" >&2
-  tail -n 50 "${WORK}/api.log" | sed 's/^/api| /' >&2
+  echo "soak: ${#FAILED[@]} checks failed:"
+  printf '  %s\n' "${FAILED[@]}"
+  tail -n 50 "${WORK}/api.log" | sed 's/^/api| /'
   exit 1
 fi
 echo "soak: ok"
