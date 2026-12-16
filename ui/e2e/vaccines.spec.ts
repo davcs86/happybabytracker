@@ -72,10 +72,12 @@ const editUrl = (kid: Kid, id: string) => `${pageUrl(kid)}/${id}`;
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 const save = (page: Page) => submit(page.getByRole('button', { name: 'Save', exact: true }));
 const groups = (page: Page) => page.getByRole('region', { name: /^(Birth|\d+-\w+ vaccines)/ });
+// Every RegExp special character escaped, backslash included, so a name always matches literally.
+const literal = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
 const group = (page: Page | Locator, title: string) =>
-	page.getByRole('region', { name: new RegExp(`^${title}`) });
+	page.getByRole('region', { name: new RegExp(`^${literal(title)}`) });
 const line = (scope: Page | Locator, name: string) =>
-	scope.getByRole('listitem', { name: new RegExp(`^${name.replace(/[()]/g, '\\$&')}`) });
+	scope.getByRole('listitem', { name: new RegExp(`^${literal(name)}`) });
 const completedGroups = (page: Page) => page.getByRole('region', { name: /^Completed \(\d+\)$/ });
 const href = (link: Locator) => link.evaluate((a) => (a as HTMLAnchorElement).href);
 
