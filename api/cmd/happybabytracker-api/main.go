@@ -133,6 +133,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdin i
 	if err != nil {
 		return err
 	}
+	// The tenant's user-created hook runs inside every creation's transaction: the admin CLI's, the admin RPCs', a first
+	// sign-in's and identity.CreateUserTx's.
+	identity.SetUserCreatedHook(hooks.UserCreated)
 	// tenantkit.yaml's directory: the import's pre-flight resolves every enabled imported directory user before the
 	// marker (spec 2026-12-09 §6.3, §7.2). serve and migrate --import-check --directory need the directory's settings;
 	// migrate --import runs it only with them, so the rehearsal, with no network and no settings, skips it.

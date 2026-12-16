@@ -1,5 +1,5 @@
 import { describe, expect, it } from '../vitest';
-import { deviceLabel } from '../../../src/lib/server/device-label';
+import { deviceLabel } from '@hom3lab/tenant-kit-server/core';
 
 const UA = {
 	safariIphone:

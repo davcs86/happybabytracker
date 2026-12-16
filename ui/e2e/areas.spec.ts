@@ -25,7 +25,8 @@ test('an anonymous visitor to /admin/* is sent to /login', async ({ request }) =
 	for (const path of ['/admin', '/admin/parents']) {
 		const res = await request.get(path, { maxRedirects: 0 });
 		expect(res.status(), path).toBe(303);
-		expect(res.headers().location, path).toBe('/login');
+		// The kit's /login keeps the page asked for (kit v1.4.2).
+		expect(res.headers().location, path).toBe(`/login?next=${encodeURIComponent(path)}`);
 	}
 });
 

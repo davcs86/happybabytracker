@@ -3,7 +3,7 @@ import { sessionCookie } from '@hom3lab/tenant-kit-server';
 import { appName } from '../../../../lib/app.js';
 import { server } from '../../../../lib/server/api.js';
 import { PARENT_HOME, TOKEN_PATTERN } from '../../../../lib/server/constants.js';
-import { deviceLabel } from '../../../../lib/server/device-label.js';
+import { deviceLabel } from '@hom3lab/tenant-kit-server/core';
 import {
 	INVITE_PENDING_COOKIE,
 	INVITE_PENDING_MAX_AGE_S,

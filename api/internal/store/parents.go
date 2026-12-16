@@ -65,9 +65,7 @@ func (s *Store) CreateParent(ctx context.Context, username, displayName string, 
 		if id, err = createUser(ctx, tx, username, RoleParent, now); err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO profiles(user_id, display_name, updated_at) VALUES (?, ?, ?)`,
-			id, displayName, now.Unix())
-		return err
+		return setProfileName(ctx, tx, id, displayName, now)
 	})
 	if err != nil {
 		return model.Parent{}, err
@@ -87,8 +85,7 @@ func (s *Store) CreateParentInvited(ctx context.Context, username, displayName s
 		if id, err = createUser(ctx, tx, username, RoleParent, now); err != nil {
 			return err
 		}
-		if _, err = tx.ExecContext(ctx, `INSERT INTO profiles(user_id, display_name, updated_at) VALUES (?, ?, ?)`,
-			id, displayName, now.Unix()); err != nil {
+		if err = setProfileName(ctx, tx, id, displayName, now); err != nil {
 			return err
 		}
 		return issueToken(ctx, tx, model.TokenInvite, id, inviteHash, inviteExpires)
@@ -97,6 +94,21 @@ func (s *Store) CreateParentInvited(ctx context.Context, username, displayName s
 		return model.Parent{}, err
 	}
 	return s.ParentByID(ctx, id)
+}
+
+// CreateProfileTx makes userID a parent, inside tx, with a profile of displayName at now; a profile already there is kept.
+func CreateProfileTx(ctx context.Context, tx *sql.Tx, userID, displayName string, now time.Time) error {
+	_, err := tx.ExecContext(ctx, `INSERT INTO profiles(user_id, display_name, updated_at) VALUES (?, ?, ?)
+		ON CONFLICT(user_id) DO NOTHING`, userID, displayName, now.Unix())
+	return err
+}
+
+// setProfileName gives the new parent userID a profile of displayName at now, over the one the user-created hook made.
+func setProfileName(ctx context.Context, tx *sql.Tx, userID, displayName string, now time.Time) error {
+	_, err := tx.ExecContext(ctx, `INSERT INTO profiles(user_id, display_name, updated_at) VALUES (?, ?, ?)
+		ON CONFLICT(user_id) DO UPDATE SET display_name = excluded.display_name, updated_at = excluded.updated_at`,
+		userID, displayName, now.Unix())
+	return err
 }
 
 // createUser adds the kit user with role through the kit, its created_at and updated_at at now; ErrConflict when the

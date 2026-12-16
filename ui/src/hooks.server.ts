@@ -26,10 +26,16 @@ const signedIn: Handle = async ({ event, resolve }) => {
 		!(PUBLIC.has(path) || PUBLIC_UNDER.some((under) => path.startsWith(under))) &&
 		(await event.locals.user) === null
 	) {
-		redirect(303, '/login');
+		redirect(303, toLogin(event.request.method, event.url));
 	}
 	return resolve(event);
 };
+
+// A page asked for with GET comes back after sign-in: /login's next, which the sign-in checks is a path of this app.
+function toLogin(method: string, url: URL): string {
+	const asked = url.pathname + url.search;
+	return method === 'GET' && asked !== '/' ? `/login?next=${encodeURIComponent(asked)}` : '/login';
+}
 
 // The server renders the theme cookie into data-theme; the script first in <head> resolves auto before first paint.
 const theme: Handle = ({ event, resolve }) => {

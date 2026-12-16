@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/davcs86/homelab-tenant-kit/go/identity"
 	"github.com/davcs86/homelab-tenant-kit/go/useradmin"
 
 	"github.com/davcs86/happybabytracker/api/internal/auth"
@@ -21,7 +22,8 @@ const issuer = "https://issuer.example"
 
 var ctx = context.Background()
 
-// fixture is a store with the kit's user operations wired to happybabytracker's hooks, as serve wires them.
+// fixture is a store with the kit's user operations and user creation wired to happybabytracker's hooks, as serve
+// wires them.
 type fixture struct {
 	t     *testing.T
 	s     *store.Store
@@ -38,6 +40,8 @@ func newFixture(t *testing.T) *fixture {
 	t.Cleanup(func() { s.Close() })
 	admin := useradmin.New(s.DB(), s.Roles(), slog.New(slog.NewTextHandler(io.Discard, nil)),
 		useradmin.WithRoleLossHook(hooks.RoleLoss), useradmin.WithPreChangeHook(hooks.PreChange))
+	identity.SetUserCreatedHook(hooks.UserCreated)
+	t.Cleanup(func() { identity.SetUserCreatedHook(nil) })
 	// The hooks read acl.ActiveHolders at the wall clock: a directory user counts for 24 hours after a sign-in.
 	return &fixture{t: t, s: s, admin: admin, now: time.Now().UTC().Truncate(time.Second)}
 }

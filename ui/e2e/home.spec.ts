@@ -875,22 +875,22 @@ test.describe('as Cleo, without JavaScript', () => {
 	});
 });
 
-// The end of legacy "/growth is a 303 …": the Growth entry is current on the child's growth page. The kit's shell marks
-// an entry current only under its own href (tenant-kit-ui components/app-shell/nav.js matches()), and the entry's href
-// is /growth: kit v1.4.2.
-test('the Growth entry is current on the child’s growth page', async ({ page }) => {
-	test.skip(
-		true,
-		'kit v1.4.2: a nav entry cannot be current outside its href (app-shell nav.js matches())'
-	);
-	await signedInParent(page, 'Ana');
-	const kid = await addKid(page);
-	await page.goto(`/kids/${kid.id}/growth`);
-	await expect(mainNav(page).getByRole('link', { name: 'Growth', exact: true })).toHaveAttribute(
-		'aria-current',
-		'page'
-	);
-});
+// The end of legacy "/growth is a 303 …" and "/timeline is a 303 …": each tab is current on the child's page it sends
+// on to, though its href is /growth or /timeline (kit v1.4.2's NavEntry.match, src/lib/nav.ts).
+for (const [tab, section] of [
+	['Growth', 'growth'],
+	['Timeline', 'timeline']
+] as const) {
+	test(`the ${tab} entry is current on the child’s ${section} page`, async ({ page }) => {
+		await signedInParent(page, 'Ana');
+		const kid = await addKid(page);
+		await page.goto(`/kids/${kid.id}/${section}`);
+		await expect(mainNav(page).getByRole('link', { name: tab, exact: true })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+	});
+}
 
 // ---- The landing redirects and the units: parents of their own, whose children, cookies and units the tests set ----
 

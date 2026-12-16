@@ -111,10 +111,8 @@ test('three measurements are listed newest first with scores over the source’s
 });
 
 test('the Growth tab is the current entry on a child’s growth page', async ({ page }) => {
-	// Known red until kit v1.4.2 NavEntry.match; flips at the v1.4.2 upgrade. The kit's shell marks an entry current
-	// only when the path is its href or under it (tenant-kit-ui components/app-shell/nav.js matches), and the Growth
-	// tab's href is /growth, which sends on to /kids/<id>/growth, so it is never current there. Legacy's nav marked it.
-	test.fail();
+	// The Growth tab's href is /growth, which sends on to /kids/<id>/growth: its match (kit v1.4.2's NavEntry.match,
+	// src/lib/nav.ts) makes it current there, as legacy's nav did.
 	const kid = await ivy(page);
 	await page.goto(growthUrl(kid));
 	await expect(

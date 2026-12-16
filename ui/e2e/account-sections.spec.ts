@@ -80,7 +80,7 @@ test('sign out another session', async ({ page, browser }) => {
 		.click();
 	await expect(sessions(page)).toHaveCount(1);
 	await other.goto('/account');
-	await expect(other).toHaveURL('/login');
+	await expect(other).toHaveURL('/login?next=%2Faccount');
 	await second.close();
 });
 
@@ -143,7 +143,7 @@ test('Sign out all other devices asks first, then ends every other session', asy
 	for (const context of [one, two]) {
 		const other = context.pages()[0];
 		await other.goto('/account');
-		await expect(other).toHaveURL('/login');
+		await expect(other).toHaveURL('/login?next=%2Faccount');
 		await context.close();
 	}
 	await expectAccessible(page);
