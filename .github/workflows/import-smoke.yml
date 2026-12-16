@@ -1,0 +1,36 @@
+# Tenant-owned, beside the kit-owned ci.yml (as commsgun's contract.yml): the rehearsal's import smoke on the API image
+# built from this commit (scripts/import-smoke.sh). The soak joins it with Task B12b.
+name: import-smoke
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # The runbook's rehearsal commands on volumes made from testdata/legacy, the full fixture grown with synthetic rows
+  # (testdata/import-smoke/grow.sql); migrate --import and the serve import must peak under ImportPeakMaxBytes, 75% of
+  # the manifest's 128m (decision 25). Its "source schema_version 12" line is the one the runbook quotes.
+  import-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The smoke reads the memory limit and the service classes with go tool tenantkit.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - run: shellcheck scripts/import-smoke.sh scripts/mem-sampler.sh scripts/smoke-contract.sh
+      # The source is grown, and changed for the refusals, with the host's sqlite3.
+      - name: The host's sqlite3
+        run: |
+          command -v sqlite3 >/dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends sqlite3; }
+          sqlite3 --version
+      - run: docker build -f api/Dockerfile -t happybabytracker-api:import .
+      - run: scripts/import-smoke.sh happybabytracker-api:import
