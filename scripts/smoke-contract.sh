@@ -17,8 +17,10 @@ SMOKE_MCP_TOOL_ARGS=
 
 # Settings of your own that serve needs to start, as NAME=value, passed with -e to every docker run of the API image;
 # none by default. For example: SMOKE_ENV=(REGION=eu "GREETING=hello there")
-# serve's service settings (config.Load) need PUBLIC_ORIGIN, the origin invite and reset links name.
-SMOKE_ENV=(PUBLIC_ORIGIN=https://smoke.invalid)
+# serve's service settings (config.Load) need PUBLIC_ORIGIN, the origin invite and reset links name. The provider search
+# is on, against the stub registry ui/e2e/stub-npi.ts starts on this port for the provider-search spec (B9d); the API
+# accepts only a loopback NPI_REGISTRY_URL, and where nothing listens there a search is unavailable, never NPPES.
+SMOKE_ENV=(PUBLIC_ORIGIN=https://smoke.invalid NPI_SEARCH=1 NPI_REGISTRY_URL=http://127.0.0.1:13050/api/)
 
 # Services of your own beyond one per service class, as name:class: each gets a throwaway SERVICE_KEYS entry next to
 # the one per class, in the smoke and in scripts/ui-e2e.sh, when your serve needs a service by name. For example:
