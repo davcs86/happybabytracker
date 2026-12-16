@@ -791,3 +791,55 @@ func TestAParentMovedToTheAdminGroupGetsNoReminder(t *testing.T) {
 		}
 	}
 }
+
+// guardianLines are the logged counts of kids without an active guardian, in order.
+func (e *env) guardianLines(t *testing.T) []float64 {
+	t.Helper()
+	var out []float64
+	for _, l := range e.logLines(t) {
+		if l["msg"] == "kids without an active guardian" {
+			if len(l) != 4 {
+				t.Errorf("line %v, want time, level, msg and count only", l)
+			}
+			out = append(out, l["count"].(float64))
+		}
+	}
+	return out
+}
+
+// TestKidsWithoutAnActiveGuardianAreLoggedWhenTheCountChanges (spec §8.3 "logged"): one line per change of the count,
+// at the worker's clock; the first value only when above 0.
+func TestKidsWithoutAnActiveGuardianAreLoggedWhenTheCountChanges(t *testing.T) {
+	e := newEnv(t)
+	setDisabled := func(disabled bool) {
+		t.Helper()
+		if _, err := e.db.Exec(`UPDATE users SET disabled = ? WHERE id = ?`, disabled, e.ana.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w := e.worker(false, false)
+	e.tick(t, w, at(14, 0))
+	if got := e.guardianLines(t); len(got) != 0 {
+		t.Fatalf("a first count of 0 was logged: %v", got)
+	}
+	setDisabled(true)
+	e.tick(t, w, at(14, 1))
+	e.tick(t, w, at(14, 2))
+	setDisabled(false)
+	e.tick(t, w, at(14, 3))
+	e.tick(t, w, at(14, 4))
+	if got := e.guardianLines(t); !slices.Equal(got, []float64{1, 0}) {
+		t.Fatalf("logged counts %v, want [1 0]", got)
+	}
+
+	// A restart with a kid already without one logs it at once.
+	setDisabled(true)
+	e.log.Reset()
+	e.tick(t, e.worker(false, false), at(14, 5))
+	if got := e.guardianLines(t); !slices.Equal(got, []float64{1}) {
+		t.Fatalf("logged counts after a restart %v, want [1]", got)
+	}
+	if strings.Contains(e.log.String(), e.kid.ID) {
+		t.Error("the log names a kid")
+	}
+}
