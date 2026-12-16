@@ -7,4 +7,5 @@
 
 <svelte:head><title>{appName}</title></svelte:head>
 
-<PageHeader title={appName} description="Signed in as {data.user.username}" />
+<!-- The web manifest's name: the one-word appName cannot wrap at 390 px and 200 % text. -->
+<PageHeader title="Happy Baby Tracker" description="Signed in as {data.user.username}" />
