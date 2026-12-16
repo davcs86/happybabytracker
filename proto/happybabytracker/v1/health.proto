@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+message GetRemindersHealthRequest {}
+
+// GetRemindersHealthResponse is the healthy answer; an unhealthy one is the error unavailable, naming nothing.
+message GetRemindersHealthResponse {}

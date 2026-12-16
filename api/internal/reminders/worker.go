@@ -11,6 +11,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/davcs86/homelab-tenant-kit/go/health"
+
 	"github.com/davcs86/happybabytracker/api/internal/cause"
 	"github.com/davcs86/happybabytracker/api/internal/constants"
 	"github.com/davcs86/happybabytracker/api/internal/ntfy"
@@ -31,10 +33,14 @@ type Worker struct {
 	d                        Deps
 	pushTimeout, ntfyTimeout time.Duration
 	last                     atomic.Int64
+	// orphans is the last logged count of kids without an active guardian; -1 before the first.
+	orphans atomic.Int64
 }
 
 func New(d Deps) *Worker {
-	return &Worker{d: d, pushTimeout: constants.PushTimeout, ntfyTimeout: constants.NtfyTimeout}
+	w := &Worker{d: d, pushTimeout: constants.PushTimeout, ntfyTimeout: constants.NtfyTimeout}
+	w.orphans.Store(-1)
+	return w
 }
 
 // LastTick is the clock reading of the last finished tick; zero before the first.
@@ -100,8 +106,21 @@ func (w *Worker) Tick(ctx context.Context) error {
 	if err := w.d.Store.Expire(ctx, w.d.Now()); err != nil {
 		t.fail("expire", err)
 	}
+	w.logOrphans(t, now)
 	w.last.Store(now.UnixNano())
 	return errors.Join(t.errs...)
+}
+
+// logOrphans logs the count of kids without an active guardian when it changes, the first count only above 0.
+func (w *Worker) logOrphans(t *tick, now time.Time) {
+	n, err := w.d.Store.KidsWithoutActiveGuardian(t.ctx, now)
+	if err != nil {
+		t.fail("guardians", err)
+		return
+	}
+	if prev := w.orphans.Swap(int64(n)); prev != int64(n) && (prev >= 0 || n > 0) {
+		w.d.Log.Warn("kids without an active guardian", "count", n)
+	}
 }
 
 // deliver claims one delivery at a time per slot, so a hung target holds one slot and a row is sending only while sent.
@@ -221,4 +240,23 @@ func (w *Worker) settle(t *tick, d store.Delivery, s store.Settle, status int, s
 	}
 	w.d.Log.Info("delivery", "delivery", d.ID, "reminder", d.Reminder.ID, "channel", d.Channel, "outcome", string(s.Outcome),
 		"status", status, "attempt", d.Attempts, "duration_ms", time.Since(started).Milliseconds())
+}
+
+// errStale is the worker check's failure; /healthz names only the check.
+var errStale = errors.New("reminders: the worker has not ticked within WorkerStaleAfter")
+
+// Check is the worker's staleness for /healthz: it fails once the last finished tick is more than WorkerStaleAfter
+// before now; until a tick finishes, the window counts from the Check's construction.
+func (w *Worker) Check(now func() time.Time) health.Check {
+	started := now()
+	return health.Check{Name: "reminders", Func: func(context.Context) error {
+		last := w.LastTick()
+		if last.Before(started) {
+			last = started
+		}
+		if now().Sub(last) > constants.WorkerStaleAfter {
+			return errStale
+		}
+		return nil
+	}}
 }

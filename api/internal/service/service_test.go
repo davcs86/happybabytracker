@@ -70,18 +70,32 @@ func newEnv(t *testing.T) env { return newEnvWith(t, nil, service.Options{}) }
 func newEnvWith(t *testing.T, settings map[string]string, o service.Options) env {
 	t.Helper()
 	ctx := context.Background()
-	roles, err := acl.LoadRoles(aclfiles.FS, "roles.yaml")
-	if err != nil {
-		t.Fatal(err)
-	}
 	db, err := kitstore.Open(ctx, kitstore.Config{Driver: "sqlite", DataDir: t.TempDir(), Name: "test"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	if err := migrations.Run(ctx, db, roles); err != nil {
+	if err := migrations.Run(ctx, db, testRoles(t)); err != nil {
 		t.Fatal(err)
 	}
+	return newEnvOn(t, db, settings, o)
+}
+
+func testRoles(t *testing.T) acl.RoleSet {
+	t.Helper()
+	roles, err := acl.LoadRoles(aclfiles.FS, "roles.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return roles
+}
+
+// newEnvOn is newEnvWith over db, an open and migrated database: a second env on one database is the service
+// restarted with other settings.
+func newEnvOn(t *testing.T, db *kitstore.DB, settings map[string]string, o service.Options) env {
+	t.Helper()
+	ctx := context.Background()
+	roles := testRoles(t)
 	internal, err := rpc.InternalTokenAuthenticator(internalToken)
 	if err != nil {
 		t.Fatal(err)
