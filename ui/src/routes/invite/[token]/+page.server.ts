@@ -1,5 +1,6 @@
-import { setPasswordLoad } from '../../../lib/server/set-password.js';
-import type { PageServerLoad } from './$types';
+import { redeemWithPassword, setPasswordLoad, startInviteSso } from '../../../lib/server/set-password.js';
+import type { Actions, PageServerLoad } from './$types';
 
-// The actions (a password, single sign-on) come with the RPCs they call, in Task B9b.
 export const load: PageServerLoad = setPasswordLoad('invite');
+
+export const actions: Actions = { password: redeemWithPassword, sso: startInviteSso };

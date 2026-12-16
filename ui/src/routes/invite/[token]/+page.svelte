@@ -2,7 +2,7 @@
 	import SetPasswordPage from '../../../lib/components/SetPasswordPage.svelte';
 	import { INVITE_VALIDITY } from '../../../lib/constants.js';
 
-	let { data } = $props();
+	let { data, form } = $props();
 </script>
 
 <SetPasswordPage
@@ -12,6 +12,6 @@
 		: 'Choose a password to finish setting up your account.'}
 	lifetime={INVITE_VALIDITY}
 	page={data}
-	form={null}
+	{form}
 	action="?/password"
 />

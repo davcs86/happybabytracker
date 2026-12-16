@@ -1,5 +1,6 @@
-import { setPasswordLoad } from '../../../lib/server/set-password.js';
-import type { PageServerLoad } from './$types';
+import { redeemWithPassword, setPasswordLoad } from '../../../lib/server/set-password.js';
+import type { Actions, PageServerLoad } from './$types';
 
-// The action comes with the RPC it calls, in Task B9b.
 export const load: PageServerLoad = setPasswordLoad('reset');
+
+export const actions: Actions = { default: redeemWithPassword };

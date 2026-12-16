@@ -6,9 +6,9 @@ import {
 	type DescMessage,
 	type DescMethod
 } from '@bufbuild/protobuf';
-import { timestampDate, type Timestamp } from '@bufbuild/protobuf/wkt';
-import { Code, ConnectError } from '@connectrpc/connect';
-import { BadRequestSchema, RetryInfoSchema, type Clients } from '@hom3lab/tenant-kit-server';
+import { timestampDate, timestampFromDate, type Timestamp } from '@bufbuild/protobuf/wkt';
+import { Code } from '@connectrpc/connect';
+import type { Clients, Refusal } from '@hom3lab/tenant-kit-server';
 import { HappybabytrackerService } from '../gen/happybabytracker/v1/happybabytracker_pb.js';
 import {
 	API_TIMEOUT_MS,
@@ -1216,6 +1216,7 @@ function initScalar(f: DescField, v: unknown): unknown {
 
 function initMessage(desc: DescMessage, v: unknown): unknown {
 	if (desc.typeName === STRING_LIST) return { values: v };
+	if (desc.typeName === TIMESTAMP) return timestampFromDate(new Date(string(v)));
 	return fromLegacy(desc, object(v));
 }
 
@@ -1261,21 +1262,20 @@ export function fromLegacy(desc: DescMessage, body: Wire): Record<string, unknow
 	return init;
 }
 
-// The legacy status each refusal stood for: the bridge's mapping (kidapi/bridge.go), read backwards.
-function failureOf(err: unknown): Extract<ApiResult<never>, { ok: false }> {
-	if (!(err instanceof ConnectError)) return { ok: false, status: 0, reason: 'unavailable' };
-	const name = err.rawMessage;
+// The legacy status each refusal stood for: the bridge's mapping (kidapi/bridge.go), read backwards. undefined is a
+// call that never got an answer.
+export function failureOf(r: Refusal | undefined): Extract<ApiResult<never>, { ok: false }> {
+	if (r === undefined) return { ok: false, status: 0, reason: 'unavailable' };
 	const named = (status: number, reason: ApiReason) => {
 		const f: Extract<ApiResult<never>, { ok: false }> = { ok: false, status, reason };
-		if (name !== '') f.code = name;
-		const field = err.findDetails(BadRequestSchema)[0]?.fieldViolations[0]?.field;
-		if (field) f.field = field;
+		if (r.name !== '') f.code = r.name;
+		if (r.field) f.field = r.field;
 		return f;
 	};
-	switch (err.code) {
+	switch (r.code) {
 		case Code.NotFound:
 			// The kit's own not found reads as the legacy API's: an unknown and an ungranted kid alike.
-			return name === 'not found' ? { ...NOT_FOUND, code: 'not_found' } : named(404, 'not_found');
+			return r.name === 'not found' ? { ...NOT_FOUND, code: 'not_found' } : named(404, 'not_found');
 		case Code.Unimplemented:
 			return { ...NOT_FOUND };
 		case Code.InvalidArgument:
@@ -1284,10 +1284,13 @@ function failureOf(err: unknown): Extract<ApiResult<never>, { ok: false }> {
 		case Code.FailedPrecondition:
 			return named(409, 'conflict');
 		case Code.ResourceExhausted:
-			if (err.findDetails(RetryInfoSchema).length > 0) return named(429, 'rate_limited');
-			return name === 'limit' ? named(409, 'conflict') : named(413, 'error');
+			if (r.retryAfterSeconds !== undefined) return named(429, 'rate_limited');
+			return r.name === 'limit' ? named(409, 'conflict') : named(413, 'error');
 		case Code.PermissionDenied:
-			return { ok: false, status: 403, reason: 'forbidden' };
+			// The kit's own denial names nothing; a refusal's name (mode_refused, no_access) is kept.
+			return r.name === 'permission denied'
+				? { ok: false, status: 403, reason: 'forbidden' }
+				: named(403, 'forbidden');
 		case Code.Unauthenticated:
 			return { ok: false, status: 401, reason: 'unauthorized', code: 'no_session' };
 		case Code.Unavailable:
@@ -1312,8 +1315,33 @@ function logFailure(endpoint: Endpoint, status: number): void {
 	);
 }
 
-/** The API's clients for one request: the person's (forRequest) and the service's own (forService). */
-export type ApiClients = { person: () => Clients; service: () => Clients };
+/** A redeemed link's session: its token, set as the kit's session cookie until it expires. */
+export type Redeemed = { token: string; expiresAt: Date };
+
+const toRedeemed = (b: Wire): Redeemed => ({
+	token: string(b.session_token),
+	expiresAt: new Date(string(b.expires_at))
+});
+
+/** What the kit's tenant SSO purpose proved (oidc.claims), as the API's RedeemInviteSSO takes it. */
+export type SsoClaims = {
+	iss: string;
+	sub: string;
+	preferredUsername: string;
+	groups: string[];
+	/** RFC 3339. */
+	authTime: string;
+};
+
+/**
+ * The API's clients for one request, the person's (forRequest) and the service's own (forService), and the kit's
+ * reading of a failed call (refusalOf).
+ */
+export type ApiClients = {
+	person: () => Clients;
+	service: () => Clients;
+	refusal: (err: unknown) => Refusal | undefined;
+};
 
 // The RPCs of each tracker, and the response field each single entry comes in.
 const TRACKER_RPCS = {
@@ -1437,7 +1465,7 @@ export function createApi(clients: ApiClients) {
 				logFailure(endpoint, 400);
 				return { ok: false, status: 400, reason: 'error' };
 			}
-			const f = failureOf(e);
+			const f = failureOf(clients.refusal(e));
 			logFailure(endpoint, f.status);
 			return f;
 		}
@@ -1462,7 +1490,7 @@ export function createApi(clients: ApiClients) {
 		try {
 			res = (await invoke(hbt, method, fromLegacy(method.input, body), d.timeoutMs)) as typeof res;
 		} catch (e) {
-			const f = failureOf(e);
+			const f = failureOf(clients.refusal(e));
 			logFailure(endpoint, f.status);
 			return f;
 		}
@@ -1509,6 +1537,13 @@ export function createApi(clients: ApiClients) {
 	const withToken = <T>(token: string, run: (token: string) => Promise<ApiResult<T>>) =>
 		TOKEN_PATTERN.test(token) ? run(token) : Promise.resolve<ApiResult<T>>(NOT_FOUND);
 
+	// A B8 RPC by name: absent from the generated service until B8 merges, when it is called as any other.
+	function b8<T>(endpoint: Endpoint, name: string, body: Wire, parse: (b: Wire) => T) {
+		const method = (M as Record<string, Method | undefined>)[name];
+		if (!method) return Promise.resolve<ApiResult<T>>({ ok: false, status: 503, reason: 'unavailable' });
+		return call(endpoint, method, body, parse, { svc: hbtService });
+	}
+
 	const page =
 		<T>(key: string, item: (row: unknown) => T) =>
 		(b: Wire) => ({ items: list(b, key, item), nextCursor: stringOrNull(b.next_cursor) });
@@ -1516,7 +1551,7 @@ export function createApi(clients: ApiClients) {
 	// A link's URL is the one set: the response leaves the other empty.
 	const link = (b: Wire) => {
 		const l: Wire = { expires_at: b.expires_at };
-		if (b.reset_url !== '') l.reset_url = b.reset_url;
+		if (typeof b.reset_url === 'string' && b.reset_url !== '') l.reset_url = b.reset_url;
 		else l.invite_url = b.invite_url;
 		return toParentLink(l);
 	};
@@ -1538,6 +1573,44 @@ export function createApi(clients: ApiClients) {
 					M.setParentDisabled,
 					{ parent_id: i, disabled },
 					NONE
+				)
+			),
+		// B8's public GetRemindersHealth: unavailable means a delivery is stuck or failed lately.
+		remindersHealth: () => b8<null>('reminders_health', 'getRemindersHealth', {}, NONE),
+		// B8's link RPCs, service-only (no session yet): until B8's merge the generated service lacks them, and a
+		// well-formed link answers unavailable, as the legacy UI did when the lookup could not complete.
+		peekToken: (token: string): Promise<ApiResult<TokenInfo>> =>
+			withToken(token, (t) =>
+				b8('peek_token', 'peekLink', { token: t }, (b) =>
+					toTokenInfo({ kind: b.kind, username: b.username })
+				)
+			),
+		redeemToken: (token: string, password: string, clientAddress: string) =>
+			withToken(token, (t) =>
+				b8(
+					'redeem_token',
+					'redeemLink',
+					{ token: t, password, client_address: clientAddress },
+					toRedeemed
+				)
+			),
+		redeemTokenOidc: (token: string, claims: SsoClaims, deviceLabel: string) =>
+			withToken(token, (t) =>
+				b8(
+					'redeem_token_oidc',
+					'redeemInviteSSO',
+					{
+						token: t,
+						claims: {
+							iss: claims.iss,
+							sub: claims.sub,
+							preferred_username: claims.preferredUsername,
+							groups: claims.groups,
+							auth_time: claims.authTime
+						},
+						device_label: deviceLabel
+					},
+					toRedeemed
 				)
 			),
 		// B6b's CountKidsWithoutActiveGuardian (a count, never a kid): null while the generated service lacks it.
@@ -1570,7 +1643,7 @@ export function createApi(clients: ApiClients) {
 					}))
 				};
 			} catch (e) {
-				const f = failureOf(e);
+				const f = failureOf(clients.refusal(e));
 				logFailure('list_sessions', f.status);
 				return f;
 			}
@@ -1581,7 +1654,7 @@ export function createApi(clients: ApiClients) {
 					await (person ??= clients.person()).session.revokeSession({ sessionId: i });
 					return { ok: true, data: null };
 				} catch (e) {
-					const f = failureOf(e);
+					const f = failureOf(clients.refusal(e));
 					logFailure('delete_session', f.status);
 					return f;
 				}

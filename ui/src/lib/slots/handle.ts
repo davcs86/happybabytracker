@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
+import { refusalOf } from '@hom3lab/tenant-kit-server';
 import { server } from '../server/api.js';
 import { UNAVAILABLE_MESSAGE } from '../server/constants.js';
 import { createApi } from '../server/hbt-api.js';
@@ -24,7 +25,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const { api } = server();
 	event.locals.api = createApi({
 		person: () => api.forRequest(event),
-		service: () => api.forService(event)
+		service: () => api.forService(event),
+		refusal: refusalOf
 	});
 	event.locals.session = null;
 	if (isHealth(path)) return resolve(event);
