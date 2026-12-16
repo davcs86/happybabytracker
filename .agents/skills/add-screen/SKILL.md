@@ -34,8 +34,8 @@ markup; where they are silent, ask rather than pick a look.
 | The kit's own checks: axe, targets, palette, shell, no-JS | `ui/e2e/*.spec.ts` with the header; `ui/e2e/views.ts` has `WIDTHS` and `viewport` | kit |
 
 Every path except `/login`, `/logout`, the health routes and your `ui.public_paths` (below) already redirects an
-anonymous visitor to `/login`,
-and the `(app)` layout gives each page `data.user` (`username`, `roles`) and `data.canReadUsers`. The kit owns
+anonymous visitor to `/login` (a GET with the page as `next`: signing in, with a password or single sign-on, returns
+there when it is a path of this app; v1.4.2), and the `(app)` layout gives each page `data.user` (`username`, `roles`) and `data.canReadUsers`. The kit owns
 `(app)/account/` (with `account/tokens/`) and `(app)/admin/` (users, roles): put your screens elsewhere.
 
 ## Slots
@@ -50,7 +50,13 @@ Three files under `ui/src/lib/slots/` are yours, written once with a default tha
   `title`: `{id, title, component, load?}`. `load(event, api)` runs on the server with the API's clients for the
   signed-in person, and `component` gets what it returns as `data`. The module also reaches the browser, so it never
   imports `$lib/server`: call the API through `api` (`api.session.listSessions({})` lists the person's own sessions;
-  `api.service(...)` reaches your own).
+  `api.service(...)` reaches your own). From v1.4.2 a section may also have `actions` and `visible` (the type is
+  `AccountSection` in the kit's `lib/account-sections.ts`): `actions: { save: async (event, api) => ... }` is posted as
+  `?/<id>.save` (`<form method="POST" action="?/nickname.save">`, letters, digits, `_` and `-` in both names), and what
+  it returns, or its `fail()`'s data, comes back to that section only, as its `form`, with `section: <id>` added; the
+  kit's password card never sees it. `visible: (user) => user.roles.includes('parent')` hides the section from anyone
+  else: its `load` does not run for them and its actions answer 404. Once a section has actions, the password card posts
+  `?/password` instead of the default action (SvelteKit allows no default beside named actions); nothing else changes.
 - `handle.ts` exports `handle`, which the kit runs on every request after it has read the session
   (`event.locals.user`) and before it sends an anonymous visitor to `/login`.
 

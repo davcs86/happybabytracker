@@ -55,8 +55,11 @@ export const memberRoleSkipReason = (): string | undefined =>
 /** The stub provider scripts/ui-e2e.sh starts (e2e/stub-issuer.ts). */
 export const issuer = required('E2E_OIDC_ISSUER');
 
-/** Someone the provider knows: its subject, the username it sends, and every group it lists. */
-export type SsoPerson = { subject: string; username: string; groups: string[] | null };
+/**
+ * Someone the provider knows: its subject, the username it sends, and every group it lists; authTimeAgo (seconds)
+ * dates their sign-in at the provider that long before the authorization, for a stale sign-in (auth_time).
+ */
+export type SsoPerson = { subject: string; username: string; groups: string[] | null; authTimeAgo?: number };
 
 /** The group that gives role in this tenant. */
 export const roleGroup = (role: string) => `happybabytracker-${role}`;
