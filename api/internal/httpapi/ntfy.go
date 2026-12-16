@@ -89,19 +89,3 @@ func (d Deps) deleteNtfyTopic(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
-
-// setNtfyOptin and clearNtfyOptin answer a caller without a topic with the unknown-kid 404.
-func (d Deps) setNtfyOptin(w http.ResponseWriter, r *http.Request) {
-	if !d.ntfyOn(w) {
-		return
-	}
-	if kidWriteOK(w, d.Store.SetNtfyOptin(r.Context(), r.PathValue("kid"), PrincipalFrom(r.Context()).ParentID)) {
-		w.WriteHeader(http.StatusNoContent)
-	}
-}
-
-func (d Deps) clearNtfyOptin(w http.ResponseWriter, r *http.Request) {
-	if kidWriteOK(w, d.Store.ClearNtfyOptin(r.Context(), r.PathValue("kid"), PrincipalFrom(r.Context()).ParentID)) {
-		w.WriteHeader(http.StatusNoContent)
-	}
-}

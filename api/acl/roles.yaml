@@ -1,5 +1,5 @@
 roles:
-  admin: [parent:read, parent:manage, invite:issue, item:read, item:write]
+  admin: [parent:read, parent:manage, invite:issue]
   parent: [kid:create, profile:read, profile:update, push:manage, ntfy:manage, session:manage, catalog:read]
   guardian: [kid:read, kid:update, kid:delete, kid:share, entry:read, entry:write, module:manage, dismissal:manage]
   caregiver: [kid:read, entry:read, entry:write, kid:leave]

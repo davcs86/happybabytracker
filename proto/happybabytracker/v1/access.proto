@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+import "buf/validate/validate.proto";
+import "tenantkit/auth/v1/options.proto";
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+// Who holds a grant on a kid.
+
+message Grant {
+  string parent_id = 1;
+  string username = 2;
+  string display_name = 3;
+  string role = 4;
+  bool disabled = 5;
+}
+
+message ListAccessRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message ListAccessResponse {
+  repeated Grant grants = 1;
+}
+
+message SetAccessRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string username = 2 [(buf.validate.field).string.max_len = 256];
+  string role = 3 [(buf.validate.field).string.max_len = 32];
+}
+
+message SetAccessResponse {}
+
+message RemoveAccessRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string parent_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message RemoveAccessResponse {}
+
+message LeaveKidRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message LeaveKidResponse {}
