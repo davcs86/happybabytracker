@@ -287,7 +287,7 @@ test('the attribution block names the source and its licence; guardians get a se
 test('the page stays with the growth module switched off', async ({ page }) => {
 	await asParent(page, ana);
 	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
-	await setModules(page, kid.id, { 'Growth': false });
+	await setModules(page, kid.id, { Growth: false });
 	const response = await page.goto(growthUrl(kid));
 	expect(response?.status()).toBe(200);
 	expect(response?.headers()['cache-control']).toBe('no-store');

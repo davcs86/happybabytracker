@@ -621,7 +621,7 @@ test('the page is linked from the kid home and stays reachable with the module o
 }) => {
 	const theirs = await leo(page, ana, 'us');
 	const kid = await ivy(page);
-	await setModules(page, kid.id, { 'Vaccination': false });
+	await setModules(page, kid.id, { Vaccination: false });
 	const nav = (p: Page) =>
 		p.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /^\s*Vaccines/ });
 	await page.goto(`/kids/${kid.id}`);

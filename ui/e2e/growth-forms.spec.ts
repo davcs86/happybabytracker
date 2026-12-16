@@ -479,7 +479,7 @@ test('the Growth tile follows Sickness and Medication in the 24+ band and is gon
 	);
 	await expectAccessible(page);
 
-	await setModules(page, kid.id, { 'Growth': false });
+	await setModules(page, kid.id, { Growth: false });
 	await page.goto(`/kids/${kid.id}`);
 	await expect(page.getByRole('heading', { name: kid.name, level: 1 })).toBeVisible();
 	await expect(quickLog(page).getByRole('listitem')).toHaveText([

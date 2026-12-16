@@ -308,7 +308,7 @@ test('with the medication module off the page says so and the course is kept and
 }) => {
 	const kid = await mia(page);
 	const course = await seedCourse(page, kid, { name: 'Calpol' });
-	await setModules(page, kid.id, { 'Medication': false });
+	await setModules(page, kid.id, { Medication: false });
 	await page.goto(pageUrl(kid));
 	await expect(
 		page.getByRole('heading', { name: `Medication is switched off for ${kid.name}`, level: 2 })
@@ -318,7 +318,7 @@ test('with the medication module off the page says so and the course is kept and
 	await expectAccessible(page);
 	// The data is kept: the API still takes a dose for the course, listed once the module is back on.
 	await postRedirect(page, `${pageUrl(kid)}?/log`, { medication: course.id, amount: '' });
-	await setModules(page, kid.id, { 'Medication': true });
+	await setModules(page, kid.id, { Medication: true });
 	await page.goto(pageUrl(kid));
 	await expect(card(page, 'Calpol')).toContainText('Last dose logged at');
 	await expect(doseLinks(page)).toHaveCount(1);
@@ -664,7 +664,7 @@ test.describe('at phone width', () => {
 	test('the switched-off card wraps a long kid name at phone width', async ({ page }) => {
 		const name = 'w'.repeat(KID_NAME_MAX_LEN);
 		const kid = await mia(page, name);
-		await setModules(page, kid.id, { 'Medication': false });
+		await setModules(page, kid.id, { Medication: false });
 		await page.goto(pageUrl(kid));
 		await expect(page.getByText(`Medication is switched off for ${name}`)).toBeVisible();
 		// Only the card's sentence is measured.
@@ -1322,7 +1322,7 @@ test('a course gone under an open edit form or an open delete confirm is the 404
 test('the course pages work with the medication module off', async ({ page }) => {
 	const kid = await mia(page);
 	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
-	await setModules(page, kid.id, { 'Medication': false });
+	await setModules(page, kid.id, { Medication: false });
 	await page.goto(newUrl(kid));
 	await untilHydrated(field(page, 'Name'));
 	await field(page, 'Name').fill('Amoxil');
@@ -1332,7 +1332,7 @@ test('the course pages work with the medication module off', async ({ page }) =>
 	await page.goto(courseUrl(kid, calpol.id));
 	await expect(field(page, 'Name')).toHaveValue('Calpol');
 	// Both courses are kept: they list again once the module is back on.
-	await setModules(page, kid.id, { 'Medication': true });
+	await setModules(page, kid.id, { Medication: true });
 	await page.goto(pageUrl(kid));
 	await expect(card(page, 'Amoxil')).toHaveCount(1);
 	await expect(card(page, 'Calpol')).toHaveCount(1);
@@ -1355,7 +1355,7 @@ test('a guardian sees the switched-off card with a link to the modules page, and
 }) => {
 	const kid = await mia(page);
 	await seedCourse(page, kid, { name: 'Calpol' });
-	await setModules(page, kid.id, { 'Medication': false });
+	await setModules(page, kid.id, { Medication: false });
 	await page.goto(pageUrl(kid));
 	await onMedication(page, kid);
 	await expect(page.getByText(pausedNote(kid.name))).toBeVisible();
@@ -1375,7 +1375,7 @@ for (const [role, expected] of [
 		page
 	}) => {
 		const kid = await leo(page, cleo);
-		await setModules(page, kid.id, { 'Medication': false });
+		await setModules(page, kid.id, { Medication: false });
 		await asParent(page, expected ? cleo : ana);
 		await page.goto(pageUrl(kid));
 		await onMedication(page, kid);
@@ -1391,7 +1391,7 @@ test.describe('the switched-off card without JavaScript', () => {
 
 	test('the server renders the card and the link', async ({ page }) => {
 		const kid = await mia(page);
-		await setModules(page, kid.id, { 'Medication': false });
+		await setModules(page, kid.id, { Medication: false });
 		await page.goto(pageUrl(kid));
 		await expect(page.getByText(pausedNote(kid.name))).toBeVisible();
 		await turnOnLink(page).click();

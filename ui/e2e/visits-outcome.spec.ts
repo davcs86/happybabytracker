@@ -271,7 +271,7 @@ test('the add buttons stop at the caps', async ({ page }) => {
 
 test('a section whose module is off is not offered', async ({ page }) => {
 	const kid = await mia(page);
-	await setModules(page, kid.id, { 'Medication': false });
+	await setModules(page, kid.id, { Medication: false });
 	const v = await seedVisit(page, kid);
 	await page.goto(outcomeUrl(kid, v.id));
 	await expect(box(page, 'Add a growth measurement')).toBeVisible();

@@ -436,7 +436,7 @@ test('a 30-month kid with the module off: the page loads from the kid links, the
 	page
 }) => {
 	const sami = await kidOf(page, 'Sami');
-	await setModules(page, sami.id, { 'Milestones': false });
+	await setModules(page, sami.id, { Milestones: false });
 	await page.goto(`/kids/${sami.id}`);
 	await expect(page.getByRole('heading', { name: sami.name, level: 1 })).toBeVisible();
 	await expect(quickLog(page).getByRole('link', { name: 'Milestones', exact: true })).toHaveCount(
@@ -473,7 +473,7 @@ for (const [role, guardian] of [
 		page
 	}) => {
 		const sami = await kidOf(page, 'Sami');
-		await setModules(page, sami.id, { 'Milestones': false });
+		await setModules(page, sami.id, { Milestones: false });
 		if (!guardian) await caregiverOf(page, sami);
 		await page.goto(pageUrl(sami));
 		await onPage(page, sami);
@@ -721,7 +721,7 @@ test('the page’s own words avoid every judgement word', async ({ page }) => {
 	const pia = await kidOf(page, 'Pia');
 	const sami = await kidOf(page, 'Sami');
 	const remy = await kidOf(page, 'Remy');
-	await setModules(page, sami.id, { 'Milestones': false });
+	await setModules(page, sami.id, { Milestones: false });
 	const nells = await seed(page, nell, { item: ITEM.se9, note: 'n' });
 	await seed(page, nell, { text: 'Custom one' });
 	await seed(page, pia, { item: ITEM.lc60 });
@@ -851,7 +851,7 @@ test.describe('without JavaScript', () => {
 
 	test('the off note and its link are rendered by the server', async ({ page }) => {
 		const sami = await kidOf(page, 'Sami');
-		await setModules(page, sami.id, { 'Milestones': false });
+		await setModules(page, sami.id, { Milestones: false });
 		await page.goto(pageUrl(sami));
 		await expect(page.getByText(NOTE_OFF(sami.name))).toBeVisible();
 		await page.getByRole('link', { name: 'Turn it on in Modules' }).click();

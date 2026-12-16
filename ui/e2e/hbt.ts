@@ -311,7 +311,9 @@ export async function otherParent(browser: Browser, displayName = 'Parent') {
 
 /** Signs a parent in through the kit's form, as a person does, from a client address of its own. */
 export async function signInParent(page: Page, who: { username: string; password: string }) {
-	await page.context().setExtraHTTPHeaders(ownAddress(`sign in ${who.username} ${randomBytes(4).toString('hex')}`));
+	await page
+		.context()
+		.setExtraHTTPHeaders(ownAddress(`sign in ${who.username} ${randomBytes(4).toString('hex')}`));
 	await page.goto('/login');
 	await page.getByLabel('Username').fill(who.username);
 	await page.getByLabel('Password').fill(who.password);

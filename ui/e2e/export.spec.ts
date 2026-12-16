@@ -87,7 +87,7 @@ test('every module is listed; a switched-off one is unticked under its sub-headi
 	page
 }) => {
 	const kid = await ivy(page);
-	await setModules(page, kid.id, { 'Pumping': false });
+	await setModules(page, kid.id, { Pumping: false });
 	const off = await offModules(page, kid);
 	expect(off).toContain('pumping');
 	await page.goto(pageUrl(kid));
@@ -148,7 +148,7 @@ test('ticking the switched-off module still downloads', async ({ page }) => {
 	// Which modules the form sends is export-form.spec.ts's; a switched-off module's section is the API's
 	// TestExportSwitchedOffModule.
 	const kid = await ivy(page);
-	await setModules(page, kid.id, { 'Pumping': false });
+	await setModules(page, kid.id, { Pumping: false });
 	await page.goto(pageUrl(kid));
 	await untilHydrated(box(page, 'bottles'), 'checked');
 	await box(page, 'pumping').check();
@@ -178,7 +178,7 @@ test('a busy API lands back on the page with the message and the same choices', 
 	// The API's busy answer needs its render slots full (api/internal/service/kidapi/export_test.go TestExportBusy):
 	// the page it lands back on, with its choices in the query as the PDF route writes them, is read here.
 	const kid = await ivy(page);
-	await setModules(page, kid.id, { 'Pumping': false });
+	await setModules(page, kid.id, { Pumping: false });
 	const modules = EXPORT_MODULES.filter((m) => m !== 'pumping' && m !== 'tummy');
 	const query = new URLSearchParams({ error: 'busy', from: addDays(TODAY, -29), to: TODAY });
 	for (const m of modules) query.append('modules', m);
@@ -231,7 +231,7 @@ test.describe('at phone width', () => {
 
 	test('no horizontal overflow at 390 px', async ({ page }) => {
 		const kid = await ivy(page);
-		await setModules(page, kid.id, { 'Pumping': false });
+		await setModules(page, kid.id, { Pumping: false });
 		await page.goto(`${pageUrl(kid)}?error=modules&modules=`);
 		await expect(page.getByRole('alert')).toBeVisible();
 		expect(await overflows(page)).toBe(false);

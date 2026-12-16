@@ -570,10 +570,9 @@ test.describe('as Ana', () => {
 		expect(await expectNotFoundPage(page, logUrl('growth', kid.id))).toBe(unknown);
 	});
 
-	// The second half of the legacy test. With JavaScript, a save that finds the entry gone shows B9b's failedSave toast
-	// instead of the 404 page; the owner's decision restores the 404 page (B9c-2's fix to ui/src/lib/drawer.ts).
+	// The second half of the legacy test: a save that finds the entry gone is the 404 page (B9c-2's savedAs 404 fix to
+	// ui/src/lib/drawer.ts, as eed1177's savedAs did).
 	test('a stale entry is the 404 page when it vanishes under an open form', async ({ page }) => {
-		test.fixme(true, "needs B9c-2's 404 fix");
 		const kid = await addKid(page);
 		const path = await seed(page, kid.id, 'diapers', { at: inUtc(minute(-10)), kind: 'wet' });
 		await page.goto(path);
