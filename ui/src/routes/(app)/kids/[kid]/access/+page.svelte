@@ -37,7 +37,7 @@
 		</div>
 	{/snippet}
 	{#if pageError}
-		<Alert.Root class="xl:col-span-2">{pageError}</Alert.Root>
+		<Alert.Root role="alert" class="xl:col-span-2">{pageError}</Alert.Root>
 	{/if}
 
 	<div class="contents xl:block">

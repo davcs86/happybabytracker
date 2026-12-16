@@ -78,7 +78,7 @@
 	{/if}
 
 	{#if form?.message && !failed}
-		<Alert.Root class="xl:col-span-2">{form.message}</Alert.Root>
+		<Alert.Root role="alert" class="xl:col-span-2">{form.message}</Alert.Root>
 	{/if}
 
 	<div class={COLUMN}>

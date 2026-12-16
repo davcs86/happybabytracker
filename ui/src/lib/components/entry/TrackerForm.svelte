@@ -86,14 +86,14 @@
 			<input type="hidden" name="advanced" value="1" />
 		{/if}
 		{#if message}
-			<Alert.Root>
+			<Alert.Root role="alert">
 				<p class="[overflow-wrap:anywhere]">
 					{message}{#if running}.
 						<a href={home} class="underline">See {kid.name}'s timer</a>{/if}
 				</p>
 			</Alert.Root>
 		{:else if refused}
-			<Alert.Root><p>Check the fields with a message.</p></Alert.Root>
+			<Alert.Root role="alert"><p>Check the fields with a message.</p></Alert.Root>
 		{/if}
 		<div
 			class={[

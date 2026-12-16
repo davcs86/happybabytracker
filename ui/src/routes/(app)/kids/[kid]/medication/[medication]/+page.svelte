@@ -44,7 +44,7 @@
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
 	{#if save && !save.field && save.message}
-		<Alert.Root class="[overflow-wrap:anywhere]">{save.message}</Alert.Root>
+		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{save.message}</Alert.Root>
 	{/if}
 	<form
 		method="POST"
@@ -82,7 +82,7 @@
 			use:enhance={savedAs('Course deleted')}
 		>
 			{#if del?.message}
-				<Alert.Root class="[overflow-wrap:anywhere]">{del.message}</Alert.Root>
+				<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{del.message}</Alert.Root>
 			{/if}
 			<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">
 				This removes the course for everyone with access to {data.kid.name}.

@@ -31,9 +31,9 @@
 		use:enhance={savedAs('Measurement added')}
 	>
 		{#if form?.field}
-			<Alert.Root class="xl:col-span-2">Check the fields with a message.</Alert.Root>
+			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
 		{:else if form?.message}
-			<Alert.Root class="xl:col-span-2">{form.message}</Alert.Root>
+			<Alert.Root role="alert" class="xl:col-span-2">{form.message}</Alert.Root>
 		{/if}
 		<MeasurementFields {values} {error} birthDate={data.kid.birthDate} today={data.today} />
 		<div class="flex gap-2">

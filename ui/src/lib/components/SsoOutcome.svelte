@@ -21,7 +21,7 @@
 		<p class="text-base font-bold">Happy baby</p>
 		<h1>{heading}</h1>
 		{#if message}
-			<Alert.Root>
+			<Alert.Root role="alert">
 				<Alert.Description>{message}</Alert.Description>
 			</Alert.Root>
 		{/if}

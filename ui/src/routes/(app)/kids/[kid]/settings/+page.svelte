@@ -76,7 +76,7 @@
 				use:enhance={savedAs('Child deleted', { follow: true })}
 			>
 				{#if del && 'message' in del && del.message}
-					<Alert.Root>{del.message}</Alert.Root>
+					<Alert.Root role="alert">{del.message}</Alert.Root>
 				{/if}
 				<div class="grid gap-1.5">
 					<Label for="confirm_name" class="[overflow-wrap:anywhere]"

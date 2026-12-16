@@ -49,7 +49,7 @@
 	</div>
 
 	{#if topMessage}
-		<Alert.Root class="[overflow-wrap:anywhere] xl:col-span-2">{topMessage}</Alert.Root>
+		<Alert.Root role="alert" class="[overflow-wrap:anywhere] xl:col-span-2">{topMessage}</Alert.Root>
 	{/if}
 
 	{#if data.medicationOff}

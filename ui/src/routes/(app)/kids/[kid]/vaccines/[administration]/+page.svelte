@@ -43,9 +43,9 @@
 		use:enhance={savedAs('Vaccination saved')}
 	>
 		{#if save && !save.field && save.message}
-			<Alert.Root class="xl:col-span-2">{save.message}</Alert.Root>
+			<Alert.Root role="alert" class="xl:col-span-2">{save.message}</Alert.Root>
 		{:else if save?.field}
-			<Alert.Root class="xl:col-span-2">Check the fields with a message.</Alert.Root>
+			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
 		{/if}
 		<DoseFields
 			{values}
@@ -76,7 +76,7 @@
 			use:enhance={savedAs('Vaccination deleted')}
 		>
 			{#if del?.message}
-				<Alert.Root>{del.message}</Alert.Root>
+				<Alert.Root role="alert">{del.message}</Alert.Root>
 			{/if}
 			<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere]">
 				This removes the dose for everyone with access to {data.kid.name}.

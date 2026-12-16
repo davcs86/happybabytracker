@@ -172,7 +172,7 @@
 			</section>
 		{/if}
 		{#if data.error?.field === 'cursor'}
-			<Alert.Root>{data.error.message}</Alert.Root>
+			<Alert.Root role="alert">{data.error.message}</Alert.Root>
 			<a href="{path}?{data.newest}" class="inline-flex min-h-12 items-center self-start underline"
 				>Back to newest</a
 			>

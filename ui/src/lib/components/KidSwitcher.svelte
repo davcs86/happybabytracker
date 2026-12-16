@@ -14,7 +14,6 @@
 	let query = $state('');
 	const to = $derived(switchTarget(page.url.pathname));
 	const age = $derived(shell.kidAge);
-	const ageText = $derived(age ? `, ${age.born}${age.corrected ? `, ${age.corrected}` : ''}` : '');
 	const shown = $derived(
 		shell.kids.filter((k) => k.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
 	);
@@ -28,7 +27,6 @@
 
 <a
 	href="/kids?to={to}"
-	aria-label="Child: {kid.name}{ageText}. Switch child"
 	class={buttonVariants({ variant: 'outline', class: 'h-auto min-w-0 shrink gap-2 px-3 py-1' })}
 	onclick={(e) => {
 		if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -41,18 +39,20 @@
 		class="grid size-7 shrink-0 place-items-center rounded-full bg-accent font-semibold text-primary-ink"
 		>{[...kid.name][0]?.toUpperCase()}</span
 	>
+	<!-- The name is the visible text with its separators: axe's label-content-name-mismatch holds. -->
 	<span class="flex min-w-0 flex-col text-left leading-tight">
-		<span class="truncate">{kid.name}</span>
+		<span class="truncate"><span class="sr-only">Child: </span>{kid.name}</span>
 		{#if age}
 			<span class="truncate text-(length:--font-size-meta-sm) font-normal text-muted-foreground"
-				>{age.born}</span
+				><span class="sr-only">, </span>{age.born}</span
 			>
 			{#if age.corrected}
 				<span class="truncate text-(length:--font-size-meta-sm) font-normal text-muted-foreground"
-					>{age.corrected}</span
+					><span class="sr-only">, </span>{age.corrected}</span
 				>
 			{/if}
 		{/if}
+		<span class="sr-only">. Switch child</span>
 	</span>
 	<ChevronDownIcon aria-hidden="true" class="size-4 shrink-0" />
 </a>

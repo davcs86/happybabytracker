@@ -21,9 +21,9 @@ test('a parent who redeems an invite lands on Welcome, then adds a child and rea
 		[`/kids/${kid.id}/growth`, /Growth/],
 		[`/kids/${kid.id}/growth/new`, 'Add a measurement'],
 		[`/kids/${kid.id}/vaccines`, /Vaccines/],
-		[`/kids/${kid.id}/vaccines/new`, /vaccine/i],
+		[`/kids/${kid.id}/vaccines/new`, 'Record a vaccination'],
 		[`/kids/${kid.id}/medication`, /Medication/],
-		[`/kids/${kid.id}/medication/new`, /medication/i],
+		[`/kids/${kid.id}/medication/new`, 'Add a course'],
 		[`/kids/${kid.id}/visits`, /Visits/],
 		[`/kids/${kid.id}/visits/new`, /visit/i],
 		[`/kids/${kid.id}/milestones`, /Milestones/],
@@ -43,6 +43,7 @@ test('a parent who redeems an invite lands on Welcome, then adds a child and rea
 	for (const [path, heading] of pages) {
 		const response = await page.goto(path);
 		expect(response?.status(), path).toBe(200);
+		await expect(page.getByRole('heading', { level: 1 }), path).toHaveCount(1);
 		await expect(page.getByRole('heading', { level: 1 }), path).toHaveText(heading);
 		await expectAccessible(page);
 	}

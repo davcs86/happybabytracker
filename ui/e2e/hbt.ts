@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
-import { person, signIn } from './env';
+import { ownAddress, person, signIn } from './env';
 
 // The legacy specs' helpers, on the kit harness: people and children are made through the app itself, as the admin
 // and a parent make them, never as fixed accounts.
@@ -71,6 +71,8 @@ export async function signedInParent(page: Page, displayName = 'Parent') {
 	if (!browser) throw new Error('no browser');
 	const parent = await createParent(browser, displayName);
 	const password = randomBytes(12).toString('hex');
+	// The API limits redemptions per client address: each parent redeems from an address of its own.
+	await page.context().setExtraHTTPHeaders(ownAddress(`redeem ${parent.username}`));
 	await page.goto(parent.link);
 	await page.getByLabel('New password').fill(password);
 	await page.getByLabel('Confirm password').fill(password);

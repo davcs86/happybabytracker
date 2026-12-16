@@ -52,9 +52,15 @@ export const actions: Actions = {
 	},
 	remove: async ({ request, locals, params, cookies }) => {
 		const parentId = String((await request.formData()).get('parent_id') ?? '');
-		const r = await locals.api.removeAccess(params.kid, parentId);
+		const self = parentId === locals.session?.parent?.id;
+		// A caregiver ends their own grant through LeaveKid; a guardian's sharing right covers their own.
+		const kid = self ? await locals.api.getKid(params.kid) : null;
+		const r =
+			kid?.ok && kid.data.role === 'caregiver'
+				? await locals.api.leaveKid(params.kid)
+				: await locals.api.removeAccess(params.kid, parentId);
 		if (!r.ok) return refused(r, 'remove');
-		if (parentId === locals.session?.parent?.id) {
+		if (self) {
 			if (cookies.get(KID_COOKIE) === params.kid) clearKidCookie(cookies);
 			redirect(303, PARENT_HOME);
 		}

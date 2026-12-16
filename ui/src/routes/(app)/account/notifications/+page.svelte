@@ -169,7 +169,7 @@
 		<div aria-hidden="true" class="mt-0.5 border-t"></div>
 	</div>
 	{#if saved}<Alert.Root role="status" class="xl:col-span-2">Saved</Alert.Root>{/if}
-	{#if pageError}<Alert.Root class="xl:col-span-2">{pageError}</Alert.Root>{/if}
+	{#if pageError}<Alert.Root role="alert" class="xl:col-span-2">{pageError}</Alert.Root>{/if}
 
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 		{#if data.push.enabled}
@@ -203,7 +203,7 @@
 				<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
 					{PUSH_SIGN_OUT_SENTENCE}
 				</p>
-				{#if problem}<Alert.Root>{problem}</Alert.Root>{/if}
+				{#if problem}<Alert.Root role="alert">{problem}</Alert.Root>{/if}
 			</Card.Root>
 			{#if others.length}
 				<Card.Root role="region" aria-labelledby="other-devices-heading" class="gap-3 p-4">

@@ -33,9 +33,9 @@
 		use:enhance={savedAs('Vaccination recorded')}
 	>
 		{#if form && !form.field && form.message}
-			<Alert.Root class="xl:col-span-2">{form.message}</Alert.Root>
+			<Alert.Root role="alert" class="xl:col-span-2">{form.message}</Alert.Root>
 		{:else if form?.field}
-			<Alert.Root class="xl:col-span-2">Check the fields with a message.</Alert.Root>
+			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
 		{/if}
 		<DoseFields
 			{values}

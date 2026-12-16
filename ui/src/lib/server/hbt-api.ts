@@ -1068,7 +1068,7 @@ function toCurves(v: unknown): Curves {
 						ageMonths: number(point.age_months),
 						metric: number(point.metric),
 						imperial: nullOr(point.imperial, number),
-						gap: point.gap === undefined ? false : boolean(point.gap)
+						gap: point.gap == null ? false : boolean(point.gap)
 					};
 				})
 			};

@@ -239,6 +239,25 @@ describe('calls', () => {
 		});
 	});
 
+	it('reads a curve point without a gap as no gap', async () => {
+		const { api } = fake({
+			getGrowthCurves: () => ({
+				source: 'who',
+				measure: 'weight',
+				sex: 'female',
+				covered: true,
+				fromMonths: 0,
+				toMonths: 24,
+				lines: [{ percentile: 50, points: [{ ageMonths: 0, metric: 3.2 }] }]
+			})
+		});
+		const r = await api.curves('k1', { measure: 'weight' });
+		expect(r).toMatchObject({
+			ok: true,
+			data: { lines: [{ points: [{ ageMonths: 0, metric: 3.2, imperial: null, gap: false }] }] }
+		});
+	});
+
 	it('gives the invite link a new parent comes with', async () => {
 		const { api } = fake({
 			createParent: (req) => ({

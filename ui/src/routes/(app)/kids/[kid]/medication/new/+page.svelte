@@ -32,7 +32,7 @@
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
 	{#if form && !form.field && form.message}
-		<Alert.Root class="[overflow-wrap:anywhere]">{form.message}</Alert.Root>
+		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{form.message}</Alert.Root>
 	{/if}
 	<form
 		method="POST"

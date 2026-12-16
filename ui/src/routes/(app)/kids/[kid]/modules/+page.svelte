@@ -23,7 +23,7 @@
 	{/snippet}
 
 	{#if form?.saved}<Alert.Root role="status">Saved</Alert.Root>{/if}
-	{#if form?.message}<Alert.Root>{form.message}</Alert.Root>{/if}
+	{#if form?.message}<Alert.Root role="alert">{form.message}</Alert.Root>{/if}
 
 	<form
 		method="POST"

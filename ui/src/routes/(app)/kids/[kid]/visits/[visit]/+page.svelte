@@ -93,7 +93,7 @@
 
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 		{#if form?.form === 'status' && form.message}
-			<Alert.Root class="[overflow-wrap:anywhere]">{form.message}</Alert.Root>
+			<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{form.message}</Alert.Root>
 		{/if}
 		<div class="flex flex-wrap gap-2">
 			<Button
@@ -173,7 +173,7 @@
 				use:enhance={done('Visit deleted')}
 			>
 				{#if del?.message}
-					<Alert.Root class="[overflow-wrap:anywhere]">{del.message}</Alert.Root>
+					<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{del.message}</Alert.Root>
 				{/if}
 				{#if consequences.length > 0}
 					<p class="text-[13.5px]">This visit recorded:</p>

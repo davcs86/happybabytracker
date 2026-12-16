@@ -56,9 +56,9 @@
 		use:enhance={savedAs('Milestone saved')}
 	>
 		{#if top}
-			<Alert.Root class="xl:col-span-2">{top}</Alert.Root>
+			<Alert.Root role="alert" class="xl:col-span-2">{top}</Alert.Root>
 		{:else if refused}
-			<Alert.Root class="xl:col-span-2">Check the fields with a message.</Alert.Root>
+			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
 		{/if}
 		<MilestoneFields
 			{values}
@@ -98,7 +98,7 @@
 			})}
 		>
 			{#if del?.message}
-				<Alert.Root>{del.message}</Alert.Root>
+				<Alert.Root role="alert">{del.message}</Alert.Root>
 			{/if}
 			<p class="text-[13.5px] leading-[1.5] [overflow-wrap:anywhere]">
 				{words.body} for everyone with access to {data.kid.name}.

@@ -74,8 +74,8 @@
 		novalidate
 		use:enhance={inSection}
 	>
-		{#if refused}<Alert.Root>Check the fields with a message.</Alert.Root>{/if}
-		{#if pageError}<Alert.Root>{pageError}</Alert.Root>{/if}
+		{#if refused}<Alert.Root role="alert">Check the fields with a message.</Alert.Root>{/if}
+		{#if pageError}<Alert.Root role="alert">{pageError}</Alert.Root>{/if}
 		<div class="flex flex-col gap-1.5">
 			<Label for="display_name" class="text-xs">Display name</Label>
 			<Input

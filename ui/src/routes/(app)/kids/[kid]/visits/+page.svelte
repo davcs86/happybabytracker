@@ -109,7 +109,7 @@
 			{#if data.past.length > 0 || data.paged || data.cursorError}
 				<section aria-labelledby="past-heading" class="flex flex-col gap-2.5">
 					<h2 id="past-heading" class="text-lg font-semibold">{VISIT_STATUS_LABEL.past}</h2>
-					{#if data.cursorError}<Alert.Root>{data.cursorError}</Alert.Root>{/if}
+					{#if data.cursorError}<Alert.Root role="alert">{data.cursorError}</Alert.Root>{/if}
 					{#if data.past.length > 0}{@render rows(data.past, VISIT_STATUS_LABEL.past)}{/if}
 					<div class="flex flex-wrap items-center gap-3">
 						{#if data.older}

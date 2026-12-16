@@ -63,9 +63,9 @@
 		})}
 	>
 		{#if top}
-			<Alert.Root class="xl:col-span-2">{top}</Alert.Root>
+			<Alert.Root role="alert" class="xl:col-span-2">{top}</Alert.Root>
 		{:else if refused}
-			<Alert.Root class="xl:col-span-2">Check the fields with a message.</Alert.Root>
+			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
 		{/if}
 		{#if data.item}
 			<input type="hidden" name="item" value={data.item.id} />

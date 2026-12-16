@@ -139,7 +139,7 @@
 		</div>
 	{/if}
 	{#if shownOverrun}
-		<Alert.Root>
+		<Alert.Root role="alert">
 			<p>
 				This timer ran over {MAX_SESSION_HOURS} hours:
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() renders a relative href without JavaScript, and the link keeps an absolute path -->

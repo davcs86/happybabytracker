@@ -59,9 +59,9 @@
 			>
 		{/if}
 		{#if form?.field}
-			<Alert.Root class={embed ? '' : 'xl:col-span-2'}>Check the fields with a message.</Alert.Root>
+			<Alert.Root role="alert" class={embed ? '' : 'xl:col-span-2'}>Check the fields with a message.</Alert.Root>
 		{:else if form?.message}
-			<Alert.Root class="[overflow-wrap:anywhere] {embed ? '' : 'xl:col-span-2'}">{form.message}</Alert.Root>
+			<Alert.Root role="alert" class="[overflow-wrap:anywhere] {embed ? '' : 'xl:col-span-2'}">{form.message}</Alert.Root>
 		{/if}
 		<VisitFields {values} {error}>
 			{#snippet search()}

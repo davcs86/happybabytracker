@@ -47,7 +47,7 @@
 		</p>
 	</div>
 
-	{#if error('busy')}<Alert.Root class="[overflow-wrap:anywhere]">{error('busy')}</Alert.Root>{/if}
+	{#if error('busy')}<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{error('busy')}</Alert.Root>{/if}
 
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a POST endpoint, not a page -->
 	<form
