@@ -1,22 +1,14 @@
 # Tenant-owned: happybabytracker's public contract end to end on both images built from this commit
 # (scripts/contract-smoke.sh): the service worker and manifest, the three health paths, an invite link and the PDF
-# download, at platform-tenant.yml's memory limits.
+# download, at platform-tenant.yml's memory limits. .github/workflows/tenant.yml calls it, so it runs under ci.yml's CI
+# Gate.
 name: contract
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
-
-# A pull request's new commit cancels the run of its previous one; a push to main groups by its own commit and is
-# never cancelled. Drop this block when these jobs move into .github/workflows/tenant.yml (kit v1.4.2): a called
-# workflow inherits the caller's github.workflow, so its own group would match ci.yml's and cancel itself.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   contract-smoke:

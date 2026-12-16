@@ -14,7 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  tenant:
-    runs-on: ubuntu-24.04
-    steps:
-      - run: echo "No jobs of the tenant's own yet; add them to .github/workflows/tenant.yml."
+  # happybabytracker's own: the contract smoke, and the import smoke with the soak, each in its reusable workflow.
+  contract:
+    uses: ./.github/workflows/contract.yml
+  import-smoke:
+    uses: ./.github/workflows/import-smoke.yml
