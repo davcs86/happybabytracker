@@ -98,3 +98,88 @@ export async function addKid(
 	const id = new URL(page.url()).pathname.split('/')[2];
 	return { ...kid, id };
 }
+
+// B9c's helpers, for the remaining legacy specs.
+
+/** The admin's parents list in a context of its own, for a test that acts as a parent meanwhile. */
+export async function adminPage(browser: Browser) {
+	const context = await browser.newContext();
+	const page = await context.newPage();
+	await asAdmin(page);
+	return page;
+}
+
+/** A parent who redeemed their invite, signed in on a page of their own (closed with page.context().close()). */
+export async function otherParent(browser: Browser, displayName = 'Parent') {
+	const page = await (await browser.newContext()).newPage();
+	return { page, ...(await signedInParent(page, displayName)) };
+}
+
+/** Signs a parent in through the kit's form, as a person does, from a client address of its own. */
+export async function signInParent(page: Page, who: { username: string; password: string }) {
+	await page.context().setExtraHTTPHeaders(ownAddress(`sign in ${who.username} ${randomBytes(4).toString('hex')}`));
+	await page.goto('/login');
+	await page.getByLabel('Username').fill(who.username);
+	await page.getByLabel('Password').fill(who.password);
+	await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+	await page.waitForURL((u) => u.pathname !== '/login');
+}
+
+/** Gives username access to a child from its guardian's Access page. */
+export async function share(
+	guardian: Page,
+	kidId: string,
+	username: string,
+	role: 'Caregiver' | 'Guardian'
+) {
+	await guardian.goto(`/kids/${kidId}/access`);
+	await guardian.waitForLoadState('networkidle');
+	await guardian.getByLabel('Username').fill(username);
+	await guardian.getByRole('radio', { name: role, exact: true }).check();
+	await submit(guardian.getByRole('button', { name: 'Give access', exact: true }));
+}
+
+/** The one-time link the admin's row action shows (New reset link, New invite link), as a path. */
+export async function newLink(admin: Page, username: string, kind: 'reset' | 'invite') {
+	await admin.goto('/admin/parents');
+	await parentRow(admin, username)
+		.getByRole('button', { name: new RegExp(`^New ${kind} link`) })
+		.click();
+	const link = await admin
+		.getByRole('region', { name: `${kind === 'reset' ? 'Reset' : 'Invite'} link for ${username}` })
+		.getByLabel('One-time link')
+		.inputValue();
+	return new URL(link).pathname;
+}
+
+/** The admin disables a parent from their row. */
+export async function disableParent(admin: Page, username: string) {
+	await admin.goto('/admin/parents');
+	await parentRow(admin, username).locator('summary', { hasText: 'Disable' }).click();
+	await submit(parentRow(admin, username).getByRole('button', { name: 'Disable' }));
+}
+
+/** The 404 page for path, as text, to compare with another: no grant reads exactly as an unknown child. */
+export async function expectNotFoundPage(page: Page, path: string) {
+	const response = await page.goto(path);
+	expect(response?.status(), path).toBe(404);
+	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	return page.locator('body').innerText();
+}
+
+/** Where a parent lands: a child's home, or the welcome when they have no child. */
+export async function expectLanding(
+	page: Page,
+	landing: { kid: { id: string; name: string } } | { welcome: string }
+) {
+	if ('welcome' in landing) {
+		await expect(page.getByRole('heading', { name: `Welcome, ${landing.welcome}` })).toBeVisible();
+		return;
+	}
+	await expect(page).toHaveURL(new RegExp(`/kids/${landing.kid.id}$`));
+	await expect(page.getByRole('heading', { name: landing.kid.name, level: 1 })).toBeVisible();
+}
+
+/** Hydration resets prefilled controls, then drops the server-rendered value or checked attribute: edit after it. */
+export const untilHydrated = (input: Locator, attribute: 'value' | 'checked' = 'value') =>
+	expect(input).not.toHaveAttribute(attribute);

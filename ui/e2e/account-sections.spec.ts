@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectAccessible } from './accessible';
-import { addKid, signedInParent } from './hbt';
+import { addKid, signedInParent, signInParent } from './hbt';
 
 // The legacy /account page (account.spec.ts) as the kit account page's sections: Details, Signed-in devices,
 // Children you can see, Notifications. The password card is the kit's (ui/e2e/account.spec.ts, kit-owned).
@@ -95,5 +95,55 @@ test('the children section lists each child with the role', async ({ page }) => 
 	).toContainText('Guardian');
 	await page.getByRole('link', { name: 'Manage notifications' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Notifications' })).toBeVisible();
+	await expectAccessible(page);
+});
+
+// Another browser signs the parent in through the kit's form, so its session carries the label of its user agent.
+async function otherSession(browser: import('@playwright/test').Browser, who: { username: string; password: string }) {
+	const context = await browser.newContext();
+	await signInParent(await context.newPage(), who);
+	return context;
+}
+
+test('a device shows the name it signed in with and when it was last active', async ({
+	page,
+	browser
+}) => {
+	// The invite's redemption is the other session, as the legacy test's session opened through the API: no label.
+	const redeemed = await browser.newContext();
+	const parent = await signedInParent(await redeemed.newPage());
+	// This browser signs in through the form, as a person does: its session carries the user agent's label.
+	await signInParent(page, parent);
+	await page.goto('/account');
+	const current = sessions(page).filter({ hasText: 'Active now' });
+	await expect(current).toHaveCount(1);
+	await expect(current).toContainText(/^(Chrome|Safari|Firefox|Edge|Browser)\b.*This device/);
+	const other = sessions(page).filter({ hasText: 'Last active' });
+	await expect(other).toHaveCount(1);
+	await expect(other).toContainText('Another device');
+	await expect(other).toContainText(/Last active (Just now|\d+ min ago)/);
+	await redeemed.close();
+});
+
+test('Sign out all other devices asks first, then ends every other session', async ({
+	page,
+	browser
+}) => {
+	const parent = await signedInParent(page);
+	const one = await otherSession(browser, parent);
+	const two = await otherSession(browser, parent);
+	await page.goto('/account');
+	await expect(sessions(page)).toHaveCount(3);
+	await page.getByText('Sign out all other devices', { exact: true }).click();
+	await expect(page.getByText('This signs out 2 other devices.')).toBeVisible();
+	await page.getByRole('button', { name: 'Yes, sign out all other devices' }).click();
+	await expect(sessions(page)).toHaveCount(1);
+	await expect(page.getByText('No other devices are signed in.')).toBeVisible();
+	for (const context of [one, two]) {
+		const other = context.pages()[0];
+		await other.goto('/account');
+		await expect(other).toHaveURL('/login');
+		await context.close();
+	}
 	await expectAccessible(page);
 });

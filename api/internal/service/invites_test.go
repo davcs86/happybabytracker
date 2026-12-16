@@ -492,6 +492,26 @@ func TestSSOValidation(t *testing.T) {
 	}
 }
 
+// The kit's end-to-end harness runs its stub provider on plain http to loopback (scripts/ui-e2e.sh): as OIDC_ISSUER
+// it is accepted, as the kit accepts it for sign-in; plain http to any other host stays refused (TestSSOValidation).
+func TestSSOLoopbackIssuer(t *testing.T) {
+	for _, iss := range []string{"http://127.0.0.1:13001", "http://localhost:13001", "http://[::1]:13001"} {
+		e := newEnvWith(t, map[string]string{"AUTH_MODE": "oidc", "OIDC_ISSUER": iss}, service.Options{})
+		_, invite := e.invite(t, "ana")
+		cl := parentClaims("sub-ana")
+		cl.Iss = iss
+		if _, err := e.redeemSSO(invite, cl, ""); err != nil {
+			t.Errorf("%s: %v", iss, err)
+		}
+	}
+	e := newEnvWith(t, map[string]string{"AUTH_MODE": "oidc", "OIDC_ISSUER": "http://sso.example.test"}, service.Options{})
+	_, invite := e.invite(t, "ana")
+	cl := parentClaims("sub-ana")
+	cl.Iss = "http://sso.example.test"
+	_, err := e.redeemSSO(invite, cl, "")
+	wantRefusal(t, "plain http, not loopback", err, connect.CodeInvalidArgument, "invalid", "iss")
+}
+
 func TestSSOValidationOrder(t *testing.T) {
 	e := newLinkEnv(t, config.AuthLocal)
 	_, invite := e.invite(t, "ana")
