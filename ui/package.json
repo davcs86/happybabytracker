@@ -3,6 +3,10 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
+	"imports": {
+		"#lib/*.js": "./src/lib/*.ts",
+		"#lib/*": "./src/lib/*"
+	},
 	"packageManager": "pnpm@10.28.0+sha512.05df71d1421f21399e053fde567cea34d446fa02c76571441bfc1c7956e98e363088982d940465fd34480d4d90a0668bc12362f8aa88000a64e83d0b0e47be48",
 	"scripts": {
 		"dev": "vite dev",
@@ -15,6 +19,7 @@
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.0",
 		"@bufbuild/protobuf": "2.17.0",
+		"@connectrpc/connect": "2.3.0",
 		"@hom3lab/tenant-kit-server": "1.4.0",
 		"@hom3lab/tenant-kit-ui": "1.4.0",
 		"@lucide/svelte": "1.75.0",
@@ -24,6 +29,7 @@
 		"@sveltejs/vite-plugin-svelte": "7.3.1",
 		"@tailwindcss/vite": "4.3.5",
 		"@types/node": "24.19.2",
+		"layerchart": "2.15.0",
 		"svelte": "5.58.0",
 		"svelte-check": "4.7.8",
 		"tailwindcss": "4.3.5",
