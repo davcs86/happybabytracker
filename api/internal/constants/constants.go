@@ -190,6 +190,9 @@ const (
 	SlideFailed                 = "failed"
 	CauseSQLite                 = "sqlite"
 	CauseOtherPrefix            = "other:"
+
+	// ImportPeakMaxBytes is 75% of the API's 128m, the most the one-time import may take (spec decision 25).
+	ImportPeakMaxBytes = 96 << 20
 )
 
 // VaccineSchedules lists the schedule ids the API may ship, in display order.
