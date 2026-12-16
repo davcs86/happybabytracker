@@ -75,28 +75,3 @@ func (d Deps) oidcLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, http.StatusOK, loginResponse{Token: token, Kind: kind, ExpiresAt: formatTime(expires)})
 }
-
-func (d Deps) redeemTokenOIDC(w http.ResponseWriter, r *http.Request) {
-	in, ok := d.decodeOIDC(w, r)
-	if !ok {
-		return
-	}
-	token, hash, err := auth.NewToken()
-	if err != nil {
-		respondInternal(w, err)
-		return
-	}
-	now := d.Now()
-	expires := now.Add(constants.ParentSessionTTL)
-	err = d.Store.RedeemInviteOIDC(r.Context(), auth.HashToken(r.PathValue("token")), in.Iss, in.Sub, hash, now, expires, in.DeviceLabel)
-	switch {
-	case errors.Is(err, store.ErrNotFound):
-		respondError(w, http.StatusNotFound, "not_found")
-	case errors.Is(err, store.ErrAlreadyLinked):
-		respondError(w, http.StatusConflict, "already_linked")
-	case err != nil:
-		respondInternal(w, err)
-	default:
-		respondJSON(w, http.StatusOK, loginResponse{Token: token, Kind: kindParent, ExpiresAt: formatTime(expires)})
-	}
-}

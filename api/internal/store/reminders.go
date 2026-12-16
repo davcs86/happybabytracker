@@ -6,6 +6,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/davcs86/homelab-tenant-kit/go/acl"
+
 	"github.com/davcs86/happybabytracker/api/internal/constants"
 	"github.com/davcs86/happybabytracker/api/internal/model"
 	"github.com/davcs86/happybabytracker/api/internal/schedule"
@@ -178,7 +180,7 @@ func (s *Store) OpenDue(ctx context.Context, now time.Time, ch Channels) (int, e
 				continue
 			}
 			if ch.Push {
-				targets, err := PushTargets(ctx, tx, c.KidID)
+				targets, err := PushTargets(ctx, tx, s.roles, c.KidID, now)
 				if err != nil {
 					return err
 				}
@@ -189,7 +191,7 @@ func (s *Store) OpenDue(ctx context.Context, now time.Time, ch Channels) (int, e
 				}
 			}
 			if ch.Ntfy {
-				targets, err := NtfyTargets(ctx, tx, c.KidID)
+				targets, err := NtfyTargets(ctx, tx, s.roles, c.KidID, now)
 				if err != nil {
 					return err
 				}
@@ -330,15 +332,15 @@ func (s *Store) DeliveryTarget(ctx context.Context, d Delivery, now time.Time) (
 		tg Target
 		ok bool
 	)
-	err := s.inReadTx(ctx, func(q querier) error {
-		c, found, err := checkReminder(ctx, q, d.Reminder.ID)
+	err := s.inReadSQLTx(ctx, func(tx *sql.Tx) error {
+		c, found, err := checkReminder(ctx, tx, d.Reminder.ID)
 		if err != nil || !found || !c.Open || c.State != "pending" || now.After(c.DueAt.Add(constants.ReminderExpiry)) {
 			return err
 		}
 		tg.KidID, tg.KidName = c.KidID, c.KidName
 		switch d.Channel {
 		case ChannelPush:
-			targets, err := PushTargets(ctx, q, c.KidID)
+			targets, err := PushTargets(ctx, tx, s.roles, c.KidID, now)
 			for _, t := range targets {
 				if t.ID == d.TargetID && t.ParentID == d.ParentID {
 					tg.Push, ok = t, true
@@ -346,7 +348,7 @@ func (s *Store) DeliveryTarget(ctx context.Context, d Delivery, now time.Time) (
 			}
 			return err
 		case ChannelNtfy:
-			targets, err := NtfyTargets(ctx, q, c.KidID)
+			targets, err := NtfyTargets(ctx, tx, s.roles, c.KidID, now)
 			for _, t := range targets {
 				if t.ParentID == d.TargetID && t.ParentID == d.ParentID {
 					tg.Ntfy, ok = t, true
@@ -442,4 +444,30 @@ func (s *Store) DueEntries(ctx context.Context, kidID string, overdue time.Durat
 		return nil, err
 	}
 	return out, nil
+}
+
+// recipientsTx are the parents a reminder of kidID goes to, read through tx at now: the active holders of guardian or
+// caregiver on it (acl.ActiveHolders), so a disabled parent or one who no longer holds parent gets none.
+func recipientsTx(ctx context.Context, tx *sql.Tx, roles acl.RoleSet, kidID string, now time.Time) (map[string]bool, error) {
+	to := map[string]bool{}
+	for _, role := range []model.Role{model.RoleGuardian, model.RoleCaregiver} {
+		holders, err := acl.ActiveHolders(ctx, tx, roles, resourceKid, kidID, string(role), now)
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range holders {
+			to[id] = true
+		}
+	}
+	return to, nil
+}
+
+// inReadSQLTx runs f in one read transaction on the read pool, for reads that take a *sql.Tx.
+func (s *Store) inReadSQLTx(ctx context.Context, f func(tx *sql.Tx) error) error {
+	tx, err := s.r.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	return f(tx)
 }

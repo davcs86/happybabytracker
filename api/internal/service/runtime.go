@@ -9,6 +9,9 @@ import (
 
 	"github.com/davcs86/homelab-tenant-kit/go/acl"
 	"github.com/davcs86/homelab-tenant-kit/go/app"
+	"github.com/davcs86/homelab-tenant-kit/go/directory"
+	"github.com/davcs86/homelab-tenant-kit/go/rpc"
+	"github.com/davcs86/homelab-tenant-kit/go/session"
 	"github.com/davcs86/homelab-tenant-kit/go/useradmin"
 
 	aclfiles "github.com/davcs86/happybabytracker/api/acl"
@@ -46,6 +49,21 @@ type Runtime struct {
 	// NPI is nil unless NPI_SEARCH=1; NPILimiter is then its per-parent limit.
 	NPI        *npi.Searcher
 	NPILimiter *auth.Limiter
+	// Sessions starts the session of a redeemed link, with tenantkit.yaml's lifetimes (sessionPolicies).
+	Sessions *session.Manager
+	// LinkLimiter is RedeemLink's per-address limit.
+	LinkLimiter *auth.Limiter
+	// OIDCIssuer is OIDC_ISSUER, the only issuer RedeemInviteSSO accepts; empty accepts none.
+	OIDCIssuer string
+}
+
+// groupPrefix starts each directory group that grants a role: tenantkit.yaml's name and a dash, as main.go's.
+const groupPrefix = "happybabytracker-"
+
+// sessionPolicies are tenantkit.yaml's sessions, as main.go's sessionPolicy and sessionRolePolicies.
+func sessionPolicies() (session.Policy, map[string]session.Policy) {
+	return session.Policy{TTL: constants.AdminSessionTTL, TouchInterval: constants.SessionTouchInterval},
+		map[string]session.Policy{store.RoleParent: {TTL: constants.ParentSessionTTL, Sliding: true, TouchInterval: constants.SessionTouchInterval}}
 }
 
 // Open reads the environment (config.Load) and builds the runtime over the kit's database. serve calls it from
@@ -63,7 +81,9 @@ func (s *Service) Open(_ context.Context, d app.Deps, o Options) error {
 		return err
 	}
 	rt := &Runtime{Config: cfg, Store: store.New(s.db, roles), Now: o.Now, Resolver: o.Resolver,
-		Admin: useradmin.New(s.db, roles, s.log, useradmin.WithRoleLossHook(hooks.RoleLoss), useradmin.WithPreChangeHook(hooks.PreChange))}
+		Admin: useradmin.New(s.db, roles, s.log, useradmin.WithRoleLossHook(hooks.RoleLoss), useradmin.WithPreChangeHook(hooks.PreChange),
+			useradmin.WithSignInChanges(directory.SignIn)),
+		OIDCIssuer: d.Getenv("OIDC_ISSUER")}
 	if rt.Now == nil {
 		rt.Now = time.Now
 	}
@@ -83,6 +103,15 @@ func (s *Service) Open(_ context.Context, d app.Deps, o Options) error {
 		}
 		rt.VAPIDPublicKey = push.PublicKey(cfg.VAPIDKey)
 	}
+	internal, err := rpc.InternalTokenAuthenticator(cfg.InternalAPIToken)
+	if err != nil {
+		return err
+	}
+	def, perRole := sessionPolicies()
+	if rt.Sessions, err = session.NewManager(s.db, internal, def.TTL, session.WithPolicies(def, perRole), session.WithLogger(s.log)); err != nil {
+		return err
+	}
+	rt.LinkLimiter = auth.NewLimiter(constants.LoginAttemptsPerMinute, rt.Now)
 	if cfg.NPISearch {
 		rt.NPI, rt.NPILimiter = npi.New(o.NPITransport, rt.Now), auth.NewLimiter(constants.NPISearchesPerMinute, rt.Now)
 	}

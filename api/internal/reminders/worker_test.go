@@ -739,3 +739,55 @@ func TestRunReturnsOnCancel(t *testing.T) {
 	}
 	e.logLines(t)
 }
+
+// moveToAdminGroup gives the parent a single sign-on identity whose last sign-in, at now, recorded the admin role
+// from the directory: the parent's person was moved from the parent group to the admin group.
+func (e *env) moveToAdminGroup(t *testing.T, parentID string) {
+	t.Helper()
+	for _, q := range []struct {
+		sql  string
+		args []any
+	}{
+		{`INSERT INTO identities(user_id, issuer, subject) VALUES (?, 'https://sso.example.test', ?)`, []any{parentID, "sub-" + parentID}},
+		{`INSERT INTO directory_roles(user_id, role) VALUES (?, 'admin')`, []any{parentID}},
+		{`UPDATE users SET signed_in_at = ? WHERE id = ?`, []any{e.now().Unix(), parentID}},
+	} {
+		if _, err := e.db.Exec(q.sql, q.args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// TestAParentMovedToTheAdminGroupGetsNoReminder (plan 6 B8 matrix): reminders go to enabled, opted-in active holders
+// of guardian or caregiver (acl.ActiveHolders); a parent whose directory roles became admin holds neither.
+func TestAParentMovedToTheAdminGroupGetsNoReminder(t *testing.T) {
+	for _, moved := range []bool{false, true} {
+		e := newEnv(t)
+		if err := e.st.SetPushOptin(ctx, e.kid.ID, e.bo.ID, e.boDev.ID); err != nil {
+			t.Fatal(err)
+		}
+		boTopic := e.topic(t, e.bo.ID)
+		if moved {
+			e.moveToAdminGroup(t, e.bo.ID)
+		}
+		e.tick(t, e.worker(true, true), at(14, 10))
+		var devices, topics []string
+		for _, s := range e.push.rec.Sends() {
+			devices = append(devices, s.Device)
+		}
+		for _, p := range e.ntfy.published() {
+			topics = append(topics, p.Topic)
+		}
+		wantDevices, wantTopics := []string{e.anaDev.ID, e.boDev.ID}, []string{e.anaTopic, boTopic}
+		if moved {
+			wantDevices, wantTopics = []string{e.anaDev.ID}, []string{e.anaTopic}
+		}
+		slices.Sort(devices)
+		slices.Sort(topics)
+		slices.Sort(wantDevices)
+		slices.Sort(wantTopics)
+		if !slices.Equal(devices, wantDevices) || !slices.Equal(topics, wantTopics) {
+			t.Errorf("bo moved %v: push to %v, ntfy to %v; want %v and %v", moved, devices, topics, wantDevices, wantTopics)
+		}
+	}
+}

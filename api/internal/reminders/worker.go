@@ -11,6 +11,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/davcs86/homelab-tenant-kit/go/health"
+
 	"github.com/davcs86/happybabytracker/api/internal/cause"
 	"github.com/davcs86/happybabytracker/api/internal/constants"
 	"github.com/davcs86/happybabytracker/api/internal/ntfy"
@@ -221,4 +223,23 @@ func (w *Worker) settle(t *tick, d store.Delivery, s store.Settle, status int, s
 	}
 	w.d.Log.Info("delivery", "delivery", d.ID, "reminder", d.Reminder.ID, "channel", d.Channel, "outcome", string(s.Outcome),
 		"status", status, "attempt", d.Attempts, "duration_ms", time.Since(started).Milliseconds())
+}
+
+// errStale is the worker check's failure; /healthz names only the check.
+var errStale = errors.New("reminders: the worker has not ticked within WorkerStaleAfter")
+
+// Check is the worker's staleness for /healthz: it fails once the last finished tick is more than WorkerStaleAfter
+// before now; until a tick finishes, the window counts from the Check's construction.
+func (w *Worker) Check(now func() time.Time) health.Check {
+	started := now()
+	return health.Check{Name: "reminders", Func: func(context.Context) error {
+		last := w.LastTick()
+		if last.Before(started) {
+			last = started
+		}
+		if now().Sub(last) > constants.WorkerStaleAfter {
+			return errStale
+		}
+		return nil
+	}}
 }

@@ -99,6 +99,18 @@ const (
 	// HappybabytrackerServiceSearchProvidersProcedure is the fully-qualified name of the
 	// HappybabytrackerService's SearchProviders RPC.
 	HappybabytrackerServiceSearchProvidersProcedure = "/happybabytracker.v1.HappybabytrackerService/SearchProviders"
+	// HappybabytrackerServiceGetRemindersHealthProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetRemindersHealth RPC.
+	HappybabytrackerServiceGetRemindersHealthProcedure = "/happybabytracker.v1.HappybabytrackerService/GetRemindersHealth"
+	// HappybabytrackerServicePeekLinkProcedure is the fully-qualified name of the
+	// HappybabytrackerService's PeekLink RPC.
+	HappybabytrackerServicePeekLinkProcedure = "/happybabytracker.v1.HappybabytrackerService/PeekLink"
+	// HappybabytrackerServiceRedeemLinkProcedure is the fully-qualified name of the
+	// HappybabytrackerService's RedeemLink RPC.
+	HappybabytrackerServiceRedeemLinkProcedure = "/happybabytracker.v1.HappybabytrackerService/RedeemLink"
+	// HappybabytrackerServiceRedeemInviteSSOProcedure is the fully-qualified name of the
+	// HappybabytrackerService's RedeemInviteSSO RPC.
+	HappybabytrackerServiceRedeemInviteSSOProcedure = "/happybabytracker.v1.HappybabytrackerService/RedeemInviteSSO"
 )
 
 // HappybabytrackerServiceClient is a client for the happybabytracker.v1.HappybabytrackerService
@@ -148,6 +160,15 @@ type HappybabytrackerServiceClient interface {
 	GetProviderState(context.Context, *connect.Request[v1.GetProviderStateRequest]) (*connect.Response[v1.GetProviderStateResponse], error)
 	// Searches the NPI registry for a provider; unimplemented unless NPI_SEARCH is set.
 	SearchProviders(context.Context, *connect.Request[v1.SearchProvidersRequest]) (*connect.Response[v1.SearchProvidersResponse], error)
+	// Whether reminder deliveries are on time: unavailable while one is stuck or one failed lately. Anyone may call.
+	GetRemindersHealth(context.Context, *connect.Request[v1.GetRemindersHealthRequest]) (*connect.Response[v1.GetRemindersHealthResponse], error)
+	// The kind of an invite or reset link and its parent's username; not_found for an unusable one.
+	PeekLink(context.Context, *connect.Request[v1.PeekLinkRequest]) (*connect.Response[v1.PeekLinkResponse], error)
+	// Spends an invite or reset link, sets the parent's password and starts their session, in one transaction.
+	RedeemLink(context.Context, *connect.Request[v1.RedeemLinkRequest]) (*connect.Response[v1.RedeemLinkResponse], error)
+	// Spends an invite, links the single sign-on identity the claims prove, admits the person as a parent and starts
+	// their session, in one transaction; any refusal leaves the invite usable.
+	RedeemInviteSSO(context.Context, *connect.Request[v1.RedeemInviteSSORequest]) (*connect.Response[v1.RedeemInviteSSOResponse], error)
 }
 
 // NewHappybabytrackerServiceClient constructs a client for the
@@ -294,6 +315,30 @@ func NewHappybabytrackerServiceClient(httpClient connect.HTTPClient, baseURL str
 			connect.WithSchema(happybabytrackerServiceMethods.ByName("SearchProviders")),
 			connect.WithClientOptions(opts...),
 		),
+		getRemindersHealth: connect.NewClient[v1.GetRemindersHealthRequest, v1.GetRemindersHealthResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetRemindersHealthProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetRemindersHealth")),
+			connect.WithClientOptions(opts...),
+		),
+		peekLink: connect.NewClient[v1.PeekLinkRequest, v1.PeekLinkResponse](
+			httpClient,
+			baseURL+HappybabytrackerServicePeekLinkProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("PeekLink")),
+			connect.WithClientOptions(opts...),
+		),
+		redeemLink: connect.NewClient[v1.RedeemLinkRequest, v1.RedeemLinkResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceRedeemLinkProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("RedeemLink")),
+			connect.WithClientOptions(opts...),
+		),
+		redeemInviteSSO: connect.NewClient[v1.RedeemInviteSSORequest, v1.RedeemInviteSSOResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceRedeemInviteSSOProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("RedeemInviteSSO")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -321,6 +366,10 @@ type happybabytrackerServiceClient struct {
 	getVaccineCatalogue *connect.Client[v1.GetVaccineCatalogueRequest, v1.GetVaccineCatalogueResponse]
 	getProviderState    *connect.Client[v1.GetProviderStateRequest, v1.GetProviderStateResponse]
 	searchProviders     *connect.Client[v1.SearchProvidersRequest, v1.SearchProvidersResponse]
+	getRemindersHealth  *connect.Client[v1.GetRemindersHealthRequest, v1.GetRemindersHealthResponse]
+	peekLink            *connect.Client[v1.PeekLinkRequest, v1.PeekLinkResponse]
+	redeemLink          *connect.Client[v1.RedeemLinkRequest, v1.RedeemLinkResponse]
+	redeemInviteSSO     *connect.Client[v1.RedeemInviteSSORequest, v1.RedeemInviteSSOResponse]
 }
 
 // GetStatus calls happybabytracker.v1.HappybabytrackerService.GetStatus.
@@ -433,6 +482,26 @@ func (c *happybabytrackerServiceClient) SearchProviders(ctx context.Context, req
 	return c.searchProviders.CallUnary(ctx, req)
 }
 
+// GetRemindersHealth calls happybabytracker.v1.HappybabytrackerService.GetRemindersHealth.
+func (c *happybabytrackerServiceClient) GetRemindersHealth(ctx context.Context, req *connect.Request[v1.GetRemindersHealthRequest]) (*connect.Response[v1.GetRemindersHealthResponse], error) {
+	return c.getRemindersHealth.CallUnary(ctx, req)
+}
+
+// PeekLink calls happybabytracker.v1.HappybabytrackerService.PeekLink.
+func (c *happybabytrackerServiceClient) PeekLink(ctx context.Context, req *connect.Request[v1.PeekLinkRequest]) (*connect.Response[v1.PeekLinkResponse], error) {
+	return c.peekLink.CallUnary(ctx, req)
+}
+
+// RedeemLink calls happybabytracker.v1.HappybabytrackerService.RedeemLink.
+func (c *happybabytrackerServiceClient) RedeemLink(ctx context.Context, req *connect.Request[v1.RedeemLinkRequest]) (*connect.Response[v1.RedeemLinkResponse], error) {
+	return c.redeemLink.CallUnary(ctx, req)
+}
+
+// RedeemInviteSSO calls happybabytracker.v1.HappybabytrackerService.RedeemInviteSSO.
+func (c *happybabytrackerServiceClient) RedeemInviteSSO(ctx context.Context, req *connect.Request[v1.RedeemInviteSSORequest]) (*connect.Response[v1.RedeemInviteSSOResponse], error) {
+	return c.redeemInviteSSO.CallUnary(ctx, req)
+}
+
 // HappybabytrackerServiceHandler is an implementation of the
 // happybabytracker.v1.HappybabytrackerService service.
 type HappybabytrackerServiceHandler interface {
@@ -480,6 +549,15 @@ type HappybabytrackerServiceHandler interface {
 	GetProviderState(context.Context, *connect.Request[v1.GetProviderStateRequest]) (*connect.Response[v1.GetProviderStateResponse], error)
 	// Searches the NPI registry for a provider; unimplemented unless NPI_SEARCH is set.
 	SearchProviders(context.Context, *connect.Request[v1.SearchProvidersRequest]) (*connect.Response[v1.SearchProvidersResponse], error)
+	// Whether reminder deliveries are on time: unavailable while one is stuck or one failed lately. Anyone may call.
+	GetRemindersHealth(context.Context, *connect.Request[v1.GetRemindersHealthRequest]) (*connect.Response[v1.GetRemindersHealthResponse], error)
+	// The kind of an invite or reset link and its parent's username; not_found for an unusable one.
+	PeekLink(context.Context, *connect.Request[v1.PeekLinkRequest]) (*connect.Response[v1.PeekLinkResponse], error)
+	// Spends an invite or reset link, sets the parent's password and starts their session, in one transaction.
+	RedeemLink(context.Context, *connect.Request[v1.RedeemLinkRequest]) (*connect.Response[v1.RedeemLinkResponse], error)
+	// Spends an invite, links the single sign-on identity the claims prove, admits the person as a parent and starts
+	// their session, in one transaction; any refusal leaves the invite usable.
+	RedeemInviteSSO(context.Context, *connect.Request[v1.RedeemInviteSSORequest]) (*connect.Response[v1.RedeemInviteSSOResponse], error)
 }
 
 // NewHappybabytrackerServiceHandler builds an HTTP handler from the service implementation. It
@@ -621,6 +699,30 @@ func NewHappybabytrackerServiceHandler(svc HappybabytrackerServiceHandler, opts 
 		connect.WithSchema(happybabytrackerServiceMethods.ByName("SearchProviders")),
 		connect.WithHandlerOptions(opts...),
 	)
+	happybabytrackerServiceGetRemindersHealthHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetRemindersHealthProcedure,
+		svc.GetRemindersHealth,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetRemindersHealth")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServicePeekLinkHandler := connect.NewUnaryHandler(
+		HappybabytrackerServicePeekLinkProcedure,
+		svc.PeekLink,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("PeekLink")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceRedeemLinkHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceRedeemLinkProcedure,
+		svc.RedeemLink,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("RedeemLink")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceRedeemInviteSSOHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceRedeemInviteSSOProcedure,
+		svc.RedeemInviteSSO,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("RedeemInviteSSO")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/happybabytracker.v1.HappybabytrackerService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case HappybabytrackerServiceGetStatusProcedure:
@@ -667,6 +769,14 @@ func NewHappybabytrackerServiceHandler(svc HappybabytrackerServiceHandler, opts 
 			happybabytrackerServiceGetProviderStateHandler.ServeHTTP(w, r)
 		case HappybabytrackerServiceSearchProvidersProcedure:
 			happybabytrackerServiceSearchProvidersHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetRemindersHealthProcedure:
+			happybabytrackerServiceGetRemindersHealthHandler.ServeHTTP(w, r)
+		case HappybabytrackerServicePeekLinkProcedure:
+			happybabytrackerServicePeekLinkHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceRedeemLinkProcedure:
+			happybabytrackerServiceRedeemLinkHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceRedeemInviteSSOProcedure:
+			happybabytrackerServiceRedeemInviteSSOHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -762,4 +872,20 @@ func (UnimplementedHappybabytrackerServiceHandler) GetProviderState(context.Cont
 
 func (UnimplementedHappybabytrackerServiceHandler) SearchProviders(context.Context, *connect.Request[v1.SearchProvidersRequest]) (*connect.Response[v1.SearchProvidersResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.SearchProviders is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetRemindersHealth(context.Context, *connect.Request[v1.GetRemindersHealthRequest]) (*connect.Response[v1.GetRemindersHealthResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetRemindersHealth is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) PeekLink(context.Context, *connect.Request[v1.PeekLinkRequest]) (*connect.Response[v1.PeekLinkResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.PeekLink is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) RedeemLink(context.Context, *connect.Request[v1.RedeemLinkRequest]) (*connect.Response[v1.RedeemLinkResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.RedeemLink is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) RedeemInviteSSO(context.Context, *connect.Request[v1.RedeemInviteSSORequest]) (*connect.Response[v1.RedeemInviteSSOResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.RedeemInviteSSO is not implemented"))
 }

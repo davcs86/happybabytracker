@@ -61,10 +61,6 @@ func Routes(d Deps) []Route {
 		{http.MethodPost, "/v1/admin/parents/{parent}/disable", Admin, d.setDisabled(true)},
 		{http.MethodPost, "/v1/admin/parents/{parent}/enable", Admin, d.setDisabled(false)},
 
-		{http.MethodGet, "/v1/tokens/{token}", Internal, d.peekToken},
-		{http.MethodPost, "/v1/tokens/{token}/redeem", Internal, d.redeemToken},
-		{http.MethodPost, "/v1/tokens/{token}/redeem-oidc", Internal, d.redeemTokenOIDC},
-
 		{http.MethodPatch, "/v1/me", Parent, d.updateProfile},
 		{http.MethodPost, "/v1/me/password", Parent, d.changePassword},
 		{http.MethodGet, "/v1/me/sessions", Parent, d.listSessions},

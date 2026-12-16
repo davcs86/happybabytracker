@@ -50,11 +50,6 @@ func (k *kit) oidcLogin(body any) *httptest.ResponseRecorder {
 	return k.do(http.MethodPost, "/v1/session/oidc", "", body)
 }
 
-func (k *kit) redeemOIDC(token string, body any) *httptest.ResponseRecorder {
-	k.t.Helper()
-	return k.do(http.MethodPost, "/v1/tokens/"+token+"/redeem-oidc", "", body)
-}
-
 func oidcBody(sub string) map[string]string { return map[string]string{"iss": testIssuer, "sub": sub} }
 
 func wantExpiry(t *testing.T, rec *httptest.ResponseRecorder, kind string, ttl time.Duration) string {
@@ -99,50 +94,9 @@ func TestOIDCLoginModes(t *testing.T) {
 	}
 }
 
-func TestRedeemOIDCModes(t *testing.T) {
-	k := newKit(t)
-	_, invite := k.createParent(k.asAdmin(), "ana")
-	wantErr(t, k.redeemOIDC(invite, oidcBody("sub-ana")), http.StatusForbidden, "mode_refused")
-	if rec := k.redeem(invite, "invite password 1"); rec.Code != http.StatusOK {
-		t.Fatalf("password redemption in local after the refusal: %d %q", rec.Code, rec.Body.String())
-	}
-
-	for _, m := range []config.AuthMode{config.AuthOIDC, config.AuthBoth} {
-		k.setMode(m)
-		_, invite := k.createParent(k.asAdmin(), "bo-"+string(m))
-		token := wantExpiry(t, k.redeemOIDC(invite, oidcBody("sub-"+string(m))), "parent", 30*24*time.Hour)
-		if rec := k.do(http.MethodGet, "/v1/session", token, nil); rec.Code != http.StatusOK {
-			t.Errorf("%s: session: %d %q", m, rec.Code, rec.Body.String())
-		}
-		wantErr(t, k.redeemOIDC(invite, oidcBody("sub-again")), http.StatusNotFound, "not_found")
-		_, other := k.createParent(k.asAdmin(), "cy-"+string(m))
-		wantErr(t, k.redeemOIDC(other, oidcBody("sub-"+string(m))), http.StatusConflict, "already_linked")
-		if rec := k.redeemOIDC(other, oidcBody("sub-cy-"+string(m))); rec.Code != http.StatusOK {
-			t.Errorf("%s: the token after already_linked: %d %q", m, rec.Code, rec.Body.String())
-		}
-	}
-	wantErr(t, k.redeemOIDC(strings.Repeat("x", 43), oidcBody("sub-z")), http.StatusNotFound, "not_found")
-}
-
-func TestRedeemOIDCEndsOtherSessions(t *testing.T) {
-	k := newKit(t)
-	k.setMode(config.AuthBoth)
-	id, invite := k.createParent(k.asAdmin(), "ana")
-	before := k.seedSession("parent", id, constants.ParentSessionTTL)
-	if rec := k.do(http.MethodGet, "/v1/session", before, nil); rec.Code != http.StatusOK {
-		t.Fatalf("seeded session: %d", rec.Code)
-	}
-	token := wantExpiry(t, k.redeemOIDC(invite, oidcBody("sub-ana")), "parent", constants.ParentSessionTTL)
-	wantErr(t, k.do(http.MethodGet, "/v1/session", before, nil), http.StatusUnauthorized, "no_session")
-	if rec := k.do(http.MethodGet, "/v1/session", token, nil); rec.Code != http.StatusOK {
-		t.Errorf("returned token: %d %q", rec.Code, rec.Body.String())
-	}
-}
-
 func TestOIDCValidation(t *testing.T) {
 	k := newKit(t)
 	k.setMode(config.AuthOIDC)
-	_, invite := k.createParent(k.asAdmin(), "ana")
 	long := "https://issuer.example/" + strings.Repeat("a", constants.OIDCIssuerMaxLen-len("https://issuer.example/")+1)
 	cases := []struct {
 		field string
@@ -159,57 +113,40 @@ func TestOIDCValidation(t *testing.T) {
 		{"device_label", map[string]string{"iss": testIssuer, "sub": "s", "device_label": "bad!"}},
 		{"device_label", map[string]string{"iss": testIssuer, "sub": "s", "device_label": strings.Repeat("a", 49)}},
 	}
-	for name, send := range map[string]func(any) *httptest.ResponseRecorder{
-		"session/oidc": k.oidcLogin,
-		"redeem-oidc":  func(b any) *httptest.ResponseRecorder { return k.redeemOIDC(invite, b) },
-	} {
-		for _, c := range cases {
-			rec := send(c.body)
-			if m := bodyMap(t, rec); rec.Code != http.StatusUnprocessableEntity || m["error"] != "invalid" || m["field"] != c.field {
-				t.Errorf("%s %v: %d %q, want 422 invalid %s", name, c.body, rec.Code, rec.Body.String(), c.field)
-			}
+	for _, c := range cases {
+		rec := k.oidcLogin(c.body)
+		if m := bodyMap(t, rec); rec.Code != http.StatusUnprocessableEntity || m["error"] != "invalid" || m["field"] != c.field {
+			t.Errorf("session/oidc %v: %d %q, want 422 invalid %s", c.body, rec.Code, rec.Body.String(), c.field)
 		}
 	}
 	edge := "https://issuer.example/" + strings.Repeat("a", constants.OIDCIssuerMaxLen-len("https://issuer.example/"))
 	wantErr(t, k.oidcLogin(map[string]string{"iss": edge, "sub": strings.Repeat("s", constants.OIDCSubjectMaxLen)}), http.StatusForbidden, "not_linked")
-	if rec := k.redeemOIDC(invite, map[string]string{"iss": edge, "sub": strings.Repeat("s", constants.OIDCSubjectMaxLen), "device_label": strings.Repeat("a", 48)}); rec.Code != http.StatusOK {
-		t.Errorf("redeem at the limits: %d %q", rec.Code, rec.Body.String())
-	}
 }
 
 func TestOIDCValidationOrder(t *testing.T) {
 	k := newKit(t)
-	_, invite := k.createParent(k.asAdmin(), "ana")
 	bad := map[string]string{"iss": "http://x", "sub": "", "device_label": "bad!"}
 	goodLabel := map[string]string{"iss": "http://x", "sub": "", "device_label": "Firefox on Mac"}
 	goodIss := map[string]string{"iss": testIssuer, "sub": "", "device_label": "Firefox on Mac"}
-	for name, send := range map[string]func(any) *httptest.ResponseRecorder{
-		"session/oidc": k.oidcLogin,
-		"redeem-oidc":  func(b any) *httptest.ResponseRecorder { return k.redeemOIDC(invite, b) },
-	} {
-		k.setMode(config.AuthLocal)
-		wantErr(t, send(bad), http.StatusForbidden, "mode_refused")
-		if rec := send(`{"x":1}`); rec.Code != http.StatusUnprocessableEntity || bodyMap(t, rec)["error"] != "unknown_field" {
-			t.Errorf("%s: unknown field in local: %d %q, want 422 unknown_field", name, rec.Code, rec.Body.String())
-		}
-		k.setMode(config.AuthOIDC)
-		for field, body := range map[string]map[string]string{"device_label": bad, "iss": goodLabel, "sub": goodIss} {
-			rec := send(body)
-			if m := bodyMap(t, rec); rec.Code != http.StatusUnprocessableEntity || m["field"] != field {
-				t.Errorf("%s %v: %d %q, want 422 %s", name, body, rec.Code, rec.Body.String(), field)
-			}
-		}
+	k.setMode(config.AuthLocal)
+	wantErr(t, k.oidcLogin(bad), http.StatusForbidden, "mode_refused")
+	if rec := k.oidcLogin(`{"x":1}`); rec.Code != http.StatusUnprocessableEntity || bodyMap(t, rec)["error"] != "unknown_field" {
+		t.Errorf("unknown field in local: %d %q, want 422 unknown_field", rec.Code, rec.Body.String())
 	}
 	k.setMode(config.AuthOIDC)
-	if rec := k.redeemOIDC(invite, oidcBody("sub-ana")); rec.Code != http.StatusOK {
-		t.Errorf("the token after the refusals: %d %q", rec.Code, rec.Body.String())
+	for field, body := range map[string]map[string]string{"device_label": bad, "iss": goodLabel, "sub": goodIss} {
+		rec := k.oidcLogin(body)
+		if m := bodyMap(t, rec); rec.Code != http.StatusUnprocessableEntity || m["field"] != field {
+			t.Errorf("session/oidc %v: %d %q, want 422 %s", body, rec.Code, rec.Body.String(), field)
+		}
 	}
 }
 
 func TestOIDCSessionsListTheDeviceLabel(t *testing.T) {
 	k := newKit(t)
 	k.setMode(config.AuthBoth)
-	_, invite := k.createParent(k.asAdmin(), "ana")
+	id, _ := k.createParent(k.asAdmin(), "ana")
+	k.linkParent(id, "sub-ana")
 	current := func(token string) any {
 		t.Helper()
 		for _, row := range bodyMap(t, k.do(http.MethodGet, "/v1/me/sessions", token, nil))["sessions"].([]any) {
@@ -221,10 +158,6 @@ func TestOIDCSessionsListTheDeviceLabel(t *testing.T) {
 		return nil
 	}
 	body := map[string]string{"iss": testIssuer, "sub": "sub-ana", "device_label": "Firefox on Mac"}
-	redeemed := wantExpiry(t, k.redeemOIDC(invite, body), "parent", constants.ParentSessionTTL)
-	if got := current(redeemed); got != "Firefox on Mac" {
-		t.Errorf("after redeem-oidc: device_label = %v", got)
-	}
 	labelled := wantExpiry(t, k.oidcLogin(body), "parent", constants.ParentSessionTTL)
 	if got := current(labelled); got != "Firefox on Mac" {
 		t.Errorf("after session/oidc: device_label = %v", got)
@@ -234,11 +167,6 @@ func TestOIDCSessionsListTheDeviceLabel(t *testing.T) {
 		t.Errorf("without a label: device_label = %v, want null", got)
 	}
 
-	_, other := k.createParent(k.asAdmin(), "bob")
-	plain = wantExpiry(t, k.redeemOIDC(other, oidcBody("sub-bob")), "parent", constants.ParentSessionTTL)
-	if got := current(plain); got != nil {
-		t.Errorf("redeem-oidc without a label: device_label = %v, want null", got)
-	}
 }
 
 func TestAdminAfterSSOLoginIsRefusedOnKidRoutes(t *testing.T) {
@@ -257,15 +185,14 @@ func TestOIDCLogCarriesNoSubject(t *testing.T) {
 	k := newKit(t)
 	k.setMode(config.AuthBoth)
 	const sub, label = "sub-unique-8841", "Unique Label Phone"
-	_, invite := k.createParent(k.asAdmin(), "ana")
+	id, _ := k.createParent(k.asAdmin(), "ana")
+	k.linkParent(id, sub)
 	k.Log.Reset()
 	body := map[string]string{"iss": testIssuer, "sub": sub, "device_label": label}
-	redeemed := wantExpiry(t, k.redeemOIDC(invite, body), "parent", constants.ParentSessionTTL)
 	login := wantExpiry(t, k.oidcLogin(body), "parent", constants.ParentSessionTTL)
-	k.redeemOIDC(invite, body)
 	k.oidcLogin(map[string]string{"iss": testIssuer, "sub": "sub-unknown-5530", "device_label": label})
 	k.oidcLogin(map[string]string{"iss": "http://bad.example", "sub": sub})
-	wantCleanLog(t, k.Log.String(), 5, sub, "sub-unknown-5530", testIssuer, "issuer.example", label, invite, redeemed, login)
+	wantCleanLog(t, k.Log.String(), 3, sub, "sub-unknown-5530", testIssuer, "issuer.example", label, login)
 }
 
 // dummyLiteral is the public input behind dummyHash; it must never authenticate anyone.

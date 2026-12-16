@@ -4,6 +4,8 @@ package happybabytracker.v1;
 
 import "happybabytracker/v1/admin.proto";
 import "happybabytracker/v1/catalog.proto";
+import "happybabytracker/v1/health.proto";
+import "happybabytracker/v1/invites.proto";
 import "happybabytracker/v1/me.proto";
 import "happybabytracker/v1/notifications.proto";
 import "tenantkit/auth/v1/options.proto";
@@ -120,6 +122,27 @@ service HappybabytrackerService {
   // Searches the NPI registry for a provider; unimplemented unless NPI_SEARCH is set.
   rpc SearchProviders(SearchProvidersRequest) returns (SearchProvidersResponse) {
     option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
+  }
+
+  // Whether reminder deliveries are on time: unavailable while one is stuck or one failed lately. Anyone may call.
+  rpc GetRemindersHealth(GetRemindersHealthRequest) returns (GetRemindersHealthResponse) {
+    option (tenantkit.auth.v1.access) = {public: true};
+  }
+
+  // The kind of an invite or reset link and its parent's username; not_found for an unusable one.
+  rpc PeekLink(PeekLinkRequest) returns (PeekLinkResponse) {
+    option (tenantkit.auth.v1.access) = {service: true};
+  }
+
+  // Spends an invite or reset link, sets the parent's password and starts their session, in one transaction.
+  rpc RedeemLink(RedeemLinkRequest) returns (RedeemLinkResponse) {
+    option (tenantkit.auth.v1.access) = {service: true};
+  }
+
+  // Spends an invite, links the single sign-on identity the claims prove, admits the person as a parent and starts
+  // their session, in one transaction; any refusal leaves the invite usable.
+  rpc RedeemInviteSSO(RedeemInviteSSORequest) returns (RedeemInviteSSOResponse) {
+    option (tenantkit.auth.v1.access) = {service: true};
   }
 }
 
