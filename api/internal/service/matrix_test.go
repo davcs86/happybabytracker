@@ -124,7 +124,7 @@ var rpcClasses = map[string]class{
 	tenantService + "SetParentDisabled": Admin,
 	tenantService + "UnlinkParent":      Admin,
 
-	// B6b (kit-b6b): the admin screen's count of kids without an active guardian.
+	// B6b: the admin screen's count of kids without an active guardian.
 	tenantService + "CountKidsWithoutActiveGuardian": Admin,
 
 	tenantService + "GetProfile":          Parent,
@@ -260,7 +260,7 @@ var rpcClasses = map[string]class{
 	tenantService + "GetHome":      Caregiver,
 	tenantService + "ExportPdf":    Caregiver,
 
-	// B8 (kit-b8): reminder health for /healthz/reminders, and invite and reset redemption.
+	// B8: reminder health for /healthz/reminders, and invite and reset redemption.
 	tenantService + "GetRemindersHealth": Open,
 	tenantService + "PeekLink":           Internal,
 	tenantService + "RedeemLink":         Internal,
@@ -289,13 +289,9 @@ var rpcClasses = map[string]class{
 	"/tenantkit.identity.v1.AdminService/RelinkIdentity":  Nobody,
 }
 
-// pendingRPCs are pinned but served only once their task lands; each fails the matrix until then.
-var pendingRPCs = map[string]string{
-	tenantService + "GetRemindersHealth": "B8 (kit-b8)",
-	tenantService + "PeekLink":           "B8 (kit-b8)",
-	tenantService + "RedeemLink":         "B8 (kit-b8)",
-	tenantService + "RedeemInviteSSO":    "B8 (kit-b8)",
-}
+// pendingRPCs are pinned but served only once a parallel task lands, by method and task; each fails the matrix until
+// then. None is pending now.
+var pendingRPCs = map[string]string{}
 
 // servedServices are the services serve's API mux registers (the kit-owned main.go's newAPIMux).
 var servedServices = []protoreflect.ServiceDescriptor{

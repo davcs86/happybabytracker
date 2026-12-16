@@ -135,7 +135,7 @@ Every Go `Test` function at `eed1177` (1125: `git grep -h '^func Test' eed1177 -
 - **replaced (§4.2)**: the kit does that work now; the basis names the kit's package or test, or the tenant test that holds the contract;
 - **dropped**: the code or state it tested is gone; the basis says why.
 
-Counts: kept 692, moved 363, replaced (§4.2) 46, dropped 24. Names repeat across files, so a row is a file and a name. `kit v1.4.0` paths are homelab-tenant-kit's `go/` module.
+Counts: kept 685, moved 370, replaced (§4.2) 46, dropped 24. Names repeat across files, so a row is a file and a name. `kit v1.4.0` paths are homelab-tenant-kit's `go/` module.
 
 `api/tools/testmap` (TestGoTestMapIsComplete, in CI's `api` job) holds this section: one row per legacy test, no other row, a known disposition, a target that exists for kept and moved, and a basis for the others.
 
@@ -1036,10 +1036,10 @@ Counts: kept 692, moved 363, replaced (§4.2) 46, dropped 24. Names repeat acros
 | `identities_test.go` `TestOIDCLoginParentAndAdmin` | kept | `api/internal/store/identities_test.go` `TestOIDCLoginParentAndAdmin` |
 | `identities_test.go` `TestOIDCLoginNeverMatchesALocalRow` | kept | `api/internal/store/identities_test.go` `TestOIDCLoginNeverMatchesALocalRow` |
 | `identities_test.go` `TestOIDCLoginDisabledParentPurges` | kept | `api/internal/store/identities_test.go` `TestOIDCLoginDisabledParentPurges` |
-| `identities_test.go` `TestRedeemInviteOIDC` | kept | `api/internal/store/identities_test.go` `TestRedeemInviteOIDC` |
-| `identities_test.go` `TestRedeemInviteOIDCRefusals` | kept | `api/internal/store/identities_test.go` `TestRedeemInviteOIDCRefusals` |
-| `identities_test.go` `TestRedeemInviteOIDCAlreadyLinked` | kept | `api/internal/store/identities_test.go` `TestRedeemInviteOIDCAlreadyLinked` |
-| `identities_test.go` `TestRedeemInviteOIDCEndsOtherSessions` | kept | `api/internal/store/identities_test.go` `TestRedeemInviteOIDCEndsOtherSessions` |
+| `identities_test.go` `TestRedeemInviteOIDC` | moved | `api/internal/service/invites_test.go` `TestRedeemSSOModes`; B10, with store.RedeemInviteOIDC gone (RedeemInviteSSO, B8): the session's label is TestSSOSessionsListTheDeviceLabel |
+| `identities_test.go` `TestRedeemInviteOIDCRefusals` | moved | `api/internal/service/invites_sso_test.go` `TestRedeemInviteOIDCRefusals`; B10, through RedeemInviteSSO |
+| `identities_test.go` `TestRedeemInviteOIDCAlreadyLinked` | moved | `api/internal/service/invites_sso_test.go` `TestRedeemInviteOIDCAlreadyLinked`; B10, through RedeemInviteSSO; the parent already linked at the issuer is not retried at another issuer: RedeemInviteSSO accepts OIDC_ISSUER only (B8) |
+| `identities_test.go` `TestRedeemInviteOIDCEndsOtherSessions` | moved | `api/internal/service/invites_test.go` `TestRedeemSSOEndsOtherSessions`; B10; a refusal ending no session is `service` TestRedeemInviteOIDCAlreadyLinked |
 | `identities_test.go` `TestPairBelongsToOnePrincipal` | kept | `api/internal/store/identities_test.go` `TestPairBelongsToOnePrincipal` |
 | `identities_test.go` `TestLinkIdentity` | kept | `api/internal/store/identities_test.go` `TestLinkIdentity` |
 | `identities_test.go` `TestParentSSOLinked` | kept | `api/internal/store/identities_test.go` `TestParentSSOLinked` |
@@ -1247,9 +1247,9 @@ Counts: kept 692, moved 363, replaced (§4.2) 46, dropped 24. Names repeat acros
 | `tokens_test.go` `TestPeekToken` | kept | `api/internal/store/tokens_test.go` `TestPeekToken` |
 | `tokens_test.go` `TestIssueTokenReplacesUnusedOfTheSameKind` | kept | `api/internal/store/tokens_test.go` `TestIssueTokenReplacesUnusedOfTheSameKind` |
 | `tokens_test.go` `TestIssueTokenStoresOnlyTheHash` | kept | `api/internal/store/tokens_test.go` `TestIssueTokenStoresOnlyTheHash` |
-| `tokens_test.go` `TestRedeemToken` | kept | `api/internal/store/tokens_test.go` `TestRedeemToken` |
-| `tokens_test.go` `TestRedeemTokenRefusalsLeaveTheTokenUsable` | kept | `api/internal/store/tokens_test.go` `TestRedeemTokenRefusalsLeaveTheTokenUsable` |
-| `tokens_test.go` `TestRedeemTokenRace` | kept | `api/internal/store/tokens_test.go` `TestRedeemTokenRace` |
+| `tokens_test.go` `TestRedeemToken` | moved | `api/internal/store/tokens_test.go` `TestSpendTokenTx`; B10, with store.RedeemToken gone: the spend; the password and the sessions it ended are `service` TestInviteRedeem and TestResetEndsSessions (RedeemLink, B8) |
+| `tokens_test.go` `TestRedeemTokenRefusalsLeaveTheTokenUsable` | moved | `api/internal/store/tokens_test.go` `TestSpendTokenTxRefusalsLeaveTheTokenUsable`; B10; that a refusal sets no password is `service` TestTokenRefusals |
+| `tokens_test.go` `TestRedeemTokenRace` | moved | `api/internal/store/tokens_test.go` `TestSpendTokenTxRace`; B10: one spend wins; the winner's password is the one RedeemLink sets in the same transaction |
 | `tokens_test.go` `TestPendingLinks` | kept | `api/internal/store/tokens_test.go` `TestPendingLinks` |
 | `tummy_test.go` `TestTummyCRUD` | kept | `api/internal/store/tummy_test.go` `TestTummyCRUD` |
 | `tummy_test.go` `TestTummyBelongsToItsKidAndItsWriter` | kept | `api/internal/store/tummy_test.go` `TestTummyBelongsToItsKidAndItsWriter` |

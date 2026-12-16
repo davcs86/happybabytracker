@@ -1,6 +1,7 @@
 package store
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
 	"sync"
@@ -50,9 +51,7 @@ func TestPeekToken(t *testing.T) {
 	if _, _, err := s.PeekToken(ctx, []byte("tok"), t0); err != nil {
 		t.Errorf("re-enabled parent: %v", err)
 	}
-	if _, err := s.RedeemToken(ctx, []byte("tok"), "$hash", t0); err != nil {
-		t.Fatal(err)
-	}
+	mustSpend(t, s, "tok", t0)
 	if _, _, err := s.PeekToken(ctx, []byte("tok"), t0); !errors.Is(err, ErrNotFound) {
 		t.Errorf("used token: %v, want ErrNotFound", err)
 	}
@@ -76,9 +75,7 @@ func TestIssueTokenReplacesUnusedOfTheSameKind(t *testing.T) {
 	}
 
 	// A used token is a record, not a pending link: replacing leaves it alone.
-	if _, err := s.RedeemToken(ctx, []byte("ana-invite-2"), "$h", t0); err != nil {
-		t.Fatal(err)
-	}
+	mustSpend(t, s, "ana-invite-2", t0)
 	mustIssue(t, s, model.TokenInvite, ana.ID, "ana-invite-3", exp)
 	var n int
 	if err := s.r.QueryRow(`SELECT COUNT(*) FROM one_time_tokens WHERE parent_id = ? AND kind = 'invite' AND used_at IS NOT NULL`, ana.ID).Scan(&n); err != nil || n != 1 {
@@ -102,82 +99,90 @@ func TestIssueTokenStoresOnlyTheHash(t *testing.T) {
 	}
 }
 
-func TestRedeemToken(t *testing.T) {
+// spend runs SpendTokenTx in its own transaction, as RedeemLink and RedeemInviteSSO open theirs.
+func spend(s *Store, hash, kind string, now time.Time) (parentID string, err error) {
+	err = s.inTx(ctx, func(tx *sql.Tx) error {
+		parentID, err = SpendTokenTx(ctx, tx, []byte(hash), kind, now)
+		return err
+	})
+	return parentID, err
+}
+
+func mustSpend(t *testing.T, s *Store, hash string, now time.Time) {
+	t.Helper()
+	if _, err := spend(s, hash, "", now); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestSpendTokenTx: the spend of RedeemToken (gone with httpapi; RedeemLink and RedeemInviteSSO spend through
+// SpendTokenTx). The password and the sessions are the service's (TestInviteRedeem, TestResetEndsSessions).
+func TestSpendTokenTx(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")
-	bob := mustParent(t, s, "bob")
 	exp := t0.Add(time.Hour)
-	mustSession(t, s, "parent", ana.ID, []byte("a1"), exp)
-	mustSession(t, s, "parent", ana.ID, []byte("a2"), exp)
-	mustSession(t, s, "parent", bob.ID, []byte("b1"), exp)
 	mustIssue(t, s, model.TokenReset, ana.ID, "tok", exp)
 
 	later := t0.Add(time.Minute)
-	id, err := s.RedeemToken(ctx, []byte("tok"), "$hash$one", later)
+	if id, err := spend(s, "tok", model.TokenInvite, later); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("a reset spent as an invite = %q, %v; want ErrNotFound", id, err)
+	}
+	id, err := spend(s, "tok", model.TokenReset, later)
 	if err != nil || id != ana.ID {
-		t.Fatalf("RedeemToken = %q, %v; want %q", id, err, ana.ID)
-	}
-	if _, hash, _ := s.ParentByUsername(ctx, "ana"); hash != "$hash$one" {
-		t.Errorf("stored hash = %q", hash)
-	}
-	for _, h := range []string{"a1", "a2"} {
-		if _, err := s.SessionByToken(ctx, []byte(h), t0); !errors.Is(err, ErrNotFound) {
-			t.Errorf("session %s survived the redemption: %v", h, err)
-		}
-	}
-	if _, err := s.SessionByToken(ctx, []byte("b1"), t0); err != nil {
-		t.Errorf("another parent's session was removed: %v", err)
+		t.Fatalf("SpendTokenTx = %q, %v; want %q", id, err, ana.ID)
 	}
 	var used int64
 	if err := s.r.QueryRow(`SELECT used_at FROM one_time_tokens WHERE token_hash = ?`, []byte("tok")).Scan(&used); err != nil || used != later.Unix() {
 		t.Errorf("used_at = %d, %v; want %d", used, err, later.Unix())
 	}
-	if _, err := s.RedeemToken(ctx, []byte("tok"), "$hash$two", later); !errors.Is(err, ErrNotFound) {
-		t.Errorf("second redemption: %v, want ErrNotFound", err)
-	}
-	if _, hash, _ := s.ParentByUsername(ctx, "ana"); hash != "$hash$one" {
-		t.Errorf("second redemption changed the hash to %q", hash)
+	if _, err := spend(s, "tok", "", later); !errors.Is(err, ErrNotFound) {
+		t.Errorf("second spend: %v, want ErrNotFound", err)
 	}
 }
 
-func TestRedeemTokenRefusalsLeaveTheTokenUsable(t *testing.T) {
+func TestSpendTokenTxRefusalsLeaveTheTokenUsable(t *testing.T) {
 	s := openMem(t)
 	p := mustParent(t, s, "ana")
 	exp := t0.Add(time.Hour)
 	mustIssue(t, s, model.TokenInvite, p.ID, "tok", exp)
 
-	if _, err := s.RedeemToken(ctx, []byte("unknown"), "$h", t0); !errors.Is(err, ErrNotFound) {
+	if _, err := spend(s, "unknown", "", t0); !errors.Is(err, ErrNotFound) {
 		t.Errorf("unknown: %v", err)
 	}
-	if _, err := s.RedeemToken(ctx, []byte("tok"), "$h", exp); !errors.Is(err, ErrNotFound) {
+	if _, err := spend(s, "tok", "", exp); !errors.Is(err, ErrNotFound) {
 		t.Errorf("at expiry: %v", err)
 	}
 	if err := s.SetParentDisabled(ctx, p.ID, true, t0); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.RedeemToken(ctx, []byte("tok"), "$h", t0); !errors.Is(err, ErrNotFound) {
+	if _, err := spend(s, "tok", "", t0); !errors.Is(err, ErrNotFound) {
 		t.Errorf("disabled parent: %v", err)
-	}
-	if _, hash, _ := s.ParentByUsername(ctx, "ana"); hash != "" {
-		t.Errorf("a refused redemption set a password: %q", hash)
 	}
 	if err := s.SetParentDisabled(ctx, p.ID, false, t0); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.RedeemToken(ctx, []byte("tok"), "$h", exp.Add(-time.Second)); err != nil {
+	// A spend rolled back by its caller leaves the token as it was.
+	if err := s.inTx(ctx, func(tx *sql.Tx) error {
+		if _, err := SpendTokenTx(ctx, tx, []byte("tok"), "", t0); err != nil {
+			return err
+		}
+		return errors.New("the caller refuses")
+	}); err == nil {
+		t.Fatal("the refusing caller committed")
+	}
+	if _, err := spend(s, "tok", "", exp.Add(-time.Second)); err != nil {
 		t.Errorf("refusals burned the token: %v", err)
 	}
 }
 
-func TestRedeemTokenRace(t *testing.T) {
+func TestSpendTokenTxRace(t *testing.T) {
 	s := openMem(t)
 	const rounds, workers = 40, 8
 	exp := t0.Add(time.Hour)
 	for round := 0; round < rounds; round++ {
 		p := mustParent(t, s, fmt.Sprintf("user%d", round))
-		mustSession(t, s, "parent", p.ID, []byte(fmt.Sprintf("sess%d", round)), exp)
-		tok := []byte(fmt.Sprintf("tok%d", round))
-		mustIssue(t, s, model.TokenInvite, p.ID, string(tok), exp)
+		tok := fmt.Sprintf("tok%d", round)
+		mustIssue(t, s, model.TokenInvite, p.ID, tok, exp)
 
 		var wg sync.WaitGroup
 		results := make([]error, workers)
@@ -187,7 +192,7 @@ func TestRedeemTokenRace(t *testing.T) {
 			go func() {
 				defer wg.Done()
 				<-start
-				_, results[w] = s.RedeemToken(ctx, tok, fmt.Sprintf("$hash$%d", w), t0)
+				_, results[w] = spend(s, tok, "", t0)
 			}()
 		}
 		close(start)
@@ -199,27 +204,15 @@ func TestRedeemTokenRace(t *testing.T) {
 			case err == nil && winner == -1:
 				winner = w
 			case err == nil:
-				t.Fatalf("round %d: workers %d and %d both redeemed", round, winner, w)
+				t.Fatalf("round %d: workers %d and %d both spent the token", round, winner, w)
 			case !errors.Is(err, ErrNotFound):
 				t.Fatalf("round %d worker %d: %v, want ErrNotFound", round, w, err)
 			}
 		}
 		if winner == -1 {
-			t.Fatalf("round %d: nobody redeemed", round)
-		}
-		if hash := localHash(t, s, p.ID); hash != fmt.Sprintf("$hash$%d", winner) {
-			t.Fatalf("round %d: stored hash %q is not the winner's (%d)", round, hash, winner)
+			t.Fatalf("round %d: nobody spent the token", round)
 		}
 	}
-}
-
-func localHash(t *testing.T, s *Store, parentID string) string {
-	t.Helper()
-	var hash string
-	if err := s.r.QueryRow(`SELECT secret_hash FROM identities WHERE user_id = ? AND issuer = 'local'`, parentID).Scan(&hash); err != nil {
-		t.Fatal(err)
-	}
-	return hash
 }
 
 func TestPendingLinks(t *testing.T) {
@@ -230,9 +223,7 @@ func TestPendingLinks(t *testing.T) {
 	mustIssue(t, s, model.TokenInvite, ana.ID, "a-invite", t0.Add(72*time.Hour))
 	mustIssue(t, s, model.TokenReset, ana.ID, "a-reset", exp)
 	mustIssue(t, s, model.TokenReset, bob.ID, "b-reset", exp)
-	if _, err := s.RedeemToken(ctx, []byte("b-reset"), "$h", t0); err != nil {
-		t.Fatal(err)
-	}
+	mustSpend(t, s, "b-reset", t0)
 	got, err := s.PendingLinks(ctx)
 	if err != nil {
 		t.Fatal(err)
