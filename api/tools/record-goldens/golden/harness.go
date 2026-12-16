@@ -3,21 +3,32 @@ package golden
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"time"
 
+	"connectrpc.com/connect"
+	apiv1 "github.com/davcs86/happybabytracker/gen/happybabytracker/v1"
+	apiv1connect "github.com/davcs86/happybabytracker/gen/happybabytracker/v1/happybabytrackerv1connect"
+	"github.com/davcs86/homelab-tenant-kit/go/acl"
+	"github.com/davcs86/homelab-tenant-kit/go/rpc"
+	"github.com/davcs86/homelab-tenant-kit/go/session"
+
 	"github.com/davcs86/happybabytracker/api/internal/auth"
 	"github.com/davcs86/happybabytracker/api/internal/config"
 	"github.com/davcs86/happybabytracker/api/internal/constants"
 	"github.com/davcs86/happybabytracker/api/internal/httpapi"
+	"github.com/davcs86/happybabytracker/api/internal/service/kidapi"
 	"github.com/davcs86/happybabytracker/api/internal/store"
 )
 
@@ -145,14 +156,95 @@ func Serve(fixture string, g *Golden) (Response, []byte, error) {
 	if err := LoadLegacy(context.Background(), st, legacy); err != nil {
 		return Response{}, nil, err
 	}
-	h := httpapi.NewHandler(Deps(st, func() time.Time { return T0 }))
-	rec := Do(h, g.Request.Method, g.Request.Path, SessionToken(g.As), g.Request.Body)
-	resp := Response{Status: rec.Code, Headers: map[string]string{}}
-	for name, v := range rec.Header() {
-		resp.Headers[strings.ToLower(name)] = strings.Join(v, ", ")
+	return serveRPC(st, g)
+}
+
+// serveRPC answers g's request with its RPC (ExportPdf or GetVisitCalendar) through the kit's chain as g.As, the API as
+// the edge runs it at T0, and writes the file as the UI route serves it: the RPC's content type and file name, as an
+// attachment, with no-store and nosniff.
+func serveRPC(st *store.Store, g *Golden) (Response, []byte, error) {
+	ctx := context.Background()
+	u, err := url.Parse(g.Request.Path)
+	if err != nil {
+		return Response{}, nil, err
 	}
-	if _, ok := resp.Headers["date"]; ok {
-		return Response{}, nil, fmt.Errorf("a date header would make the golden depend on the wall clock")
+	var userID string
+	if err := st.DB().Reader().QueryRowContext(ctx, `SELECT id FROM users WHERE username = ?`, g.As).Scan(&userID); err != nil {
+		return Response{}, nil, fmt.Errorf("the fixture user %s: %w", g.As, err)
 	}
-	return resp, rec.Body.Bytes(), nil
+	internal, err := rpc.InternalTokenAuthenticator(InternalToken)
+	if err != nil {
+		return Response{}, nil, err
+	}
+	sessions, err := session.NewManager(st.DB(), internal, time.Hour)
+	if err != nil {
+		return Response{}, nil, err
+	}
+	token, _, err := sessions.Create(ctx, userID, "local")
+	if err != nil {
+		return Response{}, nil, err
+	}
+	discard := slog.New(slog.NewJSONHandler(io.Discard, nil))
+	api := kidapi.New(kidapi.Deps{Store: st, Cfg: config.Config{PublicOrigin: Origin}, Now: func() time.Time { return T0 }}, discard)
+	chain := rpc.NewHandler(maps.Clone(apiv1.Methods), []rpc.Authenticator{internal, sessions},
+		acl.NewAuthorizer(st.DB(), st.Roles()), rpc.WithLogger(discard))
+	mux := http.NewServeMux()
+	mux.Handle(apiv1connect.NewHappybabytrackerServiceHandler(kidServer{API: api}, chain))
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	client := apiv1connect.NewHappybabytrackerServiceClient(srv.Client(), srv.URL)
+	parts := strings.Split(strings.Trim(u.Path, "/"), "/") // v1 kids {kid} export | v1 kids {kid} visits {visit} calendar
+	var file *apiv1.File
+	switch {
+	case g.Request.Method == http.MethodPost && len(parts) == 4 && parts[3] == "export":
+		var body struct {
+			From, To string
+			Modules  []string
+		}
+		if err := json.Unmarshal(g.Request.Body, &body); err != nil {
+			return Response{}, nil, err
+		}
+		res, err := client.ExportPdf(ctx, authorized(&apiv1.ExportPdfRequest{KidId: parts[2], From: body.From, To: body.To,
+			Modules: body.Modules}, token))
+		if err != nil {
+			return Response{}, nil, err
+		}
+		file = res.Msg.GetFile()
+	case g.Request.Method == http.MethodGet && len(parts) == 6 && parts[5] == "calendar":
+		req := &apiv1.GetVisitCalendarRequest{KidId: parts[2], EntryId: parts[4]}
+		if u.Query().Has("detail") {
+			detail := u.Query().Get("detail")
+			req.Detail = &detail
+		}
+		res, err := client.GetVisitCalendar(ctx, authorized(req, token))
+		if err != nil {
+			return Response{}, nil, err
+		}
+		file = res.Msg.GetFile()
+	default:
+		return Response{}, nil, fmt.Errorf("no RPC replays %s %s", g.Request.Method, u.Path)
+	}
+	return Response{Status: http.StatusOK, Headers: map[string]string{
+		"cache-control":          "no-store",
+		"content-disposition":    `attachment; filename="` + file.GetFilename() + `"`,
+		"content-type":           file.GetContentType(),
+		"x-content-type-options": "nosniff",
+	}}, file.GetContent(), nil
+}
+
+func authorized[T any](msg *T, token string) *connect.Request[T] {
+	req := connect.NewRequest(msg)
+	req.Header().Set("Authorization", "Bearer "+InternalToken)
+	req.Header().Set(rpc.SessionHeader, token)
+	return req
+}
+
+// kidServer is the service as the kid RPCs implement it; the replay calls no other method.
+type kidServer struct {
+	*kidapi.API
+	unserved
+}
+
+type unserved struct {
+	apiv1connect.UnimplementedHappybabytrackerServiceHandler
 }

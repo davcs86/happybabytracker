@@ -2,7 +2,16 @@ syntax = "proto3";
 
 package happybabytracker.v1;
 
-import "buf/validate/validate.proto";
+import "happybabytracker/v1/access.proto";
+import "happybabytracker/v1/admin.proto";
+import "happybabytracker/v1/catalog.proto";
+import "happybabytracker/v1/export.proto";
+import "happybabytracker/v1/health_records.proto";
+import "happybabytracker/v1/kids.proto";
+import "happybabytracker/v1/me.proto";
+import "happybabytracker/v1/notifications.proto";
+import "happybabytracker/v1/timeline.proto";
+import "happybabytracker/v1/trackers.proto";
 import "tenantkit/auth/v1/options.proto";
 
 option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
@@ -14,45 +23,634 @@ service HappybabytrackerService {
     option (tenantkit.auth.v1.access) = {public: true};
   }
 
-  // Adds an item.
-  rpc CreateItem(CreateItemRequest) returns (CreateItemResponse) {
-    option (tenantkit.auth.v1.access) = {permission: "item:write"};
+  // Lists every parent, by username: facts about the account, never a kid.
+  rpc ListParents(ListParentsRequest) returns (ListParentsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "parent:read"};
   }
 
-  // Lists the items the caller may see. Also an MCP tool, served when tenantkit.yaml's parts hold mcp.
-  rpc ListItems(ListItemsRequest) returns (ListItemsResponse) {
+  // Creates a parent holding the parent role, with their profile and an invite link, in one transaction.
+  rpc CreateParent(CreateParentRequest) returns (CreateParentResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "parent:manage"};
+  }
+
+  // Issues a reset link, or an invite link to a parent who never set a password, replacing their unused one.
+  rpc IssueResetLink(IssueResetLinkRequest) returns (IssueResetLinkResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "invite:issue"};
+  }
+
+  // Disables or enables a parent; a disable ends their sessions, push devices and ntfy topic and keeps their grants.
+  rpc SetParentDisabled(SetParentDisabledRequest) returns (SetParentDisabledResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "parent:manage"};
+  }
+
+  // Unlinks a parent's single sign-on identities, ending their sessions, push devices and ntfy topic.
+  rpc UnlinkParent(UnlinkParentRequest) returns (UnlinkParentResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "parent:manage"};
+  }
+
+  // The caller's own profile.
+  rpc GetProfile(GetProfileRequest) returns (GetProfileResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "profile:read"};
+  }
+
+  // Changes the caller's display name and units.
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "profile:update"};
+  }
+
+  // Whether Web Push is on, and its public key.
+  rpc GetPushState(GetPushStateRequest) returns (GetPushStateResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "push:manage"};
+  }
+
+  // The caller's push devices.
+  rpc ListPushDevices(ListPushDevicesRequest) returns (ListPushDevicesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "push:manage"};
+  }
+
+  // Registers a push subscription, or renews a known one; a subscription another parent held moves to the caller.
+  rpc UpsertPushDevice(UpsertPushDeviceRequest) returns (UpsertPushDeviceResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "push:manage"};
+  }
+
+  // Renames one of the caller's push devices.
+  rpc RenamePushDevice(RenamePushDeviceRequest) returns (RenamePushDeviceResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "push:manage"};
+  }
+
+  // Deletes one of the caller's push devices.
+  rpc DeletePushDevice(DeletePushDeviceRequest) returns (DeletePushDeviceResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "push:manage"};
+  }
+
+  // Whether ntfy is on, and the caller's topic.
+  rpc GetNtfyState(GetNtfyStateRequest) returns (GetNtfyStateResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "ntfy:manage"};
+  }
+
+  // Gives the caller an ntfy topic; an existing topic is kept.
+  rpc EnableNtfy(EnableNtfyRequest) returns (EnableNtfyResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "ntfy:manage"};
+  }
+
+  // Replaces the caller's ntfy topic, keeping its opt-ins.
+  rpc RegenerateNtfyTopic(RegenerateNtfyTopicRequest) returns (RegenerateNtfyTopicResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "ntfy:manage"};
+  }
+
+  // Deletes the caller's ntfy topic and its opt-ins.
+  rpc DeleteNtfyTopic(DeleteNtfyTopicRequest) returns (DeleteNtfyTopicResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "ntfy:manage"};
+  }
+
+  // The growth reference sources a kid can use.
+  rpc ListGrowthSources(ListGrowthSourcesRequest) returns (ListGrowthSourcesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
+  }
+
+  // The vaccine schedules a kid can follow.
+  rpc ListVaccineSchemas(ListVaccineSchemasRequest) returns (ListVaccineSchemasResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
+  }
+
+  // The vaccine antigens and products an administration can name.
+  rpc GetVaccineCatalogue(GetVaccineCatalogueRequest) returns (GetVaccineCatalogueResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
+  }
+
+  // Whether provider search is on.
+  rpc GetProviderState(GetProviderStateRequest) returns (GetProviderStateResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
+  }
+
+  // Searches the NPI registry for a provider; unimplemented unless NPI_SEARCH is set.
+  rpc SearchProviders(SearchProvidersRequest) returns (SearchProvidersResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
+  }
+
+  // ---- kids.proto: Kids, their modules and reminder opt-ins.
+
+  // Lists the kids the caller holds a grant on.
+  rpc ListKids(ListKidsRequest) returns (ListKidsResponse) {
     option (tenantkit.auth.v1.access) = {
-      permission: "item:read"
-      resource_type: "item"
+      permission: "kid:read"
+      resource_type: "kid"
     };
-    option (tenantkit.auth.v1.mcp_tool) = {description: "List the items the caller may see."};
   }
-}
 
-message Item {
-  string id = 1;
-  string title = 2;
+  // Adds a kid; its creator becomes its guardian.
+  rpc CreateKid(CreateKidRequest) returns (CreateKidResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:create"};
+  }
+
+  // Returns a kid.
+  rpc GetKid(GetKidRequest) returns (GetKidResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:read"};
+  }
+
+  // Changes a kid's details; an absent field keeps its value.
+  rpc UpdateKid(UpdateKidRequest) returns (UpdateKidResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:update"};
+  }
+
+  // Deletes a kid and everything recorded for it; confirm_name must be its name.
+  rpc DeleteKid(DeleteKidRequest) returns (DeleteKidResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:delete"};
+  }
+
+  // Counts a kid's entries, shown before a delete.
+  rpc GetKidCounts(GetKidCountsRequest) returns (GetKidCountsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:delete"};
+  }
+
+  // Lists a kid's modules and whether each is on.
+  rpc ListModules(ListModulesRequest) returns (ListModulesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:read"};
+  }
+
+  // Switches a kid's module on or off.
+  rpc SetModule(SetModuleRequest) returns (SetModuleResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "module:manage"};
+  }
+
+  // Sends the caller's push device the kid's reminders.
+  rpc SetPushOptin(SetPushOptinRequest) returns (SetPushOptinResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:read"};
+  }
+
+  // Stops the kid's reminders on the caller's push device.
+  rpc ClearPushOptin(ClearPushOptinRequest) returns (ClearPushOptinResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:read"};
+  }
+
+  // Sends the kid's reminders to the caller's ntfy topic.
+  rpc SetNtfyOptin(SetNtfyOptinRequest) returns (SetNtfyOptinResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:read"};
+  }
+
+  // Stops the kid's reminders on the caller's ntfy topic.
+  rpc ClearNtfyOptin(ClearNtfyOptinRequest) returns (ClearNtfyOptinResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:read"};
+  }
+
+  // ---- access.proto: Who holds a grant on a kid.
+
+  // Lists who holds a grant on a kid.
+  rpc ListAccess(ListAccessRequest) returns (ListAccessResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:share"};
+  }
+
+  // Grants a parent guardian or caregiver on a kid, or changes their role.
+  rpc SetAccess(SetAccessRequest) returns (SetAccessResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:share"};
+  }
+
+  // Removes a parent's grant on a kid, the guardian's own included.
+  rpc RemoveAccess(RemoveAccessRequest) returns (RemoveAccessResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:share"};
+  }
+
+  // Removes the caller's own caregiver grant on a kid.
+  rpc LeaveKid(LeaveKidRequest) returns (LeaveKidResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "kid:leave"};
+  }
+
+  // ---- trackers.proto: The trackers: bottles, diapers, meals, pumping, sleep, tummy time and nursing.
+
+  // Lists a kid's bottles, newest first.
+  rpc ListBottles(ListBottlesRequest) returns (ListBottlesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records one.
+  rpc CreateBottle(CreateBottleRequest) returns (CreateBottleResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns one.
+  rpc GetBottle(GetBottleRequest) returns (GetBottleResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes one; an absent field keeps its value.
+  rpc UpdateBottle(UpdateBottleRequest) returns (UpdateBottleResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes one.
+  rpc DeleteBottle(DeleteBottleRequest) returns (DeleteBottleResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Lists a kid's diapers, newest first.
+  rpc ListDiapers(ListDiapersRequest) returns (ListDiapersResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records one.
+  rpc CreateDiaper(CreateDiaperRequest) returns (CreateDiaperResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns one.
+  rpc GetDiaper(GetDiaperRequest) returns (GetDiaperResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes one; an absent field keeps its value.
+  rpc UpdateDiaper(UpdateDiaperRequest) returns (UpdateDiaperResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes one.
+  rpc DeleteDiaper(DeleteDiaperRequest) returns (DeleteDiaperResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Lists a kid's meals, newest first.
+  rpc ListMeals(ListMealsRequest) returns (ListMealsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records one.
+  rpc CreateMeal(CreateMealRequest) returns (CreateMealResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns one.
+  rpc GetMeal(GetMealRequest) returns (GetMealResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes one; an absent field keeps its value.
+  rpc UpdateMeal(UpdateMealRequest) returns (UpdateMealResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes one.
+  rpc DeleteMeal(DeleteMealRequest) returns (DeleteMealResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Lists a kid's pumping, newest first.
+  rpc ListPumping(ListPumpingRequest) returns (ListPumpingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records one.
+  rpc CreatePumping(CreatePumpingRequest) returns (CreatePumpingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns one.
+  rpc GetPumping(GetPumpingRequest) returns (GetPumpingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes one; an absent field keeps its value.
+  rpc UpdatePumping(UpdatePumpingRequest) returns (UpdatePumpingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes one.
+  rpc DeletePumping(DeletePumpingRequest) returns (DeletePumpingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Lists a kid's sleep, newest first.
+  rpc ListSleep(ListSleepRequest) returns (ListSleepResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records one.
+  rpc CreateSleep(CreateSleepRequest) returns (CreateSleepResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns one.
+  rpc GetSleep(GetSleepRequest) returns (GetSleepResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes one; an absent field keeps its value.
+  rpc UpdateSleep(UpdateSleepRequest) returns (UpdateSleepResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes one.
+  rpc DeleteSleep(DeleteSleepRequest) returns (DeleteSleepResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Ends a running sleep at at, else now.
+  rpc EndSleep(EndSleepRequest) returns (EndSleepResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Lists a kid's tummy, newest first.
+  rpc ListTummy(ListTummyRequest) returns (ListTummyResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records one.
+  rpc CreateTummy(CreateTummyRequest) returns (CreateTummyResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns one.
+  rpc GetTummy(GetTummyRequest) returns (GetTummyResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes one; an absent field keeps its value.
+  rpc UpdateTummy(UpdateTummyRequest) returns (UpdateTummyResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes one.
+  rpc DeleteTummy(DeleteTummyRequest) returns (DeleteTummyResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Ends a running tummy time at at, else now.
+  rpc EndTummy(EndTummyRequest) returns (EndTummyResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Lists a kid's nursing, newest first.
+  rpc ListNursing(ListNursingRequest) returns (ListNursingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records one.
+  rpc CreateNursing(CreateNursingRequest) returns (CreateNursingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns one.
+  rpc GetNursing(GetNursingRequest) returns (GetNursingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes one; an absent field keeps its value.
+  rpc UpdateNursing(UpdateNursingRequest) returns (UpdateNursingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes one.
+  rpc DeleteNursing(DeleteNursingRequest) returns (DeleteNursingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Ends a running nursing session at at, else now.
+  rpc EndNursing(EndNursingRequest) returns (EndNursingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Switches a running nursing session's side at at, else now.
+  rpc SwitchNursingSide(SwitchNursingSideRequest) returns (SwitchNursingSideResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // ---- health_records.proto: Health records: growth, visits, symptoms, medications, doses, vaccinations and milestones.
+
+  // Lists a kid's growth measurements.
+  rpc ListGrowth(ListGrowthRequest) returns (ListGrowthResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records a growth measurement.
+  rpc CreateGrowth(CreateGrowthRequest) returns (CreateGrowthResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns the reference percentile curves for a kid's growth source, sex and a measure.
+  rpc GetGrowthCurves(GetGrowthCurvesRequest) returns (GetGrowthCurvesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Returns one growth measurement.
+  rpc GetGrowth(GetGrowthRequest) returns (GetGrowthResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes a growth measurement; an absent field keeps its value.
+  rpc UpdateGrowth(UpdateGrowthRequest) returns (UpdateGrowthResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes a growth measurement.
+  rpc DeleteGrowth(DeleteGrowthRequest) returns (DeleteGrowthResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Lists a kid's medical visits.
+  rpc ListVisits(ListVisitsRequest) returns (ListVisitsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records a medical visit.
+  rpc CreateVisit(CreateVisitRequest) returns (CreateVisitResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns a medical visit with the records its outcome created.
+  rpc GetVisit(GetVisitRequest) returns (GetVisitResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes a medical visit; an absent field keeps its value.
+  rpc UpdateVisit(UpdateVisitRequest) returns (UpdateVisitResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes a medical visit, and the records its outcome created unless linked is keep.
+  rpc DeleteVisit(DeleteVisitRequest) returns (DeleteVisitResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Records a past visit's outcome and the records it creates.
+  rpc RecordVisitOutcome(RecordVisitOutcomeRequest) returns (RecordVisitOutcomeResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Lists a kid's symptoms, newest first.
+  rpc ListSymptoms(ListSymptomsRequest) returns (ListSymptomsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records one.
+  rpc CreateSymptom(CreateSymptomRequest) returns (CreateSymptomResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns one.
+  rpc GetSymptom(GetSymptomRequest) returns (GetSymptomResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes one; an absent field keeps its value.
+  rpc UpdateSymptom(UpdateSymptomRequest) returns (UpdateSymptomResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes one.
+  rpc DeleteSymptom(DeleteSymptomRequest) returns (DeleteSymptomResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Lists a kid's medications.
+  rpc ListMedications(ListMedicationsRequest) returns (ListMedicationsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Adds a medication.
+  rpc CreateMedication(CreateMedicationRequest) returns (CreateMedicationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns a medication.
+  rpc GetMedication(GetMedicationRequest) returns (GetMedicationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes a medication; an absent field keeps its value.
+  rpc UpdateMedication(UpdateMedicationRequest) returns (UpdateMedicationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes a medication and its doses.
+  rpc DeleteMedication(DeleteMedicationRequest) returns (DeleteMedicationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Lists a kid's medication doses, newest first.
+  rpc ListDoses(ListDosesRequest) returns (ListDosesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records one.
+  rpc CreateDose(CreateDoseRequest) returns (CreateDoseResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns one.
+  rpc GetDose(GetDoseRequest) returns (GetDoseResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes one; an absent field keeps its value.
+  rpc UpdateDose(UpdateDoseRequest) returns (UpdateDoseResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes one.
+  rpc DeleteDose(DeleteDoseRequest) returns (DeleteDoseResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns a kid's vaccination schedule and where each line stands.
+  rpc GetKidVaccines(GetKidVaccinesRequest) returns (GetKidVaccinesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Lists a kid's vaccinations.
+  rpc ListVaccinations(ListVaccinationsRequest) returns (ListVaccinationsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records a vaccination.
+  rpc CreateVaccination(CreateVaccinationRequest) returns (CreateVaccinationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns a vaccination.
+  rpc GetVaccination(GetVaccinationRequest) returns (GetVaccinationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes a vaccination; an absent field keeps its value.
+  rpc UpdateVaccination(UpdateVaccinationRequest) returns (UpdateVaccinationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes a vaccination.
+  rpc DeleteVaccination(DeleteVaccinationRequest) returns (DeleteVaccinationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Dismisses a vaccine line with a reason.
+  rpc SetVaccineDismissal(SetVaccineDismissalRequest) returns (SetVaccineDismissalResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "dismissal:manage"};
+  }
+
+  // Clears a vaccine line's dismissal.
+  rpc ClearVaccineDismissal(ClearVaccineDismissalRequest) returns (ClearVaccineDismissalResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "dismissal:manage"};
+  }
+
+  // Dismisses every open vaccine line due before a date.
+  rpc DismissVaccinesBefore(DismissVaccinesBeforeRequest) returns (DismissVaccinesBeforeResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "dismissal:manage"};
+  }
+
+  // Returns a kid's milestone checklists and the milestones reached.
+  rpc GetMilestones(GetMilestonesRequest) returns (GetMilestonesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Records a reached milestone.
+  rpc CreateMilestone(CreateMilestoneRequest) returns (CreateMilestoneResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Returns a reached milestone.
+  rpc GetMilestone(GetMilestoneRequest) returns (GetMilestoneResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Changes a reached milestone; an absent field keeps its value.
+  rpc UpdateMilestone(UpdateMilestoneRequest) returns (UpdateMilestoneResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // Deletes a reached milestone.
+  rpc DeleteMilestone(DeleteMilestoneRequest) returns (DeleteMilestoneResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+  }
+
+  // ---- timeline.proto: The timeline, the daily summary and the home page.
+
+  // Lists a kid's tracker rows of every type, newest first.
+  rpc ListTimeline(ListTimelineRequest) returns (ListTimelineResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Totals a kid's trackers per kid-local day.
+  rpc GetSummary(GetSummaryRequest) returns (GetSummaryResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Returns a kid's home: running timers, today's totals, what is due and each tracker's latest row.
+  rpc GetHome(GetHomeRequest) returns (GetHomeResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // ---- export.proto: Downloads: the PDF export and a visit's calendar file.
+
+  // Renders a kid's records between two dates as a PDF.
+  rpc ExportPdf(ExportPdfRequest) returns (ExportPdfResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
+
+  // Returns a visit as an .ics file; generic leaves out the kid, the provider, the place and the reason.
+  rpc GetVisitCalendar(GetVisitCalendarRequest) returns (GetVisitCalendarResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "entry:read"};
+  }
 }
 
 message GetStatusRequest {}
 
 message GetStatusResponse {
   bool ok = 1;
-}
-
-message CreateItemRequest {
-  string title = 1 [(buf.validate.field).string = {
-    min_len: 1
-    max_len: 200
-  }];
-}
-
-message CreateItemResponse {
-  Item item = 1;
-}
-
-message ListItemsRequest {}
-
-message ListItemsResponse {
-  repeated Item items = 1;
 }

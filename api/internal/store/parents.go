@@ -75,6 +75,30 @@ func (s *Store) CreateParent(ctx context.Context, username, displayName string, 
 	return s.ParentByID(ctx, id)
 }
 
+// CreateParentInvited adds, in one transaction, a parent as CreateParent does, roles.yaml's rules for the parent role
+// applied first, and their invite, stored by inviteHash; ErrConflict when any user holds the username.
+func (s *Store) CreateParentInvited(ctx context.Context, username, displayName string, inviteHash []byte, inviteExpires, now time.Time) (model.Parent, error) {
+	if err := s.roles.CheckRoles([]string{RoleParent}); err != nil {
+		return model.Parent{}, err
+	}
+	var id string
+	err := s.inTx(ctx, func(tx *sql.Tx) error {
+		var err error
+		if id, err = createUser(ctx, tx, username, RoleParent, now); err != nil {
+			return err
+		}
+		if _, err = tx.ExecContext(ctx, `INSERT INTO profiles(user_id, display_name, updated_at) VALUES (?, ?, ?)`,
+			id, displayName, now.Unix()); err != nil {
+			return err
+		}
+		return issueToken(ctx, tx, model.TokenInvite, id, inviteHash, inviteExpires)
+	})
+	if err != nil {
+		return model.Parent{}, err
+	}
+	return s.ParentByID(ctx, id)
+}
+
 // createUser adds the kit user with role through the kit, its created_at and updated_at at now; ErrConflict when the
 // username is taken.
 func createUser(ctx context.Context, tx *sql.Tx, username, role string, now time.Time) (string, error) {
@@ -141,6 +165,11 @@ func (s *Store) SetPassword(ctx context.Context, parentID, secretHash, keepSessi
 		}
 		return setLocalSecret(ctx, tx, parentID, secretHash, keepSessionID, now)
 	})
+}
+
+// IsParentTx is ErrNotFound, inside tx, unless userID has a profile.
+func IsParentTx(ctx context.Context, tx *sql.Tx, userID string) error {
+	return isParent(ctx, tx, userID)
 }
 
 // isParent is ErrNotFound unless userID has a profile.

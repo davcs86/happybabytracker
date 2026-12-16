@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+import "buf/validate/validate.proto";
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+message ListGrowthSourcesRequest {}
+
+message ListGrowthSourcesResponse {
+  repeated GrowthSourceInfo sources = 1;
+}
+
+message GrowthSourceInfo {
+  string id = 1;
+  string name = 2;
+  string attribution = 3;
+  string licence = 4;
+  string version = 5;
+  string origin_url = 6;
+  string retrieved = 7;
+  repeated GrowthSourceCoverage coverage = 8;
+}
+
+// GrowthSourceCoverage spans both sexes' tables, capped at the months a curves request accepts.
+message GrowthSourceCoverage {
+  string measure = 1;
+  double from_months = 2;
+  double to_months = 3;
+}
+
+message ListVaccineSchemasRequest {}
+
+message ListVaccineSchemasResponse {
+  repeated VaccineSchemaInfo schemas = 1;
+}
+
+message VaccineSchemaInfo {
+  string id = 1;
+  string name = 2;
+  string authority = 3;
+  string edition = 4;
+  string retrieved = 5;
+  string origin_url = 6;
+  string licence = 7;
+  string attribution = 8;
+}
+
+message GetVaccineCatalogueRequest {}
+
+message GetVaccineCatalogueResponse {
+  repeated VaccineAntigen antigens = 1;
+  repeated VaccineProduct products = 2;
+}
+
+message VaccineAntigen {
+  string id = 1;
+  string name = 2;
+}
+
+message VaccineProduct {
+  string id = 1;
+  string name = 2;
+  repeated string antigens = 3;
+}
+
+message GetProviderStateRequest {}
+
+// GetProviderStateResponse says whether provider search is on, so the UI needs no flag of its own.
+message GetProviderStateResponse {
+  bool search_enabled = 1;
+}
+
+// SearchProvidersRequest: a person needs last_name, an organization needs organization; state is required.
+message SearchProvidersRequest {
+  // "person" or "organization".
+  optional string kind = 1 [(buf.validate.field).string.max_len = 32];
+  optional string last_name = 2 [(buf.validate.field).string.max_len = 256];
+  optional string first_name = 3 [(buf.validate.field).string.max_len = 256];
+  optional string organization = 4 [(buf.validate.field).string.max_len = 256];
+  optional string state = 5 [(buf.validate.field).string.max_len = 16];
+  optional string city = 6 [(buf.validate.field).string.max_len = 256];
+  optional string postal_code = 7 [(buf.validate.field).string.max_len = 16];
+}
+
+message SearchProvidersResponse {
+  repeated ProviderRecord results = 1;
+  // Set when the registry returned a full page.
+  bool more = 2;
+}
+
+// ProviderRecord is one registry record as a visit's provider, place and NPI would take it.
+message ProviderRecord {
+  string npi = 1;
+  string name = 2;
+  optional string credential = 3;
+  optional string taxonomy = 4;
+  string address = 5;
+  optional string phone = 6;
+}

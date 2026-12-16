@@ -150,6 +150,24 @@ func unlinkSSO(ctx context.Context, tx *sql.Tx, userID string) error {
 	return nil
 }
 
+// NonLocalIssuersTx lists, inside tx, the issuers of userID's single sign-on and directory identities.
+func NonLocalIssuersTx(ctx context.Context, tx *sql.Tx, userID string) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT issuer FROM identities WHERE user_id = ? AND issuer <> ? ORDER BY issuer`, userID, providerLocal)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var iss string
+		if err := rows.Scan(&iss); err != nil {
+			return nil, err
+		}
+		out = append(out, iss)
+	}
+	return out, rows.Err()
+}
+
 // UnlinkParentSSO removes the parent's non-local identities and ends their sessions, push devices and ntfy topic,
 // even when none was linked; ErrNotFound for an unknown parent.
 func (s *Store) UnlinkParentSSO(ctx context.Context, parentID string) error {
