@@ -1,11 +1,13 @@
 package store
 
 import (
+	"database/sql"
 	"errors"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/davcs86/happybabytracker/api/internal/constants"
 	"github.com/davcs86/happybabytracker/api/internal/model"
@@ -27,9 +29,9 @@ func mustTopic(t *testing.T, s *Store, parentID string) model.NtfyTopic {
 func ntfyTargets(t *testing.T, s *Store, kidID string) []NtfyTarget {
 	t.Helper()
 	var out []NtfyTarget
-	if err := s.inReadTx(ctx, func(q querier) error {
+	if err := s.inReadSQLTx(ctx, func(tx *sql.Tx) error {
 		var err error
-		out, err = NtfyTargets(ctx, q, kidID)
+		out, err = NtfyTargets(ctx, tx, s.roles, kidID, time.Now())
 		return err
 	}); err != nil {
 		t.Fatal(err)

@@ -153,6 +153,10 @@ var Methods = map[string]rpc.MethodAccess{
 	"/happybabytracker.v1.HappybabytrackerService/GetHome":                        {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
 	"/happybabytracker.v1.HappybabytrackerService/ExportPdf":                      {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
 	"/happybabytracker.v1.HappybabytrackerService/GetVisitCalendar":               {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetRemindersHealth":             {Public: true},
+	"/happybabytracker.v1.HappybabytrackerService/PeekLink":                       {Service: true},
+	"/happybabytracker.v1.HappybabytrackerService/RedeemLink":                     {Service: true},
+	"/happybabytracker.v1.HappybabytrackerService/RedeemInviteSSO":                {Service: true},
 }
 
 // MCPTools is mcp_tools.gen.json: the package's methods exposed as MCP tools.

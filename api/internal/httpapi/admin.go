@@ -8,7 +8,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/davcs86/happybabytracker/api/internal/auth"
-	"github.com/davcs86/happybabytracker/api/internal/config"
 	"github.com/davcs86/happybabytracker/api/internal/constants"
 	"github.com/davcs86/happybabytracker/api/internal/model"
 	"github.com/davcs86/happybabytracker/api/internal/store"
@@ -200,73 +199,4 @@ func (d Deps) setDisabled(disabled bool) http.HandlerFunc {
 		}
 		w.WriteHeader(http.StatusNoContent)
 	}
-}
-
-func (d Deps) peekToken(w http.ResponseWriter, r *http.Request) {
-	kind, username, err := d.Store.PeekToken(r.Context(), auth.HashToken(r.PathValue("token")), d.Now())
-	if errors.Is(err, store.ErrNotFound) {
-		respondError(w, http.StatusNotFound, "not_found")
-		return
-	}
-	if err != nil {
-		respondInternal(w, err)
-		return
-	}
-	respondJSON(w, http.StatusOK, struct {
-		Kind     string `json:"kind"`
-		Username string `json:"username"`
-	}{kind, username})
-}
-
-// redeemToken refuses an unusable token before it hashes anything, so a bad link costs no KDF run.
-func (d Deps) redeemToken(w http.ResponseWriter, r *http.Request) {
-	var in struct {
-		Password string `json:"password"`
-	}
-	if !decodeJSON(w, r, &in) || !d.allowMode(w, config.AuthLocal, config.AuthBoth) {
-		return
-	}
-	if !d.Limiter.Allow("addr:" + r.Header.Get(headerClientAddress)) {
-		respondRateLimited(w)
-		return
-	}
-
-	ctx, tokenHash, now := r.Context(), auth.HashToken(r.PathValue("token")), d.Now()
-	if _, _, err := d.Store.PeekToken(ctx, tokenHash, now); errors.Is(err, store.ErrNotFound) {
-		respondError(w, http.StatusNotFound, "not_found")
-		return
-	} else if err != nil {
-		respondInternal(w, err)
-		return
-	}
-	secret, err := auth.HashPassword(in.Password)
-	if errors.Is(err, auth.ErrPasswordLength) {
-		respondInvalid(w, "password")
-		return
-	}
-	if err != nil {
-		respondInternal(w, err)
-		return
-	}
-	parentID, err := d.Store.RedeemToken(ctx, tokenHash, secret, now)
-	if errors.Is(err, store.ErrNotFound) {
-		respondError(w, http.StatusNotFound, "not_found")
-		return
-	}
-	if err != nil {
-		respondInternal(w, err)
-		return
-	}
-
-	session, sessionHash, err := auth.NewToken()
-	if err != nil {
-		respondInternal(w, err)
-		return
-	}
-	expires := now.Add(constants.ParentSessionTTL)
-	if _, err := d.Store.CreateSession(ctx, kindParent, parentID, sessionHash, now, expires, ""); err != nil {
-		respondInternal(w, err)
-		return
-	}
-	respondJSON(w, http.StatusOK, loginResponse{Token: session, Kind: kindParent, ExpiresAt: formatTime(expires)})
 }
