@@ -15,6 +15,7 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/davcs86/homelab-tenant-kit/go/acl"
+	"github.com/davcs86/homelab-tenant-kit/go/app"
 	identityv1 "github.com/davcs86/homelab-tenant-kit/go/gen/tenantkit/identity/v1"
 	"github.com/davcs86/homelab-tenant-kit/go/gen/tenantkit/identity/v1/identityv1connect"
 	"github.com/davcs86/homelab-tenant-kit/go/identity/local"
@@ -37,6 +38,9 @@ type env struct {
 	sessions identityv1connect.SessionServiceClient
 	client   apiv1connect.HappybabytrackerServiceClient
 	log      *syncBuffer
+	rt       *service.Runtime
+	clock    *testClock
+	registry *registry
 }
 
 // syncBuffer collects the service's log lines; the server writes them on its own goroutines.
@@ -58,8 +62,12 @@ func (s *syncBuffer) String() string {
 }
 
 // newEnv serves the service and the kit's session service behind the kit's real chain over a fresh,
-// migrated database.
-func newEnv(t *testing.T) env {
+// migrated database, the service opened with testSettings.
+func newEnv(t *testing.T) env { return newEnvWith(t, nil, service.Options{}) }
+
+// newEnvWith is newEnv with settings over testSettings (an empty value unsets one) and o; o's unset clock and NPI
+// transport are the env's, so no test reaches the real registry.
+func newEnvWith(t *testing.T, settings map[string]string, o service.Options) env {
 	t.Helper()
 	ctx := context.Background()
 	roles, err := acl.LoadRoles(aclfiles.FS, "roles.yaml")
@@ -91,8 +99,25 @@ func newEnv(t *testing.T) env {
 	maps.Copy(methods, identityv1.Methods)
 	chain := rpc.NewHandler(methods, []rpc.Authenticator{internal, sessions}, acl.NewAuthorizer(db, roles), rpc.WithLogger(discard))
 	logs := &syncBuffer{}
+	svc := service.New(db, slog.New(slog.NewJSONHandler(logs, nil)))
+	clock, reg := &testClock{now: t0}, &registry{status: http.StatusOK, body: `{"result_count":0,"results":[]}`}
+	if o.Now == nil {
+		o.Now = clock.Now
+	}
+	if o.NPITransport == nil {
+		o.NPITransport = reg
+	}
+	getenv := func(k string) string {
+		if v, set := settings[k]; set {
+			return v
+		}
+		return testSettings()[k]
+	}
+	if err := svc.Open(ctx, app.Deps{DB: db, Log: discard, Getenv: getenv}, o); err != nil {
+		t.Fatal(err)
+	}
 	mux := http.NewServeMux()
-	mux.Handle(apiv1connect.NewHappybabytrackerServiceHandler(service.New(db, slog.New(slog.NewJSONHandler(logs, nil))), chain))
+	mux.Handle(apiv1connect.NewHappybabytrackerServiceHandler(svc, chain))
 	mux.Handle(identityv1connect.NewSessionServiceHandler(signIn, chain))
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
@@ -101,6 +126,9 @@ func newEnv(t *testing.T) env {
 		sessions: identityv1connect.NewSessionServiceClient(srv.Client(), srv.URL),
 		client:   apiv1connect.NewHappybabytrackerServiceClient(srv.Client(), srv.URL),
 		log:      logs,
+		rt:       svc.Runtime(),
+		clock:    clock,
+		registry: reg,
 	}
 }
 
@@ -139,27 +167,10 @@ func TestGetStatusIsPublic(t *testing.T) {
 	}
 }
 
-func TestAdminCreatesAndListsItems(t *testing.T) {
+func TestInvalidRequestIsRefusedBeforeTheMethod(t *testing.T) {
 	e := newEnv(t)
 	_, token := e.signIn(t, "tester", "admin")
-	ctx := context.Background()
-	created, err := e.client.CreateItem(ctx, as(token, &apiv1.CreateItemRequest{Title: "first"}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	res, err := e.client.ListItems(ctx, as(token, &apiv1.ListItemsRequest{}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(res.Msg.GetItems()) != 1 || res.Msg.GetItems()[0].GetId() != created.Msg.GetItem().GetId() {
-		t.Fatalf("items %v, want the one created", res.Msg.GetItems())
-	}
-}
-
-func TestEmptyTitleIsInvalid(t *testing.T) {
-	e := newEnv(t)
-	_, token := e.signIn(t, "tester", "admin")
-	_, err := e.client.CreateItem(context.Background(), as(token, &apiv1.CreateItemRequest{}))
+	_, err := e.client.IssueResetLink(context.Background(), as(token, &apiv1.IssueResetLinkRequest{}))
 	if connect.CodeOf(err) != connect.CodeInvalidArgument {
 		t.Fatalf("err %v, want invalid_argument", err)
 	}
@@ -168,21 +179,21 @@ func TestEmptyTitleIsInvalid(t *testing.T) {
 func TestStoreFailureIsLoggedNotLeaked(t *testing.T) {
 	e := newEnv(t)
 	_, token := e.signIn(t, "tester", "admin")
-	if _, err := e.db.Writer().Exec(`DROP TABLE items`); err != nil {
+	if _, err := e.db.Writer().Exec(`DROP TABLE profiles`); err != nil {
 		t.Fatal(err)
 	}
-	_, err := e.client.CreateItem(context.Background(), as(token, &apiv1.CreateItemRequest{Title: "a private title"}))
+	_, err := e.client.CreateParent(context.Background(), as(token, &apiv1.CreateParentRequest{Username: "private-name", DisplayName: "A private name"}))
 	if connect.CodeOf(err) != connect.CodeInternal {
 		t.Fatalf("err %v, want internal", err)
 	}
-	if strings.Contains(err.Error(), "items") {
+	if strings.Contains(err.Error(), "profiles") {
 		t.Fatalf("the client sees the store error: %v", err)
 	}
 	logged := e.log.String()
 	if !strings.Contains(logged, "no such table") {
 		t.Fatalf("the store error is not logged; log:\n%s", logged)
 	}
-	if strings.Contains(logged, "a private title") {
+	if strings.Contains(logged, "private") {
 		t.Fatalf("the log carries request content:\n%s", logged)
 	}
 }
@@ -190,33 +201,8 @@ func TestStoreFailureIsLoggedNotLeaked(t *testing.T) {
 func TestUserWithoutRoleIsDenied(t *testing.T) {
 	e := newEnv(t)
 	_, token := e.signIn(t, "tester")
-	_, err := e.client.CreateItem(context.Background(), as(token, &apiv1.CreateItemRequest{Title: "first"}))
+	_, err := e.client.ListParents(context.Background(), as(token, &apiv1.ListParentsRequest{}))
 	if connect.CodeOf(err) != connect.CodePermissionDenied {
 		t.Fatalf("err %v, want permission_denied", err)
-	}
-}
-
-func TestGrantShowsThatItemOnly(t *testing.T) {
-	e := newEnv(t)
-	ctx := context.Background()
-	_, admin := e.signIn(t, "tester", "admin")
-	var ids []string
-	for _, title := range []string{"first", "second"} {
-		res, err := e.client.CreateItem(ctx, as(admin, &apiv1.CreateItemRequest{Title: title}))
-		if err != nil {
-			t.Fatal(err)
-		}
-		ids = append(ids, res.Msg.GetItem().GetId())
-	}
-	viewer, token := e.signIn(t, "viewer")
-	if err := acl.Grant(ctx, e.db, viewer, "item", ids[0], "admin"); err != nil {
-		t.Fatal(err)
-	}
-	res, err := e.client.ListItems(ctx, as(token, &apiv1.ListItemsRequest{}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(res.Msg.GetItems()) != 1 || res.Msg.GetItems()[0].GetId() != ids[0] {
-		t.Fatalf("items %v, want only %s", res.Msg.GetItems(), ids[0])
 	}
 }

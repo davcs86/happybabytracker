@@ -312,7 +312,7 @@ API (`ghcr.io/davcs86/happybabytracker-api`):
 | `DATA_DIR` | SQLite directory, default `/data` (the only writable path) |
 | `VAPID_PRIVATE_KEY` | Optional; P-256 private key for Web Push, 43 characters of unpadded base64url (secret) |
 | `VAPID_SUBJECT` | Optional; the `https:` URL sent to the push services (the app's origin). Both VAPID variables or neither: neither turns Web Push off |
-| `HBT_ALLOW_FAKE_PUSH` | `1` (with both VAPID variables) records pushes in memory instead of sending them, served at `GET /v1/_test/pushes`; tests and smoke only, never in production |
+| `HBT_ALLOW_FAKE_PUSH` | `1` (with both VAPID variables) records pushes in memory instead of sending them, for tests to read in process; tests only, never in production |
 | `NTFY_URL` | Optional; the ntfy server the API publishes to, `http(s)://host[:port]`. Unset turns ntfy off |
 | `NTFY_TOPIC_PREFIX` | Required with `NTFY_URL`; 1–32 of `a-z0-9-` |
 | `NTFY_TOKEN` | Optional ntfy access token (secret) |

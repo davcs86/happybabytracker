@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -229,31 +228,4 @@ func (d Deps) clearOptin(w http.ResponseWriter, r *http.Request) {
 	if kidWriteOK(w, err) {
 		w.WriteHeader(http.StatusNoContent)
 	}
-}
-
-type testPushView struct {
-	Device     string `json:"device"`
-	Title      string `json:"title"`
-	Path       string `json:"path"`
-	Tag        string `json:"tag"`
-	TTLSeconds int    `json:"ttl_seconds"`
-	Urgency    string `json:"urgency"`
-	Topic      string `json:"topic"`
-}
-
-// testPushes lists the recorder's sends in order, decoded from the plaintext payload; never an endpoint or key.
-func (d Deps) testPushes(w http.ResponseWriter, _ *http.Request) {
-	sends := d.PushRecorder.Sends()
-	views := make([]testPushView, len(sends))
-	for i, s := range sends {
-		var p struct{ Title, Path, Tag string }
-		if err := json.Unmarshal(s.Payload, &p); err != nil {
-			respondInternal(w, err)
-			return
-		}
-		views[i] = testPushView{s.Device, p.Title, p.Path, p.Tag, s.TTLSeconds, s.Urgency, s.Topic}
-	}
-	respondJSON(w, http.StatusOK, struct {
-		Pushes []testPushView `json:"pushes"`
-	}{views})
 }

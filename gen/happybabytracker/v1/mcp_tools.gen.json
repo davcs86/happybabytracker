@@ -1,12 +1,1 @@
-[
-  {
-    "name": "list_items",
-    "description": "List the items the caller may see.",
-    "method": "/happybabytracker.v1.HappybabytrackerService/ListItems",
-    "input_schema": {
-      "additionalProperties": false,
-      "properties": {},
-      "type": "object"
-    }
-  }
-]
+[]

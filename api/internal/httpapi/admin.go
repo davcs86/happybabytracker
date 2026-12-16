@@ -202,19 +202,6 @@ func (d Deps) setDisabled(disabled bool) http.HandlerFunc {
 	}
 }
 
-func (d Deps) unlinkParentSSO(w http.ResponseWriter, r *http.Request) {
-	err := d.Store.UnlinkParentSSO(r.Context(), r.PathValue("parent"))
-	if errors.Is(err, store.ErrNotFound) {
-		respondError(w, http.StatusNotFound, "not_found")
-		return
-	}
-	if err != nil {
-		respondInternal(w, err)
-		return
-	}
-	w.WriteHeader(http.StatusNoContent)
-}
-
 func (d Deps) peekToken(w http.ResponseWriter, r *http.Request) {
 	kind, username, err := d.Store.PeekToken(r.Context(), auth.HashToken(r.PathValue("token")), d.Now())
 	if errors.Is(err, store.ErrNotFound) {
