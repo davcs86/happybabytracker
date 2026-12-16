@@ -3,8 +3,12 @@ package hooks
 import (
 	"context"
 	"database/sql"
+	"slices"
+	"time"
 
 	"github.com/davcs86/homelab-tenant-kit/go/identity"
+
+	"github.com/davcs86/happybabytracker/api/internal/store"
 )
 
 // UserCreated is the user-created hook (kit v1.4.2): the place for the tenant's own rows that every user needs, such
@@ -21,7 +25,12 @@ import (
 //
 // Assigning a role to an existing user, or a sign-in of an existing user, is not a creation and does not call it.
 //
-// This default does nothing.
+// happybabytracker makes a new holder of the parent role a parent (owner decision "Both"): it gives them a profile, its
+// display name the username, so the admin CLI, the CreateUser RPC and a first sign-in from the parent group each make a
+// parent. A profile already there is kept, so CreateParent's display name stands and a second run changes nothing.
 func UserCreated(ctx context.Context, tx *sql.Tx, u identity.CreatedUser) error {
-	return nil
+	if !slices.Contains(u.Roles, store.RoleParent) {
+		return nil
+	}
+	return store.CreateProfileTx(ctx, tx, u.ID, u.Username, time.Now())
 }
