@@ -82,5 +82,5 @@ export async function startInviteSso(event: Event) {
 	if (!oidc || !TOKEN_PATTERN.test(event.params.token)) return failure(503, SSO_UNAVAILABLE);
 	const location = await oidc.start(event, { tenant: INVITE_PURPOSE }, confirmPath(event.params.token));
 	if (!location) return failure(503, SSO_UNAVAILABLE);
-	redirect(303, location);
+	redirect(303, location, { external: true });
 }

@@ -40,7 +40,7 @@ test('a parent’s pages', async ({ page }) => {
 		[`/kids/${kid.id}/profile`, 'kid-profile.png'],
 		[`/kids/${kid.id}/log/bottles`, 'log-bottle.png'],
 		['/kids/new', 'kid-new.png'],
-		['/account', 'account.png'],
+		['/account', 'hbt-account.png'],
 		['/account/notifications', 'notifications.png']
 	];
 	for (const [path, name] of pages) {

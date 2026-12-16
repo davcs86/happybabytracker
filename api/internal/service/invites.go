@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"net"
 	"net/url"
 	"regexp"
 	"slices"
@@ -173,11 +174,23 @@ func (s *Service) RedeemInviteSSO(ctx context.Context, req *connect.Request[apiv
 	return connect.NewResponse(&apiv1.RedeemInviteSSOResponse{SessionToken: token, ExpiresAt: timestamppb.New(expires)}), nil
 }
 
-// validIssuer is an https URL with a host, at most OIDCIssuerMaxLen bytes.
+// validIssuer is an https URL with a host, at most OIDCIssuerMaxLen bytes; plain http only to a loopback host, the
+// kit's rule for the stub provider its end-to-end harness runs.
 func validIssuer(iss string) bool {
 	if len(iss) > constants.OIDCIssuerMaxLen {
 		return false
 	}
 	u, err := url.Parse(iss)
-	return err == nil && u.Scheme == "https" && u.Host != ""
+	if err != nil || u.Host == "" {
+		return false
+	}
+	return u.Scheme == "https" || (u.Scheme == "http" && loopbackHost(u.Hostname()))
+}
+
+func loopbackHost(host string) bool {
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }

@@ -18,7 +18,8 @@ import (
 	"github.com/davcs86/happybabytracker/api/internal/constants"
 )
 
-// registryURL is fixed in code so no configuration can point the search elsewhere (visits spec 10).
+// registryURL is the NPPES registry. Only a loopback URL can take its place (config's NPI_REGISTRY_URL, B9d), for a
+// test's stub registry: no configuration can point the search at another host (visits spec 10).
 const registryURL = "https://npiregistry.cms.hhs.gov/api/"
 
 type Kind string
@@ -73,9 +74,10 @@ func (f failure) Is(target error) bool { return target == ErrUnavailable }
 
 // Searcher calls the registry with at most NPIMaxInFlight calls out at once, behind a bounded cache.
 type Searcher struct {
-	client *http.Client
-	now    func() time.Time
-	slots  chan struct{}
+	client   *http.Client
+	registry string
+	now      func() time.Time
+	slots    chan struct{}
 
 	mu    sync.Mutex
 	cache map[string]cacheEntry
@@ -87,12 +89,17 @@ type cacheEntry struct {
 	at   time.Time
 }
 
-// New builds a Searcher over rt; nil means a clone of http.DefaultTransport.
-func New(rt http.RoundTripper, now func() time.Time) *Searcher {
+// New builds a Searcher over rt; nil means a clone of http.DefaultTransport. registry is config's NPIRegistryURL,
+// already checked to be loopback; empty is NPPES.
+func New(rt http.RoundTripper, now func() time.Time, registry string) *Searcher {
 	if rt == nil {
 		rt = http.DefaultTransport.(*http.Transport).Clone()
 	}
+	if registry == "" {
+		registry = registryURL
+	}
 	return &Searcher{
+		registry: registry,
 		client: &http.Client{Transport: rt, Timeout: constants.NPITimeout,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
 		now:   now,
@@ -252,7 +259,7 @@ type address struct {
 }
 
 func (s *Searcher) fetch(ctx context.Context, q Query) ([]record, bool, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, registryURL+"?"+upstreamQuery(q), nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.registry+"?"+upstreamQuery(q), nil)
 	if err != nil {
 		return nil, false, failure{"request"}
 	}
