@@ -310,7 +310,8 @@ add_person() {
 directory_users="$(wc -l <"${WORK}/directory-users")"
 [ "$directory_users" -ge 2 ] || fail "directory" "the source has fewer than two enabled directory users"
 [ "$(awk '$1 == "admin"' "${WORK}/directory-users" | wc -l)" -ge 1 ] || fail "directory" "the source's admin has no SSO identity"
-add_person 1
+# Every directory user but the second, who is the one missing.
+for n in $(seq 1 "$directory_users"); do [ "$n" = 2 ] || add_person "$n"; done
 missing="$(awk 'NR == 2 { print $2 }' "${WORK}/directory-users")"
 check_dir() { kit "$data" "$legacy" --network "container:${DC}" "${LDAP[@]}" -- migrate --import-check --directory; }
 if out="$(check_dir)"; then fail "import-check --directory" "passed with a directory user missing"; fi
@@ -319,7 +320,7 @@ grep -qx "rows directory_mismatched: 1" <<<"$out" || fail "import-check --direct
 grep -qx "directory_unresolved ${missing}" <<<"$out" || fail "import-check --directory" "the missing user is not the one named"
 grep -q "refused: directory_mismatch" <<<"$out" || fail "import-check --directory" "not refused directory_mismatch"
 pass "migrate --import-check --directory refuses directory_mismatch while a directory user is missing"
-for n in $(seq 2 "$directory_users"); do add_person "$n"; done
+add_person 2
 out="$(check_dir)" || fail "import-check --directory" "refused with every directory user present"
 grep -qxF "$SOURCE_LINE" <<<"$out" || fail "import-check --directory" "no line, byte for byte: ${SOURCE_LINE}"
 [ "$(sed -n '/^directory pre-flight$/,$p' <<<"$out" | grep -cx 'problems: 0')" = 1 ] ||
