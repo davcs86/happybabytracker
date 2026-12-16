@@ -74,7 +74,7 @@ export async function signedInParent(page: Page, displayName = 'Parent') {
 	await page.goto(parent.link);
 	await page.getByLabel('New password').fill(password);
 	await page.getByLabel('Confirm password').fill(password);
-	await page.getByRole('button', { name: /Set password/ }).click();
+	await page.getByRole('button', { name: 'Set password' }).click();
 	await page.waitForURL((u) => !u.pathname.startsWith('/invite/'));
 	return { ...parent, password };
 }
@@ -89,7 +89,7 @@ export async function addKid(
 ) {
 	await page.goto('/kids/new');
 	await page.getByLabel('Name').fill(kid.name);
-	await page.getByLabel('Date of birth').fill(kid.birthDate);
+	await page.getByLabel('Birth date').fill(kid.birthDate);
 	await page.getByLabel(kid.sex ?? 'Female', { exact: true }).check();
 	await page.getByRole('button', { name: 'Add child' }).click();
 	await page.waitForURL(/\/kids\/[^/]+$/);
