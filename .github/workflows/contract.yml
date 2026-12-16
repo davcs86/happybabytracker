@@ -11,6 +11,13 @@ on:
 permissions:
   contents: read
 
+# A pull request's new commit cancels the run of its previous one; a push to main groups by its own commit and is
+# never cancelled. Drop this block when these jobs move into .github/workflows/tenant.yml (kit v1.4.2): a called
+# workflow inherits the caller's github.workflow, so its own group would match ci.yml's and cancel itself.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   contract-smoke:
     runs-on: ubuntu-24.04
