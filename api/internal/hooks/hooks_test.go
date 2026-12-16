@@ -245,3 +245,64 @@ func TestAdminRoleIsRefusedToAGrantHolder(t *testing.T) {
 		t.Errorf("admin for a person without a grant: %v", err)
 	}
 }
+
+// TestUngrantOfTheLastGuardianIsRefused: the admin CLI's ungrant of a kid's only active guardian grant is refused and
+// changes nothing; with a second guardian it goes through.
+func TestUngrantOfTheLastGuardianIsRefused(t *testing.T) {
+	f := newFixture(t)
+	ana, bo := f.parent("ana"), f.parent("bo")
+	k := f.kid(ana.ID)
+	if err := f.s.SetAccess(ctx, k.ID, ana.ID, "bo", model.RoleCaregiver, f.now); err != nil {
+		t.Fatal(err)
+	}
+	ungrant := func() error {
+		return f.admin.Ungrant(ctx, useradmin.HostOperator, ana.ID, "kid", k.ID, string(model.RoleGuardian))
+	}
+	if err := ungrant(); !errors.Is(err, store.ErrLastGuardian) {
+		t.Fatalf("ungrant of the last guardian: %v, want store.ErrLastGuardian", err)
+	}
+	if r := f.role(k.ID, ana.ID); r != model.RoleGuardian {
+		t.Fatalf("grant after the refused ungrant = %q, want guardian", r)
+	}
+	if err := f.admin.Ungrant(ctx, useradmin.HostOperator, bo.ID, "kid", k.ID, string(model.RoleCaregiver)); err != nil {
+		t.Errorf("ungrant of a caregiver: %v", err)
+	}
+
+	if err := f.s.SetAccess(ctx, k.ID, ana.ID, "bo", model.RoleGuardian, f.now); err != nil {
+		t.Fatal(err)
+	}
+	if err := ungrant(); err != nil {
+		t.Fatalf("ungrant with a second guardian: %v", err)
+	}
+	if r := f.role(k.ID, ana.ID); r != "" {
+		t.Errorf("grant after the ungrant = %q, want none", r)
+	}
+}
+
+// TestParentRevokeOfTheLastGuardianIsRefused: revoking parent takes a guardian's holder role, so for a kid's only
+// active guardian it is refused and changes nothing; with a second guardian it goes through.
+func TestParentRevokeOfTheLastGuardianIsRefused(t *testing.T) {
+	f := newFixture(t)
+	ana, bo := f.parent("ana"), f.parent("bo")
+	k := f.kid(ana.ID)
+	revoke := func() error { return f.admin.RevokeRole(ctx, useradmin.HostOperator, ana.ID, store.RoleParent) }
+	if err := revoke(); !errors.Is(err, store.ErrLastGuardian) {
+		t.Fatalf("parent revoke of the last guardian: %v, want store.ErrLastGuardian", err)
+	}
+	if n := f.count("assignments", "user_id", ana.ID); n != 1 {
+		t.Fatalf("assignments after the refused revoke = %d, want 1", n)
+	}
+
+	if err := f.s.SetAccess(ctx, k.ID, ana.ID, "bo", model.RoleGuardian, f.now); err != nil {
+		t.Fatal(err)
+	}
+	if err := revoke(); err != nil {
+		t.Fatalf("parent revoke with a second guardian: %v", err)
+	}
+	if n := f.count("assignments", "user_id", ana.ID); n != 0 {
+		t.Errorf("assignments after the revoke = %d, want 0", n)
+	}
+	if r := f.role(k.ID, bo.ID); r != model.RoleGuardian {
+		t.Errorf("the other guardian's grant = %q", r)
+	}
+}

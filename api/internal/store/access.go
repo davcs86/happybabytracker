@@ -160,7 +160,7 @@ func keepsActiveGuardian(ctx context.Context, tx *sql.Tx, roles acl.RoleSet, kid
 }
 
 // RefuseLastGuardianTx is ErrLastGuardian, read through tx, when some kid userID is a guardian of has no active
-// guardian but userID (acl.ActiveHolders at now): the check before a disable or an unlink that ends the parent role.
+// guardian but userID (acl.ActiveHolders at now): the check before a change that ends userID's parent role.
 func RefuseLastGuardianTx(ctx context.Context, tx *sql.Tx, roles acl.RoleSet, userID string, now time.Time) error {
 	rows, err := tx.QueryContext(ctx, `SELECT resource_id FROM grants WHERE user_id = ? AND resource_type = ? AND role = ?`,
 		userID, resourceKid, model.RoleGuardian)
@@ -181,13 +181,22 @@ func RefuseLastGuardianTx(ctx context.Context, tx *sql.Tx, roles acl.RoleSet, us
 		return err
 	}
 	for _, kid := range kids {
-		holders, err := acl.ActiveHolders(ctx, tx, roles, resourceKid, kid, string(model.RoleGuardian), now)
-		if err != nil {
+		if err := RefuseLastGuardianOfTx(ctx, tx, roles, kid, userID, now); err != nil {
 			return err
 		}
-		if !slices.ContainsFunc(holders, func(h string) bool { return h != userID }) {
-			return ErrLastGuardian
-		}
+	}
+	return nil
+}
+
+// RefuseLastGuardianOfTx is ErrLastGuardian, read through tx, when kidID has no active guardian but userID: the check
+// before removing userID's guardian grant on it.
+func RefuseLastGuardianOfTx(ctx context.Context, tx *sql.Tx, roles acl.RoleSet, kidID, userID string, now time.Time) error {
+	holders, err := acl.ActiveHolders(ctx, tx, roles, resourceKid, kidID, string(model.RoleGuardian), now)
+	if err != nil {
+		return err
+	}
+	if !slices.ContainsFunc(holders, func(h string) bool { return h != userID }) {
+		return ErrLastGuardian
 	}
 	return nil
 }

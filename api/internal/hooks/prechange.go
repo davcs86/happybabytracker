@@ -10,6 +10,7 @@ import (
 	"github.com/davcs86/homelab-tenant-kit/go/acl"
 
 	aclfiles "github.com/davcs86/happybabytracker/api/acl"
+	"github.com/davcs86/happybabytracker/api/internal/model"
 	"github.com/davcs86/happybabytracker/api/internal/store"
 )
 
@@ -32,20 +33,23 @@ var roles = sync.OnceValues(func() (acl.RoleSet, error) { return acl.LoadRoles(a
 //     admin CLI's grant and ungrant or the tenant's own calls of the kit's user operations;
 //   - acl.OpUnlink: a user's last single sign-on or directory identity is unlinked (then the role-loss hook runs).
 //
-// happybabytracker refuses, with store.ErrLastGuardian, a disable or a last-identity unlink of the last active guardian
-// of any kid, and, with ErrAdminHoldsGrants, assigning admin to a person holding a grant.
+// happybabytracker refuses, with store.ErrLastGuardian, a disable, last-identity unlink, parent revoke or guardian
+// ungrant that leaves a kid without an active guardian, and, with ErrAdminHoldsGrants, admin for a grant holder.
 func PreChange(ctx context.Context, tx *sql.Tx, c acl.Change) error {
-	switch c.Op {
-	case acl.OpDisable, acl.OpUnlink:
+	switch {
+	case c.Op == acl.OpDisable, c.Op == acl.OpUnlink, c.Op == acl.OpRevoke && c.Role == store.RoleParent:
 		rs, err := roles()
 		if err != nil {
 			return err
 		}
 		return store.RefuseLastGuardianTx(ctx, tx, rs, c.UserID, time.Now())
-	case acl.OpAssign:
-		if c.Role != store.RoleAdmin {
-			return nil
+	case c.Op == acl.OpUngrant && c.ResourceType == "kid" && c.Role == string(model.RoleGuardian):
+		rs, err := roles()
+		if err != nil {
+			return err
 		}
+		return store.RefuseLastGuardianOfTx(ctx, tx, rs, c.ResourceID, c.UserID, time.Now())
+	case c.Op == acl.OpAssign && c.Role == store.RoleAdmin:
 		holds, err := store.HoldsGrantTx(ctx, tx, c.UserID)
 		if err != nil {
 			return err
