@@ -82,3 +82,10 @@ message UnlinkParentRequest {
 }
 
 message UnlinkParentResponse {}
+
+message CountKidsWithoutActiveGuardianRequest {}
+
+// CountKidsWithoutActiveGuardianResponse carries the count alone.
+message CountKidsWithoutActiveGuardianResponse {
+  uint32 count = 1;
+}

@@ -209,3 +209,13 @@ func (s *Service) parentChangeFailed(ctx context.Context, op string, err error) 
 	}
 	return s.internal(ctx, op, err)
 }
+
+// CountKidsWithoutActiveGuardian counts, never names, the kids left without an active guardian (only LLDAP removal
+// leaves one: spec 2026-12-09 §8.3).
+func (s *Service) CountKidsWithoutActiveGuardian(ctx context.Context, _ *connect.Request[apiv1.CountKidsWithoutActiveGuardianRequest]) (*connect.Response[apiv1.CountKidsWithoutActiveGuardianResponse], error) {
+	n, err := s.rt.Store.KidsWithoutActiveGuardian(ctx, s.rt.Now())
+	if err != nil {
+		return nil, s.internal(ctx, "count kids without an active guardian", err)
+	}
+	return connect.NewResponse(&apiv1.CountKidsWithoutActiveGuardianResponse{Count: uint32(n)}), nil
+}

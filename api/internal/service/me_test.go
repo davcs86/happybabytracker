@@ -251,7 +251,8 @@ func TestEveryMethodIsCoveredByTheAccessTests(t *testing.T) {
 	covered := map[string]string{
 		"ListParents": "parent:read", "CreateParent": "parent:manage", "IssueResetLink": "invite:issue",
 		"SetParentDisabled": "parent:manage", "UnlinkParent": "parent:manage",
-		"GetProfile": "profile:read", "UpdateProfile": "profile:update",
+		"CountKidsWithoutActiveGuardian": "parent:read",
+		"GetProfile":                     "profile:read", "UpdateProfile": "profile:update",
 		"GetPushState": "push:manage", "ListPushDevices": "push:manage", "UpsertPushDevice": "push:manage",
 		"RenamePushDevice": "push:manage", "DeletePushDevice": "push:manage",
 		"GetNtfyState": "ntfy:manage", "EnableNtfy": "ntfy:manage", "RegenerateNtfyTopic": "ntfy:manage", "DeleteNtfyTopic": "ntfy:manage",
