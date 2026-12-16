@@ -18,7 +18,16 @@ SMOKE_MCP_TOOL_ARGS=
 # Settings of your own that serve needs to start, as NAME=value, passed with -e to every docker run of the API image;
 # none by default. For example: SMOKE_ENV=(REGION=eu "GREETING=hello there")
 # serve's service settings (config.Load) need PUBLIC_ORIGIN, the origin invite and reset links name.
-SMOKE_ENV=(PUBLIC_ORIGIN=https://smoke.invalid)
+# Web Push and ntfy are on, as the edge runs them, so the UI's end-to-end tests (scripts/ui-e2e.sh reads SMOKE_ENV)
+# reach the notifications page's devices and topic: a throwaway VAPID key made here for each run (the raw P-256
+# scalar of a fresh key, unpadded base64url), endpoints checked for syntax only (HBT_ALLOW_FAKE_PUSH), and an ntfy
+# server that is never reached (the tests store topics and send nothing).
+smoke_vapid_key() {
+  openssl ecparam -name prime256v1 -genkey -noout -outform DER | tail -c +8 | head -c 32 | openssl base64 -A |
+    tr '+/' '-_' | tr -d '='
+}
+SMOKE_ENV=(PUBLIC_ORIGIN=https://smoke.invalid "VAPID_PRIVATE_KEY=$(smoke_vapid_key)" VAPID_SUBJECT=https://smoke.invalid
+  HBT_ALLOW_FAKE_PUSH=1 NTFY_URL=http://127.0.0.1:9 NTFY_TOPIC_PREFIX=hbt)
 
 # Services of your own beyond one per service class, as name:class: each gets a throwaway SERVICE_KEYS entry next to
 # the one per class, in the smoke and in scripts/ui-e2e.sh, when your serve needs a service by name. For example:
