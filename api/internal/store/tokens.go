@@ -87,3 +87,26 @@ func (s *Store) RedeemToken(ctx context.Context, hash []byte, secretHash string,
 	}
 	return parentID, nil
 }
+
+// SpendTokenTx marks, inside tx, the unused, unexpired token of an enabled parent spent at now and returns the parent;
+// kind "" spends either kind. ErrNotFound for any other token; the spend holds only if the caller commits.
+func SpendTokenTx(ctx context.Context, tx *sql.Tx, hash []byte, kind string, now time.Time) (parentID string, err error) {
+	err = tx.QueryRowContext(ctx,
+		`UPDATE one_time_tokens SET used_at = ?
+		 WHERE token_hash = ? AND (? = '' OR kind = ?) AND used_at IS NULL AND expires_at > ?
+		   AND parent_id IN (SELECT id FROM users WHERE disabled = 0)
+		 RETURNING parent_id`,
+		now.Unix(), hash, kind, kind, now.Unix()).Scan(&parentID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	return parentID, err
+}
+
+// AddLocalIdentityTx gives userID, inside tx, a kit local identity without a password when they hold none, so the
+// kit's local.SetPasswordTx can set one: an invited parent has no identity yet.
+func AddLocalIdentityTx(ctx context.Context, tx *sql.Tx, userID string) error {
+	_, err := tx.ExecContext(ctx, `INSERT INTO identities(user_id, issuer, subject) VALUES (?, ?, ?)
+		ON CONFLICT DO NOTHING`, userID, providerLocal, userID)
+	return err
+}
