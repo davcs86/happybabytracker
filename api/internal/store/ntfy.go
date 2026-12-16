@@ -7,6 +7,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/davcs86/homelab-tenant-kit/go/acl"
+
 	"github.com/davcs86/happybabytracker/api/internal/constants"
 	"github.com/davcs86/happybabytracker/api/internal/model"
 )
@@ -148,10 +150,15 @@ func readNtfyTopic(ctx context.Context, q querier, parentID string) (model.NtfyT
 	return t, err
 }
 
-// NtfyTargets are the topics opted in for kidID whose parent is enabled and holds a grant on it, by parent id.
-func NtfyTargets(ctx context.Context, q querier, kidID string) ([]NtfyTarget, error) {
+// NtfyTargets are the topics opted in for kidID whose parent is one of its recipients at now (recipientsTx), by parent
+// id.
+func NtfyTargets(ctx context.Context, tx *sql.Tx, roles acl.RoleSet, kidID string, now time.Time) ([]NtfyTarget, error) {
+	to, err := recipientsTx(ctx, tx, roles, kidID, now)
+	if err != nil {
+		return nil, err
+	}
 	out := []NtfyTarget{}
-	err := eachRow(ctx, q, `SELECT t.parent_id, t.topic FROM ntfy_kid_optins o
+	err = eachRow(ctx, tx, `SELECT t.parent_id, t.topic FROM ntfy_kid_optins o
 		JOIN ntfy_topics t ON t.parent_id = o.parent_id
 		JOIN users p ON p.id = o.parent_id AND p.disabled = 0
 		JOIN grants a ON a.resource_type = 'kid' AND a.resource_id = o.kid_id AND a.user_id = o.parent_id
@@ -159,6 +166,9 @@ func NtfyTargets(ctx context.Context, q querier, kidID string) ([]NtfyTarget, er
 		var tg NtfyTarget
 		if err := row.Scan(&tg.ParentID, &tg.Topic); err != nil {
 			return err
+		}
+		if !to[tg.ParentID] {
+			return nil
 		}
 		out = append(out, tg)
 		return nil

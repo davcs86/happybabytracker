@@ -1,6 +1,7 @@
 package store
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
 	"slices"
@@ -37,9 +38,9 @@ func scalar(t *testing.T, s *Store, query string, args ...any) int {
 func targetIDs(t *testing.T, s *Store, kidID string) []string {
 	t.Helper()
 	var out []PushTarget
-	if err := s.inReadTx(ctx, func(q querier) error {
+	if err := s.inReadSQLTx(ctx, func(tx *sql.Tx) error {
 		var err error
-		out, err = PushTargets(ctx, q, kidID)
+		out, err = PushTargets(ctx, tx, s.roles, kidID, time.Now())
 		return err
 	}); err != nil {
 		t.Fatal(err)
@@ -252,9 +253,9 @@ func TestPushTargetsExcludeRevokedDisabledAndNotOptedIn(t *testing.T) {
 	}
 	all, err := func() ([]PushTarget, error) {
 		var out []PushTarget
-		err := s.inReadTx(ctx, func(q querier) error {
+		err := s.inReadSQLTx(ctx, func(tx *sql.Tx) error {
 			var err error
-			out, err = PushTargets(ctx, q, kid.ID)
+			out, err = PushTargets(ctx, tx, s.roles, kid.ID, time.Now())
 			return err
 		})
 		return out, err
