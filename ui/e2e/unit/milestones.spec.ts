@@ -121,11 +121,7 @@ describe('wording', () => {
 			resolve(import.meta.dirname, '../../src/lib/components/milestones/Checklist.svelte'),
 			resolve(import.meta.dirname, '../../src/lib/components/milestones/MilestoneFields.svelte')
 		];
-		const markup = files.map((f) =>
-			readFileSync(f, 'utf8')
-				.replace(/<script[\s\S]*?<\/script>/g, '')
-				.replace(/<!--[\s\S]*?-->/g, '')
-		);
+		const markup = files.map((f) => markupOf(readFileSync(f, 'utf8')));
 		expect(markup.filter((m) => m.includes('<title') || m.includes('documentTitle='))).toHaveLength(
 			4
 		);
@@ -175,3 +171,24 @@ describe('reachedId', () => {
 		expect(reachedId(m, { text: 'Other' })).toBeNull();
 	});
 });
+
+// A component's markup: its source without <script> blocks and comments, cut by position rather than by a replacing
+// regular expression, so no cut can join two halves into a new tag or comment.
+function markupOf(source: string): string {
+	let out = '';
+	let i = 0;
+	const lower = source.toLowerCase();
+	while (i < source.length) {
+		const script = lower.indexOf('<script', i);
+		const comment = source.indexOf('<!--', i);
+		const next = [script, comment].filter((n) => n !== -1);
+		if (next.length === 0) break;
+		const at = Math.min(...next);
+		out += source.slice(i, at);
+		const [close, width] =
+			at === comment ? [source.indexOf('-->', at + 4), 3] : [lower.indexOf('</script', at), 0];
+		if (close === -1) return out;
+		i = width ? close + width : lower.indexOf('>', close) + 1 || source.length;
+	}
+	return out + source.slice(i);
+}
