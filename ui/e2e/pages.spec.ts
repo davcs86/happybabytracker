@@ -24,7 +24,7 @@ test('a parent who redeems an invite lands on Welcome, then adds a child and rea
 		[`/kids/${kid.id}/vaccines/new`, 'Record a vaccination'],
 		[`/kids/${kid.id}/medication`, /Medication/],
 		[`/kids/${kid.id}/medication/new`, 'Add a course'],
-		[`/kids/${kid.id}/visits`, /Visits/],
+		[`/kids/${kid.id}/visits`, 'Medical visits'],
 		[`/kids/${kid.id}/visits/new`, /visit/i],
 		[`/kids/${kid.id}/milestones`, /Milestones/],
 		[`/kids/${kid.id}/milestones/new`, /milestone/i],

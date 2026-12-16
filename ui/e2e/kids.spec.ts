@@ -21,7 +21,7 @@ test('create a child born early', async ({ page }) => {
 	await page.getByRole('radio', { name: 'Male', exact: true }).check();
 	await page.getByLabel('Weeks').fill('34');
 	await page.getByLabel(/^Extra days/).fill('5');
-	await page.getByLabel('Time zone').fill('Europe/Madrid');
+	await page.getByLabel('Time zone').selectOption('Europe/Madrid');
 	await page.getByRole('button', { name: 'Add child' }).click();
 	await page.waitForURL((u) => /^\/kids\/[^/]+$/.test(u.pathname) && u.pathname !== '/kids/new');
 	const id = new URL(page.url()).pathname.split('/')[2];
@@ -43,6 +43,7 @@ test('settings saves the full set; turning off "born early" clears the gestation
 	await page.getByLabel('Birth date').fill('2026-03-01');
 	await page.getByRole('radio', { name: 'Female', exact: true }).check();
 	await page.getByLabel('Weeks').fill('35');
+	await page.getByLabel(/^Extra days/).fill('0');
 	await page.getByRole('button', { name: 'Add child' }).click();
 	await page.waitForURL((u) => /^\/kids\/[^/]+$/.test(u.pathname) && u.pathname !== '/kids/new');
 	const id = new URL(page.url()).pathname.split('/')[2];
@@ -65,11 +66,11 @@ test('delete needs the tick and the exact name', async ({ page }) => {
 	await signedInParent(page);
 	const kid = await addKid(page, { name: 'Mia', birthDate: '2026-05-01' });
 	await page.goto(`/kids/${kid.id}/settings`);
-	await page.locator('summary', { hasText: /Delete/ }).first().click();
+	await page.getByText(`Delete all data for ${kid.name}…`, { exact: true }).click();
 	const confirm = page.getByLabel(`Type ${kid.name} to confirm`);
-	const remove = page.getByRole('button', { name: new RegExp(`^Delete ${kid.name}`) });
+	const remove = page.getByRole('button', { name: `Delete all data for ${kid.name}`, exact: true });
 	await expect(remove).toBeDisabled();
-	await page.getByRole('checkbox', { name: /I understand/ }).check();
+	await page.getByRole('checkbox', { name: 'I understand this is permanent and immediate' }).check();
 	await expect(remove).toBeEnabled();
 	await confirm.fill(kid.name.toLowerCase());
 	await remove.click();

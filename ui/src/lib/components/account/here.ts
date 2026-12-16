@@ -8,8 +8,9 @@ import { invalidateAll } from '$app/navigation';
 export const inSection: SubmitFunction = () => {
 	return async ({ result, update }) => {
 		if (result.type === 'success' || result.type === 'failure') {
-			await applyAction(result);
+			// Reloading first: an invalidation would clear the answer applied before it.
 			if (result.type === 'success') await invalidateAll();
+			await applyAction(result);
 			return;
 		}
 		await update({ reset: false });

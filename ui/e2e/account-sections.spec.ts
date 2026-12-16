@@ -11,6 +11,7 @@ const sessions = (page: import('@playwright/test').Page) =>
 test('units and display name persist', async ({ page }) => {
 	await signedInParent(page, 'Ana');
 	await page.goto('/account');
+	await page.waitForLoadState('networkidle');
 	await expect(page.getByLabel('Display name')).toHaveValue('Ana');
 	await expect(page.getByLabel('Volume')).toHaveValue('ml');
 	await expectAccessible(page);
@@ -34,6 +35,8 @@ test('units and display name persist', async ({ page }) => {
 test('a blank display name is refused on its field', async ({ page }) => {
 	await signedInParent(page);
 	await page.goto('/account');
+	// Hydration puts the stored value back: type after it.
+	await page.waitForLoadState('networkidle');
 	await page.getByLabel('Display name').fill('   ');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByLabel('Display name')).toHaveAttribute('aria-invalid', 'true');
