@@ -1,8 +1,9 @@
-package main
+package golden_test
 
 import (
 	"bufio"
 	"bytes"
+	"database/sql"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,11 +12,16 @@ import (
 	"github.com/davcs86/happybabytracker/api/tools/record-goldens/golden"
 )
 
-// The goldens and fixtures recorded from testdata/goldens/SOURCE's commit.
+// The goldens and fixtures recorded from testdata/goldens/SOURCE's commit. The recorder is gone (Phase 6 Task B10):
+// it wrote the legacy schema through the legacy REST API, neither of which this tree holds.
 const (
-	goldensDir = "../../../testdata/goldens"
-	legacyDir  = "../../../testdata/legacy"
+	goldensDir  = "../../../../testdata/goldens"
+	legacyDir   = "../../../../testdata/legacy"
+	fullFixture = "hbt-v12-full.db"
 )
+
+// fixtures are the three legacy fixtures (testdata/legacy/README.md).
+var fixtures = []string{"hbt-v12-empty.db", "hbt-v12-full.db", "hbt-v12-accounts.db"}
 
 // TestEveryGoldenReproduced replays each golden on a copy of its fixture at golden.T0 and requires the recorded
 // answer and body byte for byte.
@@ -122,7 +128,7 @@ func TestLegacyFixturesCoverTheSchema(t *testing.T) {
 
 func TestServiceWorkerNormalisation(t *testing.T) {
 	in := []byte("globalThis.__sveltekit_1enwejd={base:x,env:{},version:`1797361243410`};var e=1;")
-	got, err := normaliseServiceWorker(in)
+	got, err := golden.NormaliseServiceWorker(in)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -130,7 +136,39 @@ func TestServiceWorkerNormalisation(t *testing.T) {
 	if string(got) != want {
 		t.Errorf("got %s, want %s", got, want)
 	}
-	if _, err := normaliseServiceWorker([]byte("var e=1;")); err == nil {
+	if _, err := golden.NormaliseServiceWorker([]byte("var e=1;")); err == nil {
 		t.Error("a worker without the build version passed")
 	}
+}
+
+// tableCounts maps every table to its row count.
+func tableCounts(path string) (map[string]int, error) {
+	db, err := sql.Open("sqlite", "file:"+path+"?mode=ro&immutable=1")
+	if err != nil {
+		return nil, err
+	}
+	defer db.Close()
+	rows, err := db.Query(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name`)
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	for rows.Next() {
+		var n string
+		if err := rows.Scan(&n); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		names = append(names, n)
+	}
+	rows.Close()
+	out := map[string]int{}
+	for _, n := range names {
+		var c int
+		if err := db.QueryRow(`SELECT COUNT(*) FROM "` + n + `"`).Scan(&c); err != nil {
+			return nil, err
+		}
+		out[n] = c
+	}
+	return out, nil
 }

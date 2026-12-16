@@ -1,7 +1,6 @@
 package golden
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -24,10 +23,7 @@ import (
 	"github.com/davcs86/homelab-tenant-kit/go/rpc"
 	"github.com/davcs86/homelab-tenant-kit/go/session"
 
-	"github.com/davcs86/happybabytracker/api/internal/auth"
 	"github.com/davcs86/happybabytracker/api/internal/config"
-	"github.com/davcs86/happybabytracker/api/internal/constants"
-	"github.com/davcs86/happybabytracker/api/internal/httpapi"
 	"github.com/davcs86/happybabytracker/api/internal/service/kidapi"
 	"github.com/davcs86/happybabytracker/api/internal/store"
 )
@@ -106,30 +102,6 @@ func LoadLegacy(ctx context.Context, st *store.Store, path string) (err error) {
 		}
 	}
 	return tx.Commit()
-}
-
-// Deps is the API as the edge runs it (AUTH_MODE oidc, no Web Push, no ntfy, no NPI search) on st at the clock now.
-func Deps(st *store.Store, now func() time.Time) httpapi.Deps {
-	return httpapi.Deps{
-		Store:    st,
-		Cfg:      config.Config{InternalAPIToken: InternalToken, PublicOrigin: Origin, AuthMode: config.AuthOIDC},
-		Limiter:  auth.NewLimiter(constants.LoginAttemptsPerMinute, now),
-		Now:      now,
-		LastTick: now,
-		Log:      slog.New(slog.NewJSONHandler(io.Discard, nil)),
-	}
-}
-
-// Do sends one request carrying the internal token and, unless token is empty, the session token.
-func Do(h http.Handler, method, path, token string, body []byte) *httptest.ResponseRecorder {
-	r := httptest.NewRequest(method, path, bytes.NewReader(body))
-	r.Header.Set("Authorization", "Bearer "+InternalToken)
-	if token != "" {
-		r.Header.Set("X-Session-Token", token)
-	}
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, r)
-	return rec
 }
 
 // Serve answers g's request on a copy of fixture at T0, as g.As's fixture session; the fixture itself is not opened.
