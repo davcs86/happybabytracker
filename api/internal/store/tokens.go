@@ -60,34 +60,6 @@ func (s *Store) PeekToken(ctx context.Context, hash []byte, now time.Time) (kind
 	return kind, username, err
 }
 
-// RedeemToken spends the token, sets the parent's password and ends all their sessions in one transaction.
-// A refusal (ErrNotFound) leaves the token unspent.
-func (s *Store) RedeemToken(ctx context.Context, hash []byte, secretHash string, now time.Time) (parentID string, err error) {
-	err = s.inTx(ctx, func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx,
-			`UPDATE one_time_tokens SET used_at = ?
-			 WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?
-			   AND parent_id IN (SELECT id FROM users WHERE disabled = 0)`,
-			now.Unix(), hash, now.Unix())
-		if err != nil {
-			return err
-		}
-		if n, err := res.RowsAffected(); err != nil {
-			return err
-		} else if n == 0 {
-			return ErrNotFound
-		}
-		if err := tx.QueryRowContext(ctx, `SELECT parent_id FROM one_time_tokens WHERE token_hash = ?`, hash).Scan(&parentID); err != nil {
-			return err
-		}
-		return setLocalSecret(ctx, tx, parentID, secretHash, "", now)
-	})
-	if err != nil {
-		return "", err
-	}
-	return parentID, nil
-}
-
 // SpendTokenTx marks, inside tx, the unused, unexpired token of an enabled parent spent at now and returns the parent;
 // kind "" spends either kind. ErrNotFound for any other token; the spend holds only if the caller commits.
 func SpendTokenTx(ctx context.Context, tx *sql.Tx, hash []byte, kind string, now time.Time) (parentID string, err error) {

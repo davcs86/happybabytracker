@@ -442,8 +442,12 @@ func TestPushOff(t *testing.T) {
 	y := "y"
 	_, err = e.client.RenamePushDevice(ctx, as(ana, &apiv1.RenamePushDeviceRequest{DeviceId: dev.ID, Label: &y}))
 	wantRefusal(t, "rename while off", err, connect.CodeFailedPrecondition, "push_unavailable", "")
+	wantRefusal(t, "opt in while off", e.setPushOptin(ana, kid, second.ID), connect.CodeFailedPrecondition, "push_unavailable", "")
 	if list := e.deviceList(t, ana); len(list) != 2 {
 		t.Fatalf("list while off: %v", list)
+	}
+	if err := e.clearPushOptin(ana, kid, dev.ID); err != nil {
+		t.Fatalf("opt out while off: %v", err)
 	}
 	if _, err := e.client.DeletePushDevice(ctx, as(ana, &apiv1.DeletePushDeviceRequest{DeviceId: dev.ID})); err != nil {
 		t.Fatalf("delete while off: %v", err)
@@ -625,6 +629,10 @@ func TestNtfyOff(t *testing.T) {
 	wantRefusal(t, "on while off", err, connect.CodeFailedPrecondition, "ntfy_unavailable", "")
 	_, err = e.client.RegenerateNtfyTopic(ctx, as(ana, &apiv1.RegenerateNtfyTopicRequest{}))
 	wantRefusal(t, "regenerate while off", err, connect.CodeFailedPrecondition, "ntfy_unavailable", "")
+	wantRefusal(t, "opt in while off", e.setNtfyOptin(ana, kid), connect.CodeFailedPrecondition, "ntfy_unavailable", "")
+	if err := e.clearNtfyOptin(ana, kid); err != nil {
+		t.Fatalf("opt out while off: %v", err)
+	}
 	if _, err := e.client.DeleteNtfyTopic(ctx, as(ana, &apiv1.DeleteNtfyTopicRequest{})); err != nil {
 		t.Fatalf("off while off: %v", err)
 	}
@@ -650,9 +658,16 @@ func TestNtfyIndependentOfWebPush(t *testing.T) {
 func TestNtfyTopicNeverLogged(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
-	_, ana := e.asParent(t, "ana")
+	anaID, ana := e.asParent(t, "ana")
+	kid := e.mustKid(t, anaID)
 	topic := e.mustNtfy(t, ana)
 	e.ntfyState(t, ana)
+	if err := e.setNtfyOptin(ana, kid); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.clearNtfyOptin(ana, kid); err != nil {
+		t.Fatal(err)
+	}
 	res, err := e.client.RegenerateNtfyTopic(ctx, as(ana, &apiv1.RegenerateNtfyTopicRequest{}))
 	if err != nil {
 		t.Fatal(err)
