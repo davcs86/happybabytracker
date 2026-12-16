@@ -8,12 +8,10 @@ address is under `example.test` or `legacy.example`, and every password, token a
 
 ## Regenerate
 
-```bash
-cd api && go run ./tools/record-goldens               # rewrites these .db files, logical.sha256 and ../goldens
-cd api && go run ./tools/record-goldens --self-test   # two runs must match
-```
-
-The writer is `api/tools/record-goldens` (`legacy.go`, `fixtures.go`). Each file starts from an empty store with a fake
+They cannot be regenerated from this tree. The writer was `api/tools/record-goldens` (`legacy.go`, `fixtures.go`) at the
+commit `../goldens/SOURCE` names, run as `go run ./tools/record-goldens` (and `--self-test`) from `api/`; Phase 6 Task
+B10 removed it with the legacy REST API it wrote through. Record from that commit if they must change.
+Each file starts from an empty store with a fake
 clock at `2026-12-01T09:00:00Z`, moved a minute per write, and ends before the goldens' `T0`. Closing the store
 checkpoints the WAL into the file, and no `-wal` or `-shm` is kept. Regenerating changes every id, so the ids below,
 the goldens and `logical.sha256` are rewritten together; update the tables here from the new files.
@@ -31,7 +29,7 @@ Content is what is pinned. `logical.sha256` lists each file's `golden.LogicalSum
 - `ntfy_topics.topic` replaced by `<ntfy-topic>` once it is checked to be `hbt-` and 22 base62 characters;
 - then every UUID replaced by `<uuid:n>`, numbered by first appearance.
 
-`TestLegacyFixturesMatchLogicalSums` and `TestLegacyFixturesCoverTheSchema` (`api/tools/record-goldens`) hold the
+`TestLegacyFixturesMatchLogicalSums` and `TestLegacyFixturesCoverTheSchema` (`api/tools/record-goldens/golden`) hold the
 files to it. The ids themselves are pinned by the goldens, whose paths, `UID`s and `URL`s carry the full fixture's
 kid and visit ids.
 
