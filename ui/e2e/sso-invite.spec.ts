@@ -252,6 +252,25 @@ test('the confirm page without an answer from the provider has nothing to confir
 	await expect(page.getByLabel('Username')).toHaveValue(bo.username);
 });
 
+// Legacy "an auth_time 120 s before the start does not complete at the callback": the invite asks for a fresh sign-in
+// (max_age), and the kit's callback refuses one the provider dates from before the start, back to the confirm page as
+// sso=failed. The invite is untouched.
+test('a sign-in at the provider from before the start does not complete', async ({ page, browser }) => {
+	const bo = await invitee(page, browser);
+	await atProvider({ ...parentPerson(), authTimeAgo: 120 });
+	await page.goto(bo.link);
+	await continueWithSso(page);
+	await expect(page).toHaveURL(`${bo.link}/confirm?sso=failed`);
+	await expectDidNotComplete(page, null, toInvite(bo.link));
+	await expect(page.getByRole('button', { name: 'Confirm' })).toHaveCount(0);
+	expect(await session(page)).toBeUndefined();
+	expect(await claimsCookie(page)).toBeUndefined();
+
+	await page.getByRole('link', { name: 'Back to the invite' }).click();
+	await expect(page.getByLabel('Username')).toHaveValue(bo.username);
+	await expect(page.getByRole('button', { name: SSO })).toBeVisible();
+});
+
 test.describe('the invite changes between the start and Confirm', () => {
 	/** Takes single sign-on on Bo's invite to the confirmation, runs change, then confirms. */
 	async function startThenChange(page: Page, bo: { link: string }, change: () => Promise<void>) {
