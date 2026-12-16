@@ -42,6 +42,309 @@ const (
 	// HappybabytrackerServiceListItemsProcedure is the fully-qualified name of the
 	// HappybabytrackerService's ListItems RPC.
 	HappybabytrackerServiceListItemsProcedure = "/happybabytracker.v1.HappybabytrackerService/ListItems"
+	// HappybabytrackerServiceListKidsProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListKids RPC.
+	HappybabytrackerServiceListKidsProcedure = "/happybabytracker.v1.HappybabytrackerService/ListKids"
+	// HappybabytrackerServiceCreateKidProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateKid RPC.
+	HappybabytrackerServiceCreateKidProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateKid"
+	// HappybabytrackerServiceGetKidProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetKid RPC.
+	HappybabytrackerServiceGetKidProcedure = "/happybabytracker.v1.HappybabytrackerService/GetKid"
+	// HappybabytrackerServiceUpdateKidProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateKid RPC.
+	HappybabytrackerServiceUpdateKidProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateKid"
+	// HappybabytrackerServiceDeleteKidProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteKid RPC.
+	HappybabytrackerServiceDeleteKidProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteKid"
+	// HappybabytrackerServiceGetKidCountsProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetKidCounts RPC.
+	HappybabytrackerServiceGetKidCountsProcedure = "/happybabytracker.v1.HappybabytrackerService/GetKidCounts"
+	// HappybabytrackerServiceListModulesProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListModules RPC.
+	HappybabytrackerServiceListModulesProcedure = "/happybabytracker.v1.HappybabytrackerService/ListModules"
+	// HappybabytrackerServiceSetModuleProcedure is the fully-qualified name of the
+	// HappybabytrackerService's SetModule RPC.
+	HappybabytrackerServiceSetModuleProcedure = "/happybabytracker.v1.HappybabytrackerService/SetModule"
+	// HappybabytrackerServiceSetPushOptinProcedure is the fully-qualified name of the
+	// HappybabytrackerService's SetPushOptin RPC.
+	HappybabytrackerServiceSetPushOptinProcedure = "/happybabytracker.v1.HappybabytrackerService/SetPushOptin"
+	// HappybabytrackerServiceClearPushOptinProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ClearPushOptin RPC.
+	HappybabytrackerServiceClearPushOptinProcedure = "/happybabytracker.v1.HappybabytrackerService/ClearPushOptin"
+	// HappybabytrackerServiceSetNtfyOptinProcedure is the fully-qualified name of the
+	// HappybabytrackerService's SetNtfyOptin RPC.
+	HappybabytrackerServiceSetNtfyOptinProcedure = "/happybabytracker.v1.HappybabytrackerService/SetNtfyOptin"
+	// HappybabytrackerServiceClearNtfyOptinProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ClearNtfyOptin RPC.
+	HappybabytrackerServiceClearNtfyOptinProcedure = "/happybabytracker.v1.HappybabytrackerService/ClearNtfyOptin"
+	// HappybabytrackerServiceListAccessProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListAccess RPC.
+	HappybabytrackerServiceListAccessProcedure = "/happybabytracker.v1.HappybabytrackerService/ListAccess"
+	// HappybabytrackerServiceSetAccessProcedure is the fully-qualified name of the
+	// HappybabytrackerService's SetAccess RPC.
+	HappybabytrackerServiceSetAccessProcedure = "/happybabytracker.v1.HappybabytrackerService/SetAccess"
+	// HappybabytrackerServiceRemoveAccessProcedure is the fully-qualified name of the
+	// HappybabytrackerService's RemoveAccess RPC.
+	HappybabytrackerServiceRemoveAccessProcedure = "/happybabytracker.v1.HappybabytrackerService/RemoveAccess"
+	// HappybabytrackerServiceLeaveKidProcedure is the fully-qualified name of the
+	// HappybabytrackerService's LeaveKid RPC.
+	HappybabytrackerServiceLeaveKidProcedure = "/happybabytracker.v1.HappybabytrackerService/LeaveKid"
+	// HappybabytrackerServiceListBottlesProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListBottles RPC.
+	HappybabytrackerServiceListBottlesProcedure = "/happybabytracker.v1.HappybabytrackerService/ListBottles"
+	// HappybabytrackerServiceCreateBottleProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateBottle RPC.
+	HappybabytrackerServiceCreateBottleProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateBottle"
+	// HappybabytrackerServiceGetBottleProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetBottle RPC.
+	HappybabytrackerServiceGetBottleProcedure = "/happybabytracker.v1.HappybabytrackerService/GetBottle"
+	// HappybabytrackerServiceUpdateBottleProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateBottle RPC.
+	HappybabytrackerServiceUpdateBottleProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateBottle"
+	// HappybabytrackerServiceDeleteBottleProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteBottle RPC.
+	HappybabytrackerServiceDeleteBottleProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteBottle"
+	// HappybabytrackerServiceListDiapersProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListDiapers RPC.
+	HappybabytrackerServiceListDiapersProcedure = "/happybabytracker.v1.HappybabytrackerService/ListDiapers"
+	// HappybabytrackerServiceCreateDiaperProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateDiaper RPC.
+	HappybabytrackerServiceCreateDiaperProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateDiaper"
+	// HappybabytrackerServiceGetDiaperProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetDiaper RPC.
+	HappybabytrackerServiceGetDiaperProcedure = "/happybabytracker.v1.HappybabytrackerService/GetDiaper"
+	// HappybabytrackerServiceUpdateDiaperProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateDiaper RPC.
+	HappybabytrackerServiceUpdateDiaperProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateDiaper"
+	// HappybabytrackerServiceDeleteDiaperProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteDiaper RPC.
+	HappybabytrackerServiceDeleteDiaperProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteDiaper"
+	// HappybabytrackerServiceListMealsProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListMeals RPC.
+	HappybabytrackerServiceListMealsProcedure = "/happybabytracker.v1.HappybabytrackerService/ListMeals"
+	// HappybabytrackerServiceCreateMealProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateMeal RPC.
+	HappybabytrackerServiceCreateMealProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateMeal"
+	// HappybabytrackerServiceGetMealProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetMeal RPC.
+	HappybabytrackerServiceGetMealProcedure = "/happybabytracker.v1.HappybabytrackerService/GetMeal"
+	// HappybabytrackerServiceUpdateMealProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateMeal RPC.
+	HappybabytrackerServiceUpdateMealProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateMeal"
+	// HappybabytrackerServiceDeleteMealProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteMeal RPC.
+	HappybabytrackerServiceDeleteMealProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteMeal"
+	// HappybabytrackerServiceListPumpingProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListPumping RPC.
+	HappybabytrackerServiceListPumpingProcedure = "/happybabytracker.v1.HappybabytrackerService/ListPumping"
+	// HappybabytrackerServiceCreatePumpingProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreatePumping RPC.
+	HappybabytrackerServiceCreatePumpingProcedure = "/happybabytracker.v1.HappybabytrackerService/CreatePumping"
+	// HappybabytrackerServiceGetPumpingProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetPumping RPC.
+	HappybabytrackerServiceGetPumpingProcedure = "/happybabytracker.v1.HappybabytrackerService/GetPumping"
+	// HappybabytrackerServiceUpdatePumpingProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdatePumping RPC.
+	HappybabytrackerServiceUpdatePumpingProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdatePumping"
+	// HappybabytrackerServiceDeletePumpingProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeletePumping RPC.
+	HappybabytrackerServiceDeletePumpingProcedure = "/happybabytracker.v1.HappybabytrackerService/DeletePumping"
+	// HappybabytrackerServiceListSleepProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListSleep RPC.
+	HappybabytrackerServiceListSleepProcedure = "/happybabytracker.v1.HappybabytrackerService/ListSleep"
+	// HappybabytrackerServiceCreateSleepProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateSleep RPC.
+	HappybabytrackerServiceCreateSleepProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateSleep"
+	// HappybabytrackerServiceGetSleepProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetSleep RPC.
+	HappybabytrackerServiceGetSleepProcedure = "/happybabytracker.v1.HappybabytrackerService/GetSleep"
+	// HappybabytrackerServiceUpdateSleepProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateSleep RPC.
+	HappybabytrackerServiceUpdateSleepProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateSleep"
+	// HappybabytrackerServiceDeleteSleepProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteSleep RPC.
+	HappybabytrackerServiceDeleteSleepProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteSleep"
+	// HappybabytrackerServiceEndSleepProcedure is the fully-qualified name of the
+	// HappybabytrackerService's EndSleep RPC.
+	HappybabytrackerServiceEndSleepProcedure = "/happybabytracker.v1.HappybabytrackerService/EndSleep"
+	// HappybabytrackerServiceListTummyProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListTummy RPC.
+	HappybabytrackerServiceListTummyProcedure = "/happybabytracker.v1.HappybabytrackerService/ListTummy"
+	// HappybabytrackerServiceCreateTummyProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateTummy RPC.
+	HappybabytrackerServiceCreateTummyProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateTummy"
+	// HappybabytrackerServiceGetTummyProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetTummy RPC.
+	HappybabytrackerServiceGetTummyProcedure = "/happybabytracker.v1.HappybabytrackerService/GetTummy"
+	// HappybabytrackerServiceUpdateTummyProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateTummy RPC.
+	HappybabytrackerServiceUpdateTummyProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateTummy"
+	// HappybabytrackerServiceDeleteTummyProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteTummy RPC.
+	HappybabytrackerServiceDeleteTummyProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteTummy"
+	// HappybabytrackerServiceEndTummyProcedure is the fully-qualified name of the
+	// HappybabytrackerService's EndTummy RPC.
+	HappybabytrackerServiceEndTummyProcedure = "/happybabytracker.v1.HappybabytrackerService/EndTummy"
+	// HappybabytrackerServiceListNursingProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListNursing RPC.
+	HappybabytrackerServiceListNursingProcedure = "/happybabytracker.v1.HappybabytrackerService/ListNursing"
+	// HappybabytrackerServiceCreateNursingProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateNursing RPC.
+	HappybabytrackerServiceCreateNursingProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateNursing"
+	// HappybabytrackerServiceGetNursingProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetNursing RPC.
+	HappybabytrackerServiceGetNursingProcedure = "/happybabytracker.v1.HappybabytrackerService/GetNursing"
+	// HappybabytrackerServiceUpdateNursingProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateNursing RPC.
+	HappybabytrackerServiceUpdateNursingProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateNursing"
+	// HappybabytrackerServiceDeleteNursingProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteNursing RPC.
+	HappybabytrackerServiceDeleteNursingProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteNursing"
+	// HappybabytrackerServiceEndNursingProcedure is the fully-qualified name of the
+	// HappybabytrackerService's EndNursing RPC.
+	HappybabytrackerServiceEndNursingProcedure = "/happybabytracker.v1.HappybabytrackerService/EndNursing"
+	// HappybabytrackerServiceSwitchNursingSideProcedure is the fully-qualified name of the
+	// HappybabytrackerService's SwitchNursingSide RPC.
+	HappybabytrackerServiceSwitchNursingSideProcedure = "/happybabytracker.v1.HappybabytrackerService/SwitchNursingSide"
+	// HappybabytrackerServiceListGrowthProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListGrowth RPC.
+	HappybabytrackerServiceListGrowthProcedure = "/happybabytracker.v1.HappybabytrackerService/ListGrowth"
+	// HappybabytrackerServiceCreateGrowthProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateGrowth RPC.
+	HappybabytrackerServiceCreateGrowthProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateGrowth"
+	// HappybabytrackerServiceGetGrowthCurvesProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetGrowthCurves RPC.
+	HappybabytrackerServiceGetGrowthCurvesProcedure = "/happybabytracker.v1.HappybabytrackerService/GetGrowthCurves"
+	// HappybabytrackerServiceGetGrowthProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetGrowth RPC.
+	HappybabytrackerServiceGetGrowthProcedure = "/happybabytracker.v1.HappybabytrackerService/GetGrowth"
+	// HappybabytrackerServiceUpdateGrowthProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateGrowth RPC.
+	HappybabytrackerServiceUpdateGrowthProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateGrowth"
+	// HappybabytrackerServiceDeleteGrowthProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteGrowth RPC.
+	HappybabytrackerServiceDeleteGrowthProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteGrowth"
+	// HappybabytrackerServiceListVisitsProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListVisits RPC.
+	HappybabytrackerServiceListVisitsProcedure = "/happybabytracker.v1.HappybabytrackerService/ListVisits"
+	// HappybabytrackerServiceCreateVisitProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateVisit RPC.
+	HappybabytrackerServiceCreateVisitProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateVisit"
+	// HappybabytrackerServiceGetVisitProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetVisit RPC.
+	HappybabytrackerServiceGetVisitProcedure = "/happybabytracker.v1.HappybabytrackerService/GetVisit"
+	// HappybabytrackerServiceUpdateVisitProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateVisit RPC.
+	HappybabytrackerServiceUpdateVisitProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateVisit"
+	// HappybabytrackerServiceDeleteVisitProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteVisit RPC.
+	HappybabytrackerServiceDeleteVisitProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteVisit"
+	// HappybabytrackerServiceRecordVisitOutcomeProcedure is the fully-qualified name of the
+	// HappybabytrackerService's RecordVisitOutcome RPC.
+	HappybabytrackerServiceRecordVisitOutcomeProcedure = "/happybabytracker.v1.HappybabytrackerService/RecordVisitOutcome"
+	// HappybabytrackerServiceListSymptomsProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListSymptoms RPC.
+	HappybabytrackerServiceListSymptomsProcedure = "/happybabytracker.v1.HappybabytrackerService/ListSymptoms"
+	// HappybabytrackerServiceCreateSymptomProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateSymptom RPC.
+	HappybabytrackerServiceCreateSymptomProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateSymptom"
+	// HappybabytrackerServiceGetSymptomProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetSymptom RPC.
+	HappybabytrackerServiceGetSymptomProcedure = "/happybabytracker.v1.HappybabytrackerService/GetSymptom"
+	// HappybabytrackerServiceUpdateSymptomProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateSymptom RPC.
+	HappybabytrackerServiceUpdateSymptomProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateSymptom"
+	// HappybabytrackerServiceDeleteSymptomProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteSymptom RPC.
+	HappybabytrackerServiceDeleteSymptomProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteSymptom"
+	// HappybabytrackerServiceListMedicationsProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListMedications RPC.
+	HappybabytrackerServiceListMedicationsProcedure = "/happybabytracker.v1.HappybabytrackerService/ListMedications"
+	// HappybabytrackerServiceCreateMedicationProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateMedication RPC.
+	HappybabytrackerServiceCreateMedicationProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateMedication"
+	// HappybabytrackerServiceGetMedicationProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetMedication RPC.
+	HappybabytrackerServiceGetMedicationProcedure = "/happybabytracker.v1.HappybabytrackerService/GetMedication"
+	// HappybabytrackerServiceUpdateMedicationProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateMedication RPC.
+	HappybabytrackerServiceUpdateMedicationProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateMedication"
+	// HappybabytrackerServiceDeleteMedicationProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteMedication RPC.
+	HappybabytrackerServiceDeleteMedicationProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteMedication"
+	// HappybabytrackerServiceListDosesProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListDoses RPC.
+	HappybabytrackerServiceListDosesProcedure = "/happybabytracker.v1.HappybabytrackerService/ListDoses"
+	// HappybabytrackerServiceCreateDoseProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateDose RPC.
+	HappybabytrackerServiceCreateDoseProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateDose"
+	// HappybabytrackerServiceGetDoseProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetDose RPC.
+	HappybabytrackerServiceGetDoseProcedure = "/happybabytracker.v1.HappybabytrackerService/GetDose"
+	// HappybabytrackerServiceUpdateDoseProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateDose RPC.
+	HappybabytrackerServiceUpdateDoseProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateDose"
+	// HappybabytrackerServiceDeleteDoseProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteDose RPC.
+	HappybabytrackerServiceDeleteDoseProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteDose"
+	// HappybabytrackerServiceGetKidVaccinesProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetKidVaccines RPC.
+	HappybabytrackerServiceGetKidVaccinesProcedure = "/happybabytracker.v1.HappybabytrackerService/GetKidVaccines"
+	// HappybabytrackerServiceListVaccinationsProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListVaccinations RPC.
+	HappybabytrackerServiceListVaccinationsProcedure = "/happybabytracker.v1.HappybabytrackerService/ListVaccinations"
+	// HappybabytrackerServiceCreateVaccinationProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateVaccination RPC.
+	HappybabytrackerServiceCreateVaccinationProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateVaccination"
+	// HappybabytrackerServiceGetVaccinationProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetVaccination RPC.
+	HappybabytrackerServiceGetVaccinationProcedure = "/happybabytracker.v1.HappybabytrackerService/GetVaccination"
+	// HappybabytrackerServiceUpdateVaccinationProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateVaccination RPC.
+	HappybabytrackerServiceUpdateVaccinationProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateVaccination"
+	// HappybabytrackerServiceDeleteVaccinationProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteVaccination RPC.
+	HappybabytrackerServiceDeleteVaccinationProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteVaccination"
+	// HappybabytrackerServiceSetVaccineDismissalProcedure is the fully-qualified name of the
+	// HappybabytrackerService's SetVaccineDismissal RPC.
+	HappybabytrackerServiceSetVaccineDismissalProcedure = "/happybabytracker.v1.HappybabytrackerService/SetVaccineDismissal"
+	// HappybabytrackerServiceClearVaccineDismissalProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ClearVaccineDismissal RPC.
+	HappybabytrackerServiceClearVaccineDismissalProcedure = "/happybabytracker.v1.HappybabytrackerService/ClearVaccineDismissal"
+	// HappybabytrackerServiceDismissVaccinesBeforeProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DismissVaccinesBefore RPC.
+	HappybabytrackerServiceDismissVaccinesBeforeProcedure = "/happybabytracker.v1.HappybabytrackerService/DismissVaccinesBefore"
+	// HappybabytrackerServiceGetMilestonesProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetMilestones RPC.
+	HappybabytrackerServiceGetMilestonesProcedure = "/happybabytracker.v1.HappybabytrackerService/GetMilestones"
+	// HappybabytrackerServiceCreateMilestoneProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CreateMilestone RPC.
+	HappybabytrackerServiceCreateMilestoneProcedure = "/happybabytracker.v1.HappybabytrackerService/CreateMilestone"
+	// HappybabytrackerServiceGetMilestoneProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetMilestone RPC.
+	HappybabytrackerServiceGetMilestoneProcedure = "/happybabytracker.v1.HappybabytrackerService/GetMilestone"
+	// HappybabytrackerServiceUpdateMilestoneProcedure is the fully-qualified name of the
+	// HappybabytrackerService's UpdateMilestone RPC.
+	HappybabytrackerServiceUpdateMilestoneProcedure = "/happybabytracker.v1.HappybabytrackerService/UpdateMilestone"
+	// HappybabytrackerServiceDeleteMilestoneProcedure is the fully-qualified name of the
+	// HappybabytrackerService's DeleteMilestone RPC.
+	HappybabytrackerServiceDeleteMilestoneProcedure = "/happybabytracker.v1.HappybabytrackerService/DeleteMilestone"
+	// HappybabytrackerServiceListTimelineProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ListTimeline RPC.
+	HappybabytrackerServiceListTimelineProcedure = "/happybabytracker.v1.HappybabytrackerService/ListTimeline"
+	// HappybabytrackerServiceGetSummaryProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetSummary RPC.
+	HappybabytrackerServiceGetSummaryProcedure = "/happybabytracker.v1.HappybabytrackerService/GetSummary"
+	// HappybabytrackerServiceGetHomeProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetHome RPC.
+	HappybabytrackerServiceGetHomeProcedure = "/happybabytracker.v1.HappybabytrackerService/GetHome"
+	// HappybabytrackerServiceExportPdfProcedure is the fully-qualified name of the
+	// HappybabytrackerService's ExportPdf RPC.
+	HappybabytrackerServiceExportPdfProcedure = "/happybabytracker.v1.HappybabytrackerService/ExportPdf"
+	// HappybabytrackerServiceGetVisitCalendarProcedure is the fully-qualified name of the
+	// HappybabytrackerService's GetVisitCalendar RPC.
+	HappybabytrackerServiceGetVisitCalendarProcedure = "/happybabytracker.v1.HappybabytrackerService/GetVisitCalendar"
 )
 
 // HappybabytrackerServiceClient is a client for the happybabytracker.v1.HappybabytrackerService
@@ -53,6 +356,208 @@ type HappybabytrackerServiceClient interface {
 	CreateItem(context.Context, *connect.Request[v1.CreateItemRequest]) (*connect.Response[v1.CreateItemResponse], error)
 	// Lists the items the caller may see. Also an MCP tool, served when tenantkit.yaml's parts hold mcp.
 	ListItems(context.Context, *connect.Request[v1.ListItemsRequest]) (*connect.Response[v1.ListItemsResponse], error)
+	// Lists the kids the caller holds a grant on.
+	ListKids(context.Context, *connect.Request[v1.ListKidsRequest]) (*connect.Response[v1.ListKidsResponse], error)
+	// Adds a kid; its creator becomes its guardian.
+	CreateKid(context.Context, *connect.Request[v1.CreateKidRequest]) (*connect.Response[v1.CreateKidResponse], error)
+	// Returns a kid.
+	GetKid(context.Context, *connect.Request[v1.GetKidRequest]) (*connect.Response[v1.GetKidResponse], error)
+	// Changes a kid's details; an absent field keeps its value.
+	UpdateKid(context.Context, *connect.Request[v1.UpdateKidRequest]) (*connect.Response[v1.UpdateKidResponse], error)
+	// Deletes a kid and everything recorded for it; confirm_name must be its name.
+	DeleteKid(context.Context, *connect.Request[v1.DeleteKidRequest]) (*connect.Response[v1.DeleteKidResponse], error)
+	// Counts a kid's entries, shown before a delete.
+	GetKidCounts(context.Context, *connect.Request[v1.GetKidCountsRequest]) (*connect.Response[v1.GetKidCountsResponse], error)
+	// Lists a kid's modules and whether each is on.
+	ListModules(context.Context, *connect.Request[v1.ListModulesRequest]) (*connect.Response[v1.ListModulesResponse], error)
+	// Switches a kid's module on or off.
+	SetModule(context.Context, *connect.Request[v1.SetModuleRequest]) (*connect.Response[v1.SetModuleResponse], error)
+	// Sends the caller's push device the kid's reminders.
+	SetPushOptin(context.Context, *connect.Request[v1.SetPushOptinRequest]) (*connect.Response[v1.SetPushOptinResponse], error)
+	// Stops the kid's reminders on the caller's push device.
+	ClearPushOptin(context.Context, *connect.Request[v1.ClearPushOptinRequest]) (*connect.Response[v1.ClearPushOptinResponse], error)
+	// Sends the kid's reminders to the caller's ntfy topic.
+	SetNtfyOptin(context.Context, *connect.Request[v1.SetNtfyOptinRequest]) (*connect.Response[v1.SetNtfyOptinResponse], error)
+	// Stops the kid's reminders on the caller's ntfy topic.
+	ClearNtfyOptin(context.Context, *connect.Request[v1.ClearNtfyOptinRequest]) (*connect.Response[v1.ClearNtfyOptinResponse], error)
+	// Lists who holds a grant on a kid.
+	ListAccess(context.Context, *connect.Request[v1.ListAccessRequest]) (*connect.Response[v1.ListAccessResponse], error)
+	// Grants a parent guardian or caregiver on a kid, or changes their role.
+	SetAccess(context.Context, *connect.Request[v1.SetAccessRequest]) (*connect.Response[v1.SetAccessResponse], error)
+	// Removes a parent's grant on a kid, the guardian's own included.
+	RemoveAccess(context.Context, *connect.Request[v1.RemoveAccessRequest]) (*connect.Response[v1.RemoveAccessResponse], error)
+	// Removes the caller's own caregiver grant on a kid.
+	LeaveKid(context.Context, *connect.Request[v1.LeaveKidRequest]) (*connect.Response[v1.LeaveKidResponse], error)
+	// Lists a kid's bottles, newest first.
+	ListBottles(context.Context, *connect.Request[v1.ListBottlesRequest]) (*connect.Response[v1.ListBottlesResponse], error)
+	// Records one.
+	CreateBottle(context.Context, *connect.Request[v1.CreateBottleRequest]) (*connect.Response[v1.CreateBottleResponse], error)
+	// Returns one.
+	GetBottle(context.Context, *connect.Request[v1.GetBottleRequest]) (*connect.Response[v1.GetBottleResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateBottle(context.Context, *connect.Request[v1.UpdateBottleRequest]) (*connect.Response[v1.UpdateBottleResponse], error)
+	// Deletes one.
+	DeleteBottle(context.Context, *connect.Request[v1.DeleteBottleRequest]) (*connect.Response[v1.DeleteBottleResponse], error)
+	// Lists a kid's diapers, newest first.
+	ListDiapers(context.Context, *connect.Request[v1.ListDiapersRequest]) (*connect.Response[v1.ListDiapersResponse], error)
+	// Records one.
+	CreateDiaper(context.Context, *connect.Request[v1.CreateDiaperRequest]) (*connect.Response[v1.CreateDiaperResponse], error)
+	// Returns one.
+	GetDiaper(context.Context, *connect.Request[v1.GetDiaperRequest]) (*connect.Response[v1.GetDiaperResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateDiaper(context.Context, *connect.Request[v1.UpdateDiaperRequest]) (*connect.Response[v1.UpdateDiaperResponse], error)
+	// Deletes one.
+	DeleteDiaper(context.Context, *connect.Request[v1.DeleteDiaperRequest]) (*connect.Response[v1.DeleteDiaperResponse], error)
+	// Lists a kid's meals, newest first.
+	ListMeals(context.Context, *connect.Request[v1.ListMealsRequest]) (*connect.Response[v1.ListMealsResponse], error)
+	// Records one.
+	CreateMeal(context.Context, *connect.Request[v1.CreateMealRequest]) (*connect.Response[v1.CreateMealResponse], error)
+	// Returns one.
+	GetMeal(context.Context, *connect.Request[v1.GetMealRequest]) (*connect.Response[v1.GetMealResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateMeal(context.Context, *connect.Request[v1.UpdateMealRequest]) (*connect.Response[v1.UpdateMealResponse], error)
+	// Deletes one.
+	DeleteMeal(context.Context, *connect.Request[v1.DeleteMealRequest]) (*connect.Response[v1.DeleteMealResponse], error)
+	// Lists a kid's pumping, newest first.
+	ListPumping(context.Context, *connect.Request[v1.ListPumpingRequest]) (*connect.Response[v1.ListPumpingResponse], error)
+	// Records one.
+	CreatePumping(context.Context, *connect.Request[v1.CreatePumpingRequest]) (*connect.Response[v1.CreatePumpingResponse], error)
+	// Returns one.
+	GetPumping(context.Context, *connect.Request[v1.GetPumpingRequest]) (*connect.Response[v1.GetPumpingResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdatePumping(context.Context, *connect.Request[v1.UpdatePumpingRequest]) (*connect.Response[v1.UpdatePumpingResponse], error)
+	// Deletes one.
+	DeletePumping(context.Context, *connect.Request[v1.DeletePumpingRequest]) (*connect.Response[v1.DeletePumpingResponse], error)
+	// Lists a kid's sleep, newest first.
+	ListSleep(context.Context, *connect.Request[v1.ListSleepRequest]) (*connect.Response[v1.ListSleepResponse], error)
+	// Records one.
+	CreateSleep(context.Context, *connect.Request[v1.CreateSleepRequest]) (*connect.Response[v1.CreateSleepResponse], error)
+	// Returns one.
+	GetSleep(context.Context, *connect.Request[v1.GetSleepRequest]) (*connect.Response[v1.GetSleepResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateSleep(context.Context, *connect.Request[v1.UpdateSleepRequest]) (*connect.Response[v1.UpdateSleepResponse], error)
+	// Deletes one.
+	DeleteSleep(context.Context, *connect.Request[v1.DeleteSleepRequest]) (*connect.Response[v1.DeleteSleepResponse], error)
+	// Ends a running sleep at at, else now.
+	EndSleep(context.Context, *connect.Request[v1.EndSleepRequest]) (*connect.Response[v1.EndSleepResponse], error)
+	// Lists a kid's tummy, newest first.
+	ListTummy(context.Context, *connect.Request[v1.ListTummyRequest]) (*connect.Response[v1.ListTummyResponse], error)
+	// Records one.
+	CreateTummy(context.Context, *connect.Request[v1.CreateTummyRequest]) (*connect.Response[v1.CreateTummyResponse], error)
+	// Returns one.
+	GetTummy(context.Context, *connect.Request[v1.GetTummyRequest]) (*connect.Response[v1.GetTummyResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateTummy(context.Context, *connect.Request[v1.UpdateTummyRequest]) (*connect.Response[v1.UpdateTummyResponse], error)
+	// Deletes one.
+	DeleteTummy(context.Context, *connect.Request[v1.DeleteTummyRequest]) (*connect.Response[v1.DeleteTummyResponse], error)
+	// Ends a running tummy time at at, else now.
+	EndTummy(context.Context, *connect.Request[v1.EndTummyRequest]) (*connect.Response[v1.EndTummyResponse], error)
+	// Lists a kid's nursing, newest first.
+	ListNursing(context.Context, *connect.Request[v1.ListNursingRequest]) (*connect.Response[v1.ListNursingResponse], error)
+	// Records one.
+	CreateNursing(context.Context, *connect.Request[v1.CreateNursingRequest]) (*connect.Response[v1.CreateNursingResponse], error)
+	// Returns one.
+	GetNursing(context.Context, *connect.Request[v1.GetNursingRequest]) (*connect.Response[v1.GetNursingResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateNursing(context.Context, *connect.Request[v1.UpdateNursingRequest]) (*connect.Response[v1.UpdateNursingResponse], error)
+	// Deletes one.
+	DeleteNursing(context.Context, *connect.Request[v1.DeleteNursingRequest]) (*connect.Response[v1.DeleteNursingResponse], error)
+	// Ends a running nursing session at at, else now.
+	EndNursing(context.Context, *connect.Request[v1.EndNursingRequest]) (*connect.Response[v1.EndNursingResponse], error)
+	// Switches a running nursing session's side at at, else now.
+	SwitchNursingSide(context.Context, *connect.Request[v1.SwitchNursingSideRequest]) (*connect.Response[v1.SwitchNursingSideResponse], error)
+	// Lists a kid's growth measurements.
+	ListGrowth(context.Context, *connect.Request[v1.ListGrowthRequest]) (*connect.Response[v1.ListGrowthResponse], error)
+	// Records a growth measurement.
+	CreateGrowth(context.Context, *connect.Request[v1.CreateGrowthRequest]) (*connect.Response[v1.CreateGrowthResponse], error)
+	// Returns the reference percentile curves for a kid's growth source, sex and a measure.
+	GetGrowthCurves(context.Context, *connect.Request[v1.GetGrowthCurvesRequest]) (*connect.Response[v1.GetGrowthCurvesResponse], error)
+	// Returns one growth measurement.
+	GetGrowth(context.Context, *connect.Request[v1.GetGrowthRequest]) (*connect.Response[v1.GetGrowthResponse], error)
+	// Changes a growth measurement; an absent field keeps its value.
+	UpdateGrowth(context.Context, *connect.Request[v1.UpdateGrowthRequest]) (*connect.Response[v1.UpdateGrowthResponse], error)
+	// Deletes a growth measurement.
+	DeleteGrowth(context.Context, *connect.Request[v1.DeleteGrowthRequest]) (*connect.Response[v1.DeleteGrowthResponse], error)
+	// Lists a kid's medical visits.
+	ListVisits(context.Context, *connect.Request[v1.ListVisitsRequest]) (*connect.Response[v1.ListVisitsResponse], error)
+	// Records a medical visit.
+	CreateVisit(context.Context, *connect.Request[v1.CreateVisitRequest]) (*connect.Response[v1.CreateVisitResponse], error)
+	// Returns a medical visit with the records its outcome created.
+	GetVisit(context.Context, *connect.Request[v1.GetVisitRequest]) (*connect.Response[v1.GetVisitResponse], error)
+	// Changes a medical visit; an absent field keeps its value.
+	UpdateVisit(context.Context, *connect.Request[v1.UpdateVisitRequest]) (*connect.Response[v1.UpdateVisitResponse], error)
+	// Deletes a medical visit, and the records its outcome created unless linked is keep.
+	DeleteVisit(context.Context, *connect.Request[v1.DeleteVisitRequest]) (*connect.Response[v1.DeleteVisitResponse], error)
+	// Records a past visit's outcome and the records it creates.
+	RecordVisitOutcome(context.Context, *connect.Request[v1.RecordVisitOutcomeRequest]) (*connect.Response[v1.RecordVisitOutcomeResponse], error)
+	// Lists a kid's symptoms, newest first.
+	ListSymptoms(context.Context, *connect.Request[v1.ListSymptomsRequest]) (*connect.Response[v1.ListSymptomsResponse], error)
+	// Records one.
+	CreateSymptom(context.Context, *connect.Request[v1.CreateSymptomRequest]) (*connect.Response[v1.CreateSymptomResponse], error)
+	// Returns one.
+	GetSymptom(context.Context, *connect.Request[v1.GetSymptomRequest]) (*connect.Response[v1.GetSymptomResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateSymptom(context.Context, *connect.Request[v1.UpdateSymptomRequest]) (*connect.Response[v1.UpdateSymptomResponse], error)
+	// Deletes one.
+	DeleteSymptom(context.Context, *connect.Request[v1.DeleteSymptomRequest]) (*connect.Response[v1.DeleteSymptomResponse], error)
+	// Lists a kid's medications.
+	ListMedications(context.Context, *connect.Request[v1.ListMedicationsRequest]) (*connect.Response[v1.ListMedicationsResponse], error)
+	// Adds a medication.
+	CreateMedication(context.Context, *connect.Request[v1.CreateMedicationRequest]) (*connect.Response[v1.CreateMedicationResponse], error)
+	// Returns a medication.
+	GetMedication(context.Context, *connect.Request[v1.GetMedicationRequest]) (*connect.Response[v1.GetMedicationResponse], error)
+	// Changes a medication; an absent field keeps its value.
+	UpdateMedication(context.Context, *connect.Request[v1.UpdateMedicationRequest]) (*connect.Response[v1.UpdateMedicationResponse], error)
+	// Deletes a medication and its doses.
+	DeleteMedication(context.Context, *connect.Request[v1.DeleteMedicationRequest]) (*connect.Response[v1.DeleteMedicationResponse], error)
+	// Lists a kid's medication doses, newest first.
+	ListDoses(context.Context, *connect.Request[v1.ListDosesRequest]) (*connect.Response[v1.ListDosesResponse], error)
+	// Records one.
+	CreateDose(context.Context, *connect.Request[v1.CreateDoseRequest]) (*connect.Response[v1.CreateDoseResponse], error)
+	// Returns one.
+	GetDose(context.Context, *connect.Request[v1.GetDoseRequest]) (*connect.Response[v1.GetDoseResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateDose(context.Context, *connect.Request[v1.UpdateDoseRequest]) (*connect.Response[v1.UpdateDoseResponse], error)
+	// Deletes one.
+	DeleteDose(context.Context, *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error)
+	// Returns a kid's vaccination schedule and where each line stands.
+	GetKidVaccines(context.Context, *connect.Request[v1.GetKidVaccinesRequest]) (*connect.Response[v1.GetKidVaccinesResponse], error)
+	// Lists a kid's vaccinations.
+	ListVaccinations(context.Context, *connect.Request[v1.ListVaccinationsRequest]) (*connect.Response[v1.ListVaccinationsResponse], error)
+	// Records a vaccination.
+	CreateVaccination(context.Context, *connect.Request[v1.CreateVaccinationRequest]) (*connect.Response[v1.CreateVaccinationResponse], error)
+	// Returns a vaccination.
+	GetVaccination(context.Context, *connect.Request[v1.GetVaccinationRequest]) (*connect.Response[v1.GetVaccinationResponse], error)
+	// Changes a vaccination; an absent field keeps its value.
+	UpdateVaccination(context.Context, *connect.Request[v1.UpdateVaccinationRequest]) (*connect.Response[v1.UpdateVaccinationResponse], error)
+	// Deletes a vaccination.
+	DeleteVaccination(context.Context, *connect.Request[v1.DeleteVaccinationRequest]) (*connect.Response[v1.DeleteVaccinationResponse], error)
+	// Dismisses a vaccine line with a reason.
+	SetVaccineDismissal(context.Context, *connect.Request[v1.SetVaccineDismissalRequest]) (*connect.Response[v1.SetVaccineDismissalResponse], error)
+	// Clears a vaccine line's dismissal.
+	ClearVaccineDismissal(context.Context, *connect.Request[v1.ClearVaccineDismissalRequest]) (*connect.Response[v1.ClearVaccineDismissalResponse], error)
+	// Dismisses every open vaccine line due before a date.
+	DismissVaccinesBefore(context.Context, *connect.Request[v1.DismissVaccinesBeforeRequest]) (*connect.Response[v1.DismissVaccinesBeforeResponse], error)
+	// Returns a kid's milestone checklists and the milestones reached.
+	GetMilestones(context.Context, *connect.Request[v1.GetMilestonesRequest]) (*connect.Response[v1.GetMilestonesResponse], error)
+	// Records a reached milestone.
+	CreateMilestone(context.Context, *connect.Request[v1.CreateMilestoneRequest]) (*connect.Response[v1.CreateMilestoneResponse], error)
+	// Returns a reached milestone.
+	GetMilestone(context.Context, *connect.Request[v1.GetMilestoneRequest]) (*connect.Response[v1.GetMilestoneResponse], error)
+	// Changes a reached milestone; an absent field keeps its value.
+	UpdateMilestone(context.Context, *connect.Request[v1.UpdateMilestoneRequest]) (*connect.Response[v1.UpdateMilestoneResponse], error)
+	// Deletes a reached milestone.
+	DeleteMilestone(context.Context, *connect.Request[v1.DeleteMilestoneRequest]) (*connect.Response[v1.DeleteMilestoneResponse], error)
+	// Lists a kid's tracker rows of every type, newest first.
+	ListTimeline(context.Context, *connect.Request[v1.ListTimelineRequest]) (*connect.Response[v1.ListTimelineResponse], error)
+	// Totals a kid's trackers per kid-local day.
+	GetSummary(context.Context, *connect.Request[v1.GetSummaryRequest]) (*connect.Response[v1.GetSummaryResponse], error)
+	// Returns a kid's home: running timers, today's totals, what is due and each tracker's latest row.
+	GetHome(context.Context, *connect.Request[v1.GetHomeRequest]) (*connect.Response[v1.GetHomeResponse], error)
+	// Renders a kid's records between two dates as a PDF.
+	ExportPdf(context.Context, *connect.Request[v1.ExportPdfRequest]) (*connect.Response[v1.ExportPdfResponse], error)
+	// Returns a visit as an .ics file; generic leaves out the kid, the provider, the place and the reason.
+	GetVisitCalendar(context.Context, *connect.Request[v1.GetVisitCalendarRequest]) (*connect.Response[v1.GetVisitCalendarResponse], error)
 }
 
 // NewHappybabytrackerServiceClient constructs a client for the
@@ -85,14 +590,721 @@ func NewHappybabytrackerServiceClient(httpClient connect.HTTPClient, baseURL str
 			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListItems")),
 			connect.WithClientOptions(opts...),
 		),
+		listKids: connect.NewClient[v1.ListKidsRequest, v1.ListKidsResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListKidsProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListKids")),
+			connect.WithClientOptions(opts...),
+		),
+		createKid: connect.NewClient[v1.CreateKidRequest, v1.CreateKidResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateKidProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateKid")),
+			connect.WithClientOptions(opts...),
+		),
+		getKid: connect.NewClient[v1.GetKidRequest, v1.GetKidResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetKidProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetKid")),
+			connect.WithClientOptions(opts...),
+		),
+		updateKid: connect.NewClient[v1.UpdateKidRequest, v1.UpdateKidResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateKidProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateKid")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteKid: connect.NewClient[v1.DeleteKidRequest, v1.DeleteKidResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteKidProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteKid")),
+			connect.WithClientOptions(opts...),
+		),
+		getKidCounts: connect.NewClient[v1.GetKidCountsRequest, v1.GetKidCountsResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetKidCountsProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetKidCounts")),
+			connect.WithClientOptions(opts...),
+		),
+		listModules: connect.NewClient[v1.ListModulesRequest, v1.ListModulesResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListModulesProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListModules")),
+			connect.WithClientOptions(opts...),
+		),
+		setModule: connect.NewClient[v1.SetModuleRequest, v1.SetModuleResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceSetModuleProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("SetModule")),
+			connect.WithClientOptions(opts...),
+		),
+		setPushOptin: connect.NewClient[v1.SetPushOptinRequest, v1.SetPushOptinResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceSetPushOptinProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("SetPushOptin")),
+			connect.WithClientOptions(opts...),
+		),
+		clearPushOptin: connect.NewClient[v1.ClearPushOptinRequest, v1.ClearPushOptinResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceClearPushOptinProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ClearPushOptin")),
+			connect.WithClientOptions(opts...),
+		),
+		setNtfyOptin: connect.NewClient[v1.SetNtfyOptinRequest, v1.SetNtfyOptinResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceSetNtfyOptinProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("SetNtfyOptin")),
+			connect.WithClientOptions(opts...),
+		),
+		clearNtfyOptin: connect.NewClient[v1.ClearNtfyOptinRequest, v1.ClearNtfyOptinResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceClearNtfyOptinProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ClearNtfyOptin")),
+			connect.WithClientOptions(opts...),
+		),
+		listAccess: connect.NewClient[v1.ListAccessRequest, v1.ListAccessResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListAccessProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListAccess")),
+			connect.WithClientOptions(opts...),
+		),
+		setAccess: connect.NewClient[v1.SetAccessRequest, v1.SetAccessResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceSetAccessProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("SetAccess")),
+			connect.WithClientOptions(opts...),
+		),
+		removeAccess: connect.NewClient[v1.RemoveAccessRequest, v1.RemoveAccessResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceRemoveAccessProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("RemoveAccess")),
+			connect.WithClientOptions(opts...),
+		),
+		leaveKid: connect.NewClient[v1.LeaveKidRequest, v1.LeaveKidResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceLeaveKidProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("LeaveKid")),
+			connect.WithClientOptions(opts...),
+		),
+		listBottles: connect.NewClient[v1.ListBottlesRequest, v1.ListBottlesResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListBottlesProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListBottles")),
+			connect.WithClientOptions(opts...),
+		),
+		createBottle: connect.NewClient[v1.CreateBottleRequest, v1.CreateBottleResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateBottleProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateBottle")),
+			connect.WithClientOptions(opts...),
+		),
+		getBottle: connect.NewClient[v1.GetBottleRequest, v1.GetBottleResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetBottleProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetBottle")),
+			connect.WithClientOptions(opts...),
+		),
+		updateBottle: connect.NewClient[v1.UpdateBottleRequest, v1.UpdateBottleResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateBottleProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateBottle")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteBottle: connect.NewClient[v1.DeleteBottleRequest, v1.DeleteBottleResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteBottleProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteBottle")),
+			connect.WithClientOptions(opts...),
+		),
+		listDiapers: connect.NewClient[v1.ListDiapersRequest, v1.ListDiapersResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListDiapersProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListDiapers")),
+			connect.WithClientOptions(opts...),
+		),
+		createDiaper: connect.NewClient[v1.CreateDiaperRequest, v1.CreateDiaperResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateDiaperProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateDiaper")),
+			connect.WithClientOptions(opts...),
+		),
+		getDiaper: connect.NewClient[v1.GetDiaperRequest, v1.GetDiaperResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetDiaperProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetDiaper")),
+			connect.WithClientOptions(opts...),
+		),
+		updateDiaper: connect.NewClient[v1.UpdateDiaperRequest, v1.UpdateDiaperResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateDiaperProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateDiaper")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteDiaper: connect.NewClient[v1.DeleteDiaperRequest, v1.DeleteDiaperResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteDiaperProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteDiaper")),
+			connect.WithClientOptions(opts...),
+		),
+		listMeals: connect.NewClient[v1.ListMealsRequest, v1.ListMealsResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListMealsProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListMeals")),
+			connect.WithClientOptions(opts...),
+		),
+		createMeal: connect.NewClient[v1.CreateMealRequest, v1.CreateMealResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateMealProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateMeal")),
+			connect.WithClientOptions(opts...),
+		),
+		getMeal: connect.NewClient[v1.GetMealRequest, v1.GetMealResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetMealProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetMeal")),
+			connect.WithClientOptions(opts...),
+		),
+		updateMeal: connect.NewClient[v1.UpdateMealRequest, v1.UpdateMealResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateMealProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateMeal")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteMeal: connect.NewClient[v1.DeleteMealRequest, v1.DeleteMealResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteMealProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteMeal")),
+			connect.WithClientOptions(opts...),
+		),
+		listPumping: connect.NewClient[v1.ListPumpingRequest, v1.ListPumpingResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListPumpingProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListPumping")),
+			connect.WithClientOptions(opts...),
+		),
+		createPumping: connect.NewClient[v1.CreatePumpingRequest, v1.CreatePumpingResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreatePumpingProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreatePumping")),
+			connect.WithClientOptions(opts...),
+		),
+		getPumping: connect.NewClient[v1.GetPumpingRequest, v1.GetPumpingResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetPumpingProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetPumping")),
+			connect.WithClientOptions(opts...),
+		),
+		updatePumping: connect.NewClient[v1.UpdatePumpingRequest, v1.UpdatePumpingResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdatePumpingProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdatePumping")),
+			connect.WithClientOptions(opts...),
+		),
+		deletePumping: connect.NewClient[v1.DeletePumpingRequest, v1.DeletePumpingResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeletePumpingProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeletePumping")),
+			connect.WithClientOptions(opts...),
+		),
+		listSleep: connect.NewClient[v1.ListSleepRequest, v1.ListSleepResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListSleepProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListSleep")),
+			connect.WithClientOptions(opts...),
+		),
+		createSleep: connect.NewClient[v1.CreateSleepRequest, v1.CreateSleepResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateSleepProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateSleep")),
+			connect.WithClientOptions(opts...),
+		),
+		getSleep: connect.NewClient[v1.GetSleepRequest, v1.GetSleepResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetSleepProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetSleep")),
+			connect.WithClientOptions(opts...),
+		),
+		updateSleep: connect.NewClient[v1.UpdateSleepRequest, v1.UpdateSleepResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateSleepProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateSleep")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteSleep: connect.NewClient[v1.DeleteSleepRequest, v1.DeleteSleepResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteSleepProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteSleep")),
+			connect.WithClientOptions(opts...),
+		),
+		endSleep: connect.NewClient[v1.EndSleepRequest, v1.EndSleepResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceEndSleepProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("EndSleep")),
+			connect.WithClientOptions(opts...),
+		),
+		listTummy: connect.NewClient[v1.ListTummyRequest, v1.ListTummyResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListTummyProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListTummy")),
+			connect.WithClientOptions(opts...),
+		),
+		createTummy: connect.NewClient[v1.CreateTummyRequest, v1.CreateTummyResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateTummyProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateTummy")),
+			connect.WithClientOptions(opts...),
+		),
+		getTummy: connect.NewClient[v1.GetTummyRequest, v1.GetTummyResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetTummyProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetTummy")),
+			connect.WithClientOptions(opts...),
+		),
+		updateTummy: connect.NewClient[v1.UpdateTummyRequest, v1.UpdateTummyResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateTummyProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateTummy")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteTummy: connect.NewClient[v1.DeleteTummyRequest, v1.DeleteTummyResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteTummyProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteTummy")),
+			connect.WithClientOptions(opts...),
+		),
+		endTummy: connect.NewClient[v1.EndTummyRequest, v1.EndTummyResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceEndTummyProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("EndTummy")),
+			connect.WithClientOptions(opts...),
+		),
+		listNursing: connect.NewClient[v1.ListNursingRequest, v1.ListNursingResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListNursingProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListNursing")),
+			connect.WithClientOptions(opts...),
+		),
+		createNursing: connect.NewClient[v1.CreateNursingRequest, v1.CreateNursingResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateNursingProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateNursing")),
+			connect.WithClientOptions(opts...),
+		),
+		getNursing: connect.NewClient[v1.GetNursingRequest, v1.GetNursingResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetNursingProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetNursing")),
+			connect.WithClientOptions(opts...),
+		),
+		updateNursing: connect.NewClient[v1.UpdateNursingRequest, v1.UpdateNursingResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateNursingProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateNursing")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteNursing: connect.NewClient[v1.DeleteNursingRequest, v1.DeleteNursingResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteNursingProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteNursing")),
+			connect.WithClientOptions(opts...),
+		),
+		endNursing: connect.NewClient[v1.EndNursingRequest, v1.EndNursingResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceEndNursingProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("EndNursing")),
+			connect.WithClientOptions(opts...),
+		),
+		switchNursingSide: connect.NewClient[v1.SwitchNursingSideRequest, v1.SwitchNursingSideResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceSwitchNursingSideProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("SwitchNursingSide")),
+			connect.WithClientOptions(opts...),
+		),
+		listGrowth: connect.NewClient[v1.ListGrowthRequest, v1.ListGrowthResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListGrowthProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListGrowth")),
+			connect.WithClientOptions(opts...),
+		),
+		createGrowth: connect.NewClient[v1.CreateGrowthRequest, v1.CreateGrowthResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateGrowthProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateGrowth")),
+			connect.WithClientOptions(opts...),
+		),
+		getGrowthCurves: connect.NewClient[v1.GetGrowthCurvesRequest, v1.GetGrowthCurvesResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetGrowthCurvesProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetGrowthCurves")),
+			connect.WithClientOptions(opts...),
+		),
+		getGrowth: connect.NewClient[v1.GetGrowthRequest, v1.GetGrowthResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetGrowthProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetGrowth")),
+			connect.WithClientOptions(opts...),
+		),
+		updateGrowth: connect.NewClient[v1.UpdateGrowthRequest, v1.UpdateGrowthResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateGrowthProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateGrowth")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteGrowth: connect.NewClient[v1.DeleteGrowthRequest, v1.DeleteGrowthResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteGrowthProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteGrowth")),
+			connect.WithClientOptions(opts...),
+		),
+		listVisits: connect.NewClient[v1.ListVisitsRequest, v1.ListVisitsResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListVisitsProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListVisits")),
+			connect.WithClientOptions(opts...),
+		),
+		createVisit: connect.NewClient[v1.CreateVisitRequest, v1.CreateVisitResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateVisitProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateVisit")),
+			connect.WithClientOptions(opts...),
+		),
+		getVisit: connect.NewClient[v1.GetVisitRequest, v1.GetVisitResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetVisitProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetVisit")),
+			connect.WithClientOptions(opts...),
+		),
+		updateVisit: connect.NewClient[v1.UpdateVisitRequest, v1.UpdateVisitResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateVisitProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateVisit")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteVisit: connect.NewClient[v1.DeleteVisitRequest, v1.DeleteVisitResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteVisitProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteVisit")),
+			connect.WithClientOptions(opts...),
+		),
+		recordVisitOutcome: connect.NewClient[v1.RecordVisitOutcomeRequest, v1.RecordVisitOutcomeResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceRecordVisitOutcomeProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("RecordVisitOutcome")),
+			connect.WithClientOptions(opts...),
+		),
+		listSymptoms: connect.NewClient[v1.ListSymptomsRequest, v1.ListSymptomsResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListSymptomsProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListSymptoms")),
+			connect.WithClientOptions(opts...),
+		),
+		createSymptom: connect.NewClient[v1.CreateSymptomRequest, v1.CreateSymptomResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateSymptomProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateSymptom")),
+			connect.WithClientOptions(opts...),
+		),
+		getSymptom: connect.NewClient[v1.GetSymptomRequest, v1.GetSymptomResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetSymptomProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetSymptom")),
+			connect.WithClientOptions(opts...),
+		),
+		updateSymptom: connect.NewClient[v1.UpdateSymptomRequest, v1.UpdateSymptomResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateSymptomProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateSymptom")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteSymptom: connect.NewClient[v1.DeleteSymptomRequest, v1.DeleteSymptomResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteSymptomProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteSymptom")),
+			connect.WithClientOptions(opts...),
+		),
+		listMedications: connect.NewClient[v1.ListMedicationsRequest, v1.ListMedicationsResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListMedicationsProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListMedications")),
+			connect.WithClientOptions(opts...),
+		),
+		createMedication: connect.NewClient[v1.CreateMedicationRequest, v1.CreateMedicationResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateMedicationProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateMedication")),
+			connect.WithClientOptions(opts...),
+		),
+		getMedication: connect.NewClient[v1.GetMedicationRequest, v1.GetMedicationResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetMedicationProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetMedication")),
+			connect.WithClientOptions(opts...),
+		),
+		updateMedication: connect.NewClient[v1.UpdateMedicationRequest, v1.UpdateMedicationResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateMedicationProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateMedication")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteMedication: connect.NewClient[v1.DeleteMedicationRequest, v1.DeleteMedicationResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteMedicationProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteMedication")),
+			connect.WithClientOptions(opts...),
+		),
+		listDoses: connect.NewClient[v1.ListDosesRequest, v1.ListDosesResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListDosesProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListDoses")),
+			connect.WithClientOptions(opts...),
+		),
+		createDose: connect.NewClient[v1.CreateDoseRequest, v1.CreateDoseResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateDoseProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateDose")),
+			connect.WithClientOptions(opts...),
+		),
+		getDose: connect.NewClient[v1.GetDoseRequest, v1.GetDoseResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetDoseProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetDose")),
+			connect.WithClientOptions(opts...),
+		),
+		updateDose: connect.NewClient[v1.UpdateDoseRequest, v1.UpdateDoseResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateDoseProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateDose")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteDose: connect.NewClient[v1.DeleteDoseRequest, v1.DeleteDoseResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteDoseProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteDose")),
+			connect.WithClientOptions(opts...),
+		),
+		getKidVaccines: connect.NewClient[v1.GetKidVaccinesRequest, v1.GetKidVaccinesResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetKidVaccinesProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetKidVaccines")),
+			connect.WithClientOptions(opts...),
+		),
+		listVaccinations: connect.NewClient[v1.ListVaccinationsRequest, v1.ListVaccinationsResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListVaccinationsProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListVaccinations")),
+			connect.WithClientOptions(opts...),
+		),
+		createVaccination: connect.NewClient[v1.CreateVaccinationRequest, v1.CreateVaccinationResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateVaccinationProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateVaccination")),
+			connect.WithClientOptions(opts...),
+		),
+		getVaccination: connect.NewClient[v1.GetVaccinationRequest, v1.GetVaccinationResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetVaccinationProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetVaccination")),
+			connect.WithClientOptions(opts...),
+		),
+		updateVaccination: connect.NewClient[v1.UpdateVaccinationRequest, v1.UpdateVaccinationResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateVaccinationProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateVaccination")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteVaccination: connect.NewClient[v1.DeleteVaccinationRequest, v1.DeleteVaccinationResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteVaccinationProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteVaccination")),
+			connect.WithClientOptions(opts...),
+		),
+		setVaccineDismissal: connect.NewClient[v1.SetVaccineDismissalRequest, v1.SetVaccineDismissalResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceSetVaccineDismissalProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("SetVaccineDismissal")),
+			connect.WithClientOptions(opts...),
+		),
+		clearVaccineDismissal: connect.NewClient[v1.ClearVaccineDismissalRequest, v1.ClearVaccineDismissalResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceClearVaccineDismissalProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ClearVaccineDismissal")),
+			connect.WithClientOptions(opts...),
+		),
+		dismissVaccinesBefore: connect.NewClient[v1.DismissVaccinesBeforeRequest, v1.DismissVaccinesBeforeResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDismissVaccinesBeforeProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DismissVaccinesBefore")),
+			connect.WithClientOptions(opts...),
+		),
+		getMilestones: connect.NewClient[v1.GetMilestonesRequest, v1.GetMilestonesResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetMilestonesProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetMilestones")),
+			connect.WithClientOptions(opts...),
+		),
+		createMilestone: connect.NewClient[v1.CreateMilestoneRequest, v1.CreateMilestoneResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCreateMilestoneProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateMilestone")),
+			connect.WithClientOptions(opts...),
+		),
+		getMilestone: connect.NewClient[v1.GetMilestoneRequest, v1.GetMilestoneResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetMilestoneProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetMilestone")),
+			connect.WithClientOptions(opts...),
+		),
+		updateMilestone: connect.NewClient[v1.UpdateMilestoneRequest, v1.UpdateMilestoneResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceUpdateMilestoneProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateMilestone")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteMilestone: connect.NewClient[v1.DeleteMilestoneRequest, v1.DeleteMilestoneResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceDeleteMilestoneProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteMilestone")),
+			connect.WithClientOptions(opts...),
+		),
+		listTimeline: connect.NewClient[v1.ListTimelineRequest, v1.ListTimelineResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceListTimelineProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ListTimeline")),
+			connect.WithClientOptions(opts...),
+		),
+		getSummary: connect.NewClient[v1.GetSummaryRequest, v1.GetSummaryResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetSummaryProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetSummary")),
+			connect.WithClientOptions(opts...),
+		),
+		getHome: connect.NewClient[v1.GetHomeRequest, v1.GetHomeResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetHomeProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetHome")),
+			connect.WithClientOptions(opts...),
+		),
+		exportPdf: connect.NewClient[v1.ExportPdfRequest, v1.ExportPdfResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceExportPdfProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("ExportPdf")),
+			connect.WithClientOptions(opts...),
+		),
+		getVisitCalendar: connect.NewClient[v1.GetVisitCalendarRequest, v1.GetVisitCalendarResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceGetVisitCalendarProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("GetVisitCalendar")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // happybabytrackerServiceClient implements HappybabytrackerServiceClient.
 type happybabytrackerServiceClient struct {
-	getStatus  *connect.Client[v1.GetStatusRequest, v1.GetStatusResponse]
-	createItem *connect.Client[v1.CreateItemRequest, v1.CreateItemResponse]
-	listItems  *connect.Client[v1.ListItemsRequest, v1.ListItemsResponse]
+	getStatus             *connect.Client[v1.GetStatusRequest, v1.GetStatusResponse]
+	createItem            *connect.Client[v1.CreateItemRequest, v1.CreateItemResponse]
+	listItems             *connect.Client[v1.ListItemsRequest, v1.ListItemsResponse]
+	listKids              *connect.Client[v1.ListKidsRequest, v1.ListKidsResponse]
+	createKid             *connect.Client[v1.CreateKidRequest, v1.CreateKidResponse]
+	getKid                *connect.Client[v1.GetKidRequest, v1.GetKidResponse]
+	updateKid             *connect.Client[v1.UpdateKidRequest, v1.UpdateKidResponse]
+	deleteKid             *connect.Client[v1.DeleteKidRequest, v1.DeleteKidResponse]
+	getKidCounts          *connect.Client[v1.GetKidCountsRequest, v1.GetKidCountsResponse]
+	listModules           *connect.Client[v1.ListModulesRequest, v1.ListModulesResponse]
+	setModule             *connect.Client[v1.SetModuleRequest, v1.SetModuleResponse]
+	setPushOptin          *connect.Client[v1.SetPushOptinRequest, v1.SetPushOptinResponse]
+	clearPushOptin        *connect.Client[v1.ClearPushOptinRequest, v1.ClearPushOptinResponse]
+	setNtfyOptin          *connect.Client[v1.SetNtfyOptinRequest, v1.SetNtfyOptinResponse]
+	clearNtfyOptin        *connect.Client[v1.ClearNtfyOptinRequest, v1.ClearNtfyOptinResponse]
+	listAccess            *connect.Client[v1.ListAccessRequest, v1.ListAccessResponse]
+	setAccess             *connect.Client[v1.SetAccessRequest, v1.SetAccessResponse]
+	removeAccess          *connect.Client[v1.RemoveAccessRequest, v1.RemoveAccessResponse]
+	leaveKid              *connect.Client[v1.LeaveKidRequest, v1.LeaveKidResponse]
+	listBottles           *connect.Client[v1.ListBottlesRequest, v1.ListBottlesResponse]
+	createBottle          *connect.Client[v1.CreateBottleRequest, v1.CreateBottleResponse]
+	getBottle             *connect.Client[v1.GetBottleRequest, v1.GetBottleResponse]
+	updateBottle          *connect.Client[v1.UpdateBottleRequest, v1.UpdateBottleResponse]
+	deleteBottle          *connect.Client[v1.DeleteBottleRequest, v1.DeleteBottleResponse]
+	listDiapers           *connect.Client[v1.ListDiapersRequest, v1.ListDiapersResponse]
+	createDiaper          *connect.Client[v1.CreateDiaperRequest, v1.CreateDiaperResponse]
+	getDiaper             *connect.Client[v1.GetDiaperRequest, v1.GetDiaperResponse]
+	updateDiaper          *connect.Client[v1.UpdateDiaperRequest, v1.UpdateDiaperResponse]
+	deleteDiaper          *connect.Client[v1.DeleteDiaperRequest, v1.DeleteDiaperResponse]
+	listMeals             *connect.Client[v1.ListMealsRequest, v1.ListMealsResponse]
+	createMeal            *connect.Client[v1.CreateMealRequest, v1.CreateMealResponse]
+	getMeal               *connect.Client[v1.GetMealRequest, v1.GetMealResponse]
+	updateMeal            *connect.Client[v1.UpdateMealRequest, v1.UpdateMealResponse]
+	deleteMeal            *connect.Client[v1.DeleteMealRequest, v1.DeleteMealResponse]
+	listPumping           *connect.Client[v1.ListPumpingRequest, v1.ListPumpingResponse]
+	createPumping         *connect.Client[v1.CreatePumpingRequest, v1.CreatePumpingResponse]
+	getPumping            *connect.Client[v1.GetPumpingRequest, v1.GetPumpingResponse]
+	updatePumping         *connect.Client[v1.UpdatePumpingRequest, v1.UpdatePumpingResponse]
+	deletePumping         *connect.Client[v1.DeletePumpingRequest, v1.DeletePumpingResponse]
+	listSleep             *connect.Client[v1.ListSleepRequest, v1.ListSleepResponse]
+	createSleep           *connect.Client[v1.CreateSleepRequest, v1.CreateSleepResponse]
+	getSleep              *connect.Client[v1.GetSleepRequest, v1.GetSleepResponse]
+	updateSleep           *connect.Client[v1.UpdateSleepRequest, v1.UpdateSleepResponse]
+	deleteSleep           *connect.Client[v1.DeleteSleepRequest, v1.DeleteSleepResponse]
+	endSleep              *connect.Client[v1.EndSleepRequest, v1.EndSleepResponse]
+	listTummy             *connect.Client[v1.ListTummyRequest, v1.ListTummyResponse]
+	createTummy           *connect.Client[v1.CreateTummyRequest, v1.CreateTummyResponse]
+	getTummy              *connect.Client[v1.GetTummyRequest, v1.GetTummyResponse]
+	updateTummy           *connect.Client[v1.UpdateTummyRequest, v1.UpdateTummyResponse]
+	deleteTummy           *connect.Client[v1.DeleteTummyRequest, v1.DeleteTummyResponse]
+	endTummy              *connect.Client[v1.EndTummyRequest, v1.EndTummyResponse]
+	listNursing           *connect.Client[v1.ListNursingRequest, v1.ListNursingResponse]
+	createNursing         *connect.Client[v1.CreateNursingRequest, v1.CreateNursingResponse]
+	getNursing            *connect.Client[v1.GetNursingRequest, v1.GetNursingResponse]
+	updateNursing         *connect.Client[v1.UpdateNursingRequest, v1.UpdateNursingResponse]
+	deleteNursing         *connect.Client[v1.DeleteNursingRequest, v1.DeleteNursingResponse]
+	endNursing            *connect.Client[v1.EndNursingRequest, v1.EndNursingResponse]
+	switchNursingSide     *connect.Client[v1.SwitchNursingSideRequest, v1.SwitchNursingSideResponse]
+	listGrowth            *connect.Client[v1.ListGrowthRequest, v1.ListGrowthResponse]
+	createGrowth          *connect.Client[v1.CreateGrowthRequest, v1.CreateGrowthResponse]
+	getGrowthCurves       *connect.Client[v1.GetGrowthCurvesRequest, v1.GetGrowthCurvesResponse]
+	getGrowth             *connect.Client[v1.GetGrowthRequest, v1.GetGrowthResponse]
+	updateGrowth          *connect.Client[v1.UpdateGrowthRequest, v1.UpdateGrowthResponse]
+	deleteGrowth          *connect.Client[v1.DeleteGrowthRequest, v1.DeleteGrowthResponse]
+	listVisits            *connect.Client[v1.ListVisitsRequest, v1.ListVisitsResponse]
+	createVisit           *connect.Client[v1.CreateVisitRequest, v1.CreateVisitResponse]
+	getVisit              *connect.Client[v1.GetVisitRequest, v1.GetVisitResponse]
+	updateVisit           *connect.Client[v1.UpdateVisitRequest, v1.UpdateVisitResponse]
+	deleteVisit           *connect.Client[v1.DeleteVisitRequest, v1.DeleteVisitResponse]
+	recordVisitOutcome    *connect.Client[v1.RecordVisitOutcomeRequest, v1.RecordVisitOutcomeResponse]
+	listSymptoms          *connect.Client[v1.ListSymptomsRequest, v1.ListSymptomsResponse]
+	createSymptom         *connect.Client[v1.CreateSymptomRequest, v1.CreateSymptomResponse]
+	getSymptom            *connect.Client[v1.GetSymptomRequest, v1.GetSymptomResponse]
+	updateSymptom         *connect.Client[v1.UpdateSymptomRequest, v1.UpdateSymptomResponse]
+	deleteSymptom         *connect.Client[v1.DeleteSymptomRequest, v1.DeleteSymptomResponse]
+	listMedications       *connect.Client[v1.ListMedicationsRequest, v1.ListMedicationsResponse]
+	createMedication      *connect.Client[v1.CreateMedicationRequest, v1.CreateMedicationResponse]
+	getMedication         *connect.Client[v1.GetMedicationRequest, v1.GetMedicationResponse]
+	updateMedication      *connect.Client[v1.UpdateMedicationRequest, v1.UpdateMedicationResponse]
+	deleteMedication      *connect.Client[v1.DeleteMedicationRequest, v1.DeleteMedicationResponse]
+	listDoses             *connect.Client[v1.ListDosesRequest, v1.ListDosesResponse]
+	createDose            *connect.Client[v1.CreateDoseRequest, v1.CreateDoseResponse]
+	getDose               *connect.Client[v1.GetDoseRequest, v1.GetDoseResponse]
+	updateDose            *connect.Client[v1.UpdateDoseRequest, v1.UpdateDoseResponse]
+	deleteDose            *connect.Client[v1.DeleteDoseRequest, v1.DeleteDoseResponse]
+	getKidVaccines        *connect.Client[v1.GetKidVaccinesRequest, v1.GetKidVaccinesResponse]
+	listVaccinations      *connect.Client[v1.ListVaccinationsRequest, v1.ListVaccinationsResponse]
+	createVaccination     *connect.Client[v1.CreateVaccinationRequest, v1.CreateVaccinationResponse]
+	getVaccination        *connect.Client[v1.GetVaccinationRequest, v1.GetVaccinationResponse]
+	updateVaccination     *connect.Client[v1.UpdateVaccinationRequest, v1.UpdateVaccinationResponse]
+	deleteVaccination     *connect.Client[v1.DeleteVaccinationRequest, v1.DeleteVaccinationResponse]
+	setVaccineDismissal   *connect.Client[v1.SetVaccineDismissalRequest, v1.SetVaccineDismissalResponse]
+	clearVaccineDismissal *connect.Client[v1.ClearVaccineDismissalRequest, v1.ClearVaccineDismissalResponse]
+	dismissVaccinesBefore *connect.Client[v1.DismissVaccinesBeforeRequest, v1.DismissVaccinesBeforeResponse]
+	getMilestones         *connect.Client[v1.GetMilestonesRequest, v1.GetMilestonesResponse]
+	createMilestone       *connect.Client[v1.CreateMilestoneRequest, v1.CreateMilestoneResponse]
+	getMilestone          *connect.Client[v1.GetMilestoneRequest, v1.GetMilestoneResponse]
+	updateMilestone       *connect.Client[v1.UpdateMilestoneRequest, v1.UpdateMilestoneResponse]
+	deleteMilestone       *connect.Client[v1.DeleteMilestoneRequest, v1.DeleteMilestoneResponse]
+	listTimeline          *connect.Client[v1.ListTimelineRequest, v1.ListTimelineResponse]
+	getSummary            *connect.Client[v1.GetSummaryRequest, v1.GetSummaryResponse]
+	getHome               *connect.Client[v1.GetHomeRequest, v1.GetHomeResponse]
+	exportPdf             *connect.Client[v1.ExportPdfRequest, v1.ExportPdfResponse]
+	getVisitCalendar      *connect.Client[v1.GetVisitCalendarRequest, v1.GetVisitCalendarResponse]
 }
 
 // GetStatus calls happybabytracker.v1.HappybabytrackerService.GetStatus.
@@ -110,6 +1322,511 @@ func (c *happybabytrackerServiceClient) ListItems(ctx context.Context, req *conn
 	return c.listItems.CallUnary(ctx, req)
 }
 
+// ListKids calls happybabytracker.v1.HappybabytrackerService.ListKids.
+func (c *happybabytrackerServiceClient) ListKids(ctx context.Context, req *connect.Request[v1.ListKidsRequest]) (*connect.Response[v1.ListKidsResponse], error) {
+	return c.listKids.CallUnary(ctx, req)
+}
+
+// CreateKid calls happybabytracker.v1.HappybabytrackerService.CreateKid.
+func (c *happybabytrackerServiceClient) CreateKid(ctx context.Context, req *connect.Request[v1.CreateKidRequest]) (*connect.Response[v1.CreateKidResponse], error) {
+	return c.createKid.CallUnary(ctx, req)
+}
+
+// GetKid calls happybabytracker.v1.HappybabytrackerService.GetKid.
+func (c *happybabytrackerServiceClient) GetKid(ctx context.Context, req *connect.Request[v1.GetKidRequest]) (*connect.Response[v1.GetKidResponse], error) {
+	return c.getKid.CallUnary(ctx, req)
+}
+
+// UpdateKid calls happybabytracker.v1.HappybabytrackerService.UpdateKid.
+func (c *happybabytrackerServiceClient) UpdateKid(ctx context.Context, req *connect.Request[v1.UpdateKidRequest]) (*connect.Response[v1.UpdateKidResponse], error) {
+	return c.updateKid.CallUnary(ctx, req)
+}
+
+// DeleteKid calls happybabytracker.v1.HappybabytrackerService.DeleteKid.
+func (c *happybabytrackerServiceClient) DeleteKid(ctx context.Context, req *connect.Request[v1.DeleteKidRequest]) (*connect.Response[v1.DeleteKidResponse], error) {
+	return c.deleteKid.CallUnary(ctx, req)
+}
+
+// GetKidCounts calls happybabytracker.v1.HappybabytrackerService.GetKidCounts.
+func (c *happybabytrackerServiceClient) GetKidCounts(ctx context.Context, req *connect.Request[v1.GetKidCountsRequest]) (*connect.Response[v1.GetKidCountsResponse], error) {
+	return c.getKidCounts.CallUnary(ctx, req)
+}
+
+// ListModules calls happybabytracker.v1.HappybabytrackerService.ListModules.
+func (c *happybabytrackerServiceClient) ListModules(ctx context.Context, req *connect.Request[v1.ListModulesRequest]) (*connect.Response[v1.ListModulesResponse], error) {
+	return c.listModules.CallUnary(ctx, req)
+}
+
+// SetModule calls happybabytracker.v1.HappybabytrackerService.SetModule.
+func (c *happybabytrackerServiceClient) SetModule(ctx context.Context, req *connect.Request[v1.SetModuleRequest]) (*connect.Response[v1.SetModuleResponse], error) {
+	return c.setModule.CallUnary(ctx, req)
+}
+
+// SetPushOptin calls happybabytracker.v1.HappybabytrackerService.SetPushOptin.
+func (c *happybabytrackerServiceClient) SetPushOptin(ctx context.Context, req *connect.Request[v1.SetPushOptinRequest]) (*connect.Response[v1.SetPushOptinResponse], error) {
+	return c.setPushOptin.CallUnary(ctx, req)
+}
+
+// ClearPushOptin calls happybabytracker.v1.HappybabytrackerService.ClearPushOptin.
+func (c *happybabytrackerServiceClient) ClearPushOptin(ctx context.Context, req *connect.Request[v1.ClearPushOptinRequest]) (*connect.Response[v1.ClearPushOptinResponse], error) {
+	return c.clearPushOptin.CallUnary(ctx, req)
+}
+
+// SetNtfyOptin calls happybabytracker.v1.HappybabytrackerService.SetNtfyOptin.
+func (c *happybabytrackerServiceClient) SetNtfyOptin(ctx context.Context, req *connect.Request[v1.SetNtfyOptinRequest]) (*connect.Response[v1.SetNtfyOptinResponse], error) {
+	return c.setNtfyOptin.CallUnary(ctx, req)
+}
+
+// ClearNtfyOptin calls happybabytracker.v1.HappybabytrackerService.ClearNtfyOptin.
+func (c *happybabytrackerServiceClient) ClearNtfyOptin(ctx context.Context, req *connect.Request[v1.ClearNtfyOptinRequest]) (*connect.Response[v1.ClearNtfyOptinResponse], error) {
+	return c.clearNtfyOptin.CallUnary(ctx, req)
+}
+
+// ListAccess calls happybabytracker.v1.HappybabytrackerService.ListAccess.
+func (c *happybabytrackerServiceClient) ListAccess(ctx context.Context, req *connect.Request[v1.ListAccessRequest]) (*connect.Response[v1.ListAccessResponse], error) {
+	return c.listAccess.CallUnary(ctx, req)
+}
+
+// SetAccess calls happybabytracker.v1.HappybabytrackerService.SetAccess.
+func (c *happybabytrackerServiceClient) SetAccess(ctx context.Context, req *connect.Request[v1.SetAccessRequest]) (*connect.Response[v1.SetAccessResponse], error) {
+	return c.setAccess.CallUnary(ctx, req)
+}
+
+// RemoveAccess calls happybabytracker.v1.HappybabytrackerService.RemoveAccess.
+func (c *happybabytrackerServiceClient) RemoveAccess(ctx context.Context, req *connect.Request[v1.RemoveAccessRequest]) (*connect.Response[v1.RemoveAccessResponse], error) {
+	return c.removeAccess.CallUnary(ctx, req)
+}
+
+// LeaveKid calls happybabytracker.v1.HappybabytrackerService.LeaveKid.
+func (c *happybabytrackerServiceClient) LeaveKid(ctx context.Context, req *connect.Request[v1.LeaveKidRequest]) (*connect.Response[v1.LeaveKidResponse], error) {
+	return c.leaveKid.CallUnary(ctx, req)
+}
+
+// ListBottles calls happybabytracker.v1.HappybabytrackerService.ListBottles.
+func (c *happybabytrackerServiceClient) ListBottles(ctx context.Context, req *connect.Request[v1.ListBottlesRequest]) (*connect.Response[v1.ListBottlesResponse], error) {
+	return c.listBottles.CallUnary(ctx, req)
+}
+
+// CreateBottle calls happybabytracker.v1.HappybabytrackerService.CreateBottle.
+func (c *happybabytrackerServiceClient) CreateBottle(ctx context.Context, req *connect.Request[v1.CreateBottleRequest]) (*connect.Response[v1.CreateBottleResponse], error) {
+	return c.createBottle.CallUnary(ctx, req)
+}
+
+// GetBottle calls happybabytracker.v1.HappybabytrackerService.GetBottle.
+func (c *happybabytrackerServiceClient) GetBottle(ctx context.Context, req *connect.Request[v1.GetBottleRequest]) (*connect.Response[v1.GetBottleResponse], error) {
+	return c.getBottle.CallUnary(ctx, req)
+}
+
+// UpdateBottle calls happybabytracker.v1.HappybabytrackerService.UpdateBottle.
+func (c *happybabytrackerServiceClient) UpdateBottle(ctx context.Context, req *connect.Request[v1.UpdateBottleRequest]) (*connect.Response[v1.UpdateBottleResponse], error) {
+	return c.updateBottle.CallUnary(ctx, req)
+}
+
+// DeleteBottle calls happybabytracker.v1.HappybabytrackerService.DeleteBottle.
+func (c *happybabytrackerServiceClient) DeleteBottle(ctx context.Context, req *connect.Request[v1.DeleteBottleRequest]) (*connect.Response[v1.DeleteBottleResponse], error) {
+	return c.deleteBottle.CallUnary(ctx, req)
+}
+
+// ListDiapers calls happybabytracker.v1.HappybabytrackerService.ListDiapers.
+func (c *happybabytrackerServiceClient) ListDiapers(ctx context.Context, req *connect.Request[v1.ListDiapersRequest]) (*connect.Response[v1.ListDiapersResponse], error) {
+	return c.listDiapers.CallUnary(ctx, req)
+}
+
+// CreateDiaper calls happybabytracker.v1.HappybabytrackerService.CreateDiaper.
+func (c *happybabytrackerServiceClient) CreateDiaper(ctx context.Context, req *connect.Request[v1.CreateDiaperRequest]) (*connect.Response[v1.CreateDiaperResponse], error) {
+	return c.createDiaper.CallUnary(ctx, req)
+}
+
+// GetDiaper calls happybabytracker.v1.HappybabytrackerService.GetDiaper.
+func (c *happybabytrackerServiceClient) GetDiaper(ctx context.Context, req *connect.Request[v1.GetDiaperRequest]) (*connect.Response[v1.GetDiaperResponse], error) {
+	return c.getDiaper.CallUnary(ctx, req)
+}
+
+// UpdateDiaper calls happybabytracker.v1.HappybabytrackerService.UpdateDiaper.
+func (c *happybabytrackerServiceClient) UpdateDiaper(ctx context.Context, req *connect.Request[v1.UpdateDiaperRequest]) (*connect.Response[v1.UpdateDiaperResponse], error) {
+	return c.updateDiaper.CallUnary(ctx, req)
+}
+
+// DeleteDiaper calls happybabytracker.v1.HappybabytrackerService.DeleteDiaper.
+func (c *happybabytrackerServiceClient) DeleteDiaper(ctx context.Context, req *connect.Request[v1.DeleteDiaperRequest]) (*connect.Response[v1.DeleteDiaperResponse], error) {
+	return c.deleteDiaper.CallUnary(ctx, req)
+}
+
+// ListMeals calls happybabytracker.v1.HappybabytrackerService.ListMeals.
+func (c *happybabytrackerServiceClient) ListMeals(ctx context.Context, req *connect.Request[v1.ListMealsRequest]) (*connect.Response[v1.ListMealsResponse], error) {
+	return c.listMeals.CallUnary(ctx, req)
+}
+
+// CreateMeal calls happybabytracker.v1.HappybabytrackerService.CreateMeal.
+func (c *happybabytrackerServiceClient) CreateMeal(ctx context.Context, req *connect.Request[v1.CreateMealRequest]) (*connect.Response[v1.CreateMealResponse], error) {
+	return c.createMeal.CallUnary(ctx, req)
+}
+
+// GetMeal calls happybabytracker.v1.HappybabytrackerService.GetMeal.
+func (c *happybabytrackerServiceClient) GetMeal(ctx context.Context, req *connect.Request[v1.GetMealRequest]) (*connect.Response[v1.GetMealResponse], error) {
+	return c.getMeal.CallUnary(ctx, req)
+}
+
+// UpdateMeal calls happybabytracker.v1.HappybabytrackerService.UpdateMeal.
+func (c *happybabytrackerServiceClient) UpdateMeal(ctx context.Context, req *connect.Request[v1.UpdateMealRequest]) (*connect.Response[v1.UpdateMealResponse], error) {
+	return c.updateMeal.CallUnary(ctx, req)
+}
+
+// DeleteMeal calls happybabytracker.v1.HappybabytrackerService.DeleteMeal.
+func (c *happybabytrackerServiceClient) DeleteMeal(ctx context.Context, req *connect.Request[v1.DeleteMealRequest]) (*connect.Response[v1.DeleteMealResponse], error) {
+	return c.deleteMeal.CallUnary(ctx, req)
+}
+
+// ListPumping calls happybabytracker.v1.HappybabytrackerService.ListPumping.
+func (c *happybabytrackerServiceClient) ListPumping(ctx context.Context, req *connect.Request[v1.ListPumpingRequest]) (*connect.Response[v1.ListPumpingResponse], error) {
+	return c.listPumping.CallUnary(ctx, req)
+}
+
+// CreatePumping calls happybabytracker.v1.HappybabytrackerService.CreatePumping.
+func (c *happybabytrackerServiceClient) CreatePumping(ctx context.Context, req *connect.Request[v1.CreatePumpingRequest]) (*connect.Response[v1.CreatePumpingResponse], error) {
+	return c.createPumping.CallUnary(ctx, req)
+}
+
+// GetPumping calls happybabytracker.v1.HappybabytrackerService.GetPumping.
+func (c *happybabytrackerServiceClient) GetPumping(ctx context.Context, req *connect.Request[v1.GetPumpingRequest]) (*connect.Response[v1.GetPumpingResponse], error) {
+	return c.getPumping.CallUnary(ctx, req)
+}
+
+// UpdatePumping calls happybabytracker.v1.HappybabytrackerService.UpdatePumping.
+func (c *happybabytrackerServiceClient) UpdatePumping(ctx context.Context, req *connect.Request[v1.UpdatePumpingRequest]) (*connect.Response[v1.UpdatePumpingResponse], error) {
+	return c.updatePumping.CallUnary(ctx, req)
+}
+
+// DeletePumping calls happybabytracker.v1.HappybabytrackerService.DeletePumping.
+func (c *happybabytrackerServiceClient) DeletePumping(ctx context.Context, req *connect.Request[v1.DeletePumpingRequest]) (*connect.Response[v1.DeletePumpingResponse], error) {
+	return c.deletePumping.CallUnary(ctx, req)
+}
+
+// ListSleep calls happybabytracker.v1.HappybabytrackerService.ListSleep.
+func (c *happybabytrackerServiceClient) ListSleep(ctx context.Context, req *connect.Request[v1.ListSleepRequest]) (*connect.Response[v1.ListSleepResponse], error) {
+	return c.listSleep.CallUnary(ctx, req)
+}
+
+// CreateSleep calls happybabytracker.v1.HappybabytrackerService.CreateSleep.
+func (c *happybabytrackerServiceClient) CreateSleep(ctx context.Context, req *connect.Request[v1.CreateSleepRequest]) (*connect.Response[v1.CreateSleepResponse], error) {
+	return c.createSleep.CallUnary(ctx, req)
+}
+
+// GetSleep calls happybabytracker.v1.HappybabytrackerService.GetSleep.
+func (c *happybabytrackerServiceClient) GetSleep(ctx context.Context, req *connect.Request[v1.GetSleepRequest]) (*connect.Response[v1.GetSleepResponse], error) {
+	return c.getSleep.CallUnary(ctx, req)
+}
+
+// UpdateSleep calls happybabytracker.v1.HappybabytrackerService.UpdateSleep.
+func (c *happybabytrackerServiceClient) UpdateSleep(ctx context.Context, req *connect.Request[v1.UpdateSleepRequest]) (*connect.Response[v1.UpdateSleepResponse], error) {
+	return c.updateSleep.CallUnary(ctx, req)
+}
+
+// DeleteSleep calls happybabytracker.v1.HappybabytrackerService.DeleteSleep.
+func (c *happybabytrackerServiceClient) DeleteSleep(ctx context.Context, req *connect.Request[v1.DeleteSleepRequest]) (*connect.Response[v1.DeleteSleepResponse], error) {
+	return c.deleteSleep.CallUnary(ctx, req)
+}
+
+// EndSleep calls happybabytracker.v1.HappybabytrackerService.EndSleep.
+func (c *happybabytrackerServiceClient) EndSleep(ctx context.Context, req *connect.Request[v1.EndSleepRequest]) (*connect.Response[v1.EndSleepResponse], error) {
+	return c.endSleep.CallUnary(ctx, req)
+}
+
+// ListTummy calls happybabytracker.v1.HappybabytrackerService.ListTummy.
+func (c *happybabytrackerServiceClient) ListTummy(ctx context.Context, req *connect.Request[v1.ListTummyRequest]) (*connect.Response[v1.ListTummyResponse], error) {
+	return c.listTummy.CallUnary(ctx, req)
+}
+
+// CreateTummy calls happybabytracker.v1.HappybabytrackerService.CreateTummy.
+func (c *happybabytrackerServiceClient) CreateTummy(ctx context.Context, req *connect.Request[v1.CreateTummyRequest]) (*connect.Response[v1.CreateTummyResponse], error) {
+	return c.createTummy.CallUnary(ctx, req)
+}
+
+// GetTummy calls happybabytracker.v1.HappybabytrackerService.GetTummy.
+func (c *happybabytrackerServiceClient) GetTummy(ctx context.Context, req *connect.Request[v1.GetTummyRequest]) (*connect.Response[v1.GetTummyResponse], error) {
+	return c.getTummy.CallUnary(ctx, req)
+}
+
+// UpdateTummy calls happybabytracker.v1.HappybabytrackerService.UpdateTummy.
+func (c *happybabytrackerServiceClient) UpdateTummy(ctx context.Context, req *connect.Request[v1.UpdateTummyRequest]) (*connect.Response[v1.UpdateTummyResponse], error) {
+	return c.updateTummy.CallUnary(ctx, req)
+}
+
+// DeleteTummy calls happybabytracker.v1.HappybabytrackerService.DeleteTummy.
+func (c *happybabytrackerServiceClient) DeleteTummy(ctx context.Context, req *connect.Request[v1.DeleteTummyRequest]) (*connect.Response[v1.DeleteTummyResponse], error) {
+	return c.deleteTummy.CallUnary(ctx, req)
+}
+
+// EndTummy calls happybabytracker.v1.HappybabytrackerService.EndTummy.
+func (c *happybabytrackerServiceClient) EndTummy(ctx context.Context, req *connect.Request[v1.EndTummyRequest]) (*connect.Response[v1.EndTummyResponse], error) {
+	return c.endTummy.CallUnary(ctx, req)
+}
+
+// ListNursing calls happybabytracker.v1.HappybabytrackerService.ListNursing.
+func (c *happybabytrackerServiceClient) ListNursing(ctx context.Context, req *connect.Request[v1.ListNursingRequest]) (*connect.Response[v1.ListNursingResponse], error) {
+	return c.listNursing.CallUnary(ctx, req)
+}
+
+// CreateNursing calls happybabytracker.v1.HappybabytrackerService.CreateNursing.
+func (c *happybabytrackerServiceClient) CreateNursing(ctx context.Context, req *connect.Request[v1.CreateNursingRequest]) (*connect.Response[v1.CreateNursingResponse], error) {
+	return c.createNursing.CallUnary(ctx, req)
+}
+
+// GetNursing calls happybabytracker.v1.HappybabytrackerService.GetNursing.
+func (c *happybabytrackerServiceClient) GetNursing(ctx context.Context, req *connect.Request[v1.GetNursingRequest]) (*connect.Response[v1.GetNursingResponse], error) {
+	return c.getNursing.CallUnary(ctx, req)
+}
+
+// UpdateNursing calls happybabytracker.v1.HappybabytrackerService.UpdateNursing.
+func (c *happybabytrackerServiceClient) UpdateNursing(ctx context.Context, req *connect.Request[v1.UpdateNursingRequest]) (*connect.Response[v1.UpdateNursingResponse], error) {
+	return c.updateNursing.CallUnary(ctx, req)
+}
+
+// DeleteNursing calls happybabytracker.v1.HappybabytrackerService.DeleteNursing.
+func (c *happybabytrackerServiceClient) DeleteNursing(ctx context.Context, req *connect.Request[v1.DeleteNursingRequest]) (*connect.Response[v1.DeleteNursingResponse], error) {
+	return c.deleteNursing.CallUnary(ctx, req)
+}
+
+// EndNursing calls happybabytracker.v1.HappybabytrackerService.EndNursing.
+func (c *happybabytrackerServiceClient) EndNursing(ctx context.Context, req *connect.Request[v1.EndNursingRequest]) (*connect.Response[v1.EndNursingResponse], error) {
+	return c.endNursing.CallUnary(ctx, req)
+}
+
+// SwitchNursingSide calls happybabytracker.v1.HappybabytrackerService.SwitchNursingSide.
+func (c *happybabytrackerServiceClient) SwitchNursingSide(ctx context.Context, req *connect.Request[v1.SwitchNursingSideRequest]) (*connect.Response[v1.SwitchNursingSideResponse], error) {
+	return c.switchNursingSide.CallUnary(ctx, req)
+}
+
+// ListGrowth calls happybabytracker.v1.HappybabytrackerService.ListGrowth.
+func (c *happybabytrackerServiceClient) ListGrowth(ctx context.Context, req *connect.Request[v1.ListGrowthRequest]) (*connect.Response[v1.ListGrowthResponse], error) {
+	return c.listGrowth.CallUnary(ctx, req)
+}
+
+// CreateGrowth calls happybabytracker.v1.HappybabytrackerService.CreateGrowth.
+func (c *happybabytrackerServiceClient) CreateGrowth(ctx context.Context, req *connect.Request[v1.CreateGrowthRequest]) (*connect.Response[v1.CreateGrowthResponse], error) {
+	return c.createGrowth.CallUnary(ctx, req)
+}
+
+// GetGrowthCurves calls happybabytracker.v1.HappybabytrackerService.GetGrowthCurves.
+func (c *happybabytrackerServiceClient) GetGrowthCurves(ctx context.Context, req *connect.Request[v1.GetGrowthCurvesRequest]) (*connect.Response[v1.GetGrowthCurvesResponse], error) {
+	return c.getGrowthCurves.CallUnary(ctx, req)
+}
+
+// GetGrowth calls happybabytracker.v1.HappybabytrackerService.GetGrowth.
+func (c *happybabytrackerServiceClient) GetGrowth(ctx context.Context, req *connect.Request[v1.GetGrowthRequest]) (*connect.Response[v1.GetGrowthResponse], error) {
+	return c.getGrowth.CallUnary(ctx, req)
+}
+
+// UpdateGrowth calls happybabytracker.v1.HappybabytrackerService.UpdateGrowth.
+func (c *happybabytrackerServiceClient) UpdateGrowth(ctx context.Context, req *connect.Request[v1.UpdateGrowthRequest]) (*connect.Response[v1.UpdateGrowthResponse], error) {
+	return c.updateGrowth.CallUnary(ctx, req)
+}
+
+// DeleteGrowth calls happybabytracker.v1.HappybabytrackerService.DeleteGrowth.
+func (c *happybabytrackerServiceClient) DeleteGrowth(ctx context.Context, req *connect.Request[v1.DeleteGrowthRequest]) (*connect.Response[v1.DeleteGrowthResponse], error) {
+	return c.deleteGrowth.CallUnary(ctx, req)
+}
+
+// ListVisits calls happybabytracker.v1.HappybabytrackerService.ListVisits.
+func (c *happybabytrackerServiceClient) ListVisits(ctx context.Context, req *connect.Request[v1.ListVisitsRequest]) (*connect.Response[v1.ListVisitsResponse], error) {
+	return c.listVisits.CallUnary(ctx, req)
+}
+
+// CreateVisit calls happybabytracker.v1.HappybabytrackerService.CreateVisit.
+func (c *happybabytrackerServiceClient) CreateVisit(ctx context.Context, req *connect.Request[v1.CreateVisitRequest]) (*connect.Response[v1.CreateVisitResponse], error) {
+	return c.createVisit.CallUnary(ctx, req)
+}
+
+// GetVisit calls happybabytracker.v1.HappybabytrackerService.GetVisit.
+func (c *happybabytrackerServiceClient) GetVisit(ctx context.Context, req *connect.Request[v1.GetVisitRequest]) (*connect.Response[v1.GetVisitResponse], error) {
+	return c.getVisit.CallUnary(ctx, req)
+}
+
+// UpdateVisit calls happybabytracker.v1.HappybabytrackerService.UpdateVisit.
+func (c *happybabytrackerServiceClient) UpdateVisit(ctx context.Context, req *connect.Request[v1.UpdateVisitRequest]) (*connect.Response[v1.UpdateVisitResponse], error) {
+	return c.updateVisit.CallUnary(ctx, req)
+}
+
+// DeleteVisit calls happybabytracker.v1.HappybabytrackerService.DeleteVisit.
+func (c *happybabytrackerServiceClient) DeleteVisit(ctx context.Context, req *connect.Request[v1.DeleteVisitRequest]) (*connect.Response[v1.DeleteVisitResponse], error) {
+	return c.deleteVisit.CallUnary(ctx, req)
+}
+
+// RecordVisitOutcome calls happybabytracker.v1.HappybabytrackerService.RecordVisitOutcome.
+func (c *happybabytrackerServiceClient) RecordVisitOutcome(ctx context.Context, req *connect.Request[v1.RecordVisitOutcomeRequest]) (*connect.Response[v1.RecordVisitOutcomeResponse], error) {
+	return c.recordVisitOutcome.CallUnary(ctx, req)
+}
+
+// ListSymptoms calls happybabytracker.v1.HappybabytrackerService.ListSymptoms.
+func (c *happybabytrackerServiceClient) ListSymptoms(ctx context.Context, req *connect.Request[v1.ListSymptomsRequest]) (*connect.Response[v1.ListSymptomsResponse], error) {
+	return c.listSymptoms.CallUnary(ctx, req)
+}
+
+// CreateSymptom calls happybabytracker.v1.HappybabytrackerService.CreateSymptom.
+func (c *happybabytrackerServiceClient) CreateSymptom(ctx context.Context, req *connect.Request[v1.CreateSymptomRequest]) (*connect.Response[v1.CreateSymptomResponse], error) {
+	return c.createSymptom.CallUnary(ctx, req)
+}
+
+// GetSymptom calls happybabytracker.v1.HappybabytrackerService.GetSymptom.
+func (c *happybabytrackerServiceClient) GetSymptom(ctx context.Context, req *connect.Request[v1.GetSymptomRequest]) (*connect.Response[v1.GetSymptomResponse], error) {
+	return c.getSymptom.CallUnary(ctx, req)
+}
+
+// UpdateSymptom calls happybabytracker.v1.HappybabytrackerService.UpdateSymptom.
+func (c *happybabytrackerServiceClient) UpdateSymptom(ctx context.Context, req *connect.Request[v1.UpdateSymptomRequest]) (*connect.Response[v1.UpdateSymptomResponse], error) {
+	return c.updateSymptom.CallUnary(ctx, req)
+}
+
+// DeleteSymptom calls happybabytracker.v1.HappybabytrackerService.DeleteSymptom.
+func (c *happybabytrackerServiceClient) DeleteSymptom(ctx context.Context, req *connect.Request[v1.DeleteSymptomRequest]) (*connect.Response[v1.DeleteSymptomResponse], error) {
+	return c.deleteSymptom.CallUnary(ctx, req)
+}
+
+// ListMedications calls happybabytracker.v1.HappybabytrackerService.ListMedications.
+func (c *happybabytrackerServiceClient) ListMedications(ctx context.Context, req *connect.Request[v1.ListMedicationsRequest]) (*connect.Response[v1.ListMedicationsResponse], error) {
+	return c.listMedications.CallUnary(ctx, req)
+}
+
+// CreateMedication calls happybabytracker.v1.HappybabytrackerService.CreateMedication.
+func (c *happybabytrackerServiceClient) CreateMedication(ctx context.Context, req *connect.Request[v1.CreateMedicationRequest]) (*connect.Response[v1.CreateMedicationResponse], error) {
+	return c.createMedication.CallUnary(ctx, req)
+}
+
+// GetMedication calls happybabytracker.v1.HappybabytrackerService.GetMedication.
+func (c *happybabytrackerServiceClient) GetMedication(ctx context.Context, req *connect.Request[v1.GetMedicationRequest]) (*connect.Response[v1.GetMedicationResponse], error) {
+	return c.getMedication.CallUnary(ctx, req)
+}
+
+// UpdateMedication calls happybabytracker.v1.HappybabytrackerService.UpdateMedication.
+func (c *happybabytrackerServiceClient) UpdateMedication(ctx context.Context, req *connect.Request[v1.UpdateMedicationRequest]) (*connect.Response[v1.UpdateMedicationResponse], error) {
+	return c.updateMedication.CallUnary(ctx, req)
+}
+
+// DeleteMedication calls happybabytracker.v1.HappybabytrackerService.DeleteMedication.
+func (c *happybabytrackerServiceClient) DeleteMedication(ctx context.Context, req *connect.Request[v1.DeleteMedicationRequest]) (*connect.Response[v1.DeleteMedicationResponse], error) {
+	return c.deleteMedication.CallUnary(ctx, req)
+}
+
+// ListDoses calls happybabytracker.v1.HappybabytrackerService.ListDoses.
+func (c *happybabytrackerServiceClient) ListDoses(ctx context.Context, req *connect.Request[v1.ListDosesRequest]) (*connect.Response[v1.ListDosesResponse], error) {
+	return c.listDoses.CallUnary(ctx, req)
+}
+
+// CreateDose calls happybabytracker.v1.HappybabytrackerService.CreateDose.
+func (c *happybabytrackerServiceClient) CreateDose(ctx context.Context, req *connect.Request[v1.CreateDoseRequest]) (*connect.Response[v1.CreateDoseResponse], error) {
+	return c.createDose.CallUnary(ctx, req)
+}
+
+// GetDose calls happybabytracker.v1.HappybabytrackerService.GetDose.
+func (c *happybabytrackerServiceClient) GetDose(ctx context.Context, req *connect.Request[v1.GetDoseRequest]) (*connect.Response[v1.GetDoseResponse], error) {
+	return c.getDose.CallUnary(ctx, req)
+}
+
+// UpdateDose calls happybabytracker.v1.HappybabytrackerService.UpdateDose.
+func (c *happybabytrackerServiceClient) UpdateDose(ctx context.Context, req *connect.Request[v1.UpdateDoseRequest]) (*connect.Response[v1.UpdateDoseResponse], error) {
+	return c.updateDose.CallUnary(ctx, req)
+}
+
+// DeleteDose calls happybabytracker.v1.HappybabytrackerService.DeleteDose.
+func (c *happybabytrackerServiceClient) DeleteDose(ctx context.Context, req *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error) {
+	return c.deleteDose.CallUnary(ctx, req)
+}
+
+// GetKidVaccines calls happybabytracker.v1.HappybabytrackerService.GetKidVaccines.
+func (c *happybabytrackerServiceClient) GetKidVaccines(ctx context.Context, req *connect.Request[v1.GetKidVaccinesRequest]) (*connect.Response[v1.GetKidVaccinesResponse], error) {
+	return c.getKidVaccines.CallUnary(ctx, req)
+}
+
+// ListVaccinations calls happybabytracker.v1.HappybabytrackerService.ListVaccinations.
+func (c *happybabytrackerServiceClient) ListVaccinations(ctx context.Context, req *connect.Request[v1.ListVaccinationsRequest]) (*connect.Response[v1.ListVaccinationsResponse], error) {
+	return c.listVaccinations.CallUnary(ctx, req)
+}
+
+// CreateVaccination calls happybabytracker.v1.HappybabytrackerService.CreateVaccination.
+func (c *happybabytrackerServiceClient) CreateVaccination(ctx context.Context, req *connect.Request[v1.CreateVaccinationRequest]) (*connect.Response[v1.CreateVaccinationResponse], error) {
+	return c.createVaccination.CallUnary(ctx, req)
+}
+
+// GetVaccination calls happybabytracker.v1.HappybabytrackerService.GetVaccination.
+func (c *happybabytrackerServiceClient) GetVaccination(ctx context.Context, req *connect.Request[v1.GetVaccinationRequest]) (*connect.Response[v1.GetVaccinationResponse], error) {
+	return c.getVaccination.CallUnary(ctx, req)
+}
+
+// UpdateVaccination calls happybabytracker.v1.HappybabytrackerService.UpdateVaccination.
+func (c *happybabytrackerServiceClient) UpdateVaccination(ctx context.Context, req *connect.Request[v1.UpdateVaccinationRequest]) (*connect.Response[v1.UpdateVaccinationResponse], error) {
+	return c.updateVaccination.CallUnary(ctx, req)
+}
+
+// DeleteVaccination calls happybabytracker.v1.HappybabytrackerService.DeleteVaccination.
+func (c *happybabytrackerServiceClient) DeleteVaccination(ctx context.Context, req *connect.Request[v1.DeleteVaccinationRequest]) (*connect.Response[v1.DeleteVaccinationResponse], error) {
+	return c.deleteVaccination.CallUnary(ctx, req)
+}
+
+// SetVaccineDismissal calls happybabytracker.v1.HappybabytrackerService.SetVaccineDismissal.
+func (c *happybabytrackerServiceClient) SetVaccineDismissal(ctx context.Context, req *connect.Request[v1.SetVaccineDismissalRequest]) (*connect.Response[v1.SetVaccineDismissalResponse], error) {
+	return c.setVaccineDismissal.CallUnary(ctx, req)
+}
+
+// ClearVaccineDismissal calls happybabytracker.v1.HappybabytrackerService.ClearVaccineDismissal.
+func (c *happybabytrackerServiceClient) ClearVaccineDismissal(ctx context.Context, req *connect.Request[v1.ClearVaccineDismissalRequest]) (*connect.Response[v1.ClearVaccineDismissalResponse], error) {
+	return c.clearVaccineDismissal.CallUnary(ctx, req)
+}
+
+// DismissVaccinesBefore calls happybabytracker.v1.HappybabytrackerService.DismissVaccinesBefore.
+func (c *happybabytrackerServiceClient) DismissVaccinesBefore(ctx context.Context, req *connect.Request[v1.DismissVaccinesBeforeRequest]) (*connect.Response[v1.DismissVaccinesBeforeResponse], error) {
+	return c.dismissVaccinesBefore.CallUnary(ctx, req)
+}
+
+// GetMilestones calls happybabytracker.v1.HappybabytrackerService.GetMilestones.
+func (c *happybabytrackerServiceClient) GetMilestones(ctx context.Context, req *connect.Request[v1.GetMilestonesRequest]) (*connect.Response[v1.GetMilestonesResponse], error) {
+	return c.getMilestones.CallUnary(ctx, req)
+}
+
+// CreateMilestone calls happybabytracker.v1.HappybabytrackerService.CreateMilestone.
+func (c *happybabytrackerServiceClient) CreateMilestone(ctx context.Context, req *connect.Request[v1.CreateMilestoneRequest]) (*connect.Response[v1.CreateMilestoneResponse], error) {
+	return c.createMilestone.CallUnary(ctx, req)
+}
+
+// GetMilestone calls happybabytracker.v1.HappybabytrackerService.GetMilestone.
+func (c *happybabytrackerServiceClient) GetMilestone(ctx context.Context, req *connect.Request[v1.GetMilestoneRequest]) (*connect.Response[v1.GetMilestoneResponse], error) {
+	return c.getMilestone.CallUnary(ctx, req)
+}
+
+// UpdateMilestone calls happybabytracker.v1.HappybabytrackerService.UpdateMilestone.
+func (c *happybabytrackerServiceClient) UpdateMilestone(ctx context.Context, req *connect.Request[v1.UpdateMilestoneRequest]) (*connect.Response[v1.UpdateMilestoneResponse], error) {
+	return c.updateMilestone.CallUnary(ctx, req)
+}
+
+// DeleteMilestone calls happybabytracker.v1.HappybabytrackerService.DeleteMilestone.
+func (c *happybabytrackerServiceClient) DeleteMilestone(ctx context.Context, req *connect.Request[v1.DeleteMilestoneRequest]) (*connect.Response[v1.DeleteMilestoneResponse], error) {
+	return c.deleteMilestone.CallUnary(ctx, req)
+}
+
+// ListTimeline calls happybabytracker.v1.HappybabytrackerService.ListTimeline.
+func (c *happybabytrackerServiceClient) ListTimeline(ctx context.Context, req *connect.Request[v1.ListTimelineRequest]) (*connect.Response[v1.ListTimelineResponse], error) {
+	return c.listTimeline.CallUnary(ctx, req)
+}
+
+// GetSummary calls happybabytracker.v1.HappybabytrackerService.GetSummary.
+func (c *happybabytrackerServiceClient) GetSummary(ctx context.Context, req *connect.Request[v1.GetSummaryRequest]) (*connect.Response[v1.GetSummaryResponse], error) {
+	return c.getSummary.CallUnary(ctx, req)
+}
+
+// GetHome calls happybabytracker.v1.HappybabytrackerService.GetHome.
+func (c *happybabytrackerServiceClient) GetHome(ctx context.Context, req *connect.Request[v1.GetHomeRequest]) (*connect.Response[v1.GetHomeResponse], error) {
+	return c.getHome.CallUnary(ctx, req)
+}
+
+// ExportPdf calls happybabytracker.v1.HappybabytrackerService.ExportPdf.
+func (c *happybabytrackerServiceClient) ExportPdf(ctx context.Context, req *connect.Request[v1.ExportPdfRequest]) (*connect.Response[v1.ExportPdfResponse], error) {
+	return c.exportPdf.CallUnary(ctx, req)
+}
+
+// GetVisitCalendar calls happybabytracker.v1.HappybabytrackerService.GetVisitCalendar.
+func (c *happybabytrackerServiceClient) GetVisitCalendar(ctx context.Context, req *connect.Request[v1.GetVisitCalendarRequest]) (*connect.Response[v1.GetVisitCalendarResponse], error) {
+	return c.getVisitCalendar.CallUnary(ctx, req)
+}
+
 // HappybabytrackerServiceHandler is an implementation of the
 // happybabytracker.v1.HappybabytrackerService service.
 type HappybabytrackerServiceHandler interface {
@@ -119,6 +1836,208 @@ type HappybabytrackerServiceHandler interface {
 	CreateItem(context.Context, *connect.Request[v1.CreateItemRequest]) (*connect.Response[v1.CreateItemResponse], error)
 	// Lists the items the caller may see. Also an MCP tool, served when tenantkit.yaml's parts hold mcp.
 	ListItems(context.Context, *connect.Request[v1.ListItemsRequest]) (*connect.Response[v1.ListItemsResponse], error)
+	// Lists the kids the caller holds a grant on.
+	ListKids(context.Context, *connect.Request[v1.ListKidsRequest]) (*connect.Response[v1.ListKidsResponse], error)
+	// Adds a kid; its creator becomes its guardian.
+	CreateKid(context.Context, *connect.Request[v1.CreateKidRequest]) (*connect.Response[v1.CreateKidResponse], error)
+	// Returns a kid.
+	GetKid(context.Context, *connect.Request[v1.GetKidRequest]) (*connect.Response[v1.GetKidResponse], error)
+	// Changes a kid's details; an absent field keeps its value.
+	UpdateKid(context.Context, *connect.Request[v1.UpdateKidRequest]) (*connect.Response[v1.UpdateKidResponse], error)
+	// Deletes a kid and everything recorded for it; confirm_name must be its name.
+	DeleteKid(context.Context, *connect.Request[v1.DeleteKidRequest]) (*connect.Response[v1.DeleteKidResponse], error)
+	// Counts a kid's entries, shown before a delete.
+	GetKidCounts(context.Context, *connect.Request[v1.GetKidCountsRequest]) (*connect.Response[v1.GetKidCountsResponse], error)
+	// Lists a kid's modules and whether each is on.
+	ListModules(context.Context, *connect.Request[v1.ListModulesRequest]) (*connect.Response[v1.ListModulesResponse], error)
+	// Switches a kid's module on or off.
+	SetModule(context.Context, *connect.Request[v1.SetModuleRequest]) (*connect.Response[v1.SetModuleResponse], error)
+	// Sends the caller's push device the kid's reminders.
+	SetPushOptin(context.Context, *connect.Request[v1.SetPushOptinRequest]) (*connect.Response[v1.SetPushOptinResponse], error)
+	// Stops the kid's reminders on the caller's push device.
+	ClearPushOptin(context.Context, *connect.Request[v1.ClearPushOptinRequest]) (*connect.Response[v1.ClearPushOptinResponse], error)
+	// Sends the kid's reminders to the caller's ntfy topic.
+	SetNtfyOptin(context.Context, *connect.Request[v1.SetNtfyOptinRequest]) (*connect.Response[v1.SetNtfyOptinResponse], error)
+	// Stops the kid's reminders on the caller's ntfy topic.
+	ClearNtfyOptin(context.Context, *connect.Request[v1.ClearNtfyOptinRequest]) (*connect.Response[v1.ClearNtfyOptinResponse], error)
+	// Lists who holds a grant on a kid.
+	ListAccess(context.Context, *connect.Request[v1.ListAccessRequest]) (*connect.Response[v1.ListAccessResponse], error)
+	// Grants a parent guardian or caregiver on a kid, or changes their role.
+	SetAccess(context.Context, *connect.Request[v1.SetAccessRequest]) (*connect.Response[v1.SetAccessResponse], error)
+	// Removes a parent's grant on a kid, the guardian's own included.
+	RemoveAccess(context.Context, *connect.Request[v1.RemoveAccessRequest]) (*connect.Response[v1.RemoveAccessResponse], error)
+	// Removes the caller's own caregiver grant on a kid.
+	LeaveKid(context.Context, *connect.Request[v1.LeaveKidRequest]) (*connect.Response[v1.LeaveKidResponse], error)
+	// Lists a kid's bottles, newest first.
+	ListBottles(context.Context, *connect.Request[v1.ListBottlesRequest]) (*connect.Response[v1.ListBottlesResponse], error)
+	// Records one.
+	CreateBottle(context.Context, *connect.Request[v1.CreateBottleRequest]) (*connect.Response[v1.CreateBottleResponse], error)
+	// Returns one.
+	GetBottle(context.Context, *connect.Request[v1.GetBottleRequest]) (*connect.Response[v1.GetBottleResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateBottle(context.Context, *connect.Request[v1.UpdateBottleRequest]) (*connect.Response[v1.UpdateBottleResponse], error)
+	// Deletes one.
+	DeleteBottle(context.Context, *connect.Request[v1.DeleteBottleRequest]) (*connect.Response[v1.DeleteBottleResponse], error)
+	// Lists a kid's diapers, newest first.
+	ListDiapers(context.Context, *connect.Request[v1.ListDiapersRequest]) (*connect.Response[v1.ListDiapersResponse], error)
+	// Records one.
+	CreateDiaper(context.Context, *connect.Request[v1.CreateDiaperRequest]) (*connect.Response[v1.CreateDiaperResponse], error)
+	// Returns one.
+	GetDiaper(context.Context, *connect.Request[v1.GetDiaperRequest]) (*connect.Response[v1.GetDiaperResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateDiaper(context.Context, *connect.Request[v1.UpdateDiaperRequest]) (*connect.Response[v1.UpdateDiaperResponse], error)
+	// Deletes one.
+	DeleteDiaper(context.Context, *connect.Request[v1.DeleteDiaperRequest]) (*connect.Response[v1.DeleteDiaperResponse], error)
+	// Lists a kid's meals, newest first.
+	ListMeals(context.Context, *connect.Request[v1.ListMealsRequest]) (*connect.Response[v1.ListMealsResponse], error)
+	// Records one.
+	CreateMeal(context.Context, *connect.Request[v1.CreateMealRequest]) (*connect.Response[v1.CreateMealResponse], error)
+	// Returns one.
+	GetMeal(context.Context, *connect.Request[v1.GetMealRequest]) (*connect.Response[v1.GetMealResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateMeal(context.Context, *connect.Request[v1.UpdateMealRequest]) (*connect.Response[v1.UpdateMealResponse], error)
+	// Deletes one.
+	DeleteMeal(context.Context, *connect.Request[v1.DeleteMealRequest]) (*connect.Response[v1.DeleteMealResponse], error)
+	// Lists a kid's pumping, newest first.
+	ListPumping(context.Context, *connect.Request[v1.ListPumpingRequest]) (*connect.Response[v1.ListPumpingResponse], error)
+	// Records one.
+	CreatePumping(context.Context, *connect.Request[v1.CreatePumpingRequest]) (*connect.Response[v1.CreatePumpingResponse], error)
+	// Returns one.
+	GetPumping(context.Context, *connect.Request[v1.GetPumpingRequest]) (*connect.Response[v1.GetPumpingResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdatePumping(context.Context, *connect.Request[v1.UpdatePumpingRequest]) (*connect.Response[v1.UpdatePumpingResponse], error)
+	// Deletes one.
+	DeletePumping(context.Context, *connect.Request[v1.DeletePumpingRequest]) (*connect.Response[v1.DeletePumpingResponse], error)
+	// Lists a kid's sleep, newest first.
+	ListSleep(context.Context, *connect.Request[v1.ListSleepRequest]) (*connect.Response[v1.ListSleepResponse], error)
+	// Records one.
+	CreateSleep(context.Context, *connect.Request[v1.CreateSleepRequest]) (*connect.Response[v1.CreateSleepResponse], error)
+	// Returns one.
+	GetSleep(context.Context, *connect.Request[v1.GetSleepRequest]) (*connect.Response[v1.GetSleepResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateSleep(context.Context, *connect.Request[v1.UpdateSleepRequest]) (*connect.Response[v1.UpdateSleepResponse], error)
+	// Deletes one.
+	DeleteSleep(context.Context, *connect.Request[v1.DeleteSleepRequest]) (*connect.Response[v1.DeleteSleepResponse], error)
+	// Ends a running sleep at at, else now.
+	EndSleep(context.Context, *connect.Request[v1.EndSleepRequest]) (*connect.Response[v1.EndSleepResponse], error)
+	// Lists a kid's tummy, newest first.
+	ListTummy(context.Context, *connect.Request[v1.ListTummyRequest]) (*connect.Response[v1.ListTummyResponse], error)
+	// Records one.
+	CreateTummy(context.Context, *connect.Request[v1.CreateTummyRequest]) (*connect.Response[v1.CreateTummyResponse], error)
+	// Returns one.
+	GetTummy(context.Context, *connect.Request[v1.GetTummyRequest]) (*connect.Response[v1.GetTummyResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateTummy(context.Context, *connect.Request[v1.UpdateTummyRequest]) (*connect.Response[v1.UpdateTummyResponse], error)
+	// Deletes one.
+	DeleteTummy(context.Context, *connect.Request[v1.DeleteTummyRequest]) (*connect.Response[v1.DeleteTummyResponse], error)
+	// Ends a running tummy time at at, else now.
+	EndTummy(context.Context, *connect.Request[v1.EndTummyRequest]) (*connect.Response[v1.EndTummyResponse], error)
+	// Lists a kid's nursing, newest first.
+	ListNursing(context.Context, *connect.Request[v1.ListNursingRequest]) (*connect.Response[v1.ListNursingResponse], error)
+	// Records one.
+	CreateNursing(context.Context, *connect.Request[v1.CreateNursingRequest]) (*connect.Response[v1.CreateNursingResponse], error)
+	// Returns one.
+	GetNursing(context.Context, *connect.Request[v1.GetNursingRequest]) (*connect.Response[v1.GetNursingResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateNursing(context.Context, *connect.Request[v1.UpdateNursingRequest]) (*connect.Response[v1.UpdateNursingResponse], error)
+	// Deletes one.
+	DeleteNursing(context.Context, *connect.Request[v1.DeleteNursingRequest]) (*connect.Response[v1.DeleteNursingResponse], error)
+	// Ends a running nursing session at at, else now.
+	EndNursing(context.Context, *connect.Request[v1.EndNursingRequest]) (*connect.Response[v1.EndNursingResponse], error)
+	// Switches a running nursing session's side at at, else now.
+	SwitchNursingSide(context.Context, *connect.Request[v1.SwitchNursingSideRequest]) (*connect.Response[v1.SwitchNursingSideResponse], error)
+	// Lists a kid's growth measurements.
+	ListGrowth(context.Context, *connect.Request[v1.ListGrowthRequest]) (*connect.Response[v1.ListGrowthResponse], error)
+	// Records a growth measurement.
+	CreateGrowth(context.Context, *connect.Request[v1.CreateGrowthRequest]) (*connect.Response[v1.CreateGrowthResponse], error)
+	// Returns the reference percentile curves for a kid's growth source, sex and a measure.
+	GetGrowthCurves(context.Context, *connect.Request[v1.GetGrowthCurvesRequest]) (*connect.Response[v1.GetGrowthCurvesResponse], error)
+	// Returns one growth measurement.
+	GetGrowth(context.Context, *connect.Request[v1.GetGrowthRequest]) (*connect.Response[v1.GetGrowthResponse], error)
+	// Changes a growth measurement; an absent field keeps its value.
+	UpdateGrowth(context.Context, *connect.Request[v1.UpdateGrowthRequest]) (*connect.Response[v1.UpdateGrowthResponse], error)
+	// Deletes a growth measurement.
+	DeleteGrowth(context.Context, *connect.Request[v1.DeleteGrowthRequest]) (*connect.Response[v1.DeleteGrowthResponse], error)
+	// Lists a kid's medical visits.
+	ListVisits(context.Context, *connect.Request[v1.ListVisitsRequest]) (*connect.Response[v1.ListVisitsResponse], error)
+	// Records a medical visit.
+	CreateVisit(context.Context, *connect.Request[v1.CreateVisitRequest]) (*connect.Response[v1.CreateVisitResponse], error)
+	// Returns a medical visit with the records its outcome created.
+	GetVisit(context.Context, *connect.Request[v1.GetVisitRequest]) (*connect.Response[v1.GetVisitResponse], error)
+	// Changes a medical visit; an absent field keeps its value.
+	UpdateVisit(context.Context, *connect.Request[v1.UpdateVisitRequest]) (*connect.Response[v1.UpdateVisitResponse], error)
+	// Deletes a medical visit, and the records its outcome created unless linked is keep.
+	DeleteVisit(context.Context, *connect.Request[v1.DeleteVisitRequest]) (*connect.Response[v1.DeleteVisitResponse], error)
+	// Records a past visit's outcome and the records it creates.
+	RecordVisitOutcome(context.Context, *connect.Request[v1.RecordVisitOutcomeRequest]) (*connect.Response[v1.RecordVisitOutcomeResponse], error)
+	// Lists a kid's symptoms, newest first.
+	ListSymptoms(context.Context, *connect.Request[v1.ListSymptomsRequest]) (*connect.Response[v1.ListSymptomsResponse], error)
+	// Records one.
+	CreateSymptom(context.Context, *connect.Request[v1.CreateSymptomRequest]) (*connect.Response[v1.CreateSymptomResponse], error)
+	// Returns one.
+	GetSymptom(context.Context, *connect.Request[v1.GetSymptomRequest]) (*connect.Response[v1.GetSymptomResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateSymptom(context.Context, *connect.Request[v1.UpdateSymptomRequest]) (*connect.Response[v1.UpdateSymptomResponse], error)
+	// Deletes one.
+	DeleteSymptom(context.Context, *connect.Request[v1.DeleteSymptomRequest]) (*connect.Response[v1.DeleteSymptomResponse], error)
+	// Lists a kid's medications.
+	ListMedications(context.Context, *connect.Request[v1.ListMedicationsRequest]) (*connect.Response[v1.ListMedicationsResponse], error)
+	// Adds a medication.
+	CreateMedication(context.Context, *connect.Request[v1.CreateMedicationRequest]) (*connect.Response[v1.CreateMedicationResponse], error)
+	// Returns a medication.
+	GetMedication(context.Context, *connect.Request[v1.GetMedicationRequest]) (*connect.Response[v1.GetMedicationResponse], error)
+	// Changes a medication; an absent field keeps its value.
+	UpdateMedication(context.Context, *connect.Request[v1.UpdateMedicationRequest]) (*connect.Response[v1.UpdateMedicationResponse], error)
+	// Deletes a medication and its doses.
+	DeleteMedication(context.Context, *connect.Request[v1.DeleteMedicationRequest]) (*connect.Response[v1.DeleteMedicationResponse], error)
+	// Lists a kid's medication doses, newest first.
+	ListDoses(context.Context, *connect.Request[v1.ListDosesRequest]) (*connect.Response[v1.ListDosesResponse], error)
+	// Records one.
+	CreateDose(context.Context, *connect.Request[v1.CreateDoseRequest]) (*connect.Response[v1.CreateDoseResponse], error)
+	// Returns one.
+	GetDose(context.Context, *connect.Request[v1.GetDoseRequest]) (*connect.Response[v1.GetDoseResponse], error)
+	// Changes one; an absent field keeps its value.
+	UpdateDose(context.Context, *connect.Request[v1.UpdateDoseRequest]) (*connect.Response[v1.UpdateDoseResponse], error)
+	// Deletes one.
+	DeleteDose(context.Context, *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error)
+	// Returns a kid's vaccination schedule and where each line stands.
+	GetKidVaccines(context.Context, *connect.Request[v1.GetKidVaccinesRequest]) (*connect.Response[v1.GetKidVaccinesResponse], error)
+	// Lists a kid's vaccinations.
+	ListVaccinations(context.Context, *connect.Request[v1.ListVaccinationsRequest]) (*connect.Response[v1.ListVaccinationsResponse], error)
+	// Records a vaccination.
+	CreateVaccination(context.Context, *connect.Request[v1.CreateVaccinationRequest]) (*connect.Response[v1.CreateVaccinationResponse], error)
+	// Returns a vaccination.
+	GetVaccination(context.Context, *connect.Request[v1.GetVaccinationRequest]) (*connect.Response[v1.GetVaccinationResponse], error)
+	// Changes a vaccination; an absent field keeps its value.
+	UpdateVaccination(context.Context, *connect.Request[v1.UpdateVaccinationRequest]) (*connect.Response[v1.UpdateVaccinationResponse], error)
+	// Deletes a vaccination.
+	DeleteVaccination(context.Context, *connect.Request[v1.DeleteVaccinationRequest]) (*connect.Response[v1.DeleteVaccinationResponse], error)
+	// Dismisses a vaccine line with a reason.
+	SetVaccineDismissal(context.Context, *connect.Request[v1.SetVaccineDismissalRequest]) (*connect.Response[v1.SetVaccineDismissalResponse], error)
+	// Clears a vaccine line's dismissal.
+	ClearVaccineDismissal(context.Context, *connect.Request[v1.ClearVaccineDismissalRequest]) (*connect.Response[v1.ClearVaccineDismissalResponse], error)
+	// Dismisses every open vaccine line due before a date.
+	DismissVaccinesBefore(context.Context, *connect.Request[v1.DismissVaccinesBeforeRequest]) (*connect.Response[v1.DismissVaccinesBeforeResponse], error)
+	// Returns a kid's milestone checklists and the milestones reached.
+	GetMilestones(context.Context, *connect.Request[v1.GetMilestonesRequest]) (*connect.Response[v1.GetMilestonesResponse], error)
+	// Records a reached milestone.
+	CreateMilestone(context.Context, *connect.Request[v1.CreateMilestoneRequest]) (*connect.Response[v1.CreateMilestoneResponse], error)
+	// Returns a reached milestone.
+	GetMilestone(context.Context, *connect.Request[v1.GetMilestoneRequest]) (*connect.Response[v1.GetMilestoneResponse], error)
+	// Changes a reached milestone; an absent field keeps its value.
+	UpdateMilestone(context.Context, *connect.Request[v1.UpdateMilestoneRequest]) (*connect.Response[v1.UpdateMilestoneResponse], error)
+	// Deletes a reached milestone.
+	DeleteMilestone(context.Context, *connect.Request[v1.DeleteMilestoneRequest]) (*connect.Response[v1.DeleteMilestoneResponse], error)
+	// Lists a kid's tracker rows of every type, newest first.
+	ListTimeline(context.Context, *connect.Request[v1.ListTimelineRequest]) (*connect.Response[v1.ListTimelineResponse], error)
+	// Totals a kid's trackers per kid-local day.
+	GetSummary(context.Context, *connect.Request[v1.GetSummaryRequest]) (*connect.Response[v1.GetSummaryResponse], error)
+	// Returns a kid's home: running timers, today's totals, what is due and each tracker's latest row.
+	GetHome(context.Context, *connect.Request[v1.GetHomeRequest]) (*connect.Response[v1.GetHomeResponse], error)
+	// Renders a kid's records between two dates as a PDF.
+	ExportPdf(context.Context, *connect.Request[v1.ExportPdfRequest]) (*connect.Response[v1.ExportPdfResponse], error)
+	// Returns a visit as an .ics file; generic leaves out the kid, the provider, the place and the reason.
+	GetVisitCalendar(context.Context, *connect.Request[v1.GetVisitCalendarRequest]) (*connect.Response[v1.GetVisitCalendarResponse], error)
 }
 
 // NewHappybabytrackerServiceHandler builds an HTTP handler from the service implementation. It
@@ -146,6 +2065,612 @@ func NewHappybabytrackerServiceHandler(svc HappybabytrackerServiceHandler, opts 
 		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListItems")),
 		connect.WithHandlerOptions(opts...),
 	)
+	happybabytrackerServiceListKidsHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListKidsProcedure,
+		svc.ListKids,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListKids")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateKidHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateKidProcedure,
+		svc.CreateKid,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateKid")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetKidHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetKidProcedure,
+		svc.GetKid,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetKid")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateKidHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateKidProcedure,
+		svc.UpdateKid,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateKid")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteKidHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteKidProcedure,
+		svc.DeleteKid,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteKid")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetKidCountsHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetKidCountsProcedure,
+		svc.GetKidCounts,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetKidCounts")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListModulesHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListModulesProcedure,
+		svc.ListModules,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListModules")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceSetModuleHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceSetModuleProcedure,
+		svc.SetModule,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("SetModule")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceSetPushOptinHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceSetPushOptinProcedure,
+		svc.SetPushOptin,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("SetPushOptin")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceClearPushOptinHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceClearPushOptinProcedure,
+		svc.ClearPushOptin,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ClearPushOptin")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceSetNtfyOptinHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceSetNtfyOptinProcedure,
+		svc.SetNtfyOptin,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("SetNtfyOptin")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceClearNtfyOptinHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceClearNtfyOptinProcedure,
+		svc.ClearNtfyOptin,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ClearNtfyOptin")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListAccessHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListAccessProcedure,
+		svc.ListAccess,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListAccess")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceSetAccessHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceSetAccessProcedure,
+		svc.SetAccess,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("SetAccess")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceRemoveAccessHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceRemoveAccessProcedure,
+		svc.RemoveAccess,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("RemoveAccess")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceLeaveKidHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceLeaveKidProcedure,
+		svc.LeaveKid,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("LeaveKid")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListBottlesHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListBottlesProcedure,
+		svc.ListBottles,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListBottles")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateBottleHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateBottleProcedure,
+		svc.CreateBottle,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateBottle")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetBottleHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetBottleProcedure,
+		svc.GetBottle,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetBottle")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateBottleHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateBottleProcedure,
+		svc.UpdateBottle,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateBottle")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteBottleHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteBottleProcedure,
+		svc.DeleteBottle,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteBottle")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListDiapersHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListDiapersProcedure,
+		svc.ListDiapers,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListDiapers")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateDiaperHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateDiaperProcedure,
+		svc.CreateDiaper,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateDiaper")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetDiaperHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetDiaperProcedure,
+		svc.GetDiaper,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetDiaper")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateDiaperHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateDiaperProcedure,
+		svc.UpdateDiaper,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateDiaper")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteDiaperHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteDiaperProcedure,
+		svc.DeleteDiaper,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteDiaper")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListMealsHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListMealsProcedure,
+		svc.ListMeals,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListMeals")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateMealHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateMealProcedure,
+		svc.CreateMeal,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateMeal")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetMealHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetMealProcedure,
+		svc.GetMeal,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetMeal")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateMealHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateMealProcedure,
+		svc.UpdateMeal,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateMeal")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteMealHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteMealProcedure,
+		svc.DeleteMeal,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteMeal")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListPumpingHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListPumpingProcedure,
+		svc.ListPumping,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListPumping")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreatePumpingHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreatePumpingProcedure,
+		svc.CreatePumping,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreatePumping")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetPumpingHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetPumpingProcedure,
+		svc.GetPumping,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetPumping")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdatePumpingHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdatePumpingProcedure,
+		svc.UpdatePumping,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdatePumping")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeletePumpingHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeletePumpingProcedure,
+		svc.DeletePumping,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeletePumping")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListSleepHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListSleepProcedure,
+		svc.ListSleep,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListSleep")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateSleepHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateSleepProcedure,
+		svc.CreateSleep,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateSleep")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetSleepHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetSleepProcedure,
+		svc.GetSleep,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetSleep")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateSleepHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateSleepProcedure,
+		svc.UpdateSleep,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateSleep")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteSleepHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteSleepProcedure,
+		svc.DeleteSleep,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteSleep")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceEndSleepHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceEndSleepProcedure,
+		svc.EndSleep,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("EndSleep")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListTummyHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListTummyProcedure,
+		svc.ListTummy,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListTummy")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateTummyHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateTummyProcedure,
+		svc.CreateTummy,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateTummy")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetTummyHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetTummyProcedure,
+		svc.GetTummy,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetTummy")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateTummyHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateTummyProcedure,
+		svc.UpdateTummy,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateTummy")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteTummyHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteTummyProcedure,
+		svc.DeleteTummy,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteTummy")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceEndTummyHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceEndTummyProcedure,
+		svc.EndTummy,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("EndTummy")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListNursingHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListNursingProcedure,
+		svc.ListNursing,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListNursing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateNursingHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateNursingProcedure,
+		svc.CreateNursing,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateNursing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetNursingHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetNursingProcedure,
+		svc.GetNursing,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetNursing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateNursingHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateNursingProcedure,
+		svc.UpdateNursing,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateNursing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteNursingHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteNursingProcedure,
+		svc.DeleteNursing,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteNursing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceEndNursingHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceEndNursingProcedure,
+		svc.EndNursing,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("EndNursing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceSwitchNursingSideHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceSwitchNursingSideProcedure,
+		svc.SwitchNursingSide,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("SwitchNursingSide")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListGrowthHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListGrowthProcedure,
+		svc.ListGrowth,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListGrowth")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateGrowthHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateGrowthProcedure,
+		svc.CreateGrowth,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateGrowth")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetGrowthCurvesHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetGrowthCurvesProcedure,
+		svc.GetGrowthCurves,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetGrowthCurves")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetGrowthHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetGrowthProcedure,
+		svc.GetGrowth,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetGrowth")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateGrowthHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateGrowthProcedure,
+		svc.UpdateGrowth,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateGrowth")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteGrowthHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteGrowthProcedure,
+		svc.DeleteGrowth,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteGrowth")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListVisitsHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListVisitsProcedure,
+		svc.ListVisits,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListVisits")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateVisitHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateVisitProcedure,
+		svc.CreateVisit,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateVisit")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetVisitHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetVisitProcedure,
+		svc.GetVisit,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetVisit")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateVisitHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateVisitProcedure,
+		svc.UpdateVisit,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateVisit")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteVisitHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteVisitProcedure,
+		svc.DeleteVisit,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteVisit")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceRecordVisitOutcomeHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceRecordVisitOutcomeProcedure,
+		svc.RecordVisitOutcome,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("RecordVisitOutcome")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListSymptomsHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListSymptomsProcedure,
+		svc.ListSymptoms,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListSymptoms")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateSymptomHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateSymptomProcedure,
+		svc.CreateSymptom,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateSymptom")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetSymptomHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetSymptomProcedure,
+		svc.GetSymptom,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetSymptom")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateSymptomHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateSymptomProcedure,
+		svc.UpdateSymptom,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateSymptom")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteSymptomHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteSymptomProcedure,
+		svc.DeleteSymptom,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteSymptom")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListMedicationsHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListMedicationsProcedure,
+		svc.ListMedications,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListMedications")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateMedicationHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateMedicationProcedure,
+		svc.CreateMedication,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateMedication")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetMedicationHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetMedicationProcedure,
+		svc.GetMedication,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetMedication")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateMedicationHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateMedicationProcedure,
+		svc.UpdateMedication,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateMedication")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteMedicationHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteMedicationProcedure,
+		svc.DeleteMedication,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteMedication")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListDosesHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListDosesProcedure,
+		svc.ListDoses,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListDoses")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateDoseHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateDoseProcedure,
+		svc.CreateDose,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateDose")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetDoseHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetDoseProcedure,
+		svc.GetDose,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetDose")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateDoseHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateDoseProcedure,
+		svc.UpdateDose,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateDose")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteDoseHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteDoseProcedure,
+		svc.DeleteDose,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteDose")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetKidVaccinesHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetKidVaccinesProcedure,
+		svc.GetKidVaccines,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetKidVaccines")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListVaccinationsHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListVaccinationsProcedure,
+		svc.ListVaccinations,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListVaccinations")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateVaccinationHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateVaccinationProcedure,
+		svc.CreateVaccination,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateVaccination")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetVaccinationHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetVaccinationProcedure,
+		svc.GetVaccination,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetVaccination")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateVaccinationHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateVaccinationProcedure,
+		svc.UpdateVaccination,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateVaccination")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteVaccinationHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteVaccinationProcedure,
+		svc.DeleteVaccination,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteVaccination")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceSetVaccineDismissalHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceSetVaccineDismissalProcedure,
+		svc.SetVaccineDismissal,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("SetVaccineDismissal")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceClearVaccineDismissalHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceClearVaccineDismissalProcedure,
+		svc.ClearVaccineDismissal,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ClearVaccineDismissal")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDismissVaccinesBeforeHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDismissVaccinesBeforeProcedure,
+		svc.DismissVaccinesBefore,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DismissVaccinesBefore")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetMilestonesHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetMilestonesProcedure,
+		svc.GetMilestones,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetMilestones")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCreateMilestoneHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCreateMilestoneProcedure,
+		svc.CreateMilestone,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CreateMilestone")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetMilestoneHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetMilestoneProcedure,
+		svc.GetMilestone,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetMilestone")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceUpdateMilestoneHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceUpdateMilestoneProcedure,
+		svc.UpdateMilestone,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("UpdateMilestone")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceDeleteMilestoneHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceDeleteMilestoneProcedure,
+		svc.DeleteMilestone,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("DeleteMilestone")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceListTimelineHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceListTimelineProcedure,
+		svc.ListTimeline,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ListTimeline")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetSummaryHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetSummaryProcedure,
+		svc.GetSummary,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetSummary")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetHomeHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetHomeProcedure,
+		svc.GetHome,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetHome")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceExportPdfHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceExportPdfProcedure,
+		svc.ExportPdf,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("ExportPdf")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceGetVisitCalendarHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceGetVisitCalendarProcedure,
+		svc.GetVisitCalendar,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("GetVisitCalendar")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/happybabytracker.v1.HappybabytrackerService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case HappybabytrackerServiceGetStatusProcedure:
@@ -154,6 +2679,208 @@ func NewHappybabytrackerServiceHandler(svc HappybabytrackerServiceHandler, opts 
 			happybabytrackerServiceCreateItemHandler.ServeHTTP(w, r)
 		case HappybabytrackerServiceListItemsProcedure:
 			happybabytrackerServiceListItemsHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListKidsProcedure:
+			happybabytrackerServiceListKidsHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateKidProcedure:
+			happybabytrackerServiceCreateKidHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetKidProcedure:
+			happybabytrackerServiceGetKidHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateKidProcedure:
+			happybabytrackerServiceUpdateKidHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteKidProcedure:
+			happybabytrackerServiceDeleteKidHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetKidCountsProcedure:
+			happybabytrackerServiceGetKidCountsHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListModulesProcedure:
+			happybabytrackerServiceListModulesHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceSetModuleProcedure:
+			happybabytrackerServiceSetModuleHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceSetPushOptinProcedure:
+			happybabytrackerServiceSetPushOptinHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceClearPushOptinProcedure:
+			happybabytrackerServiceClearPushOptinHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceSetNtfyOptinProcedure:
+			happybabytrackerServiceSetNtfyOptinHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceClearNtfyOptinProcedure:
+			happybabytrackerServiceClearNtfyOptinHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListAccessProcedure:
+			happybabytrackerServiceListAccessHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceSetAccessProcedure:
+			happybabytrackerServiceSetAccessHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceRemoveAccessProcedure:
+			happybabytrackerServiceRemoveAccessHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceLeaveKidProcedure:
+			happybabytrackerServiceLeaveKidHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListBottlesProcedure:
+			happybabytrackerServiceListBottlesHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateBottleProcedure:
+			happybabytrackerServiceCreateBottleHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetBottleProcedure:
+			happybabytrackerServiceGetBottleHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateBottleProcedure:
+			happybabytrackerServiceUpdateBottleHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteBottleProcedure:
+			happybabytrackerServiceDeleteBottleHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListDiapersProcedure:
+			happybabytrackerServiceListDiapersHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateDiaperProcedure:
+			happybabytrackerServiceCreateDiaperHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetDiaperProcedure:
+			happybabytrackerServiceGetDiaperHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateDiaperProcedure:
+			happybabytrackerServiceUpdateDiaperHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteDiaperProcedure:
+			happybabytrackerServiceDeleteDiaperHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListMealsProcedure:
+			happybabytrackerServiceListMealsHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateMealProcedure:
+			happybabytrackerServiceCreateMealHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetMealProcedure:
+			happybabytrackerServiceGetMealHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateMealProcedure:
+			happybabytrackerServiceUpdateMealHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteMealProcedure:
+			happybabytrackerServiceDeleteMealHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListPumpingProcedure:
+			happybabytrackerServiceListPumpingHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreatePumpingProcedure:
+			happybabytrackerServiceCreatePumpingHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetPumpingProcedure:
+			happybabytrackerServiceGetPumpingHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdatePumpingProcedure:
+			happybabytrackerServiceUpdatePumpingHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeletePumpingProcedure:
+			happybabytrackerServiceDeletePumpingHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListSleepProcedure:
+			happybabytrackerServiceListSleepHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateSleepProcedure:
+			happybabytrackerServiceCreateSleepHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetSleepProcedure:
+			happybabytrackerServiceGetSleepHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateSleepProcedure:
+			happybabytrackerServiceUpdateSleepHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteSleepProcedure:
+			happybabytrackerServiceDeleteSleepHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceEndSleepProcedure:
+			happybabytrackerServiceEndSleepHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListTummyProcedure:
+			happybabytrackerServiceListTummyHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateTummyProcedure:
+			happybabytrackerServiceCreateTummyHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetTummyProcedure:
+			happybabytrackerServiceGetTummyHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateTummyProcedure:
+			happybabytrackerServiceUpdateTummyHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteTummyProcedure:
+			happybabytrackerServiceDeleteTummyHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceEndTummyProcedure:
+			happybabytrackerServiceEndTummyHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListNursingProcedure:
+			happybabytrackerServiceListNursingHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateNursingProcedure:
+			happybabytrackerServiceCreateNursingHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetNursingProcedure:
+			happybabytrackerServiceGetNursingHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateNursingProcedure:
+			happybabytrackerServiceUpdateNursingHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteNursingProcedure:
+			happybabytrackerServiceDeleteNursingHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceEndNursingProcedure:
+			happybabytrackerServiceEndNursingHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceSwitchNursingSideProcedure:
+			happybabytrackerServiceSwitchNursingSideHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListGrowthProcedure:
+			happybabytrackerServiceListGrowthHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateGrowthProcedure:
+			happybabytrackerServiceCreateGrowthHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetGrowthCurvesProcedure:
+			happybabytrackerServiceGetGrowthCurvesHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetGrowthProcedure:
+			happybabytrackerServiceGetGrowthHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateGrowthProcedure:
+			happybabytrackerServiceUpdateGrowthHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteGrowthProcedure:
+			happybabytrackerServiceDeleteGrowthHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListVisitsProcedure:
+			happybabytrackerServiceListVisitsHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateVisitProcedure:
+			happybabytrackerServiceCreateVisitHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetVisitProcedure:
+			happybabytrackerServiceGetVisitHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateVisitProcedure:
+			happybabytrackerServiceUpdateVisitHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteVisitProcedure:
+			happybabytrackerServiceDeleteVisitHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceRecordVisitOutcomeProcedure:
+			happybabytrackerServiceRecordVisitOutcomeHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListSymptomsProcedure:
+			happybabytrackerServiceListSymptomsHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateSymptomProcedure:
+			happybabytrackerServiceCreateSymptomHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetSymptomProcedure:
+			happybabytrackerServiceGetSymptomHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateSymptomProcedure:
+			happybabytrackerServiceUpdateSymptomHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteSymptomProcedure:
+			happybabytrackerServiceDeleteSymptomHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListMedicationsProcedure:
+			happybabytrackerServiceListMedicationsHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateMedicationProcedure:
+			happybabytrackerServiceCreateMedicationHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetMedicationProcedure:
+			happybabytrackerServiceGetMedicationHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateMedicationProcedure:
+			happybabytrackerServiceUpdateMedicationHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteMedicationProcedure:
+			happybabytrackerServiceDeleteMedicationHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListDosesProcedure:
+			happybabytrackerServiceListDosesHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateDoseProcedure:
+			happybabytrackerServiceCreateDoseHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetDoseProcedure:
+			happybabytrackerServiceGetDoseHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateDoseProcedure:
+			happybabytrackerServiceUpdateDoseHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteDoseProcedure:
+			happybabytrackerServiceDeleteDoseHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetKidVaccinesProcedure:
+			happybabytrackerServiceGetKidVaccinesHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListVaccinationsProcedure:
+			happybabytrackerServiceListVaccinationsHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateVaccinationProcedure:
+			happybabytrackerServiceCreateVaccinationHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetVaccinationProcedure:
+			happybabytrackerServiceGetVaccinationHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateVaccinationProcedure:
+			happybabytrackerServiceUpdateVaccinationHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteVaccinationProcedure:
+			happybabytrackerServiceDeleteVaccinationHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceSetVaccineDismissalProcedure:
+			happybabytrackerServiceSetVaccineDismissalHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceClearVaccineDismissalProcedure:
+			happybabytrackerServiceClearVaccineDismissalHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDismissVaccinesBeforeProcedure:
+			happybabytrackerServiceDismissVaccinesBeforeHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetMilestonesProcedure:
+			happybabytrackerServiceGetMilestonesHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCreateMilestoneProcedure:
+			happybabytrackerServiceCreateMilestoneHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetMilestoneProcedure:
+			happybabytrackerServiceGetMilestoneHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceUpdateMilestoneProcedure:
+			happybabytrackerServiceUpdateMilestoneHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceDeleteMilestoneProcedure:
+			happybabytrackerServiceDeleteMilestoneHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceListTimelineProcedure:
+			happybabytrackerServiceListTimelineHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetSummaryProcedure:
+			happybabytrackerServiceGetSummaryHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetHomeProcedure:
+			happybabytrackerServiceGetHomeHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceExportPdfProcedure:
+			happybabytrackerServiceExportPdfHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceGetVisitCalendarProcedure:
+			happybabytrackerServiceGetVisitCalendarHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -173,4 +2900,408 @@ func (UnimplementedHappybabytrackerServiceHandler) CreateItem(context.Context, *
 
 func (UnimplementedHappybabytrackerServiceHandler) ListItems(context.Context, *connect.Request[v1.ListItemsRequest]) (*connect.Response[v1.ListItemsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListItems is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListKids(context.Context, *connect.Request[v1.ListKidsRequest]) (*connect.Response[v1.ListKidsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListKids is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateKid(context.Context, *connect.Request[v1.CreateKidRequest]) (*connect.Response[v1.CreateKidResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateKid is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetKid(context.Context, *connect.Request[v1.GetKidRequest]) (*connect.Response[v1.GetKidResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetKid is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateKid(context.Context, *connect.Request[v1.UpdateKidRequest]) (*connect.Response[v1.UpdateKidResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateKid is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteKid(context.Context, *connect.Request[v1.DeleteKidRequest]) (*connect.Response[v1.DeleteKidResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteKid is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetKidCounts(context.Context, *connect.Request[v1.GetKidCountsRequest]) (*connect.Response[v1.GetKidCountsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetKidCounts is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListModules(context.Context, *connect.Request[v1.ListModulesRequest]) (*connect.Response[v1.ListModulesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListModules is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) SetModule(context.Context, *connect.Request[v1.SetModuleRequest]) (*connect.Response[v1.SetModuleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.SetModule is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) SetPushOptin(context.Context, *connect.Request[v1.SetPushOptinRequest]) (*connect.Response[v1.SetPushOptinResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.SetPushOptin is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ClearPushOptin(context.Context, *connect.Request[v1.ClearPushOptinRequest]) (*connect.Response[v1.ClearPushOptinResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ClearPushOptin is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) SetNtfyOptin(context.Context, *connect.Request[v1.SetNtfyOptinRequest]) (*connect.Response[v1.SetNtfyOptinResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.SetNtfyOptin is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ClearNtfyOptin(context.Context, *connect.Request[v1.ClearNtfyOptinRequest]) (*connect.Response[v1.ClearNtfyOptinResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ClearNtfyOptin is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListAccess(context.Context, *connect.Request[v1.ListAccessRequest]) (*connect.Response[v1.ListAccessResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListAccess is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) SetAccess(context.Context, *connect.Request[v1.SetAccessRequest]) (*connect.Response[v1.SetAccessResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.SetAccess is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) RemoveAccess(context.Context, *connect.Request[v1.RemoveAccessRequest]) (*connect.Response[v1.RemoveAccessResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.RemoveAccess is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) LeaveKid(context.Context, *connect.Request[v1.LeaveKidRequest]) (*connect.Response[v1.LeaveKidResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.LeaveKid is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListBottles(context.Context, *connect.Request[v1.ListBottlesRequest]) (*connect.Response[v1.ListBottlesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListBottles is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateBottle(context.Context, *connect.Request[v1.CreateBottleRequest]) (*connect.Response[v1.CreateBottleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateBottle is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetBottle(context.Context, *connect.Request[v1.GetBottleRequest]) (*connect.Response[v1.GetBottleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetBottle is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateBottle(context.Context, *connect.Request[v1.UpdateBottleRequest]) (*connect.Response[v1.UpdateBottleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateBottle is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteBottle(context.Context, *connect.Request[v1.DeleteBottleRequest]) (*connect.Response[v1.DeleteBottleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteBottle is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListDiapers(context.Context, *connect.Request[v1.ListDiapersRequest]) (*connect.Response[v1.ListDiapersResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListDiapers is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateDiaper(context.Context, *connect.Request[v1.CreateDiaperRequest]) (*connect.Response[v1.CreateDiaperResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateDiaper is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetDiaper(context.Context, *connect.Request[v1.GetDiaperRequest]) (*connect.Response[v1.GetDiaperResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetDiaper is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateDiaper(context.Context, *connect.Request[v1.UpdateDiaperRequest]) (*connect.Response[v1.UpdateDiaperResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateDiaper is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteDiaper(context.Context, *connect.Request[v1.DeleteDiaperRequest]) (*connect.Response[v1.DeleteDiaperResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteDiaper is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListMeals(context.Context, *connect.Request[v1.ListMealsRequest]) (*connect.Response[v1.ListMealsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListMeals is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateMeal(context.Context, *connect.Request[v1.CreateMealRequest]) (*connect.Response[v1.CreateMealResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateMeal is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetMeal(context.Context, *connect.Request[v1.GetMealRequest]) (*connect.Response[v1.GetMealResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetMeal is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateMeal(context.Context, *connect.Request[v1.UpdateMealRequest]) (*connect.Response[v1.UpdateMealResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateMeal is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteMeal(context.Context, *connect.Request[v1.DeleteMealRequest]) (*connect.Response[v1.DeleteMealResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteMeal is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListPumping(context.Context, *connect.Request[v1.ListPumpingRequest]) (*connect.Response[v1.ListPumpingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListPumping is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreatePumping(context.Context, *connect.Request[v1.CreatePumpingRequest]) (*connect.Response[v1.CreatePumpingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreatePumping is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetPumping(context.Context, *connect.Request[v1.GetPumpingRequest]) (*connect.Response[v1.GetPumpingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetPumping is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdatePumping(context.Context, *connect.Request[v1.UpdatePumpingRequest]) (*connect.Response[v1.UpdatePumpingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdatePumping is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeletePumping(context.Context, *connect.Request[v1.DeletePumpingRequest]) (*connect.Response[v1.DeletePumpingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeletePumping is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListSleep(context.Context, *connect.Request[v1.ListSleepRequest]) (*connect.Response[v1.ListSleepResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListSleep is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateSleep(context.Context, *connect.Request[v1.CreateSleepRequest]) (*connect.Response[v1.CreateSleepResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateSleep is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetSleep(context.Context, *connect.Request[v1.GetSleepRequest]) (*connect.Response[v1.GetSleepResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetSleep is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateSleep(context.Context, *connect.Request[v1.UpdateSleepRequest]) (*connect.Response[v1.UpdateSleepResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateSleep is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteSleep(context.Context, *connect.Request[v1.DeleteSleepRequest]) (*connect.Response[v1.DeleteSleepResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteSleep is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) EndSleep(context.Context, *connect.Request[v1.EndSleepRequest]) (*connect.Response[v1.EndSleepResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.EndSleep is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListTummy(context.Context, *connect.Request[v1.ListTummyRequest]) (*connect.Response[v1.ListTummyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListTummy is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateTummy(context.Context, *connect.Request[v1.CreateTummyRequest]) (*connect.Response[v1.CreateTummyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateTummy is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetTummy(context.Context, *connect.Request[v1.GetTummyRequest]) (*connect.Response[v1.GetTummyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetTummy is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateTummy(context.Context, *connect.Request[v1.UpdateTummyRequest]) (*connect.Response[v1.UpdateTummyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateTummy is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteTummy(context.Context, *connect.Request[v1.DeleteTummyRequest]) (*connect.Response[v1.DeleteTummyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteTummy is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) EndTummy(context.Context, *connect.Request[v1.EndTummyRequest]) (*connect.Response[v1.EndTummyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.EndTummy is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListNursing(context.Context, *connect.Request[v1.ListNursingRequest]) (*connect.Response[v1.ListNursingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListNursing is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateNursing(context.Context, *connect.Request[v1.CreateNursingRequest]) (*connect.Response[v1.CreateNursingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateNursing is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetNursing(context.Context, *connect.Request[v1.GetNursingRequest]) (*connect.Response[v1.GetNursingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetNursing is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateNursing(context.Context, *connect.Request[v1.UpdateNursingRequest]) (*connect.Response[v1.UpdateNursingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateNursing is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteNursing(context.Context, *connect.Request[v1.DeleteNursingRequest]) (*connect.Response[v1.DeleteNursingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteNursing is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) EndNursing(context.Context, *connect.Request[v1.EndNursingRequest]) (*connect.Response[v1.EndNursingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.EndNursing is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) SwitchNursingSide(context.Context, *connect.Request[v1.SwitchNursingSideRequest]) (*connect.Response[v1.SwitchNursingSideResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.SwitchNursingSide is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListGrowth(context.Context, *connect.Request[v1.ListGrowthRequest]) (*connect.Response[v1.ListGrowthResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListGrowth is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateGrowth(context.Context, *connect.Request[v1.CreateGrowthRequest]) (*connect.Response[v1.CreateGrowthResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateGrowth is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetGrowthCurves(context.Context, *connect.Request[v1.GetGrowthCurvesRequest]) (*connect.Response[v1.GetGrowthCurvesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetGrowthCurves is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetGrowth(context.Context, *connect.Request[v1.GetGrowthRequest]) (*connect.Response[v1.GetGrowthResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetGrowth is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateGrowth(context.Context, *connect.Request[v1.UpdateGrowthRequest]) (*connect.Response[v1.UpdateGrowthResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateGrowth is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteGrowth(context.Context, *connect.Request[v1.DeleteGrowthRequest]) (*connect.Response[v1.DeleteGrowthResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteGrowth is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListVisits(context.Context, *connect.Request[v1.ListVisitsRequest]) (*connect.Response[v1.ListVisitsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListVisits is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateVisit(context.Context, *connect.Request[v1.CreateVisitRequest]) (*connect.Response[v1.CreateVisitResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateVisit is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetVisit(context.Context, *connect.Request[v1.GetVisitRequest]) (*connect.Response[v1.GetVisitResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetVisit is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateVisit(context.Context, *connect.Request[v1.UpdateVisitRequest]) (*connect.Response[v1.UpdateVisitResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateVisit is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteVisit(context.Context, *connect.Request[v1.DeleteVisitRequest]) (*connect.Response[v1.DeleteVisitResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteVisit is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) RecordVisitOutcome(context.Context, *connect.Request[v1.RecordVisitOutcomeRequest]) (*connect.Response[v1.RecordVisitOutcomeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.RecordVisitOutcome is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListSymptoms(context.Context, *connect.Request[v1.ListSymptomsRequest]) (*connect.Response[v1.ListSymptomsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListSymptoms is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateSymptom(context.Context, *connect.Request[v1.CreateSymptomRequest]) (*connect.Response[v1.CreateSymptomResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateSymptom is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetSymptom(context.Context, *connect.Request[v1.GetSymptomRequest]) (*connect.Response[v1.GetSymptomResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetSymptom is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateSymptom(context.Context, *connect.Request[v1.UpdateSymptomRequest]) (*connect.Response[v1.UpdateSymptomResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateSymptom is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteSymptom(context.Context, *connect.Request[v1.DeleteSymptomRequest]) (*connect.Response[v1.DeleteSymptomResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteSymptom is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListMedications(context.Context, *connect.Request[v1.ListMedicationsRequest]) (*connect.Response[v1.ListMedicationsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListMedications is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateMedication(context.Context, *connect.Request[v1.CreateMedicationRequest]) (*connect.Response[v1.CreateMedicationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateMedication is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetMedication(context.Context, *connect.Request[v1.GetMedicationRequest]) (*connect.Response[v1.GetMedicationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetMedication is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateMedication(context.Context, *connect.Request[v1.UpdateMedicationRequest]) (*connect.Response[v1.UpdateMedicationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateMedication is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteMedication(context.Context, *connect.Request[v1.DeleteMedicationRequest]) (*connect.Response[v1.DeleteMedicationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteMedication is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListDoses(context.Context, *connect.Request[v1.ListDosesRequest]) (*connect.Response[v1.ListDosesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListDoses is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateDose(context.Context, *connect.Request[v1.CreateDoseRequest]) (*connect.Response[v1.CreateDoseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateDose is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetDose(context.Context, *connect.Request[v1.GetDoseRequest]) (*connect.Response[v1.GetDoseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetDose is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateDose(context.Context, *connect.Request[v1.UpdateDoseRequest]) (*connect.Response[v1.UpdateDoseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateDose is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteDose(context.Context, *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteDose is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetKidVaccines(context.Context, *connect.Request[v1.GetKidVaccinesRequest]) (*connect.Response[v1.GetKidVaccinesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetKidVaccines is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListVaccinations(context.Context, *connect.Request[v1.ListVaccinationsRequest]) (*connect.Response[v1.ListVaccinationsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListVaccinations is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateVaccination(context.Context, *connect.Request[v1.CreateVaccinationRequest]) (*connect.Response[v1.CreateVaccinationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateVaccination is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetVaccination(context.Context, *connect.Request[v1.GetVaccinationRequest]) (*connect.Response[v1.GetVaccinationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetVaccination is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateVaccination(context.Context, *connect.Request[v1.UpdateVaccinationRequest]) (*connect.Response[v1.UpdateVaccinationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateVaccination is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteVaccination(context.Context, *connect.Request[v1.DeleteVaccinationRequest]) (*connect.Response[v1.DeleteVaccinationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteVaccination is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) SetVaccineDismissal(context.Context, *connect.Request[v1.SetVaccineDismissalRequest]) (*connect.Response[v1.SetVaccineDismissalResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.SetVaccineDismissal is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ClearVaccineDismissal(context.Context, *connect.Request[v1.ClearVaccineDismissalRequest]) (*connect.Response[v1.ClearVaccineDismissalResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ClearVaccineDismissal is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DismissVaccinesBefore(context.Context, *connect.Request[v1.DismissVaccinesBeforeRequest]) (*connect.Response[v1.DismissVaccinesBeforeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DismissVaccinesBefore is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetMilestones(context.Context, *connect.Request[v1.GetMilestonesRequest]) (*connect.Response[v1.GetMilestonesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetMilestones is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CreateMilestone(context.Context, *connect.Request[v1.CreateMilestoneRequest]) (*connect.Response[v1.CreateMilestoneResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CreateMilestone is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetMilestone(context.Context, *connect.Request[v1.GetMilestoneRequest]) (*connect.Response[v1.GetMilestoneResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetMilestone is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) UpdateMilestone(context.Context, *connect.Request[v1.UpdateMilestoneRequest]) (*connect.Response[v1.UpdateMilestoneResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UpdateMilestone is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) DeleteMilestone(context.Context, *connect.Request[v1.DeleteMilestoneRequest]) (*connect.Response[v1.DeleteMilestoneResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.DeleteMilestone is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ListTimeline(context.Context, *connect.Request[v1.ListTimelineRequest]) (*connect.Response[v1.ListTimelineResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ListTimeline is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetSummary(context.Context, *connect.Request[v1.GetSummaryRequest]) (*connect.Response[v1.GetSummaryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetSummary is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetHome(context.Context, *connect.Request[v1.GetHomeRequest]) (*connect.Response[v1.GetHomeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetHome is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) ExportPdf(context.Context, *connect.Request[v1.ExportPdfRequest]) (*connect.Response[v1.ExportPdfResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.ExportPdf is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) GetVisitCalendar(context.Context, *connect.Request[v1.GetVisitCalendarRequest]) (*connect.Response[v1.GetVisitCalendarResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.GetVisitCalendar is not implemented"))
 }

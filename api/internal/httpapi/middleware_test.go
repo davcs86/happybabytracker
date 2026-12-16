@@ -269,14 +269,6 @@ func TestRoutesTable(t *testing.T) {
 		"GET /v1/session":    Session,
 		"DELETE /v1/session": Session,
 
-		"GET /v1/kids":                            Parent,
-		"POST /v1/kids":                           Parent,
-		"GET /v1/kids/{kid}":                      Caregiver,
-		"PATCH /v1/kids/{kid}":                    Guardian,
-		"DELETE /v1/kids/{kid}":                   Guardian,
-		"GET /v1/kids/{kid}/access":               Guardian,
-		"PUT /v1/kids/{kid}/access/{username}":    Guardian,
-		"DELETE /v1/kids/{kid}/access/{parent}":   Caregiver,
 		"POST /v1/admin/parents/{parent}/disable": Admin,
 	}
 	got := map[string]Access{}

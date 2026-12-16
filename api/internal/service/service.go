@@ -6,11 +6,13 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"os"
 
 	"connectrpc.com/connect"
 	"github.com/davcs86/homelab-tenant-kit/go/rpc"
 	kitstore "github.com/davcs86/homelab-tenant-kit/go/store"
 
+	"github.com/davcs86/happybabytracker/api/internal/service/kidapi"
 	"github.com/davcs86/happybabytracker/api/internal/store"
 	apiv1 "github.com/davcs86/happybabytracker/gen/happybabytracker/v1"
 	apiv1connect "github.com/davcs86/happybabytracker/gen/happybabytracker/v1/happybabytrackerv1connect"
@@ -20,12 +22,15 @@ import (
 type Service struct {
 	db  *kitstore.DB
 	log *slog.Logger
+	*kidapi.API
 }
 
 var _ apiv1connect.HappybabytrackerServiceHandler = (*Service)(nil)
 
 // New returns the service over db; log receives the causes of internal errors.
-func New(db *kitstore.DB, log *slog.Logger) *Service { return &Service{db: db, log: log} }
+func New(db *kitstore.DB, log *slog.Logger) *Service {
+	return &Service{db: db, log: log, API: kidapi.New(kidDeps(db, os.Getenv, log), log)}
+}
 
 func (s *Service) GetStatus(context.Context, *connect.Request[apiv1.GetStatusRequest]) (*connect.Response[apiv1.GetStatusResponse], error) {
 	return connect.NewResponse(&apiv1.GetStatusResponse{Ok: true}), nil

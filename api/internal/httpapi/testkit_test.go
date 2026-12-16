@@ -73,6 +73,8 @@ type kit struct {
 	Registry   *registry
 	NPI        *npi.Searcher
 	NPILimiter *auth.Limiter
+	// The kid RPCs, for the kid routes (kidroute_test.go).
+	kidServer *httptest.Server
 }
 
 // registry answers every NPPES request with status and body, and counts them.
@@ -298,6 +300,9 @@ func (k *kit) newReq(method, path string, body any) *http.Request {
 }
 
 func (k *kit) serve(r *http.Request) *httptest.ResponseRecorder {
+	if strings.HasPrefix(r.URL.Path, "/v1/kids") {
+		return k.kidRoute(r)
+	}
 	rec := httptest.NewRecorder()
 	k.Handler.ServeHTTP(rec, r)
 	return rec

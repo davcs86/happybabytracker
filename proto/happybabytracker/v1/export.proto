@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+import "buf/validate/validate.proto";
+import "tenantkit/auth/v1/options.proto";
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+// Downloads: the PDF export and a visit's calendar file.
+
+// File is a download: its bytes, its media type and the name it is saved under.
+message File {
+  bytes content = 1;
+  string content_type = 2;
+  string filename = 3;
+}
+
+message ExportPdfRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string from = 2 [(buf.validate.field).string.max_len = 64];
+  string to = 3 [(buf.validate.field).string.max_len = 64];
+  repeated string modules = 4 [(buf.validate.field).repeated = {max_items: 64, items: {string: {max_len: 64}}}];
+}
+
+message ExportPdfResponse {
+  File file = 1;
+}
+
+message GetVisitCalendarRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string detail = 3 [(buf.validate.field).string.max_len = 16];
+}
+
+message GetVisitCalendarResponse {
+  File file = 1;
+}

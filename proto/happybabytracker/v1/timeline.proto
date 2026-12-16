@@ -1,0 +1,162 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+import "happybabytracker/v1/trackers.proto";
+import "happybabytracker/v1/health_records.proto";
+import "happybabytracker/v1/kids.proto";
+import "buf/validate/validate.proto";
+import "tenantkit/auth/v1/options.proto";
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+// The timeline, the daily summary and the home page.
+
+// TimelineItem is one tracker row: its type, its time and the tracker's own view in the field named by type.
+message TimelineItem {
+  string type = 1;
+  string at = 2;
+  oneof entry {
+    Bottle bottle = 3;
+    Nursing nursing = 4;
+    Pumping pumping = 5;
+    Timer sleep = 6;
+    Timer tummy = 7;
+    Diaper diaper = 8;
+    Meal meal = 9;
+    Symptom symptom = 10;
+    VisitRow visit = 11;
+  }
+}
+
+message VolumeTotals {
+  int32 count = 1;
+  int32 ml = 2;
+  int32 floz_hundredths = 3;
+}
+
+message DurationTotals {
+  int32 count = 1;
+  int32 seconds = 2;
+}
+
+message DiaperTotals {
+  int32 total = 1;
+  int32 wet = 2;
+  int32 dirty = 3;
+  int32 both = 4;
+  int32 dry = 5;
+}
+
+message SleepTotals {
+  int32 seconds = 1;
+}
+
+message MealTotals {
+  int32 count = 1;
+}
+
+// DaySummary totals one kid-local day.
+message DaySummary {
+  string date = 1;
+  VolumeTotals bottles = 2;
+  DurationTotals nursing = 3;
+  VolumeTotals pumping = 4;
+  DiaperTotals diapers = 5;
+  SleepTotals sleep = 6;
+  DurationTotals tummy = 7;
+  MealTotals meals = 8;
+}
+
+message RunningTimers {
+  Timer sleep = 1;
+  Nursing nursing = 2;
+  Timer tummy = 3;
+}
+
+message DueVisit {
+  string id = 1;
+  string starts_at = 2;
+  string visit_kind = 3;
+}
+
+message DueVaccine {
+  VaccineAge from = 1;
+  string status = 2;
+  int32 count = 3;
+}
+
+message DueMedicationRef {
+  string id = 1;
+  string name = 2;
+}
+
+message DueMedication {
+  DueMedicationRef medication = 1;
+  string due_at = 2;
+  string state = 3;
+}
+
+// DueItem is one thing due, in the field named by kind.
+message DueItem {
+  string kind = 1;
+  oneof due {
+    DueVaccine vaccine = 2;
+    DueMedication medication = 3;
+    DueVisit visit = 4;
+  }
+}
+
+// LatestEntry holds a tracker's latest row; item is absent when the tracker has none.
+message LatestEntry {
+  TimelineItem item = 1;
+}
+
+message ListTimelineRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 limit = 4 [jstype = JS_NUMBER];
+  optional string cursor = 5 [(buf.validate.field).string.max_len = 256];
+  optional string types = 6 [(buf.validate.field).string.max_len = 256];
+}
+
+message ListTimelineResponse {
+  repeated TimelineItem items = 1;
+  // Absent on the last page.
+  optional string next_cursor = 2;
+}
+
+message GetSummaryRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+}
+
+message GetSummaryResponse {
+  repeated DaySummary days = 1;
+}
+
+message GetHomeRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+}
+
+message GetHomeResponse {
+  int32 age_months = 1;
+  optional string corrected_birth_date = 2;
+  string band = 3;
+  repeated KidModule modules = 4;
+  RunningTimers running = 5;
+  DaySummary today = 6;
+  repeated DueItem due = 7;
+  map<string, LatestEntry> last = 8;
+}
