@@ -4,7 +4,14 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
-import { file_buf_validate_validate } from "../../buf/validate/validate_pb.js";
+import type { CreateParentRequestSchema, CreateParentResponseSchema, IssueResetLinkRequestSchema, IssueResetLinkResponseSchema, ListParentsRequestSchema, ListParentsResponseSchema, SetParentDisabledRequestSchema, SetParentDisabledResponseSchema, UnlinkParentRequestSchema, UnlinkParentResponseSchema } from "./admin_pb.js";
+import { file_happybabytracker_v1_admin } from "./admin_pb.js";
+import type { GetProviderStateRequestSchema, GetProviderStateResponseSchema, GetVaccineCatalogueRequestSchema, GetVaccineCatalogueResponseSchema, ListGrowthSourcesRequestSchema, ListGrowthSourcesResponseSchema, ListVaccineSchemasRequestSchema, ListVaccineSchemasResponseSchema, SearchProvidersRequestSchema, SearchProvidersResponseSchema } from "./catalog_pb.js";
+import { file_happybabytracker_v1_catalog } from "./catalog_pb.js";
+import type { GetProfileRequestSchema, GetProfileResponseSchema, UpdateProfileRequestSchema, UpdateProfileResponseSchema } from "./me_pb.js";
+import { file_happybabytracker_v1_me } from "./me_pb.js";
+import type { DeleteNtfyTopicRequestSchema, DeleteNtfyTopicResponseSchema, DeletePushDeviceRequestSchema, DeletePushDeviceResponseSchema, EnableNtfyRequestSchema, EnableNtfyResponseSchema, GetNtfyStateRequestSchema, GetNtfyStateResponseSchema, GetPushStateRequestSchema, GetPushStateResponseSchema, ListPushDevicesRequestSchema, ListPushDevicesResponseSchema, RegenerateNtfyTopicRequestSchema, RegenerateNtfyTopicResponseSchema, RenamePushDeviceRequestSchema, RenamePushDeviceResponseSchema, UpsertPushDeviceRequestSchema, UpsertPushDeviceResponseSchema } from "./notifications_pb.js";
+import { file_happybabytracker_v1_notifications } from "./notifications_pb.js";
 import { file_tenantkit_auth_v1_options } from "../../tenantkit/auth/v1/options_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -12,29 +19,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file happybabytracker/v1/happybabytracker.proto.
  */
 export const file_happybabytracker_v1_happybabytracker: GenFile = /*@__PURE__*/
-  fileDesc("CipoYXBweWJhYnl0cmFja2VyL3YxL2hhcHB5YmFieXRyYWNrZXIucHJvdG8SE2hhcHB5YmFieXRyYWNrZXIudjEiIQoESXRlbRIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCSISChBHZXRTdGF0dXNSZXF1ZXN0Ih8KEUdldFN0YXR1c1Jlc3BvbnNlEgoKAm9rGAEgASgIIi4KEUNyZWF0ZUl0ZW1SZXF1ZXN0EhkKBXRpdGxlGAEgASgJQgq6SAdyBRABGMgBIj0KEkNyZWF0ZUl0ZW1SZXNwb25zZRInCgRpdGVtGAEgASgLMhkuaGFwcHliYWJ5dHJhY2tlci52MS5JdGVtIhIKEExpc3RJdGVtc1JlcXVlc3QiPQoRTGlzdEl0ZW1zUmVzcG9uc2USKAoFaXRlbXMYASADKAsyGS5oYXBweWJhYnl0cmFja2VyLnYxLkl0ZW0yigMKF0hhcHB5YmFieXRyYWNrZXJTZXJ2aWNlEmIKCUdldFN0YXR1cxIlLmhhcHB5YmFieXRyYWNrZXIudjEuR2V0U3RhdHVzUmVxdWVzdBomLmhhcHB5YmFieXRyYWNrZXIudjEuR2V0U3RhdHVzUmVzcG9uc2UiBoq1GAIQARJvCgpDcmVhdGVJdGVtEiYuaGFwcHliYWJ5dHJhY2tlci52MS5DcmVhdGVJdGVtUmVxdWVzdBonLmhhcHB5YmFieXRyYWNrZXIudjEuQ3JlYXRlSXRlbVJlc3BvbnNlIhCKtRgMCgppdGVtOndyaXRlEpkBCglMaXN0SXRlbXMSJS5oYXBweWJhYnl0cmFja2VyLnYxLkxpc3RJdGVtc1JlcXVlc3QaJi5oYXBweWJhYnl0cmFja2VyLnYxLkxpc3RJdGVtc1Jlc3BvbnNlIj2KtRgRIgRpdGVtCglpdGVtOnJlYWSStRgkCiJMaXN0IHRoZSBpdGVtcyB0aGUgY2FsbGVyIG1heSBzZWUuQlBaTmdpdGh1Yi5jb20vZGF2Y3M4Ni9oYXBweWJhYnl0cmFja2VyL2dlbi9oYXBweWJhYnl0cmFja2VyL3YxO2hhcHB5YmFieXRyYWNrZXJ2MWIGcHJvdG8z", [file_buf_validate_validate, file_tenantkit_auth_v1_options]);
-
-/**
- * @generated from message happybabytracker.v1.Item
- */
-export type Item = Message<"happybabytracker.v1.Item"> & {
-  /**
-   * @generated from field: string id = 1;
-   */
-  id: string;
-
-  /**
-   * @generated from field: string title = 2;
-   */
-  title: string;
-};
-
-/**
- * Describes the message happybabytracker.v1.Item.
- * Use `create(ItemSchema)` to create a new message.
- */
-export const ItemSchema: GenMessage<Item> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_happybabytracker, 0);
+  fileDesc("CipoYXBweWJhYnl0cmFja2VyL3YxL2hhcHB5YmFieXRyYWNrZXIucHJvdG8SE2hhcHB5YmFieXRyYWNrZXIudjEiEgoQR2V0U3RhdHVzUmVxdWVzdCIfChFHZXRTdGF0dXNSZXNwb25zZRIKCgJvaxgBIAEoCDKOFgoXSGFwcHliYWJ5dHJhY2tlclNlcnZpY2USYgoJR2V0U3RhdHVzEiUuaGFwcHliYWJ5dHJhY2tlci52MS5HZXRTdGF0dXNSZXF1ZXN0GiYuaGFwcHliYWJ5dHJhY2tlci52MS5HZXRTdGF0dXNSZXNwb25zZSIGirUYAhABEnMKC0xpc3RQYXJlbnRzEicuaGFwcHliYWJ5dHJhY2tlci52MS5MaXN0UGFyZW50c1JlcXVlc3QaKC5oYXBweWJhYnl0cmFja2VyLnYxLkxpc3RQYXJlbnRzUmVzcG9uc2UiEYq1GA0KC3BhcmVudDpyZWFkEngKDENyZWF0ZVBhcmVudBIoLmhhcHB5YmFieXRyYWNrZXIudjEuQ3JlYXRlUGFyZW50UmVxdWVzdBopLmhhcHB5YmFieXRyYWNrZXIudjEuQ3JlYXRlUGFyZW50UmVzcG9uc2UiE4q1GA8KDXBhcmVudDptYW5hZ2USfQoOSXNzdWVSZXNldExpbmsSKi5oYXBweWJhYnl0cmFja2VyLnYxLklzc3VlUmVzZXRMaW5rUmVxdWVzdBorLmhhcHB5YmFieXRyYWNrZXIudjEuSXNzdWVSZXNldExpbmtSZXNwb25zZSISirUYDgoMaW52aXRlOmlzc3VlEocBChFTZXRQYXJlbnREaXNhYmxlZBItLmhhcHB5YmFieXRyYWNrZXIudjEuU2V0UGFyZW50RGlzYWJsZWRSZXF1ZXN0Gi4uaGFwcHliYWJ5dHJhY2tlci52MS5TZXRQYXJlbnREaXNhYmxlZFJlc3BvbnNlIhOKtRgPCg1wYXJlbnQ6bWFuYWdlEngKDFVubGlua1BhcmVudBIoLmhhcHB5YmFieXRyYWNrZXIudjEuVW5saW5rUGFyZW50UmVxdWVzdBopLmhhcHB5YmFieXRyYWNrZXIudjEuVW5saW5rUGFyZW50UmVzcG9uc2UiE4q1GA8KDXBhcmVudDptYW5hZ2UScQoKR2V0UHJvZmlsZRImLmhhcHB5YmFieXRyYWNrZXIudjEuR2V0UHJvZmlsZVJlcXVlc3QaJy5oYXBweWJhYnl0cmFja2VyLnYxLkdldFByb2ZpbGVSZXNwb25zZSISirUYDgoMcHJvZmlsZTpyZWFkEnwKDVVwZGF0ZVByb2ZpbGUSKS5oYXBweWJhYnl0cmFja2VyLnYxLlVwZGF0ZVByb2ZpbGVSZXF1ZXN0GiouaGFwcHliYWJ5dHJhY2tlci52MS5VcGRhdGVQcm9maWxlUmVzcG9uc2UiFIq1GBAKDnByb2ZpbGU6dXBkYXRlEnYKDEdldFB1c2hTdGF0ZRIoLmhhcHB5YmFieXRyYWNrZXIudjEuR2V0UHVzaFN0YXRlUmVxdWVzdBopLmhhcHB5YmFieXRyYWNrZXIudjEuR2V0UHVzaFN0YXRlUmVzcG9uc2UiEYq1GA0KC3B1c2g6bWFuYWdlEn8KD0xpc3RQdXNoRGV2aWNlcxIrLmhhcHB5YmFieXRyYWNrZXIudjEuTGlzdFB1c2hEZXZpY2VzUmVxdWVzdBosLmhhcHB5YmFieXRyYWNrZXIudjEuTGlzdFB1c2hEZXZpY2VzUmVzcG9uc2UiEYq1GA0KC3B1c2g6bWFuYWdlEoIBChBVcHNlcnRQdXNoRGV2aWNlEiwuaGFwcHliYWJ5dHJhY2tlci52MS5VcHNlcnRQdXNoRGV2aWNlUmVxdWVzdBotLmhhcHB5YmFieXRyYWNrZXIudjEuVXBzZXJ0UHVzaERldmljZVJlc3BvbnNlIhGKtRgNCgtwdXNoOm1hbmFnZRKCAQoQUmVuYW1lUHVzaERldmljZRIsLmhhcHB5YmFieXRyYWNrZXIudjEuUmVuYW1lUHVzaERldmljZVJlcXVlc3QaLS5oYXBweWJhYnl0cmFja2VyLnYxLlJlbmFtZVB1c2hEZXZpY2VSZXNwb25zZSIRirUYDQoLcHVzaDptYW5hZ2USggEKEERlbGV0ZVB1c2hEZXZpY2USLC5oYXBweWJhYnl0cmFja2VyLnYxLkRlbGV0ZVB1c2hEZXZpY2VSZXF1ZXN0Gi0uaGFwcHliYWJ5dHJhY2tlci52MS5EZWxldGVQdXNoRGV2aWNlUmVzcG9uc2UiEYq1GA0KC3B1c2g6bWFuYWdlEnYKDEdldE50ZnlTdGF0ZRIoLmhhcHB5YmFieXRyYWNrZXIudjEuR2V0TnRmeVN0YXRlUmVxdWVzdBopLmhhcHB5YmFieXRyYWNrZXIudjEuR2V0TnRmeVN0YXRlUmVzcG9uc2UiEYq1GA0KC250Znk6bWFuYWdlEnAKCkVuYWJsZU50ZnkSJi5oYXBweWJhYnl0cmFja2VyLnYxLkVuYWJsZU50ZnlSZXF1ZXN0GicuaGFwcHliYWJ5dHJhY2tlci52MS5FbmFibGVOdGZ5UmVzcG9uc2UiEYq1GA0KC250Znk6bWFuYWdlEosBChNSZWdlbmVyYXRlTnRmeVRvcGljEi8uaGFwcHliYWJ5dHJhY2tlci52MS5SZWdlbmVyYXRlTnRmeVRvcGljUmVxdWVzdBowLmhhcHB5YmFieXRyYWNrZXIudjEuUmVnZW5lcmF0ZU50ZnlUb3BpY1Jlc3BvbnNlIhGKtRgNCgtudGZ5Om1hbmFnZRJ/Cg9EZWxldGVOdGZ5VG9waWMSKy5oYXBweWJhYnl0cmFja2VyLnYxLkRlbGV0ZU50ZnlUb3BpY1JlcXVlc3QaLC5oYXBweWJhYnl0cmFja2VyLnYxLkRlbGV0ZU50ZnlUb3BpY1Jlc3BvbnNlIhGKtRgNCgtudGZ5Om1hbmFnZRKGAQoRTGlzdEdyb3d0aFNvdXJjZXMSLS5oYXBweWJhYnl0cmFja2VyLnYxLkxpc3RHcm93dGhTb3VyY2VzUmVxdWVzdBouLmhhcHB5YmFieXRyYWNrZXIudjEuTGlzdEdyb3d0aFNvdXJjZXNSZXNwb25zZSISirUYDgoMY2F0YWxvZzpyZWFkEokBChJMaXN0VmFjY2luZVNjaGVtYXMSLi5oYXBweWJhYnl0cmFja2VyLnYxLkxpc3RWYWNjaW5lU2NoZW1hc1JlcXVlc3QaLy5oYXBweWJhYnl0cmFja2VyLnYxLkxpc3RWYWNjaW5lU2NoZW1hc1Jlc3BvbnNlIhKKtRgOCgxjYXRhbG9nOnJlYWQSjAEKE0dldFZhY2NpbmVDYXRhbG9ndWUSLy5oYXBweWJhYnl0cmFja2VyLnYxLkdldFZhY2NpbmVDYXRhbG9ndWVSZXF1ZXN0GjAuaGFwcHliYWJ5dHJhY2tlci52MS5HZXRWYWNjaW5lQ2F0YWxvZ3VlUmVzcG9uc2UiEoq1GA4KDGNhdGFsb2c6cmVhZBKDAQoQR2V0UHJvdmlkZXJTdGF0ZRIsLmhhcHB5YmFieXRyYWNrZXIudjEuR2V0UHJvdmlkZXJTdGF0ZVJlcXVlc3QaLS5oYXBweWJhYnl0cmFja2VyLnYxLkdldFByb3ZpZGVyU3RhdGVSZXNwb25zZSISirUYDgoMY2F0YWxvZzpyZWFkEoABCg9TZWFyY2hQcm92aWRlcnMSKy5oYXBweWJhYnl0cmFja2VyLnYxLlNlYXJjaFByb3ZpZGVyc1JlcXVlc3QaLC5oYXBweWJhYnl0cmFja2VyLnYxLlNlYXJjaFByb3ZpZGVyc1Jlc3BvbnNlIhKKtRgOCgxjYXRhbG9nOnJlYWRCUFpOZ2l0aHViLmNvbS9kYXZjczg2L2hhcHB5YmFieXRyYWNrZXIvZ2VuL2hhcHB5YmFieXRyYWNrZXIvdjE7aGFwcHliYWJ5dHJhY2tlcnYxYgZwcm90bzM", [file_happybabytracker_v1_admin, file_happybabytracker_v1_catalog, file_happybabytracker_v1_me, file_happybabytracker_v1_notifications, file_tenantkit_auth_v1_options]);
 
 /**
  * @generated from message happybabytracker.v1.GetStatusRequest
@@ -47,7 +32,7 @@ export type GetStatusRequest = Message<"happybabytracker.v1.GetStatusRequest"> &
  * Use `create(GetStatusRequestSchema)` to create a new message.
  */
 export const GetStatusRequestSchema: GenMessage<GetStatusRequest> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_happybabytracker, 1);
+  messageDesc(file_happybabytracker_v1_happybabytracker, 0);
 
 /**
  * @generated from message happybabytracker.v1.GetStatusResponse
@@ -64,71 +49,7 @@ export type GetStatusResponse = Message<"happybabytracker.v1.GetStatusResponse">
  * Use `create(GetStatusResponseSchema)` to create a new message.
  */
 export const GetStatusResponseSchema: GenMessage<GetStatusResponse> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_happybabytracker, 2);
-
-/**
- * @generated from message happybabytracker.v1.CreateItemRequest
- */
-export type CreateItemRequest = Message<"happybabytracker.v1.CreateItemRequest"> & {
-  /**
-   * @generated from field: string title = 1;
-   */
-  title: string;
-};
-
-/**
- * Describes the message happybabytracker.v1.CreateItemRequest.
- * Use `create(CreateItemRequestSchema)` to create a new message.
- */
-export const CreateItemRequestSchema: GenMessage<CreateItemRequest> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_happybabytracker, 3);
-
-/**
- * @generated from message happybabytracker.v1.CreateItemResponse
- */
-export type CreateItemResponse = Message<"happybabytracker.v1.CreateItemResponse"> & {
-  /**
-   * @generated from field: happybabytracker.v1.Item item = 1;
-   */
-  item?: Item | undefined;
-};
-
-/**
- * Describes the message happybabytracker.v1.CreateItemResponse.
- * Use `create(CreateItemResponseSchema)` to create a new message.
- */
-export const CreateItemResponseSchema: GenMessage<CreateItemResponse> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_happybabytracker, 4);
-
-/**
- * @generated from message happybabytracker.v1.ListItemsRequest
- */
-export type ListItemsRequest = Message<"happybabytracker.v1.ListItemsRequest"> & {
-};
-
-/**
- * Describes the message happybabytracker.v1.ListItemsRequest.
- * Use `create(ListItemsRequestSchema)` to create a new message.
- */
-export const ListItemsRequestSchema: GenMessage<ListItemsRequest> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_happybabytracker, 5);
-
-/**
- * @generated from message happybabytracker.v1.ListItemsResponse
- */
-export type ListItemsResponse = Message<"happybabytracker.v1.ListItemsResponse"> & {
-  /**
-   * @generated from field: repeated happybabytracker.v1.Item items = 1;
-   */
-  items: Item[];
-};
-
-/**
- * Describes the message happybabytracker.v1.ListItemsResponse.
- * Use `create(ListItemsResponseSchema)` to create a new message.
- */
-export const ListItemsResponseSchema: GenMessage<ListItemsResponse> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_happybabytracker, 6);
+  messageDesc(file_happybabytracker_v1_happybabytracker, 1);
 
 /**
  * HappybabytrackerService is happybabytracker's API. Every method names who may call it.
@@ -147,24 +68,214 @@ export const HappybabytrackerService: GenService<{
     output: typeof GetStatusResponseSchema;
   },
   /**
-   * Adds an item.
+   * Lists every parent, by username: facts about the account, never a kid.
    *
-   * @generated from rpc happybabytracker.v1.HappybabytrackerService.CreateItem
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.ListParents
    */
-  createItem: {
+  listParents: {
     methodKind: "unary";
-    input: typeof CreateItemRequestSchema;
-    output: typeof CreateItemResponseSchema;
+    input: typeof ListParentsRequestSchema;
+    output: typeof ListParentsResponseSchema;
   },
   /**
-   * Lists the items the caller may see. Also an MCP tool, served when tenantkit.yaml's parts hold mcp.
+   * Creates a parent holding the parent role, with their profile and an invite link, in one transaction.
    *
-   * @generated from rpc happybabytracker.v1.HappybabytrackerService.ListItems
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.CreateParent
    */
-  listItems: {
+  createParent: {
     methodKind: "unary";
-    input: typeof ListItemsRequestSchema;
-    output: typeof ListItemsResponseSchema;
+    input: typeof CreateParentRequestSchema;
+    output: typeof CreateParentResponseSchema;
+  },
+  /**
+   * Issues a reset link, or an invite link to a parent who never set a password, replacing their unused one.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.IssueResetLink
+   */
+  issueResetLink: {
+    methodKind: "unary";
+    input: typeof IssueResetLinkRequestSchema;
+    output: typeof IssueResetLinkResponseSchema;
+  },
+  /**
+   * Disables or enables a parent; a disable ends their sessions, push devices and ntfy topic and keeps their grants.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.SetParentDisabled
+   */
+  setParentDisabled: {
+    methodKind: "unary";
+    input: typeof SetParentDisabledRequestSchema;
+    output: typeof SetParentDisabledResponseSchema;
+  },
+  /**
+   * Unlinks a parent's single sign-on identities, ending their sessions, push devices and ntfy topic.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.UnlinkParent
+   */
+  unlinkParent: {
+    methodKind: "unary";
+    input: typeof UnlinkParentRequestSchema;
+    output: typeof UnlinkParentResponseSchema;
+  },
+  /**
+   * The caller's own profile.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.GetProfile
+   */
+  getProfile: {
+    methodKind: "unary";
+    input: typeof GetProfileRequestSchema;
+    output: typeof GetProfileResponseSchema;
+  },
+  /**
+   * Changes the caller's display name and units.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.UpdateProfile
+   */
+  updateProfile: {
+    methodKind: "unary";
+    input: typeof UpdateProfileRequestSchema;
+    output: typeof UpdateProfileResponseSchema;
+  },
+  /**
+   * Whether Web Push is on, and its public key.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.GetPushState
+   */
+  getPushState: {
+    methodKind: "unary";
+    input: typeof GetPushStateRequestSchema;
+    output: typeof GetPushStateResponseSchema;
+  },
+  /**
+   * The caller's push devices.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.ListPushDevices
+   */
+  listPushDevices: {
+    methodKind: "unary";
+    input: typeof ListPushDevicesRequestSchema;
+    output: typeof ListPushDevicesResponseSchema;
+  },
+  /**
+   * Registers a push subscription, or renews a known one; a subscription another parent held moves to the caller.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.UpsertPushDevice
+   */
+  upsertPushDevice: {
+    methodKind: "unary";
+    input: typeof UpsertPushDeviceRequestSchema;
+    output: typeof UpsertPushDeviceResponseSchema;
+  },
+  /**
+   * Renames one of the caller's push devices.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.RenamePushDevice
+   */
+  renamePushDevice: {
+    methodKind: "unary";
+    input: typeof RenamePushDeviceRequestSchema;
+    output: typeof RenamePushDeviceResponseSchema;
+  },
+  /**
+   * Deletes one of the caller's push devices.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.DeletePushDevice
+   */
+  deletePushDevice: {
+    methodKind: "unary";
+    input: typeof DeletePushDeviceRequestSchema;
+    output: typeof DeletePushDeviceResponseSchema;
+  },
+  /**
+   * Whether ntfy is on, and the caller's topic.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.GetNtfyState
+   */
+  getNtfyState: {
+    methodKind: "unary";
+    input: typeof GetNtfyStateRequestSchema;
+    output: typeof GetNtfyStateResponseSchema;
+  },
+  /**
+   * Gives the caller an ntfy topic; an existing topic is kept.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.EnableNtfy
+   */
+  enableNtfy: {
+    methodKind: "unary";
+    input: typeof EnableNtfyRequestSchema;
+    output: typeof EnableNtfyResponseSchema;
+  },
+  /**
+   * Replaces the caller's ntfy topic, keeping its opt-ins.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.RegenerateNtfyTopic
+   */
+  regenerateNtfyTopic: {
+    methodKind: "unary";
+    input: typeof RegenerateNtfyTopicRequestSchema;
+    output: typeof RegenerateNtfyTopicResponseSchema;
+  },
+  /**
+   * Deletes the caller's ntfy topic and its opt-ins.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.DeleteNtfyTopic
+   */
+  deleteNtfyTopic: {
+    methodKind: "unary";
+    input: typeof DeleteNtfyTopicRequestSchema;
+    output: typeof DeleteNtfyTopicResponseSchema;
+  },
+  /**
+   * The growth reference sources a kid can use.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.ListGrowthSources
+   */
+  listGrowthSources: {
+    methodKind: "unary";
+    input: typeof ListGrowthSourcesRequestSchema;
+    output: typeof ListGrowthSourcesResponseSchema;
+  },
+  /**
+   * The vaccine schedules a kid can follow.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.ListVaccineSchemas
+   */
+  listVaccineSchemas: {
+    methodKind: "unary";
+    input: typeof ListVaccineSchemasRequestSchema;
+    output: typeof ListVaccineSchemasResponseSchema;
+  },
+  /**
+   * The vaccine antigens and products an administration can name.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.GetVaccineCatalogue
+   */
+  getVaccineCatalogue: {
+    methodKind: "unary";
+    input: typeof GetVaccineCatalogueRequestSchema;
+    output: typeof GetVaccineCatalogueResponseSchema;
+  },
+  /**
+   * Whether provider search is on.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.GetProviderState
+   */
+  getProviderState: {
+    methodKind: "unary";
+    input: typeof GetProviderStateRequestSchema;
+    output: typeof GetProviderStateResponseSchema;
+  },
+  /**
+   * Searches the NPI registry for a provider; unimplemented unless NPI_SEARCH is set.
+   *
+   * @generated from rpc happybabytracker.v1.HappybabytrackerService.SearchProviders
+   */
+  searchProviders: {
+    methodKind: "unary";
+    input: typeof SearchProvidersRequestSchema;
+    output: typeof SearchProvidersResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_happybabytracker_v1_happybabytracker, 0);

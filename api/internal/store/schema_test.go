@@ -102,7 +102,7 @@ func TestMigrationKeepsTheLegacySchema(t *testing.T) {
 	}
 	wantTenant := slices.Collect(maps.Keys(want))
 	wantTenant = slices.DeleteFunc(wantTenant, func(n string) bool { return slices.Contains(replacedTables, n) })
-	wantTenant = append(wantTenant, "profiles", "items")
+	wantTenant = append(wantTenant, "profiles")
 	slices.Sort(wantTenant)
 	if !slices.Equal(tenant, wantTenant) {
 		t.Errorf("tenant tables = %v, want %v", tenant, wantTenant)

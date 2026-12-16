@@ -7,7 +7,6 @@
 package happybabytrackerv1
 
 import (
-	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/davcs86/homelab-tenant-kit/go/gen/tenantkit/auth/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -23,58 +22,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type Item struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Item) Reset() {
-	*x = Item{}
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Item) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Item) ProtoMessage() {}
-
-func (x *Item) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Item.ProtoReflect.Descriptor instead.
-func (*Item) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_happybabytracker_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *Item) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *Item) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
 type GetStatusRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -83,7 +30,7 @@ type GetStatusRequest struct {
 
 func (x *GetStatusRequest) Reset() {
 	*x = GetStatusRequest{}
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[1]
+	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -95,7 +42,7 @@ func (x *GetStatusRequest) String() string {
 func (*GetStatusRequest) ProtoMessage() {}
 
 func (x *GetStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[1]
+	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -108,7 +55,7 @@ func (x *GetStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetStatusRequest) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_happybabytracker_proto_rawDescGZIP(), []int{1}
+	return file_happybabytracker_v1_happybabytracker_proto_rawDescGZIP(), []int{0}
 }
 
 type GetStatusResponse struct {
@@ -120,7 +67,7 @@ type GetStatusResponse struct {
 
 func (x *GetStatusResponse) Reset() {
 	*x = GetStatusResponse{}
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[2]
+	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -132,7 +79,7 @@ func (x *GetStatusResponse) String() string {
 func (*GetStatusResponse) ProtoMessage() {}
 
 func (x *GetStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[2]
+	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -145,7 +92,7 @@ func (x *GetStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetStatusResponse) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_happybabytracker_proto_rawDescGZIP(), []int{2}
+	return file_happybabytracker_v1_happybabytracker_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetStatusResponse) GetOk() bool {
@@ -155,202 +102,60 @@ func (x *GetStatusResponse) GetOk() bool {
 	return false
 }
 
-type CreateItemRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateItemRequest) Reset() {
-	*x = CreateItemRequest{}
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateItemRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateItemRequest) ProtoMessage() {}
-
-func (x *CreateItemRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateItemRequest.ProtoReflect.Descriptor instead.
-func (*CreateItemRequest) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_happybabytracker_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *CreateItemRequest) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-type CreateItemResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Item          *Item                  `protobuf:"bytes,1,opt,name=item,proto3" json:"item,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateItemResponse) Reset() {
-	*x = CreateItemResponse{}
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateItemResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateItemResponse) ProtoMessage() {}
-
-func (x *CreateItemResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateItemResponse.ProtoReflect.Descriptor instead.
-func (*CreateItemResponse) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_happybabytracker_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *CreateItemResponse) GetItem() *Item {
-	if x != nil {
-		return x.Item
-	}
-	return nil
-}
-
-type ListItemsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListItemsRequest) Reset() {
-	*x = ListItemsRequest{}
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListItemsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListItemsRequest) ProtoMessage() {}
-
-func (x *ListItemsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListItemsRequest.ProtoReflect.Descriptor instead.
-func (*ListItemsRequest) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_happybabytracker_proto_rawDescGZIP(), []int{5}
-}
-
-type ListItemsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Items         []*Item                `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListItemsResponse) Reset() {
-	*x = ListItemsResponse{}
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListItemsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListItemsResponse) ProtoMessage() {}
-
-func (x *ListItemsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_happybabytracker_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListItemsResponse.ProtoReflect.Descriptor instead.
-func (*ListItemsResponse) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_happybabytracker_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *ListItemsResponse) GetItems() []*Item {
-	if x != nil {
-		return x.Items
-	}
-	return nil
-}
-
 var File_happybabytracker_v1_happybabytracker_proto protoreflect.FileDescriptor
 
 const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\n" +
-	"*happybabytracker/v1/happybabytracker.proto\x12\x13happybabytracker.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1ftenantkit/auth/v1/options.proto\",\n" +
-	"\x04Item\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title\"\x12\n" +
+	"*happybabytracker/v1/happybabytracker.proto\x12\x13happybabytracker.v1\x1a\x1fhappybabytracker/v1/admin.proto\x1a!happybabytracker/v1/catalog.proto\x1a\x1chappybabytracker/v1/me.proto\x1a'happybabytracker/v1/notifications.proto\x1a\x1ftenantkit/auth/v1/options.proto\"\x12\n" +
 	"\x10GetStatusRequest\"#\n" +
 	"\x11GetStatusResponse\x12\x0e\n" +
-	"\x02ok\x18\x01 \x01(\bR\x02ok\"5\n" +
-	"\x11CreateItemRequest\x12 \n" +
-	"\x05title\x18\x01 \x01(\tB\n" +
-	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\x05title\"C\n" +
-	"\x12CreateItemResponse\x12-\n" +
-	"\x04item\x18\x01 \x01(\v2\x19.happybabytracker.v1.ItemR\x04item\"\x12\n" +
-	"\x10ListItemsRequest\"D\n" +
-	"\x11ListItemsResponse\x12/\n" +
-	"\x05items\x18\x01 \x03(\v2\x19.happybabytracker.v1.ItemR\x05items2\x8a\x03\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok2\x8e\x16\n" +
 	"\x17HappybabytrackerService\x12b\n" +
-	"\tGetStatus\x12%.happybabytracker.v1.GetStatusRequest\x1a&.happybabytracker.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12o\n" +
+	"\tGetStatus\x12%.happybabytracker.v1.GetStatusRequest\x1a&.happybabytracker.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12s\n" +
+	"\vListParents\x12'.happybabytracker.v1.ListParentsRequest\x1a(.happybabytracker.v1.ListParentsResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vparent:read\x12x\n" +
+	"\fCreateParent\x12(.happybabytracker.v1.CreateParentRequest\x1a).happybabytracker.v1.CreateParentResponse\"\x13\x8a\xb5\x18\x0f\n" +
+	"\rparent:manage\x12}\n" +
+	"\x0eIssueResetLink\x12*.happybabytracker.v1.IssueResetLinkRequest\x1a+.happybabytracker.v1.IssueResetLinkResponse\"\x12\x8a\xb5\x18\x0e\n" +
+	"\finvite:issue\x12\x87\x01\n" +
+	"\x11SetParentDisabled\x12-.happybabytracker.v1.SetParentDisabledRequest\x1a..happybabytracker.v1.SetParentDisabledResponse\"\x13\x8a\xb5\x18\x0f\n" +
+	"\rparent:manage\x12x\n" +
+	"\fUnlinkParent\x12(.happybabytracker.v1.UnlinkParentRequest\x1a).happybabytracker.v1.UnlinkParentResponse\"\x13\x8a\xb5\x18\x0f\n" +
+	"\rparent:manage\x12q\n" +
 	"\n" +
-	"CreateItem\x12&.happybabytracker.v1.CreateItemRequest\x1a'.happybabytracker.v1.CreateItemResponse\"\x10\x8a\xb5\x18\f\n" +
+	"GetProfile\x12&.happybabytracker.v1.GetProfileRequest\x1a'.happybabytracker.v1.GetProfileResponse\"\x12\x8a\xb5\x18\x0e\n" +
+	"\fprofile:read\x12|\n" +
+	"\rUpdateProfile\x12).happybabytracker.v1.UpdateProfileRequest\x1a*.happybabytracker.v1.UpdateProfileResponse\"\x14\x8a\xb5\x18\x10\n" +
+	"\x0eprofile:update\x12v\n" +
+	"\fGetPushState\x12(.happybabytracker.v1.GetPushStateRequest\x1a).happybabytracker.v1.GetPushStateResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vpush:manage\x12\x7f\n" +
+	"\x0fListPushDevices\x12+.happybabytracker.v1.ListPushDevicesRequest\x1a,.happybabytracker.v1.ListPushDevicesResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vpush:manage\x12\x82\x01\n" +
+	"\x10UpsertPushDevice\x12,.happybabytracker.v1.UpsertPushDeviceRequest\x1a-.happybabytracker.v1.UpsertPushDeviceResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vpush:manage\x12\x82\x01\n" +
+	"\x10RenamePushDevice\x12,.happybabytracker.v1.RenamePushDeviceRequest\x1a-.happybabytracker.v1.RenamePushDeviceResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vpush:manage\x12\x82\x01\n" +
+	"\x10DeletePushDevice\x12,.happybabytracker.v1.DeletePushDeviceRequest\x1a-.happybabytracker.v1.DeletePushDeviceResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vpush:manage\x12v\n" +
+	"\fGetNtfyState\x12(.happybabytracker.v1.GetNtfyStateRequest\x1a).happybabytracker.v1.GetNtfyStateResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vntfy:manage\x12p\n" +
 	"\n" +
-	"item:write\x12\x99\x01\n" +
-	"\tListItems\x12%.happybabytracker.v1.ListItemsRequest\x1a&.happybabytracker.v1.ListItemsResponse\"=\x8a\xb5\x18\x11\"\x04item\n" +
-	"\titem:read\x92\xb5\x18$\n" +
-	"\"List the items the caller may see.BPZNgithub.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1b\x06proto3"
+	"EnableNtfy\x12&.happybabytracker.v1.EnableNtfyRequest\x1a'.happybabytracker.v1.EnableNtfyResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vntfy:manage\x12\x8b\x01\n" +
+	"\x13RegenerateNtfyTopic\x12/.happybabytracker.v1.RegenerateNtfyTopicRequest\x1a0.happybabytracker.v1.RegenerateNtfyTopicResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vntfy:manage\x12\x7f\n" +
+	"\x0fDeleteNtfyTopic\x12+.happybabytracker.v1.DeleteNtfyTopicRequest\x1a,.happybabytracker.v1.DeleteNtfyTopicResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vntfy:manage\x12\x86\x01\n" +
+	"\x11ListGrowthSources\x12-.happybabytracker.v1.ListGrowthSourcesRequest\x1a..happybabytracker.v1.ListGrowthSourcesResponse\"\x12\x8a\xb5\x18\x0e\n" +
+	"\fcatalog:read\x12\x89\x01\n" +
+	"\x12ListVaccineSchemas\x12..happybabytracker.v1.ListVaccineSchemasRequest\x1a/.happybabytracker.v1.ListVaccineSchemasResponse\"\x12\x8a\xb5\x18\x0e\n" +
+	"\fcatalog:read\x12\x8c\x01\n" +
+	"\x13GetVaccineCatalogue\x12/.happybabytracker.v1.GetVaccineCatalogueRequest\x1a0.happybabytracker.v1.GetVaccineCatalogueResponse\"\x12\x8a\xb5\x18\x0e\n" +
+	"\fcatalog:read\x12\x83\x01\n" +
+	"\x10GetProviderState\x12,.happybabytracker.v1.GetProviderStateRequest\x1a-.happybabytracker.v1.GetProviderStateResponse\"\x12\x8a\xb5\x18\x0e\n" +
+	"\fcatalog:read\x12\x80\x01\n" +
+	"\x0fSearchProviders\x12+.happybabytracker.v1.SearchProvidersRequest\x1a,.happybabytracker.v1.SearchProvidersResponse\"\x12\x8a\xb5\x18\x0e\n" +
+	"\fcatalog:readBPZNgithub.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1b\x06proto3"
 
 var (
 	file_happybabytracker_v1_happybabytracker_proto_rawDescOnce sync.Once
@@ -364,30 +169,103 @@ func file_happybabytracker_v1_happybabytracker_proto_rawDescGZIP() []byte {
 	return file_happybabytracker_v1_happybabytracker_proto_rawDescData
 }
 
-var file_happybabytracker_v1_happybabytracker_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_happybabytracker_v1_happybabytracker_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_happybabytracker_v1_happybabytracker_proto_goTypes = []any{
-	(*Item)(nil),               // 0: happybabytracker.v1.Item
-	(*GetStatusRequest)(nil),   // 1: happybabytracker.v1.GetStatusRequest
-	(*GetStatusResponse)(nil),  // 2: happybabytracker.v1.GetStatusResponse
-	(*CreateItemRequest)(nil),  // 3: happybabytracker.v1.CreateItemRequest
-	(*CreateItemResponse)(nil), // 4: happybabytracker.v1.CreateItemResponse
-	(*ListItemsRequest)(nil),   // 5: happybabytracker.v1.ListItemsRequest
-	(*ListItemsResponse)(nil),  // 6: happybabytracker.v1.ListItemsResponse
+	(*GetStatusRequest)(nil),            // 0: happybabytracker.v1.GetStatusRequest
+	(*GetStatusResponse)(nil),           // 1: happybabytracker.v1.GetStatusResponse
+	(*ListParentsRequest)(nil),          // 2: happybabytracker.v1.ListParentsRequest
+	(*CreateParentRequest)(nil),         // 3: happybabytracker.v1.CreateParentRequest
+	(*IssueResetLinkRequest)(nil),       // 4: happybabytracker.v1.IssueResetLinkRequest
+	(*SetParentDisabledRequest)(nil),    // 5: happybabytracker.v1.SetParentDisabledRequest
+	(*UnlinkParentRequest)(nil),         // 6: happybabytracker.v1.UnlinkParentRequest
+	(*GetProfileRequest)(nil),           // 7: happybabytracker.v1.GetProfileRequest
+	(*UpdateProfileRequest)(nil),        // 8: happybabytracker.v1.UpdateProfileRequest
+	(*GetPushStateRequest)(nil),         // 9: happybabytracker.v1.GetPushStateRequest
+	(*ListPushDevicesRequest)(nil),      // 10: happybabytracker.v1.ListPushDevicesRequest
+	(*UpsertPushDeviceRequest)(nil),     // 11: happybabytracker.v1.UpsertPushDeviceRequest
+	(*RenamePushDeviceRequest)(nil),     // 12: happybabytracker.v1.RenamePushDeviceRequest
+	(*DeletePushDeviceRequest)(nil),     // 13: happybabytracker.v1.DeletePushDeviceRequest
+	(*GetNtfyStateRequest)(nil),         // 14: happybabytracker.v1.GetNtfyStateRequest
+	(*EnableNtfyRequest)(nil),           // 15: happybabytracker.v1.EnableNtfyRequest
+	(*RegenerateNtfyTopicRequest)(nil),  // 16: happybabytracker.v1.RegenerateNtfyTopicRequest
+	(*DeleteNtfyTopicRequest)(nil),      // 17: happybabytracker.v1.DeleteNtfyTopicRequest
+	(*ListGrowthSourcesRequest)(nil),    // 18: happybabytracker.v1.ListGrowthSourcesRequest
+	(*ListVaccineSchemasRequest)(nil),   // 19: happybabytracker.v1.ListVaccineSchemasRequest
+	(*GetVaccineCatalogueRequest)(nil),  // 20: happybabytracker.v1.GetVaccineCatalogueRequest
+	(*GetProviderStateRequest)(nil),     // 21: happybabytracker.v1.GetProviderStateRequest
+	(*SearchProvidersRequest)(nil),      // 22: happybabytracker.v1.SearchProvidersRequest
+	(*ListParentsResponse)(nil),         // 23: happybabytracker.v1.ListParentsResponse
+	(*CreateParentResponse)(nil),        // 24: happybabytracker.v1.CreateParentResponse
+	(*IssueResetLinkResponse)(nil),      // 25: happybabytracker.v1.IssueResetLinkResponse
+	(*SetParentDisabledResponse)(nil),   // 26: happybabytracker.v1.SetParentDisabledResponse
+	(*UnlinkParentResponse)(nil),        // 27: happybabytracker.v1.UnlinkParentResponse
+	(*GetProfileResponse)(nil),          // 28: happybabytracker.v1.GetProfileResponse
+	(*UpdateProfileResponse)(nil),       // 29: happybabytracker.v1.UpdateProfileResponse
+	(*GetPushStateResponse)(nil),        // 30: happybabytracker.v1.GetPushStateResponse
+	(*ListPushDevicesResponse)(nil),     // 31: happybabytracker.v1.ListPushDevicesResponse
+	(*UpsertPushDeviceResponse)(nil),    // 32: happybabytracker.v1.UpsertPushDeviceResponse
+	(*RenamePushDeviceResponse)(nil),    // 33: happybabytracker.v1.RenamePushDeviceResponse
+	(*DeletePushDeviceResponse)(nil),    // 34: happybabytracker.v1.DeletePushDeviceResponse
+	(*GetNtfyStateResponse)(nil),        // 35: happybabytracker.v1.GetNtfyStateResponse
+	(*EnableNtfyResponse)(nil),          // 36: happybabytracker.v1.EnableNtfyResponse
+	(*RegenerateNtfyTopicResponse)(nil), // 37: happybabytracker.v1.RegenerateNtfyTopicResponse
+	(*DeleteNtfyTopicResponse)(nil),     // 38: happybabytracker.v1.DeleteNtfyTopicResponse
+	(*ListGrowthSourcesResponse)(nil),   // 39: happybabytracker.v1.ListGrowthSourcesResponse
+	(*ListVaccineSchemasResponse)(nil),  // 40: happybabytracker.v1.ListVaccineSchemasResponse
+	(*GetVaccineCatalogueResponse)(nil), // 41: happybabytracker.v1.GetVaccineCatalogueResponse
+	(*GetProviderStateResponse)(nil),    // 42: happybabytracker.v1.GetProviderStateResponse
+	(*SearchProvidersResponse)(nil),     // 43: happybabytracker.v1.SearchProvidersResponse
 }
 var file_happybabytracker_v1_happybabytracker_proto_depIdxs = []int32{
-	0, // 0: happybabytracker.v1.CreateItemResponse.item:type_name -> happybabytracker.v1.Item
-	0, // 1: happybabytracker.v1.ListItemsResponse.items:type_name -> happybabytracker.v1.Item
-	1, // 2: happybabytracker.v1.HappybabytrackerService.GetStatus:input_type -> happybabytracker.v1.GetStatusRequest
-	3, // 3: happybabytracker.v1.HappybabytrackerService.CreateItem:input_type -> happybabytracker.v1.CreateItemRequest
-	5, // 4: happybabytracker.v1.HappybabytrackerService.ListItems:input_type -> happybabytracker.v1.ListItemsRequest
-	2, // 5: happybabytracker.v1.HappybabytrackerService.GetStatus:output_type -> happybabytracker.v1.GetStatusResponse
-	4, // 6: happybabytracker.v1.HappybabytrackerService.CreateItem:output_type -> happybabytracker.v1.CreateItemResponse
-	6, // 7: happybabytracker.v1.HappybabytrackerService.ListItems:output_type -> happybabytracker.v1.ListItemsResponse
-	5, // [5:8] is the sub-list for method output_type
-	2, // [2:5] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0,  // 0: happybabytracker.v1.HappybabytrackerService.GetStatus:input_type -> happybabytracker.v1.GetStatusRequest
+	2,  // 1: happybabytracker.v1.HappybabytrackerService.ListParents:input_type -> happybabytracker.v1.ListParentsRequest
+	3,  // 2: happybabytracker.v1.HappybabytrackerService.CreateParent:input_type -> happybabytracker.v1.CreateParentRequest
+	4,  // 3: happybabytracker.v1.HappybabytrackerService.IssueResetLink:input_type -> happybabytracker.v1.IssueResetLinkRequest
+	5,  // 4: happybabytracker.v1.HappybabytrackerService.SetParentDisabled:input_type -> happybabytracker.v1.SetParentDisabledRequest
+	6,  // 5: happybabytracker.v1.HappybabytrackerService.UnlinkParent:input_type -> happybabytracker.v1.UnlinkParentRequest
+	7,  // 6: happybabytracker.v1.HappybabytrackerService.GetProfile:input_type -> happybabytracker.v1.GetProfileRequest
+	8,  // 7: happybabytracker.v1.HappybabytrackerService.UpdateProfile:input_type -> happybabytracker.v1.UpdateProfileRequest
+	9,  // 8: happybabytracker.v1.HappybabytrackerService.GetPushState:input_type -> happybabytracker.v1.GetPushStateRequest
+	10, // 9: happybabytracker.v1.HappybabytrackerService.ListPushDevices:input_type -> happybabytracker.v1.ListPushDevicesRequest
+	11, // 10: happybabytracker.v1.HappybabytrackerService.UpsertPushDevice:input_type -> happybabytracker.v1.UpsertPushDeviceRequest
+	12, // 11: happybabytracker.v1.HappybabytrackerService.RenamePushDevice:input_type -> happybabytracker.v1.RenamePushDeviceRequest
+	13, // 12: happybabytracker.v1.HappybabytrackerService.DeletePushDevice:input_type -> happybabytracker.v1.DeletePushDeviceRequest
+	14, // 13: happybabytracker.v1.HappybabytrackerService.GetNtfyState:input_type -> happybabytracker.v1.GetNtfyStateRequest
+	15, // 14: happybabytracker.v1.HappybabytrackerService.EnableNtfy:input_type -> happybabytracker.v1.EnableNtfyRequest
+	16, // 15: happybabytracker.v1.HappybabytrackerService.RegenerateNtfyTopic:input_type -> happybabytracker.v1.RegenerateNtfyTopicRequest
+	17, // 16: happybabytracker.v1.HappybabytrackerService.DeleteNtfyTopic:input_type -> happybabytracker.v1.DeleteNtfyTopicRequest
+	18, // 17: happybabytracker.v1.HappybabytrackerService.ListGrowthSources:input_type -> happybabytracker.v1.ListGrowthSourcesRequest
+	19, // 18: happybabytracker.v1.HappybabytrackerService.ListVaccineSchemas:input_type -> happybabytracker.v1.ListVaccineSchemasRequest
+	20, // 19: happybabytracker.v1.HappybabytrackerService.GetVaccineCatalogue:input_type -> happybabytracker.v1.GetVaccineCatalogueRequest
+	21, // 20: happybabytracker.v1.HappybabytrackerService.GetProviderState:input_type -> happybabytracker.v1.GetProviderStateRequest
+	22, // 21: happybabytracker.v1.HappybabytrackerService.SearchProviders:input_type -> happybabytracker.v1.SearchProvidersRequest
+	1,  // 22: happybabytracker.v1.HappybabytrackerService.GetStatus:output_type -> happybabytracker.v1.GetStatusResponse
+	23, // 23: happybabytracker.v1.HappybabytrackerService.ListParents:output_type -> happybabytracker.v1.ListParentsResponse
+	24, // 24: happybabytracker.v1.HappybabytrackerService.CreateParent:output_type -> happybabytracker.v1.CreateParentResponse
+	25, // 25: happybabytracker.v1.HappybabytrackerService.IssueResetLink:output_type -> happybabytracker.v1.IssueResetLinkResponse
+	26, // 26: happybabytracker.v1.HappybabytrackerService.SetParentDisabled:output_type -> happybabytracker.v1.SetParentDisabledResponse
+	27, // 27: happybabytracker.v1.HappybabytrackerService.UnlinkParent:output_type -> happybabytracker.v1.UnlinkParentResponse
+	28, // 28: happybabytracker.v1.HappybabytrackerService.GetProfile:output_type -> happybabytracker.v1.GetProfileResponse
+	29, // 29: happybabytracker.v1.HappybabytrackerService.UpdateProfile:output_type -> happybabytracker.v1.UpdateProfileResponse
+	30, // 30: happybabytracker.v1.HappybabytrackerService.GetPushState:output_type -> happybabytracker.v1.GetPushStateResponse
+	31, // 31: happybabytracker.v1.HappybabytrackerService.ListPushDevices:output_type -> happybabytracker.v1.ListPushDevicesResponse
+	32, // 32: happybabytracker.v1.HappybabytrackerService.UpsertPushDevice:output_type -> happybabytracker.v1.UpsertPushDeviceResponse
+	33, // 33: happybabytracker.v1.HappybabytrackerService.RenamePushDevice:output_type -> happybabytracker.v1.RenamePushDeviceResponse
+	34, // 34: happybabytracker.v1.HappybabytrackerService.DeletePushDevice:output_type -> happybabytracker.v1.DeletePushDeviceResponse
+	35, // 35: happybabytracker.v1.HappybabytrackerService.GetNtfyState:output_type -> happybabytracker.v1.GetNtfyStateResponse
+	36, // 36: happybabytracker.v1.HappybabytrackerService.EnableNtfy:output_type -> happybabytracker.v1.EnableNtfyResponse
+	37, // 37: happybabytracker.v1.HappybabytrackerService.RegenerateNtfyTopic:output_type -> happybabytracker.v1.RegenerateNtfyTopicResponse
+	38, // 38: happybabytracker.v1.HappybabytrackerService.DeleteNtfyTopic:output_type -> happybabytracker.v1.DeleteNtfyTopicResponse
+	39, // 39: happybabytracker.v1.HappybabytrackerService.ListGrowthSources:output_type -> happybabytracker.v1.ListGrowthSourcesResponse
+	40, // 40: happybabytracker.v1.HappybabytrackerService.ListVaccineSchemas:output_type -> happybabytracker.v1.ListVaccineSchemasResponse
+	41, // 41: happybabytracker.v1.HappybabytrackerService.GetVaccineCatalogue:output_type -> happybabytracker.v1.GetVaccineCatalogueResponse
+	42, // 42: happybabytracker.v1.HappybabytrackerService.GetProviderState:output_type -> happybabytracker.v1.GetProviderStateResponse
+	43, // 43: happybabytracker.v1.HappybabytrackerService.SearchProviders:output_type -> happybabytracker.v1.SearchProvidersResponse
+	22, // [22:44] is the sub-list for method output_type
+	0,  // [0:22] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_happybabytracker_v1_happybabytracker_proto_init() }
@@ -395,13 +273,17 @@ func file_happybabytracker_v1_happybabytracker_proto_init() {
 	if File_happybabytracker_v1_happybabytracker_proto != nil {
 		return
 	}
+	file_happybabytracker_v1_admin_proto_init()
+	file_happybabytracker_v1_catalog_proto_init()
+	file_happybabytracker_v1_me_proto_init()
+	file_happybabytracker_v1_notifications_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_happybabytracker_v1_happybabytracker_proto_rawDesc), len(file_happybabytracker_v1_happybabytracker_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -8,14 +8,39 @@ import (
 )
 
 const (
-	PermItemRead  = "item:read"
-	PermItemWrite = "item:write"
+	PermCatalogRead   = "catalog:read"
+	PermInviteIssue   = "invite:issue"
+	PermNtfyManage    = "ntfy:manage"
+	PermParentManage  = "parent:manage"
+	PermParentRead    = "parent:read"
+	PermProfileRead   = "profile:read"
+	PermProfileUpdate = "profile:update"
+	PermPushManage    = "push:manage"
 )
 
 var Methods = map[string]rpc.MethodAccess{
-	"/happybabytracker.v1.HappybabytrackerService/GetStatus":  {Public: true},
-	"/happybabytracker.v1.HappybabytrackerService/CreateItem": {Permission: PermItemWrite},
-	"/happybabytracker.v1.HappybabytrackerService/ListItems":  {Permission: PermItemRead, ResourceType: "item", MCPTool: true},
+	"/happybabytracker.v1.HappybabytrackerService/GetStatus":           {Public: true},
+	"/happybabytracker.v1.HappybabytrackerService/ListParents":         {Permission: PermParentRead},
+	"/happybabytracker.v1.HappybabytrackerService/CreateParent":        {Permission: PermParentManage},
+	"/happybabytracker.v1.HappybabytrackerService/IssueResetLink":      {Permission: PermInviteIssue},
+	"/happybabytracker.v1.HappybabytrackerService/SetParentDisabled":   {Permission: PermParentManage},
+	"/happybabytracker.v1.HappybabytrackerService/UnlinkParent":        {Permission: PermParentManage},
+	"/happybabytracker.v1.HappybabytrackerService/GetProfile":          {Permission: PermProfileRead},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateProfile":       {Permission: PermProfileUpdate},
+	"/happybabytracker.v1.HappybabytrackerService/GetPushState":        {Permission: PermPushManage},
+	"/happybabytracker.v1.HappybabytrackerService/ListPushDevices":     {Permission: PermPushManage},
+	"/happybabytracker.v1.HappybabytrackerService/UpsertPushDevice":    {Permission: PermPushManage},
+	"/happybabytracker.v1.HappybabytrackerService/RenamePushDevice":    {Permission: PermPushManage},
+	"/happybabytracker.v1.HappybabytrackerService/DeletePushDevice":    {Permission: PermPushManage},
+	"/happybabytracker.v1.HappybabytrackerService/GetNtfyState":        {Permission: PermNtfyManage},
+	"/happybabytracker.v1.HappybabytrackerService/EnableNtfy":          {Permission: PermNtfyManage},
+	"/happybabytracker.v1.HappybabytrackerService/RegenerateNtfyTopic": {Permission: PermNtfyManage},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteNtfyTopic":     {Permission: PermNtfyManage},
+	"/happybabytracker.v1.HappybabytrackerService/ListGrowthSources":   {Permission: PermCatalogRead},
+	"/happybabytracker.v1.HappybabytrackerService/ListVaccineSchemas":  {Permission: PermCatalogRead},
+	"/happybabytracker.v1.HappybabytrackerService/GetVaccineCatalogue": {Permission: PermCatalogRead},
+	"/happybabytracker.v1.HappybabytrackerService/GetProviderState":    {Permission: PermCatalogRead},
+	"/happybabytracker.v1.HappybabytrackerService/SearchProviders":     {Permission: PermCatalogRead},
 }
 
 // MCPTools is mcp_tools.gen.json: the package's methods exposed as MCP tools.

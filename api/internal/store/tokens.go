@@ -11,16 +11,18 @@ import (
 
 // IssueToken stores the hash of a one-time token, replacing the parent's unused tokens of that kind.
 func (s *Store) IssueToken(ctx context.Context, kind, parentID string, hash []byte, expires time.Time) error {
-	return s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(ctx,
-			`DELETE FROM one_time_tokens WHERE parent_id = ? AND kind = ? AND used_at IS NULL`, parentID, kind); err != nil {
-			return err
-		}
-		_, err := tx.ExecContext(ctx,
-			`INSERT INTO one_time_tokens(token_hash, kind, parent_id, expires_at) VALUES (?, ?, ?, ?)`,
-			hash, kind, parentID, expires.Unix())
+	return s.inTx(ctx, func(tx *sql.Tx) error { return issueToken(ctx, tx, kind, parentID, hash, expires) })
+}
+
+func issueToken(ctx context.Context, tx *sql.Tx, kind, parentID string, hash []byte, expires time.Time) error {
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM one_time_tokens WHERE parent_id = ? AND kind = ? AND used_at IS NULL`, parentID, kind); err != nil {
 		return err
-	})
+	}
+	_, err := tx.ExecContext(ctx,
+		`INSERT INTO one_time_tokens(token_hash, kind, parent_id, expires_at) VALUES (?, ?, ?, ?)`,
+		hash, kind, parentID, expires.Unix())
+	return err
 }
 
 // PendingLinks maps each parent to the unused token that expires last.

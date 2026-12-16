@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+import "buf/validate/validate.proto";
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+// Profile is the signed-in parent's own profile.
+message Profile {
+  string id = 1;
+  string username = 2;
+  string display_name = 3;
+  ProfileUnits units = 4;
+  bool sso_linked = 5;
+}
+
+// ProfileUnits are the units the parent reads and enters measurements in.
+message ProfileUnits {
+  // "kg" or "lb".
+  string weight = 1;
+  // "cm" or "in".
+  string length = 2;
+  // "ml" or "floz".
+  string volume = 3;
+  // "c" or "f".
+  string temp = 4;
+}
+
+message GetProfileRequest {}
+
+message GetProfileResponse {
+  Profile profile = 1;
+}
+
+// UpdateProfileRequest changes only what it sets.
+message UpdateProfileRequest {
+  // Trimmed, then 1 to 64 characters.
+  optional string display_name = 1 [(buf.validate.field).string.max_len = 256];
+  ProfileUnitsPatch units = 2;
+}
+
+message ProfileUnitsPatch {
+  optional string weight = 1 [(buf.validate.field).string.max_len = 16];
+  optional string length = 2 [(buf.validate.field).string.max_len = 16];
+  optional string volume = 3 [(buf.validate.field).string.max_len = 16];
+  optional string temp = 4 [(buf.validate.field).string.max_len = 16];
+}
+
+message UpdateProfileResponse {
+  Profile profile = 1;
+}

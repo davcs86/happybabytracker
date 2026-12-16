@@ -268,16 +268,6 @@ func TestOIDCLogCarriesNoSubject(t *testing.T) {
 	wantCleanLog(t, k.Log.String(), 5, sub, "sub-unknown-5530", testIssuer, "issuer.example", label, invite, redeemed, login)
 }
 
-// countVerifications replaces verifyPassword for the test and returns the call counter.
-func countVerifications(t *testing.T) *int {
-	t.Helper()
-	calls := 0
-	orig := verifyPassword
-	verifyPassword = func(hash, pw string) bool { calls++; return auth.VerifyPassword(hash, pw) }
-	t.Cleanup(func() { verifyPassword = orig })
-	return &calls
-}
-
 // dummyLiteral is the public input behind dummyHash; it must never authenticate anyone.
 const dummyLiteral = "dummy password for timing"
 

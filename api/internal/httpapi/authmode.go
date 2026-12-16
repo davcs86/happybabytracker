@@ -15,9 +15,3 @@ func (d Deps) allowMode(w http.ResponseWriter, allowed ...config.AuthMode) bool 
 	respondError(w, http.StatusForbidden, "mode_refused")
 	return false
 }
-
-func (d Deps) authMode(w http.ResponseWriter, _ *http.Request) {
-	respondJSON(w, http.StatusOK, struct {
-		Mode config.AuthMode `json:"mode"`
-	}{d.Cfg.AuthMode})
-}

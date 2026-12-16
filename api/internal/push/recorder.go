@@ -6,7 +6,7 @@ import (
 	"sync"
 )
 
-// RecordedSend is what /v1/_test/pushes may show: never the endpoint or the keys.
+// RecordedSend is what a test may read of a send: never the endpoint or the keys.
 type RecordedSend struct {
 	Device     string
 	Payload    []byte

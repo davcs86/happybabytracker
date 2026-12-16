@@ -17,6 +17,13 @@ const (
 	notFoundBody = `{"error":"not_found"}`
 )
 
+// setMode switches the kit's AUTH_MODE and rebuilds its handler.
+func (k *kit) setMode(m config.AuthMode) {
+	k.t.Helper()
+	k.Cfg.AuthMode = m
+	k.Handler = NewHandler(k.deps())
+}
+
 var redeemSeq int
 
 // redeem posts the token from a fresh client address, so the limiter never interferes unless a test wants it to.
@@ -60,69 +67,6 @@ func (k *kit) resetLink(admin, parentID string) map[string]any {
 		k.t.Fatalf("reset-link: %d %q", rec.Code, rec.Body.String())
 	}
 	return bodyMap(k.t, rec)
-}
-
-func TestAdminCreatesParent(t *testing.T) {
-	k := newKit(t)
-	admin := k.asAdmin()
-
-	rec := k.do(http.MethodPost, "/v1/admin/parents", admin, map[string]string{"username": " Ana ", "display_name": "  Ana Díaz "})
-	if rec.Code != http.StatusCreated {
-		t.Fatalf("create: %d %q", rec.Code, rec.Body.String())
-	}
-	m := bodyMap(t, rec)
-	sameKeys(t, m, "parent", "invite_url", "expires_at")
-	parent := m["parent"].(map[string]any)
-	sameKeys(t, parent, "id", "username", "display_name", "disabled", "has_password", "sso_linked", "created_at")
-	if parent["username"] != "ana" || parent["display_name"] != "Ana Díaz" || parent["disabled"] != false ||
-		parent["has_password"] != false || parent["sso_linked"] != false || parent["created_at"] != stamp(t0) || parent["id"] == "" {
-		t.Fatalf("parent = %v", parent)
-	}
-	tokenOf(t, m["invite_url"].(string), "invite")
-	if m["expires_at"] != stamp(t0.Add(constants.InviteTTL)) {
-		t.Fatalf("expires_at = %v", m["expires_at"])
-	}
-
-	for _, name := range []string{"ana", "ANA", " Ana "} {
-		wantErr(t, k.do(http.MethodPost, "/v1/admin/parents", admin, map[string]string{"username": name, "display_name": "Other"}), http.StatusConflict, "username_taken")
-	}
-	for _, name := range []string{testAdminUser, " Root-Admin "} {
-		wantErr(t, k.do(http.MethodPost, "/v1/admin/parents", admin, map[string]string{"username": name, "display_name": "Admin"}), http.StatusConflict, "username_taken")
-	}
-}
-
-func TestAdminCreateParentValidation(t *testing.T) {
-	k := newKit(t)
-	admin := k.asAdmin()
-	cases := []struct{ name, user, display, field string }{
-		{"short username", "ab", "Ok", "username"},
-		{"non-ASCII username", "añb", "Ok", "username"},
-		{"empty username", "", "Ok", "username"},
-		{"empty display name", "ana", "", "display_name"},
-		{"blank display name", "ana", " \t ", "display_name"},
-		{"65 characters", "ana", strings.Repeat("a", constants.DisplayNameMaxLen+1), "display_name"},
-		{"65 multibyte characters", "ana", strings.Repeat("é", constants.DisplayNameMaxLen+1), "display_name"},
-	}
-	for _, c := range cases {
-		rec := k.do(http.MethodPost, "/v1/admin/parents", admin, map[string]string{"username": c.user, "display_name": c.display})
-		if rec.Code != http.StatusUnprocessableEntity || bodyMap(t, rec)["field"] != c.field || bodyMap(t, rec)["error"] != "invalid" {
-			t.Errorf("%s: %d %q, want 422 invalid on %s", c.name, rec.Code, rec.Body.String(), c.field)
-		}
-	}
-	if rec := k.do(http.MethodPost, "/v1/admin/parents", admin, map[string]string{"username": "ana", "display_name": strings.Repeat("é", constants.DisplayNameMaxLen)}); rec.Code != http.StatusCreated {
-		t.Errorf("64 multibyte characters: %d %q, want 201", rec.Code, rec.Body.String())
-	}
-	rec := k.do(http.MethodPost, "/v1/admin/parents", admin, `{"username":"bob","display_name":"Bob","role":"admin"}`)
-	if rec.Code != http.StatusUnprocessableEntity || bodyMap(t, rec)["error"] != "unknown_field" || bodyMap(t, rec)["field"] != "role" {
-		t.Errorf("unknown field: %d %q", rec.Code, rec.Body.String())
-	}
-	if rec := k.do(http.MethodPost, "/v1/admin/parents", admin, "{"); rec.Code != http.StatusBadRequest {
-		t.Errorf("malformed body: %d", rec.Code)
-	}
-	list := bodyMap(t, k.do(http.MethodGet, "/v1/admin/parents", admin, nil))["parents"].([]any)
-	if len(list) != 1 {
-		t.Errorf("%d parents exist after the refusals, want only the one valid create", len(list))
-	}
 }
 
 func TestInviteRedeem(t *testing.T) {
@@ -256,23 +200,6 @@ func TestResetEndsSessions(t *testing.T) {
 	}
 }
 
-func TestResetLinkForAParentWithoutAPasswordIsAnInvite(t *testing.T) {
-	k := newKit(t)
-	admin := k.asAdmin()
-	id, first := k.createParent(admin, "ana")
-
-	m := k.resetLink(admin, id)
-	sameKeys(t, m, "invite_url", "expires_at")
-	if m["expires_at"] != stamp(t0.Add(constants.InviteTTL)) {
-		t.Errorf("expires_at = %v, want the invite's 72h", m["expires_at"])
-	}
-	second := tokenOf(t, m["invite_url"].(string), "invite")
-	if peek := bodyMap(t, k.do(http.MethodGet, "/v1/tokens/"+second, "", nil)); peek["kind"] != "invite" {
-		t.Errorf("peek = %v", peek)
-	}
-	wantErr(t, k.do(http.MethodGet, "/v1/tokens/"+first, "", nil), http.StatusNotFound, "not_found")
-}
-
 func TestNewInviteReplacesOld(t *testing.T) {
 	k := newKit(t)
 	admin := k.asAdmin()
@@ -291,151 +218,6 @@ func TestNewInviteReplacesOld(t *testing.T) {
 	if rec := k.redeem(r2, "reset password 2"); rec.Code != http.StatusOK {
 		t.Fatalf("the newer reset: %d", rec.Code)
 	}
-}
-
-func TestAdminListShowsNoKidData(t *testing.T) {
-	k := newKit(t)
-	admin := k.asAdmin()
-	k.addParent("bob")
-	k.createParent(admin, "ana")
-
-	rec := k.do(http.MethodGet, "/v1/admin/parents", admin, nil)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("list: %d %q", rec.Code, rec.Body.String())
-	}
-	m := bodyMap(t, rec)
-	sameKeys(t, m, "parents")
-	rows := m["parents"].([]any)
-	if len(rows) != 2 {
-		t.Fatalf("%d rows, want 2", len(rows))
-	}
-	for _, row := range rows {
-		sameKeys(t, row.(map[string]any), "id", "username", "display_name", "disabled", "has_password", "sso_linked", "created_at", "last_active_at", "link")
-	}
-	first, second := rows[0].(map[string]any), rows[1].(map[string]any)
-	if first["username"] != "ana" || first["has_password"] != false || second["username"] != "bob" || second["has_password"] != true {
-		t.Errorf("rows = %v", rows)
-	}
-}
-
-func TestAdminListWhenEmpty(t *testing.T) {
-	k := newKit(t)
-	rec := k.do(http.MethodGet, "/v1/admin/parents", k.asAdmin(), nil)
-	if rec.Code != http.StatusOK || strings.TrimSpace(rec.Body.String()) != `{"parents":[]}` {
-		t.Fatalf("empty list: %d %q", rec.Code, rec.Body.String())
-	}
-}
-
-func TestDisableEndsSessions(t *testing.T) {
-	k := newKit(t)
-	admin := k.asAdmin()
-	p := k.addParent("ana")
-	tok := k.asParent("ana")
-	other := k.asParent("bob")
-
-	rec := k.do(http.MethodPost, "/v1/admin/parents/"+p.ID+"/disable", admin, nil)
-	if rec.Code != http.StatusNoContent || rec.Body.Len() != 0 {
-		t.Fatalf("disable: %d %q", rec.Code, rec.Body.String())
-	}
-	wantErr(t, k.do(http.MethodGet, "/v1/session", tok, nil), http.StatusUnauthorized, "no_session")
-	wantErr(t, k.login("203.0.113.5", "ana", testParentPass), http.StatusUnauthorized, "invalid_credentials")
-	if got := k.do(http.MethodGet, "/v1/session", other, nil); got.Code != http.StatusOK {
-		t.Errorf("another parent's session ended: %d", got.Code)
-	}
-	listed := bodyMap(t, k.do(http.MethodGet, "/v1/admin/parents", admin, nil))["parents"].([]any)
-	if listed[0].(map[string]any)["disabled"] != true {
-		t.Errorf("list does not show the parent as disabled: %v", listed[0])
-	}
-}
-
-func TestEnableRestoresLogin(t *testing.T) {
-	k := newKit(t)
-	admin := k.asAdmin()
-	p := k.addParent("ana")
-	k.do(http.MethodPost, "/v1/admin/parents/"+p.ID+"/disable", admin, nil)
-
-	rec := k.do(http.MethodPost, "/v1/admin/parents/"+p.ID+"/enable", admin, nil)
-	if rec.Code != http.StatusNoContent || rec.Body.Len() != 0 {
-		t.Fatalf("enable: %d %q", rec.Code, rec.Body.String())
-	}
-	if rec := k.login("203.0.113.6", "ana", testParentPass); rec.Code != http.StatusOK {
-		t.Errorf("login after enable: %d %q", rec.Code, rec.Body.String())
-	}
-}
-
-func TestUnknownParentIs404(t *testing.T) {
-	k := newKit(t)
-	admin := k.asAdmin()
-	for _, action := range []string{"reset-link", "disable", "enable"} {
-		wantErr(t, k.do(http.MethodPost, "/v1/admin/parents/no-such-parent/"+action, admin, nil), http.StatusNotFound, "not_found")
-	}
-}
-
-func TestUnlinkParentSSO(t *testing.T) {
-	k, db := fileKit(t)
-	admin := k.asAdmin()
-	ana := k.addParent("ana")
-	k.linkParent(ana.ID, "sub-ana")
-	tok, tok2 := k.asParent("ana"), k.asParent("ana")
-	kid := k.createKid(tok, nil)
-	dev := k.mustDevice(tok, testEndpoint)
-	if rec := k.do(http.MethodPut, optinPath(kid, dev), tok, nil); rec.Code != http.StatusNoContent {
-		t.Fatalf("push opt in: %d %q", rec.Code, rec.Body.String())
-	}
-	k.mustNtfy(tok)
-	if rec := k.do(http.MethodPut, ntfyOptinPath(kid), tok, nil); rec.Code != http.StatusNoContent {
-		t.Fatalf("ntfy opt in: %d %q", rec.Code, rec.Body.String())
-	}
-	listed := bodyMap(t, k.do(http.MethodGet, "/v1/admin/parents", admin, nil))["parents"].([]any)
-	if listed[0].(map[string]any)["sso_linked"] != true {
-		t.Fatalf("before unlink: %v", listed[0])
-	}
-
-	rec := k.do(http.MethodPost, "/v1/admin/parents/"+ana.ID+"/unlink-sso", admin, nil)
-	if rec.Code != http.StatusNoContent || rec.Body.Len() != 0 {
-		t.Fatalf("unlink: %d %q", rec.Code, rec.Body.String())
-	}
-	for q, want := range map[string]int{
-		`SELECT COUNT(*) FROM identities WHERE user_id = ? AND issuer <> 'local'`: 0,
-		`SELECT COUNT(*) FROM identities WHERE user_id = ? AND issuer = 'local'`:  1,
-		`SELECT COUNT(*) FROM sessions WHERE user_id = ?`:                         0,
-		`SELECT COUNT(*) FROM push_subscriptions WHERE parent_id = ?`:             0,
-		`SELECT COUNT(*) FROM ntfy_topics WHERE parent_id = ?`:                    0,
-		`SELECT COUNT(*) FROM ntfy_kid_optins WHERE parent_id = ?`:                0,
-	} {
-		var n int
-		if err := db.QueryRow(q, ana.ID).Scan(&n); err != nil {
-			t.Fatal(err)
-		}
-		if n != want {
-			t.Errorf("%s = %d, want %d", q, n, want)
-		}
-	}
-	var optins int
-	if err := db.QueryRow(`SELECT COUNT(*) FROM push_kid_optins WHERE kid_id = ?`, kid).Scan(&optins); err != nil || optins != 0 {
-		t.Errorf("push opt-ins = %d, %v; want 0", optins, err)
-	}
-	for _, s := range []string{tok, tok2} {
-		wantErr(t, k.do(http.MethodGet, "/v1/session", s, nil), http.StatusUnauthorized, "no_session")
-	}
-	listed = bodyMap(t, k.do(http.MethodGet, "/v1/admin/parents", admin, nil))["parents"].([]any)
-	if listed[0].(map[string]any)["sso_linked"] != false {
-		t.Errorf("after unlink: %v", listed[0])
-	}
-	if rec := k.login("203.0.113.10", "ana", testParentPass); rec.Code != http.StatusOK {
-		t.Errorf("password login after unlink: %d %q", rec.Code, rec.Body.String())
-	}
-	k.setMode(config.AuthBoth)
-	wantErr(t, k.oidcLogin(oidcBody("sub-ana")), http.StatusForbidden, "not_linked")
-}
-
-func TestUnlinkUnknownParent(t *testing.T) {
-	k := newKit(t)
-	admin := k.asAdmin()
-	sameResponse(t, "unlink-sso",
-		k.do(http.MethodPost, "/v1/admin/parents/no-such-parent/unlink-sso", admin, nil),
-		k.do(http.MethodPost, "/v1/admin/parents/no-such-parent/reset-link", admin, nil))
-	wantErr(t, k.do(http.MethodPost, "/v1/admin/parents/no-such-parent/unlink-sso", admin, nil), http.StatusNotFound, "not_found")
 }
 
 func TestRedeemIsRateLimitedPerAddress(t *testing.T) {
@@ -507,50 +289,6 @@ func TestTokenAndPasswordNeverReachTheLog(t *testing.T) {
 	k.redeem(token, "a secret password")
 	if log := k.Log.String(); strings.Contains(log, token) || strings.Contains(log, "a secret password") || !strings.Contains(log, "/v1/tokens/{token}/redeem") {
 		t.Errorf("log leaks or lost the route pattern:\n%s", log)
-	}
-}
-
-func TestAdminListLastActiveAndLink(t *testing.T) {
-	k := newKit(t)
-	admin := k.asAdmin()
-	k.addParent("bob") // signs in below
-	k.createParent(admin, "ana")
-	k.asParent("bob")
-	k.now = t0.Add(2 * time.Hour)
-	k.asParent("bob")
-
-	rows := bodyMap(t, k.do(http.MethodGet, "/v1/admin/parents", admin, nil))["parents"].([]any)
-	ana, bob := rows[0].(map[string]any), rows[1].(map[string]any)
-	if ana["last_active_at"] != nil || bob["last_active_at"] != stamp(t0.Add(2*time.Hour)) {
-		t.Errorf("last_active_at: ana %v, bob %v; want null and the newest sign-in", ana["last_active_at"], bob["last_active_at"])
-	}
-	link := ana["link"].(map[string]any)
-	sameKeys(t, link, "kind", "issued_at", "expires_at")
-	if link["kind"] != "invite" || link["issued_at"] != stamp(t0) || link["expires_at"] != stamp(t0.Add(constants.InviteTTL)) {
-		t.Errorf("ana link = %v", link)
-	}
-	if bob["link"] != nil {
-		t.Errorf("bob link = %v, want null", bob["link"])
-	}
-
-	k.now = t0.Add(constants.InviteTTL + time.Hour) // an expired link is still listed, so the line can say so
-	rows = bodyMap(t, k.do(http.MethodGet, "/v1/admin/parents", k.asAdmin(), nil))["parents"].([]any)
-	if rows[0].(map[string]any)["link"] == nil {
-		t.Error("an expired unused link was dropped")
-	}
-}
-
-func TestAdminListLastActiveNullAfterDisable(t *testing.T) {
-	k := newKit(t)
-	admin := k.asAdmin()
-	p := k.addParent("bob")
-	k.asParent("bob")
-	if rec := k.do(http.MethodPost, "/v1/admin/parents/"+p.ID+"/disable", admin, nil); rec.Code != http.StatusNoContent {
-		t.Fatalf("disable: %d %q", rec.Code, rec.Body.String())
-	}
-	rows := bodyMap(t, k.do(http.MethodGet, "/v1/admin/parents", admin, nil))["parents"].([]any)
-	if rows[0].(map[string]any)["last_active_at"] != nil {
-		t.Errorf("a disabled parent has no sessions, got %v", rows[0])
 	}
 }
 
