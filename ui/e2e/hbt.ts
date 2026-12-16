@@ -1,6 +1,13 @@
 import { randomBytes } from 'node:crypto';
-import { expect, type Browser, type Locator, type Page } from '@playwright/test';
-import { ownAddress, person, signIn } from './env';
+import {
+	expect,
+	type Browser,
+	type BrowserContext,
+	type Locator,
+	type Page
+} from '@playwright/test';
+import { expectAccessible } from './accessible';
+import { origin, ownAddress, person, signIn } from './env';
 
 // The legacy specs' helpers, on the kit harness: people and children are made through the app itself, as the admin
 // and a parent make them, never as fixed accounts.
@@ -98,3 +105,156 @@ export async function addKid(
 	const id = new URL(page.url()).pathname.split('/')[2];
 	return { ...kid, id };
 }
+
+// Records made through the app's own form actions, posted as a browser without JavaScript posts them: a quick way to
+// set up a test's data through the UI server, the adapter and the real API (B9c).
+
+/** Posts fields to a form action (path includes `?/action`) with page's session; redirects are not followed. */
+export async function postForm(
+	page: Page,
+	path: string,
+	fields: Record<string, string | string[] | undefined>
+) {
+	const body = new URLSearchParams();
+	for (const [name, value] of Object.entries(fields)) {
+		for (const v of [value ?? []].flat()) body.append(name, v);
+	}
+	return page.request.post(path, {
+		data: body.toString(),
+		// text/html: a page's form, not use:enhance's JSON.
+		headers: {
+			origin,
+			accept: 'text/html',
+			'content-type': 'application/x-www-form-urlencoded'
+		},
+		maxRedirects: 0
+	});
+}
+
+/** Posts a form action that answers with a redirect, and returns where it sends the browser. */
+export async function postRedirect(
+	page: Page,
+	path: string,
+	fields: Record<string, string | string[] | undefined>
+) {
+	const r = await postForm(page, path, fields);
+	expect(r.status(), `${path}: ${r.status()}`).toBe(303);
+	return r.headers()['location'];
+}
+
+/** A parent made once for a spec file: sign any test's page in with asParent, without another invite. */
+export type ParentSession = Awaited<ReturnType<typeof signedInParent>> & {
+	cookies: Awaited<ReturnType<BrowserContext['cookies']>>;
+};
+
+export async function parentSession(
+	browser: Browser,
+	displayName = 'Parent'
+): Promise<ParentSession> {
+	const context = await browser.newContext();
+	const parent = await signedInParent(await context.newPage(), displayName);
+	const cookies = await context.cookies();
+	await context.close();
+	return { ...parent, cookies };
+}
+
+/** Signs page in as a parent made by parentSession. */
+export async function asParent(page: Page, parent: ParentSession) {
+	await page.context().clearCookies();
+	await page.context().addCookies(parent.cookies);
+}
+
+export type NewKid = {
+	name?: string;
+	birthDate?: string;
+	sex?: 'female' | 'male';
+	timeZone?: string;
+	gestation?: { weeks: number; days: number };
+	growthSource?: string;
+	vaccineSchema?: string;
+};
+
+/** A child the signed-in parent adds through the Add a child form, as its guardian. */
+export async function newKid(page: Page, kid: NewKid = {}) {
+	const made = {
+		name: kid.name ?? `Kid ${randomBytes(2).toString('hex')}`,
+		birthDate: kid.birthDate ?? '2026-06-01',
+		timeZone: kid.timeZone ?? 'UTC'
+	};
+	const location = await postRedirect(page, '/kids/new', {
+		name: made.name,
+		birth_date: made.birthDate,
+		sex: kid.sex ?? 'female',
+		time_zone: made.timeZone,
+		...(kid.gestation
+			? {
+					born_early: 'on',
+					gestation_weeks: String(kid.gestation.weeks),
+					gestation_days: String(kid.gestation.days)
+				}
+			: {}),
+		growth_source: kid.growthSource ?? 'who',
+		vaccine_schema: kid.vaccineSchema ?? ''
+	});
+	const id = /^\/kids\/([^/?#]+)$/.exec(location)?.[1];
+	if (!id) throw new Error(`Add a child went to ${location}`);
+	return { ...made, id };
+}
+
+/** The guardian on page gives username access to the child, through the access page's form. */
+export async function share(
+	page: Page,
+	kidId: string,
+	username: string,
+	role: 'caregiver' | 'guardian'
+) {
+	const r = await postForm(page, `/kids/${kidId}/access?/add`, { username, role });
+	expect(r.status()).toBe(200);
+}
+
+/** The guardian on page turns a module on or off through the modules page. */
+export async function setModule(page: Page, kidId: string, label: string, enabled: boolean) {
+	await page.goto(`/kids/${kidId}/modules`);
+	const box = page.getByLabel(label, { exact: true });
+	await box.setChecked(enabled);
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByRole('status').filter({ hasText: /saved/i }).first()).toBeVisible();
+}
+
+// The legacy specs' page helpers (helpers.ts at eed1177), for the ported health-record specs (B9c).
+
+// Hydration resets prefilled controls, then drops the SSR value or checked attribute: edit them after.
+export const untilHydrated = (input: Locator, attribute: 'value' | 'checked' = 'value') =>
+	expect(input).not.toHaveAttribute(attribute);
+
+/** The 404 page, its status and its text: an unknown and an ungranted record read the same. */
+export async function expectNotFoundPage(page: Page, path: string) {
+	const response = await page.goto(path);
+	expect(response?.status(), path).toBe(404);
+	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expectAccessible(page);
+	return page.locator('body').innerText();
+}
+
+// A form link opens a sheet once the page has hydrated; a click before that loads the page, so load again.
+export async function openSheet(
+	page: Page,
+	from: string,
+	link: (page: Page) => Locator,
+	name: string | RegExp
+) {
+	const sheet = page.getByRole('dialog', { name }).and(page.locator('[data-state="open"]'));
+	await expect(async () => {
+		await page.goto(from);
+		await link(page).click();
+		await expect(sheet).toBeVisible({ timeout: 1500 });
+	}).toPass();
+	return sheet;
+}
+
+/** Whether the page scrolls sideways. */
+export const overflows = (page: Page) =>
+	page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+
+/** The legacy suite's phone project. */
+export const PHONE = { width: 390, height: 844 };
