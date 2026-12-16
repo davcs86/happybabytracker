@@ -6,6 +6,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/davcs86/homelab-tenant-kit/go/acl"
+
 	"github.com/davcs86/happybabytracker/api/internal/constants"
 	"github.com/davcs86/happybabytracker/api/internal/model"
 )
@@ -180,10 +182,14 @@ func readDevices(ctx context.Context, q querier, parentID, id string) ([]model.P
 	return out, err
 }
 
-// PushTargets are the devices opted in for kidID whose parent is enabled and holds a grant on it, by id.
-func PushTargets(ctx context.Context, q querier, kidID string) ([]PushTarget, error) {
+// PushTargets are the devices opted in for kidID whose parent is one of its recipients at now (recipientsTx), by id.
+func PushTargets(ctx context.Context, tx *sql.Tx, roles acl.RoleSet, kidID string, now time.Time) ([]PushTarget, error) {
+	to, err := recipientsTx(ctx, tx, roles, kidID, now)
+	if err != nil {
+		return nil, err
+	}
 	out := []PushTarget{}
-	err := eachRow(ctx, q, `SELECT s.id, s.parent_id, s.endpoint, s.p256dh, s.auth FROM push_kid_optins o
+	err = eachRow(ctx, tx, `SELECT s.id, s.parent_id, s.endpoint, s.p256dh, s.auth FROM push_kid_optins o
 		JOIN push_subscriptions s ON s.id = o.subscription_id
 		JOIN users p ON p.id = s.parent_id AND p.disabled = 0
 		JOIN grants a ON a.resource_type = 'kid' AND a.resource_id = o.kid_id AND a.user_id = s.parent_id
@@ -191,6 +197,9 @@ func PushTargets(ctx context.Context, q querier, kidID string) ([]PushTarget, er
 		var t PushTarget
 		if err := row.Scan(&t.ID, &t.ParentID, &t.Endpoint, &t.P256dh, &t.Auth); err != nil {
 			return err
+		}
+		if !to[t.ParentID] {
+			return nil
 		}
 		out = append(out, t)
 		return nil

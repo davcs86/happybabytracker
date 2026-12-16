@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+message PeekLinkRequest {
+  // The token of an /invite/<token> or /reset/<token> link.
+  string token = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 256
+  }];
+}
+
+message PeekLinkResponse {
+  // "invite" or "reset".
+  string kind = 1;
+  string username = 2;
+}
+
+message RedeemLinkRequest {
+  string token = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 256
+  }];
+  string password = 2 [(buf.validate.field).string.max_bytes = 4096];
+  // The browser's address: redemptions are limited per address; empty shares one limit.
+  string client_address = 3 [(buf.validate.field).string.max_bytes = 64];
+}
+
+message RedeemLinkResponse {
+  // Returned once; only its hash is stored.
+  string session_token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+// SSOClaims are the claims the UI server opened from the tenant SSO purpose's sealed cookie.
+message SSOClaims {
+  string iss = 1 [(buf.validate.field).string.max_bytes = 4096];
+  string sub = 2 [(buf.validate.field).string.max_bytes = 4096];
+  string preferred_username = 3 [(buf.validate.field).string.max_bytes = 256];
+  repeated string groups = 4 [(buf.validate.field).repeated = {
+    max_items: 256
+    items: {
+      string: {max_bytes: 256}
+    }
+  }];
+  google.protobuf.Timestamp auth_time = 5;
+}
+
+message RedeemInviteSSORequest {
+  string token = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 256
+  }];
+  SSOClaims claims = 2 [(buf.validate.field).required = true];
+  // A coarse name for the browser, such as "Firefox on Linux"; empty when none.
+  string device_label = 3 [(buf.validate.field).string.max_bytes = 256];
+}
+
+message RedeemInviteSSOResponse {
+  // Returned once; only its hash is stored.
+  string session_token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
