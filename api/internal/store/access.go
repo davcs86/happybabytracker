@@ -208,3 +208,41 @@ func HoldsGrantTx(ctx context.Context, tx *sql.Tx, userID string) (bool, error) 
 		userID, resourceKid).Scan(&holds)
 	return holds, err
 }
+
+// KidsWithoutActiveGuardian counts, on one read-only snapshot, the kids no active guardian holds (acl.ActiveHolders at
+// now): only a loss in the directory leaves one.
+func (s *Store) KidsWithoutActiveGuardian(ctx context.Context, now time.Time) (int, error) {
+	tx, err := s.r.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	rows, err := tx.QueryContext(ctx, `SELECT id FROM kids`)
+	if err != nil {
+		return 0, err
+	}
+	var kids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return 0, err
+		}
+		kids = append(kids, id)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, kid := range kids {
+		holders, err := acl.ActiveHolders(ctx, tx, s.roles, resourceKid, kid, string(model.RoleGuardian), now)
+		if err != nil {
+			return 0, err
+		}
+		if len(holders) == 0 {
+			n++
+		}
+	}
+	return n, nil
+}

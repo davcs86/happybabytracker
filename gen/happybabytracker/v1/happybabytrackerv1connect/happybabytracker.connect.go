@@ -51,6 +51,9 @@ const (
 	// HappybabytrackerServiceUnlinkParentProcedure is the fully-qualified name of the
 	// HappybabytrackerService's UnlinkParent RPC.
 	HappybabytrackerServiceUnlinkParentProcedure = "/happybabytracker.v1.HappybabytrackerService/UnlinkParent"
+	// HappybabytrackerServiceCountKidsWithoutActiveGuardianProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CountKidsWithoutActiveGuardian RPC.
+	HappybabytrackerServiceCountKidsWithoutActiveGuardianProcedure = "/happybabytracker.v1.HappybabytrackerService/CountKidsWithoutActiveGuardian"
 	// HappybabytrackerServiceGetProfileProcedure is the fully-qualified name of the
 	// HappybabytrackerService's GetProfile RPC.
 	HappybabytrackerServiceGetProfileProcedure = "/happybabytracker.v1.HappybabytrackerService/GetProfile"
@@ -116,6 +119,8 @@ type HappybabytrackerServiceClient interface {
 	SetParentDisabled(context.Context, *connect.Request[v1.SetParentDisabledRequest]) (*connect.Response[v1.SetParentDisabledResponse], error)
 	// Unlinks a parent's single sign-on identities, ending their sessions, push devices and ntfy topic.
 	UnlinkParent(context.Context, *connect.Request[v1.UnlinkParentRequest]) (*connect.Response[v1.UnlinkParentResponse], error)
+	// Counts the kids no active guardian holds: a count only, never a kid (spec 2026-12-09 §8.3).
+	CountKidsWithoutActiveGuardian(context.Context, *connect.Request[v1.CountKidsWithoutActiveGuardianRequest]) (*connect.Response[v1.CountKidsWithoutActiveGuardianResponse], error)
 	// The caller's own profile.
 	GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error)
 	// Changes the caller's display name and units.
@@ -196,6 +201,12 @@ func NewHappybabytrackerServiceClient(httpClient connect.HTTPClient, baseURL str
 			httpClient,
 			baseURL+HappybabytrackerServiceUnlinkParentProcedure,
 			connect.WithSchema(happybabytrackerServiceMethods.ByName("UnlinkParent")),
+			connect.WithClientOptions(opts...),
+		),
+		countKidsWithoutActiveGuardian: connect.NewClient[v1.CountKidsWithoutActiveGuardianRequest, v1.CountKidsWithoutActiveGuardianResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCountKidsWithoutActiveGuardianProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CountKidsWithoutActiveGuardian")),
 			connect.WithClientOptions(opts...),
 		),
 		getProfile: connect.NewClient[v1.GetProfileRequest, v1.GetProfileResponse](
@@ -299,28 +310,29 @@ func NewHappybabytrackerServiceClient(httpClient connect.HTTPClient, baseURL str
 
 // happybabytrackerServiceClient implements HappybabytrackerServiceClient.
 type happybabytrackerServiceClient struct {
-	getStatus           *connect.Client[v1.GetStatusRequest, v1.GetStatusResponse]
-	listParents         *connect.Client[v1.ListParentsRequest, v1.ListParentsResponse]
-	createParent        *connect.Client[v1.CreateParentRequest, v1.CreateParentResponse]
-	issueResetLink      *connect.Client[v1.IssueResetLinkRequest, v1.IssueResetLinkResponse]
-	setParentDisabled   *connect.Client[v1.SetParentDisabledRequest, v1.SetParentDisabledResponse]
-	unlinkParent        *connect.Client[v1.UnlinkParentRequest, v1.UnlinkParentResponse]
-	getProfile          *connect.Client[v1.GetProfileRequest, v1.GetProfileResponse]
-	updateProfile       *connect.Client[v1.UpdateProfileRequest, v1.UpdateProfileResponse]
-	getPushState        *connect.Client[v1.GetPushStateRequest, v1.GetPushStateResponse]
-	listPushDevices     *connect.Client[v1.ListPushDevicesRequest, v1.ListPushDevicesResponse]
-	upsertPushDevice    *connect.Client[v1.UpsertPushDeviceRequest, v1.UpsertPushDeviceResponse]
-	renamePushDevice    *connect.Client[v1.RenamePushDeviceRequest, v1.RenamePushDeviceResponse]
-	deletePushDevice    *connect.Client[v1.DeletePushDeviceRequest, v1.DeletePushDeviceResponse]
-	getNtfyState        *connect.Client[v1.GetNtfyStateRequest, v1.GetNtfyStateResponse]
-	enableNtfy          *connect.Client[v1.EnableNtfyRequest, v1.EnableNtfyResponse]
-	regenerateNtfyTopic *connect.Client[v1.RegenerateNtfyTopicRequest, v1.RegenerateNtfyTopicResponse]
-	deleteNtfyTopic     *connect.Client[v1.DeleteNtfyTopicRequest, v1.DeleteNtfyTopicResponse]
-	listGrowthSources   *connect.Client[v1.ListGrowthSourcesRequest, v1.ListGrowthSourcesResponse]
-	listVaccineSchemas  *connect.Client[v1.ListVaccineSchemasRequest, v1.ListVaccineSchemasResponse]
-	getVaccineCatalogue *connect.Client[v1.GetVaccineCatalogueRequest, v1.GetVaccineCatalogueResponse]
-	getProviderState    *connect.Client[v1.GetProviderStateRequest, v1.GetProviderStateResponse]
-	searchProviders     *connect.Client[v1.SearchProvidersRequest, v1.SearchProvidersResponse]
+	getStatus                      *connect.Client[v1.GetStatusRequest, v1.GetStatusResponse]
+	listParents                    *connect.Client[v1.ListParentsRequest, v1.ListParentsResponse]
+	createParent                   *connect.Client[v1.CreateParentRequest, v1.CreateParentResponse]
+	issueResetLink                 *connect.Client[v1.IssueResetLinkRequest, v1.IssueResetLinkResponse]
+	setParentDisabled              *connect.Client[v1.SetParentDisabledRequest, v1.SetParentDisabledResponse]
+	unlinkParent                   *connect.Client[v1.UnlinkParentRequest, v1.UnlinkParentResponse]
+	countKidsWithoutActiveGuardian *connect.Client[v1.CountKidsWithoutActiveGuardianRequest, v1.CountKidsWithoutActiveGuardianResponse]
+	getProfile                     *connect.Client[v1.GetProfileRequest, v1.GetProfileResponse]
+	updateProfile                  *connect.Client[v1.UpdateProfileRequest, v1.UpdateProfileResponse]
+	getPushState                   *connect.Client[v1.GetPushStateRequest, v1.GetPushStateResponse]
+	listPushDevices                *connect.Client[v1.ListPushDevicesRequest, v1.ListPushDevicesResponse]
+	upsertPushDevice               *connect.Client[v1.UpsertPushDeviceRequest, v1.UpsertPushDeviceResponse]
+	renamePushDevice               *connect.Client[v1.RenamePushDeviceRequest, v1.RenamePushDeviceResponse]
+	deletePushDevice               *connect.Client[v1.DeletePushDeviceRequest, v1.DeletePushDeviceResponse]
+	getNtfyState                   *connect.Client[v1.GetNtfyStateRequest, v1.GetNtfyStateResponse]
+	enableNtfy                     *connect.Client[v1.EnableNtfyRequest, v1.EnableNtfyResponse]
+	regenerateNtfyTopic            *connect.Client[v1.RegenerateNtfyTopicRequest, v1.RegenerateNtfyTopicResponse]
+	deleteNtfyTopic                *connect.Client[v1.DeleteNtfyTopicRequest, v1.DeleteNtfyTopicResponse]
+	listGrowthSources              *connect.Client[v1.ListGrowthSourcesRequest, v1.ListGrowthSourcesResponse]
+	listVaccineSchemas             *connect.Client[v1.ListVaccineSchemasRequest, v1.ListVaccineSchemasResponse]
+	getVaccineCatalogue            *connect.Client[v1.GetVaccineCatalogueRequest, v1.GetVaccineCatalogueResponse]
+	getProviderState               *connect.Client[v1.GetProviderStateRequest, v1.GetProviderStateResponse]
+	searchProviders                *connect.Client[v1.SearchProvidersRequest, v1.SearchProvidersResponse]
 }
 
 // GetStatus calls happybabytracker.v1.HappybabytrackerService.GetStatus.
@@ -351,6 +363,12 @@ func (c *happybabytrackerServiceClient) SetParentDisabled(ctx context.Context, r
 // UnlinkParent calls happybabytracker.v1.HappybabytrackerService.UnlinkParent.
 func (c *happybabytrackerServiceClient) UnlinkParent(ctx context.Context, req *connect.Request[v1.UnlinkParentRequest]) (*connect.Response[v1.UnlinkParentResponse], error) {
 	return c.unlinkParent.CallUnary(ctx, req)
+}
+
+// CountKidsWithoutActiveGuardian calls
+// happybabytracker.v1.HappybabytrackerService.CountKidsWithoutActiveGuardian.
+func (c *happybabytrackerServiceClient) CountKidsWithoutActiveGuardian(ctx context.Context, req *connect.Request[v1.CountKidsWithoutActiveGuardianRequest]) (*connect.Response[v1.CountKidsWithoutActiveGuardianResponse], error) {
+	return c.countKidsWithoutActiveGuardian.CallUnary(ctx, req)
 }
 
 // GetProfile calls happybabytracker.v1.HappybabytrackerService.GetProfile.
@@ -448,6 +466,8 @@ type HappybabytrackerServiceHandler interface {
 	SetParentDisabled(context.Context, *connect.Request[v1.SetParentDisabledRequest]) (*connect.Response[v1.SetParentDisabledResponse], error)
 	// Unlinks a parent's single sign-on identities, ending their sessions, push devices and ntfy topic.
 	UnlinkParent(context.Context, *connect.Request[v1.UnlinkParentRequest]) (*connect.Response[v1.UnlinkParentResponse], error)
+	// Counts the kids no active guardian holds: a count only, never a kid (spec 2026-12-09 §8.3).
+	CountKidsWithoutActiveGuardian(context.Context, *connect.Request[v1.CountKidsWithoutActiveGuardianRequest]) (*connect.Response[v1.CountKidsWithoutActiveGuardianResponse], error)
 	// The caller's own profile.
 	GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error)
 	// Changes the caller's display name and units.
@@ -523,6 +543,12 @@ func NewHappybabytrackerServiceHandler(svc HappybabytrackerServiceHandler, opts 
 		HappybabytrackerServiceUnlinkParentProcedure,
 		svc.UnlinkParent,
 		connect.WithSchema(happybabytrackerServiceMethods.ByName("UnlinkParent")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCountKidsWithoutActiveGuardianHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCountKidsWithoutActiveGuardianProcedure,
+		svc.CountKidsWithoutActiveGuardian,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CountKidsWithoutActiveGuardian")),
 		connect.WithHandlerOptions(opts...),
 	)
 	happybabytrackerServiceGetProfileHandler := connect.NewUnaryHandler(
@@ -635,6 +661,8 @@ func NewHappybabytrackerServiceHandler(svc HappybabytrackerServiceHandler, opts 
 			happybabytrackerServiceSetParentDisabledHandler.ServeHTTP(w, r)
 		case HappybabytrackerServiceUnlinkParentProcedure:
 			happybabytrackerServiceUnlinkParentHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCountKidsWithoutActiveGuardianProcedure:
+			happybabytrackerServiceCountKidsWithoutActiveGuardianHandler.ServeHTTP(w, r)
 		case HappybabytrackerServiceGetProfileProcedure:
 			happybabytrackerServiceGetProfileHandler.ServeHTTP(w, r)
 		case HappybabytrackerServiceUpdateProfileProcedure:
@@ -698,6 +726,10 @@ func (UnimplementedHappybabytrackerServiceHandler) SetParentDisabled(context.Con
 
 func (UnimplementedHappybabytrackerServiceHandler) UnlinkParent(context.Context, *connect.Request[v1.UnlinkParentRequest]) (*connect.Response[v1.UnlinkParentResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UnlinkParent is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CountKidsWithoutActiveGuardian(context.Context, *connect.Request[v1.CountKidsWithoutActiveGuardianRequest]) (*connect.Response[v1.CountKidsWithoutActiveGuardianResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CountKidsWithoutActiveGuardian is not implemented"))
 }
 
 func (UnimplementedHappybabytrackerServiceHandler) GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error) {
