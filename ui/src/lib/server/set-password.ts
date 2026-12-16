@@ -2,7 +2,7 @@ import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { sessionCookie } from '@hom3lab/tenant-kit-server';
 import { passwordProblem } from '@hom3lab/tenant-kit-ui';
 import { appName } from '../app.js';
-import { MAX_PASSWORD_LEN, MIN_PASSWORD_LEN } from '../constants.js';
+import { MIN_PASSWORD_LEN } from '../constants.js';
 import type { FinishBy, SetPasswordPage } from '../set-password.js';
 import { server } from './api.js';
 import { PARENT_HOME, TOKEN_PATTERN, UNAVAILABLE_MESSAGE } from './constants.js';
@@ -63,7 +63,7 @@ export async function redeemWithPassword(event: Event) {
 		case 'invalid':
 			return fail(400, {
 				field: 'password' as const,
-				message: `Use ${MIN_PASSWORD_LEN} to ${MAX_PASSWORD_LEN} characters`
+				message: `Use at least ${MIN_PASSWORD_LEN} characters`
 			});
 		case 'rate_limited':
 			return failure(429, 'Too many attempts, try again in a minute');

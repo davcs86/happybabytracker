@@ -1613,13 +1613,9 @@ export function createApi(clients: ApiClients) {
 					toRedeemed
 				)
 			),
-		// B6b's CountKidsWithoutActiveGuardian (a count, never a kid): null while the generated service lacks it.
-		kidsWithoutActiveGuardian: (): Promise<ApiResult<number | null>> => {
-			const method = (M as Record<string, Method | undefined>).countKidsWithoutActiveGuardian;
-			return method
-				? call('kids_without_guardian', method, {}, (b) => int(b.count))
-				: Promise.resolve({ ok: true, data: null });
-		},
+		// A count only, never a kid (spec §8.3).
+		kidsWithoutActiveGuardian: () =>
+			call('kids_without_guardian', M.countKidsWithoutActiveGuardian, {}, (b) => int(b.count)),
 		unlinkParentSso: (id: string) =>
 			withId(id, (i) => call('unlink_parent_sso', M.unlinkParent, { parent_id: i }, NONE)),
 

@@ -42,9 +42,9 @@ export const FIND_CHILD_MIN = 6;
 export const TOAST_MS = 6000;
 export const TOAST_FAILURE_MS = 9000;
 export const UNDO_FAILED = 'Could not undo that';
-// The API's MinPasswordLen: a parent's password, set from an invite or a reset link.
-export const MIN_PASSWORD_LEN = 12;
-export const MAX_PASSWORD_LEN = 256;
+// The kit's local identity floor (MinPasswordLen), a parent's too since B8 (owner, 2026-12-16): a password set
+// from an invite or a reset link.
+export const MIN_PASSWORD_LEN = 16;
 // The API's limits (api/internal/constants), for the forms' hints and attributes.
 export const USERNAME_MIN_LEN = 3;
 export const USERNAME_MAX_LEN = 32;
