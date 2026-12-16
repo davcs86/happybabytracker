@@ -66,6 +66,7 @@ test('create shows the invite link once, with its validity and a copy button', a
 test('a duplicate username and a malformed one get field messages', async ({ page }) => {
 	const username = freshUsername();
 	await addParent(page, username, 'First');
+	await page.reload();
 	await addParent(page, username, 'Another');
 	await expectFieldError(page.getByLabel('Username'), 'That username is already taken');
 	await expect(page.getByRole('region', { name: /link for/ })).toHaveCount(0);
@@ -144,6 +145,7 @@ test.describe('without JavaScript', () => {
 	test('a duplicate username is refused without JavaScript', async ({ page }) => {
 		const username = freshUsername();
 		await addParent(page, username, 'Ana');
+		await page.goto('/admin/parents');
 		await addParent(page, username, 'Ana');
 		await expectFieldError(page.getByLabel('Username'), 'That username is already taken');
 	});

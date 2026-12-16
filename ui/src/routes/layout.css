@@ -25,6 +25,22 @@
 	--overlay: rgba(20, 12, 8, 0.5);
 	--primary-ink: oklch(0.42 0.12 38);
 	--toast-link: oklch(0.8 0.12 55);
+	/* The trackers' hues and chip lightness (legacy layout.css at eed1177): domain colours, not the kit's. */
+	--hue-bottle: 65;
+	--hue-nursing: 20;
+	--hue-diaper: 95;
+	--hue-sleep: 275;
+	--hue-tummy: 300;
+	--hue-pumping: 330;
+	--hue-solids: 140;
+	--hue-symptom: 60;
+	--hue-visit: 350;
+	--chip-bg-l: 0.95;
+	--chip-bg-c: 0.04;
+	--chip-fg-l: 0.42;
+	--chip-fg-c: 0.12;
+	--chip-bar-l: 0.6;
+	--chip-bar-c: 0.14;
 }
 
 :root[data-theme='dark'] {
@@ -49,6 +65,12 @@
 	--overlay: rgba(20, 12, 8, 0.5);
 	--primary-ink: oklch(0.84 0.11 55);
 	--toast-link: oklch(0.45 0.15 38);
+	--chip-bg-l: 0.3;
+	--chip-bg-c: 0.05;
+	--chip-fg-l: 0.84;
+	--chip-fg-c: 0.11;
+	--chip-bar-l: 0.7;
+	--chip-bar-c: 0.12;
 }
 
 :root[data-resolved='dark'] {
@@ -98,5 +120,65 @@
 		--overlay: rgba(20, 12, 8, 0.5);
 		--primary-ink: oklch(0.84 0.11 55);
 		--toast-link: oklch(0.45 0.15 38);
+		--chip-bg-l: 0.3;
+		--chip-bg-c: 0.05;
+		--chip-fg-l: 0.84;
+		--chip-fg-c: 0.11;
+		--chip-bar-l: 0.7;
+		--chip-bar-c: 0.12;
+	}
+}
+
+/* The app's own page titles and tracker chips (legacy layout.css at eed1177): its pages write a bare h1. */
+@layer base {
+	h1 {
+		font-size: 30px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		line-height: 1.1;
+		overflow-wrap: anywhere;
+	}
+}
+@layer components {
+	.tracker-chip {
+		width: 38px;
+		height: 38px;
+		border-radius: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		background: oklch(var(--chip-bg-l) var(--chip-bg-c) var(--h));
+		color: oklch(var(--chip-fg-l) var(--chip-fg-c) var(--h));
+	}
+	.tracker-bar {
+		background: oklch(var(--chip-bar-l) var(--chip-bar-c) var(--h));
+	}
+	.tracker-bottle {
+		--h: var(--hue-bottle);
+	}
+	.tracker-nursing {
+		--h: var(--hue-nursing);
+	}
+	.tracker-diaper {
+		--h: var(--hue-diaper);
+	}
+	.tracker-sleep {
+		--h: var(--hue-sleep);
+	}
+	.tracker-tummy {
+		--h: var(--hue-tummy);
+	}
+	.tracker-pumping {
+		--h: var(--hue-pumping);
+	}
+	.tracker-solids {
+		--h: var(--hue-solids);
+	}
+	.tracker-symptom {
+		--h: var(--hue-symptom);
+	}
+	.tracker-visit {
+		--h: var(--hue-visit);
 	}
 }

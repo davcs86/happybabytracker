@@ -47,7 +47,7 @@ export async function addParent(page: Page, username: string, displayName: strin
 	}
 	await page.getByLabel('Username').fill(username);
 	await page.getByLabel('Display name').fill(displayName);
-	await page.getByRole('button', { name: 'Create parent' }).click();
+	await submit(page.getByRole('button', { name: 'Create parent' }));
 }
 
 /** A new parent the admin creates, and the invite link shown once. */
@@ -92,7 +92,7 @@ export async function addKid(
 	await page.getByLabel('Birth date').fill(kid.birthDate);
 	await page.getByLabel(kid.sex ?? 'Female', { exact: true }).check();
 	await page.getByRole('button', { name: 'Add child' }).click();
-	await page.waitForURL(/\/kids\/[^/]+$/);
+	await page.waitForURL((u) => /^\/kids\/[^/]+$/.test(u.pathname) && u.pathname !== '/kids/new');
 	const id = new URL(page.url()).pathname.split('/')[2];
 	return { ...kid, id };
 }

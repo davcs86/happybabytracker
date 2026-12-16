@@ -1537,13 +1537,6 @@ export function createApi(clients: ApiClients) {
 	const withToken = <T>(token: string, run: (token: string) => Promise<ApiResult<T>>) =>
 		TOKEN_PATTERN.test(token) ? run(token) : Promise.resolve<ApiResult<T>>(NOT_FOUND);
 
-	// A B8 RPC by name: absent from the generated service until B8 merges, when it is called as any other.
-	function b8<T>(endpoint: Endpoint, name: string, body: Wire, parse: (b: Wire) => T) {
-		const method = (M as Record<string, Method | undefined>)[name];
-		if (!method) return Promise.resolve<ApiResult<T>>({ ok: false, status: 503, reason: 'unavailable' });
-		return call(endpoint, method, body, parse, { svc: hbtService });
-	}
-
 	const page =
 		<T>(key: string, item: (row: unknown) => T) =>
 		(b: Wire) => ({ items: list(b, key, item), nextCursor: stringOrNull(b.next_cursor) });
@@ -1575,30 +1568,35 @@ export function createApi(clients: ApiClients) {
 					NONE
 				)
 			),
-		// B8's public GetRemindersHealth: unavailable means a delivery is stuck or failed lately.
-		remindersHealth: () => b8<null>('reminders_health', 'getRemindersHealth', {}, NONE),
-		// B8's link RPCs, service-only (no session yet): until B8's merge the generated service lacks them, and a
-		// well-formed link answers unavailable, as the legacy UI did when the lookup could not complete.
+		// GetRemindersHealth (public): unavailable means a delivery is stuck or failed lately.
+		remindersHealth: () =>
+			call('reminders_health', M.getRemindersHealth, {}, NONE, { svc: hbtService }),
+		// The link RPCs are service-only: the person has no session yet.
 		peekToken: (token: string): Promise<ApiResult<TokenInfo>> =>
 			withToken(token, (t) =>
-				b8('peek_token', 'peekLink', { token: t }, (b) =>
-					toTokenInfo({ kind: b.kind, username: b.username })
+				call(
+					'peek_token',
+					M.peekLink,
+					{ token: t },
+					(b) => toTokenInfo({ kind: b.kind, username: b.username }),
+					{ svc: hbtService }
 				)
 			),
 		redeemToken: (token: string, password: string, clientAddress: string) =>
 			withToken(token, (t) =>
-				b8(
+				call(
 					'redeem_token',
-					'redeemLink',
+					M.redeemLink,
 					{ token: t, password, client_address: clientAddress },
-					toRedeemed
+					toRedeemed,
+					{ svc: hbtService }
 				)
 			),
 		redeemTokenOidc: (token: string, claims: SsoClaims, deviceLabel: string) =>
 			withToken(token, (t) =>
-				b8(
+				call(
 					'redeem_token_oidc',
-					'redeemInviteSSO',
+					M.redeemInviteSSO,
 					{
 						token: t,
 						claims: {
@@ -1610,7 +1608,8 @@ export function createApi(clients: ApiClients) {
 						},
 						device_label: deviceLabel
 					},
-					toRedeemed
+					toRedeemed,
+					{ svc: hbtService }
 				)
 			),
 		// A count only, never a kid (spec §8.3).
