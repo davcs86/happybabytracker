@@ -74,6 +74,9 @@ func (s *Service) RedeemLink(ctx context.Context, req *connect.Request[apiv1.Red
 	if err := s.allowMode(config.AuthLocal, config.AuthBoth); err != nil {
 		return nil, err
 	}
+	if l := req.Msg.GetDeviceLabel(); l != "" && !deviceLabelRE.MatchString(l) {
+		return nil, refuseInvalid("device_label")
+	}
 	if !s.rt.LinkLimiter.Allow("addr:" + req.Msg.GetClientAddress()) {
 		return nil, rpc.Refuse(connect.CodeResourceExhausted, "rate_limited", rpc.WithRetryAfter(constants.LimiterWindow))
 	}
@@ -96,7 +99,7 @@ func (s *Service) RedeemLink(ctx context.Context, req *connect.Request[apiv1.Red
 		if err := local.SetPasswordTx(ctx, tx, parentID, req.Msg.GetPassword(), ""); err != nil {
 			return err
 		}
-		token, expires, err = s.rt.Sessions.CreateTx(ctx, tx, parentID, identity.LocalIssuer, session.Meta{})
+		token, expires, err = s.rt.Sessions.CreateTx(ctx, tx, parentID, identity.LocalIssuer, session.Meta{DeviceLabel: req.Msg.GetDeviceLabel()})
 		return err
 	})
 	switch {

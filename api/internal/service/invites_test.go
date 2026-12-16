@@ -567,6 +567,50 @@ func TestSSOSessionsListTheDeviceLabel(t *testing.T) {
 	}
 }
 
+// A password redemption names its browser as a sign-in does (owner, 2026-12-16); a malformed label is refused.
+func TestRedeemLinkListsTheDeviceLabel(t *testing.T) {
+	e := newEnv(t)
+	current := func(token string) string {
+		t.Helper()
+		res, err := e.sessions.ListSessions(context.Background(), as(token, &identityv1.ListSessionsRequest{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, s := range res.Msg.GetSessions() {
+			if s.GetCurrent() {
+				return s.GetDeviceLabel()
+			}
+		}
+		t.Fatal("no current session listed")
+		return ""
+	}
+	redeem := func(token, label string) (*apiv1.RedeemLinkResponse, error) {
+		res, err := e.client.RedeemLink(context.Background(), internalReq(&apiv1.RedeemLinkRequest{
+			Token: token, Password: longPassword, ClientAddress: fmt.Sprintf("test-addr-%d", redeemSeq.Add(1)), DeviceLabel: label}))
+		if err != nil {
+			return nil, err
+		}
+		return res.Msg, nil
+	}
+	_, invite := e.invite(t, "ana")
+	_, err := redeem(invite, "bad!")
+	wantRefusal(t, "malformed label", err, connect.CodeInvalidArgument, "invalid", "device_label")
+	res, err := redeem(invite, "Firefox on Linux")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := current(res.GetSessionToken()); got != "Firefox on Linux" {
+		t.Errorf("device_label = %q", got)
+	}
+	_, other := e.invite(t, "bob")
+	if res, err = redeem(other, ""); err != nil {
+		t.Fatal(err)
+	}
+	if got := current(res.GetSessionToken()); got != "" {
+		t.Errorf("without a label: device_label = %q, want none", got)
+	}
+}
+
 func TestSSOLogCarriesNoSubject(t *testing.T) {
 	e := newLinkEnv(t, config.AuthBoth)
 	const sub, label = "sub-unique-8841", "Unique Label Phone"

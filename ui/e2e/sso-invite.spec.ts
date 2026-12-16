@@ -24,16 +24,19 @@ import {
 // ?/sso starts oidc.start(event, {tenant: 'invite'}, '/invite/<token>/confirm'), the kit's stub provider (scripts/
 // ui-e2e.sh) proves who the person is, and the confirm page opens the sealed claims once and calls B8's
 // RedeemInviteSSO, which spends the invite, links, admits and signs the parent in, in one transaction.
+// Between the two, the confirm page asks "You are linking <provider account> to <invitee>" with Confirm and Cancel
+// (the legacy step, restored: owner 2026-12-16), holding the claims in a sealed cookie of its own.
 //
 // The harness runs AUTH_MODE both, so every invite page offers a password and single sign-on; the legacy oidc-only
-// and local-only pages are listed in docs/test-map.md. The legacy confirmation step (Confirm, Cancel, "You are
-// linking …") is not here: the confirm page redeems as it loads (B9b).
+// and local-only pages are listed in docs/test-map.md.
 
 const SSO = 'Continue with single sign-on';
 const DID_NOT_COMPLETE = 'Single sign-on did not complete';
 const NO_LONGER_VALID = 'This invite link is no longer valid. Ask for a new one.';
 const ALREADY_LINKED = 'That single sign-on account is already linked to an account';
 const CLAIMS_COOKIE = '__Secure-happybabytracker_sso_invite';
+const PENDING_COOKIE = '__Secure-happybabytracker_invite_pending';
+const FALLBACK_LABEL = 'the single sign-on account you just signed in with';
 
 /** Someone the provider knows, in the group of the parent role: whom an invite admits. */
 const parentPerson = (): SsoPerson => ssoPerson(roleGroup('parent'));
@@ -42,6 +45,8 @@ const session = async (page: Page) =>
 	(await page.context().cookies()).find((c) => c.name === sessionCookie);
 const claimsCookie = async (page: Page) =>
 	(await page.context().cookies()).find((c) => c.name === CLAIMS_COOKIE);
+const pendingCookie = async (page: Page) =>
+	(await page.context().cookies()).find((c) => c.name === PENDING_COOKIE);
 
 /** A parent the admin just made, Bo, and the browser that opens the invite (its own address: redemptions are
  * limited per address). */
@@ -54,6 +59,16 @@ async function invitee(page: Page, browser: Browser) {
 async function continueWithSso(page: Page) {
 	await page.getByRole('button', { name: SSO }).click();
 }
+
+/** The invite's single sign-on up to the confirmation: who signs in at the provider, and the page that asks. */
+async function toConfirmation(page: Page, link: string, who: SsoPerson = parentPerson()) {
+	await atProvider(who);
+	await page.goto(link);
+	await continueWithSso(page);
+	await expect(page.getByRole('button', { name: 'Confirm' })).toBeVisible();
+}
+
+const confirm = (page: Page) => page.getByRole('button', { name: 'Confirm' }).click();
 
 /**
  * Starts single sign-on on the invite as its button does, follows the provider's redirect, and returns the app's
@@ -96,18 +111,33 @@ test('single sign-on finishes the invite: a fresh sign-in at the provider, then 
 	expect(await session(page)).toBeUndefined();
 
 	await continueWithSso(page);
-	await expectLanding(page, { welcome: 'Bo' });
 	// The provider was asked for a sign-in made now, not one it remembers.
 	const asked = await lastAuthorize();
 	expect([asked.prompt, asked.max_age]).toEqual(['login', '1']);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+		`You are linking ${who.username} to ${bo.username}`
+	);
+	expect(await session(page)).toBeUndefined();
+	// The provider's answer was opened once; it waits for Confirm in the app's own sealed cookie, for this page only.
+	expect(await claimsCookie(page)).toBeUndefined();
+	const pending = await pendingCookie(page);
+	expect(pending).toMatchObject({
+		httpOnly: true,
+		secure: true,
+		sameSite: 'Lax',
+		path: `${bo.link}/confirm`
+	});
+	expect(pending!.value.length).toBeLessThan(4096);
+
+	await confirm(page);
+	await expectLanding(page, { welcome: 'Bo' });
 	// The kit's session cookie (its attributes are the kit's: kit-server cookie.test.ts), on the parent's 30 days.
 	const cookie = await session(page);
 	expect(cookie).toMatchObject({ httpOnly: true, path: '/' });
 	const days = ((cookie?.expires ?? 0) - Date.now() / 1000) / 86400;
 	expect(days).toBeGreaterThan(29.9);
 	expect(days).toBeLessThanOrEqual(30);
-	// The provider's answer was opened once, and is gone.
-	expect(await claimsCookie(page)).toBeUndefined();
+	expect(await pendingCookie(page)).toBeUndefined();
 
 	await page.goto('/account');
 	const current = page
@@ -149,6 +179,7 @@ test("the provider's answer opens once: a second visit to the confirm page compl
 	const sealed = await claimsCookie(page);
 	expect(sealed).toMatchObject({ path: `${bo.link}/confirm`, httpOnly: true, secure: true });
 	await page.goto(`${bo.link}/confirm`);
+	await confirm(page);
 	await expectLanding(page, { welcome: 'Bo' });
 	const first = await session(page);
 
@@ -161,7 +192,50 @@ test("the provider's answer opens once: a second visit to the confirm page compl
 	await expect(page.getByRole('list', { name: 'Sessions' }).getByRole('listitem')).toHaveCount(1);
 });
 
-// Legacy "Confirm without the pending cookie" and "GET /auth/confirm": the confirm page with no answer to open.
+test('Cancel returns to the invite page, which is still valid', async ({ page, browser }) => {
+	const bo = await invitee(page, browser);
+	await toConfirmation(page, bo.link);
+	await page.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page).toHaveURL(new RegExp(`${bo.link}$`));
+	await expect(page.getByRole('button', { name: SSO })).toBeVisible();
+	expect(await session(page)).toBeUndefined();
+	expect(await pendingCookie(page)).toBeUndefined();
+	expect(await claimsCookie(page)).toBeUndefined();
+});
+
+test('a second Confirm with the same cookie does not complete and adds no session', async ({
+	page,
+	browser
+}) => {
+	const bo = await invitee(page, browser);
+	await toConfirmation(page, bo.link);
+	const pending = (await pendingCookie(page))!;
+	await confirm(page);
+	await expectLanding(page, { welcome: 'Bo' });
+	const first = await session(page);
+
+	await page.context().addCookies([pending]);
+	const again = await page.request.post(`${bo.link}/confirm`, {
+		form: { choice: 'confirm' },
+		headers: { origin, accept: 'text/html' },
+		maxRedirects: 0
+	});
+	expect(again.status()).toBe(200);
+	expect(await again.text()).toContain(DID_NOT_COMPLETE);
+	expect((await session(page))?.value).toBe(first?.value);
+	expect(await pendingCookie(page)).toBeUndefined();
+});
+
+test('Confirm without the pending cookie does not complete', async ({ page, browser }) => {
+	const bo = await invitee(page, browser);
+	await toConfirmation(page, bo.link);
+	await page.context().clearCookies({ name: PENDING_COOKIE });
+	await confirm(page);
+	await expectDidNotComplete(page, null, TO_SIGN_IN);
+	expect(await session(page)).toBeUndefined();
+});
+
+// Legacy "GET /auth/confirm": the confirm page with no answer to open.
 test('the confirm page without an answer from the provider has nothing to confirm', async ({
 	page,
 	browser
@@ -178,14 +252,12 @@ test('the confirm page without an answer from the provider has nothing to confir
 	await expect(page.getByLabel('Username')).toHaveValue(bo.username);
 });
 
-test.describe("the invite changes between the start and the provider's answer", () => {
-	/** Starts single sign-on on Bo's invite and, before the provider's answer reaches the app, runs change. */
+test.describe('the invite changes between the start and Confirm', () => {
+	/** Takes single sign-on on Bo's invite to the confirmation, runs change, then confirms. */
 	async function startThenChange(page: Page, bo: { link: string }, change: () => Promise<void>) {
-		await atProvider(parentPerson());
-		const callback = await toProviderAnswer(page, bo.link);
+		await toConfirmation(page, bo.link);
 		await change();
-		await page.goto(callback);
-		await page.waitForURL(/\/confirm/);
+		await confirm(page);
 	}
 
 	test('the admin reissues it: no session, and the new link stays usable', async ({
@@ -258,20 +330,40 @@ test('a reset token started as an invite stops at the confirm page', async ({ pa
 	});
 	await page.waitForURL(/\/confirm/);
 	await expectDidNotComplete(page, NO_LONGER_VALID, TO_SIGN_IN);
+	await expect(page.getByRole('button', { name: 'Confirm' })).toHaveCount(0);
 	expect(await session(page)).toBeUndefined();
 	expect(await claimsCookie(page)).toBeUndefined();
+	expect(await pendingCookie(page)).toBeUndefined();
 });
 
-test('a provider that sends no preferred_username still finishes the invite', async ({
+// The kit refuses a preferred_username over 255 bytes at its callback (relying-party MAX_CLAIM_BYTES), so the
+// legacy 300-character label is the longest one it accepts.
+test('a 255-byte label with markup renders escaped and cut, and Confirm still works', async ({
 	page,
 	browser
 }) => {
 	const bo = await invitee(page, browser);
+	const long = `<b>${'a'.repeat(252)}`;
+	await toConfirmation(page, bo.link, { ...parentPerson(), username: long });
+	const cut = [...long].slice(0, 64).join('');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+		`You are linking ${cut} to ${bo.username}`
+	);
+	await expect(page.locator('h1 b')).toHaveCount(0);
+	expect((await pendingCookie(page))!.value.length).toBeLessThan(4096);
+	await confirm(page);
+	await expectLanding(page, { welcome: 'Bo' });
+});
+
+test('no preferred_username gives the fallback label', async ({ page, browser }) => {
+	const bo = await invitee(page, browser);
 	// No username key at all: the stub's ID token then carries no preferred_username claim.
 	const { username: _, ...nameless } = parentPerson();
-	await atProvider(nameless as SsoPerson);
-	await page.goto(bo.link);
-	await continueWithSso(page);
+	await toConfirmation(page, bo.link, nameless as SsoPerson);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+		`You are linking ${FALLBACK_LABEL} to ${bo.username}`
+	);
+	await confirm(page);
 	await expectLanding(page, { welcome: 'Bo' });
 });
 
@@ -280,16 +372,14 @@ test('a single sign-on account linked to someone else is refused', async ({ page
 	const first = await browser.newContext();
 	const firstPage = await first.newPage();
 	const ana = await invitee(firstPage, browser);
-	await atProvider(who);
-	await firstPage.goto(ana.link);
-	await continueWithSso(firstPage);
+	await toConfirmation(firstPage, ana.link, who);
+	await confirm(firstPage);
 	await expectLanding(firstPage, { welcome: 'Bo' });
 	await first.close();
 
 	const bo = await invitee(page, browser);
-	await atProvider(who);
-	await page.goto(bo.link);
-	await continueWithSso(page);
+	await toConfirmation(page, bo.link, who);
+	await confirm(page);
 	await expectDidNotComplete(page, ALREADY_LINKED, toInvite(bo.link));
 	expect(await session(page)).toBeUndefined();
 	await expectAccessible(page);
@@ -304,9 +394,8 @@ test.describe('without JavaScript', () => {
 
 	test('the invite finishes by single sign-on', async ({ page, browser }) => {
 		const bo = await invitee(page, browser);
-		await atProvider(parentPerson());
-		await page.goto(bo.link);
-		await continueWithSso(page);
+		await toConfirmation(page, bo.link);
+		await confirm(page);
 		await expectLanding(page, { welcome: 'Bo' });
 	});
 });
@@ -329,12 +418,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
 			await expectAccessible(page);
 		});
 
+		test('the confirmation', async ({ page, browser }) => {
+			const bo = await invitee(page, browser);
+			await toConfirmation(page, bo.link);
+			await expectAccessible(page);
+		});
+
 		test('a refusal', async ({ page, browser }) => {
 			// A person in no role group of this app is not admitted as a parent.
 			const bo = await invitee(page, browser);
-			await atProvider(ssoPerson('elsewhere'));
-			await page.goto(bo.link);
-			await continueWithSso(page);
+			await toConfirmation(page, bo.link, ssoPerson('elsewhere'));
+			await confirm(page);
 			await expect(page.getByRole('heading', { level: 1 })).toHaveText(DID_NOT_COMPLETE);
 			await expectAccessible(page);
 		});
