@@ -2,15 +2,8 @@ import { error, redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { refusalOf } from '@hom3lab/tenant-kit-server';
 import { server } from '../server/api.js';
-import {
-	ADMIN_HOME,
-	NEXT_COOKIE,
-	NEXT_COOKIE_MAX_AGE_S,
-	UNAVAILABLE_MESSAGE
-} from '../server/constants.js';
+import { ADMIN_HOME, UNAVAILABLE_MESSAGE } from '../server/constants.js';
 import { createApi } from '../server/hbt-api.js';
-import { landing } from '../server/landing.js';
-import { safeNext } from '../server/next.js';
 
 const isHealth = (path: string) => path === '/healthz' || path.startsWith('/healthz/');
 const isAdminArea = (path: string) => path === '/admin' || path.startsWith('/admin/');
@@ -21,16 +14,14 @@ const sameOriginReferrer = (path: string) =>
 const isPublic = (path: string) =>
 	['/login', '/logout', '/theme'].includes(path) || sameOriginReferrer(path);
 
-// The admin's own pages: the parents' list, their account and its sessions; '/' stays theirs too until kit v1.4.2
-// lets the e2e harness sign its person in as a parent (the kit's specs land the admin on '/').
+// The admin's own pages: the parents' list, their account and its sessions; '/' stays theirs too while the kit's
+// harness signs its person, the run's only admin, in to '/' (a kit gap: landing.spec.ts).
 const adminMay = (path: string) =>
 	isAdminArea(path) ||
 	path === '/' ||
 	path === '/account' ||
 	path === '/account/sessions' ||
 	path.startsWith('/account/tokens');
-
-const NEXT_ATTRIBUTES = { path: '/', httpOnly: true, secure: true, sameSite: 'lax' } as const;
 
 /**
  * happybabytracker's area rules and headers, after the kit has read the session (event.locals.user) and before it
@@ -54,19 +45,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 	if (!isPublic(path)) {
 		const user = await event.locals.user;
-		// The kit sends a signed-out visitor to /login without the page asked for: it is kept here, and the
-		// landing after sign-in ('/') goes on to it, so a reminder's deep link still opens its page.
-		if (user === null && event.request.method === 'GET' && path !== '/') {
-			const next = safeNext(path + event.url.search);
-			if (next) event.cookies.set(NEXT_COOKIE, next, { ...NEXT_ATTRIBUTES, maxAge: NEXT_COOKIE_MAX_AGE_S });
-		}
-		const kept = event.cookies.get(NEXT_COOKIE);
-		if (user && path === '/' && event.request.method === 'GET' && kept !== undefined) {
-			event.cookies.delete(NEXT_COOKIE, NEXT_ATTRIBUTES);
-			const to = landing(user.roles.includes('admin') ? 'admin' : 'parent', kept);
-			if (to !== '/') redirect(303, to);
-		}
-		// The admin never sees a parent's page (legacy hooks.server.ts:65-68).
+		// The admin never sees a parent's page (legacy hooks.server.ts:65-68): a sign-in's next (the kit's /login)
+		// to one lands them on the parents list.
 		if (user?.roles.includes('admin') && !adminMay(path)) redirect(303, ADMIN_HOME);
 		if (user?.roles.includes('parent')) {
 			const r = await event.locals.api.profile();

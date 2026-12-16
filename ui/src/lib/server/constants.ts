@@ -33,6 +33,3 @@ export const PUSH_DEVICE_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
 export const RETURN_PATH_PATTERN = /^\/(?![/\\])[^\s\\]*$/;
 // A choice made on /theme without JavaScript lasts as long as the kit's own theme cookie.
 export const THEME_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
-// Holds the path a signed-out visitor asked for, until they sign in (the kit's /login keeps no next).
-export const NEXT_COOKIE = 'hbt_next';
-export const NEXT_COOKIE_MAX_AGE_S = 15 * 60;

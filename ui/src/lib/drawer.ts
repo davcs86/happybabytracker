@@ -9,13 +9,15 @@ import {
 	type DrawerRoutes,
 	type DrawerState
 } from '@hom3lab/tenant-kit-ui';
-import { TOAST_FAILURE_MS, TOAST_MS, TRACKER_KINDS, UNDO_FAILED } from './constants';
+import { match as tracker } from '../params/tracker';
+import { TOAST_FAILURE_MS, TOAST_MS, UNDO_FAILED } from './constants';
 
 export { isEmbed } from '@hom3lab/tenant-kit-ui';
 
-// happybabytracker's form pages that open in a sheet (AGENTS.md UI rule 1). A glob reads [kid] as a character class:
-// the route directories' brackets are escaped (e2e/unit/sheet-routes.spec.ts).
-const pages: DrawerRoutes = drawerRoutes(
+// happybabytracker's form pages that open in a sheet (AGENTS.md UI rule 1), the tracker forms' [tracker=tracker]
+// segment matched by src/params/tracker.ts. A glob reads [kid] as a character class: the route directories' brackets
+// are escaped (e2e/unit/sheet-routes.spec.ts).
+export const formRoutes: DrawerRoutes = drawerRoutes(
 	import.meta.glob([
 		'/src/routes/(app)/kids/new/+page.svelte',
 		'/src/routes/(app)/kids/\\[kid\\]/{settings,modules,access}/+page.svelte',
@@ -25,30 +27,20 @@ const pages: DrawerRoutes = drawerRoutes(
 		'/src/routes/(app)/kids/\\[kid\\]/medication/\\[medication\\]/+page.svelte',
 		'/src/routes/(app)/kids/\\[kid\\]/medication/doses/\\[dose\\]/+page.svelte',
 		'/src/routes/(app)/kids/\\[kid\\]/visits/\\[visit\\]/{edit,outcome}/+page.svelte',
-		'/src/routes/(app)/kids/\\[kid\\]/milestones/\\[entry\\]/+page.svelte'
-	])
+		'/src/routes/(app)/kids/\\[kid\\]/milestones/\\[entry\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/log/\\[tracker=tracker\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/log/\\[tracker=tracker\\]/\\[entry\\]/+page.svelte'
+	]),
+	{ matchers: { tracker } }
 );
-
-// The tracker forms' routes carry the [tracker=tracker] matcher, which drawerRoutes refuses: matched here as the
-// matcher (src/params/tracker.ts) matches, a tracker kind only.
-const LOG = new RegExp(`^/kids/[^/]+/log/(?:${TRACKER_KINDS.join('|')})(/[^/]+)?$`);
-const logEntry = () => import('../routes/(app)/kids/[kid]/log/[tracker=tracker]/[entry]/+page.svelte');
-const logNew = () => import('../routes/(app)/kids/[kid]/log/[tracker=tracker]/+page.svelte');
-
-export const formRoutes: DrawerRoutes = {
-	match: (pathname) => {
-		const log = LOG.exec(pathname);
-		if (log) return log[1] ? logEntry : logNew;
-		return pages.match(pathname);
-	}
-};
 
 /** The kit's sheet pages, then the app's. */
 export const withKit = (kit: DrawerRoutes | undefined): DrawerRoutes =>
 	kit ? { match: (pathname) => kit.match(pathname) ?? formRoutes.match(pathname) } : formRoutes;
 
-// The kit's savedAs takes a message only: the app's forms also follow a redirect, stay open, update in place and offer
-// Undo (PATTERNS P2), as they did before the port. A failure is the kit's failedSave.
+// The app's own savedAs (PATTERNS P2): kit v1.4.2's takes after, inPlace and a fixed undo, but the app's Undo is worked
+// out from the form, when it is submitted or when Undo is tapped, says what was undone or that it could not be, and a
+// sheet that stays open reloads its data. A failure is the kit's failedSave; a 404 renders Not found, as the kit's does.
 const OFFLINE = "No connection, so this wasn't saved. Try again when you're back online.";
 const SERVER_ERROR = "Something went wrong on our side and this wasn't saved. Try again in a moment.";
 const drawerState = () => (page.state as { drawer?: DrawerState }).drawer;

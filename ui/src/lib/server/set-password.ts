@@ -5,7 +5,7 @@ import { appName } from '../app.js';
 import { MIN_PASSWORD_LEN } from '../constants.js';
 import type { FinishBy, SetPasswordPage } from '../set-password.js';
 import { server } from './api.js';
-import { deviceLabel } from './device-label.js';
+import { deviceLabel } from '@hom3lab/tenant-kit-server/core';
 import { PARENT_HOME, TOKEN_PATTERN, UNAVAILABLE_MESSAGE } from './constants.js';
 
 /** Which link: an invite sets a new parent's first password, a reset a forgotten one. */
