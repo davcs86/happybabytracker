@@ -8,39 +8,150 @@ import (
 )
 
 const (
-	PermCatalogRead   = "catalog:read"
-	PermInviteIssue   = "invite:issue"
-	PermNtfyManage    = "ntfy:manage"
-	PermParentManage  = "parent:manage"
-	PermParentRead    = "parent:read"
-	PermProfileRead   = "profile:read"
-	PermProfileUpdate = "profile:update"
-	PermPushManage    = "push:manage"
+	PermCatalogRead     = "catalog:read"
+	PermDismissalManage = "dismissal:manage"
+	PermEntryRead       = "entry:read"
+	PermEntryWrite      = "entry:write"
+	PermInviteIssue     = "invite:issue"
+	PermKidCreate       = "kid:create"
+	PermKidDelete       = "kid:delete"
+	PermKidLeave        = "kid:leave"
+	PermKidRead         = "kid:read"
+	PermKidShare        = "kid:share"
+	PermKidUpdate       = "kid:update"
+	PermModuleManage    = "module:manage"
+	PermNtfyManage      = "ntfy:manage"
+	PermParentManage    = "parent:manage"
+	PermParentRead      = "parent:read"
+	PermProfileRead     = "profile:read"
+	PermProfileUpdate   = "profile:update"
+	PermPushManage      = "push:manage"
 )
 
 var Methods = map[string]rpc.MethodAccess{
-	"/happybabytracker.v1.HappybabytrackerService/GetStatus":           {Public: true},
-	"/happybabytracker.v1.HappybabytrackerService/ListParents":         {Permission: PermParentRead},
-	"/happybabytracker.v1.HappybabytrackerService/CreateParent":        {Permission: PermParentManage},
-	"/happybabytracker.v1.HappybabytrackerService/IssueResetLink":      {Permission: PermInviteIssue},
-	"/happybabytracker.v1.HappybabytrackerService/SetParentDisabled":   {Permission: PermParentManage},
-	"/happybabytracker.v1.HappybabytrackerService/UnlinkParent":        {Permission: PermParentManage},
-	"/happybabytracker.v1.HappybabytrackerService/GetProfile":          {Permission: PermProfileRead},
-	"/happybabytracker.v1.HappybabytrackerService/UpdateProfile":       {Permission: PermProfileUpdate},
-	"/happybabytracker.v1.HappybabytrackerService/GetPushState":        {Permission: PermPushManage},
-	"/happybabytracker.v1.HappybabytrackerService/ListPushDevices":     {Permission: PermPushManage},
-	"/happybabytracker.v1.HappybabytrackerService/UpsertPushDevice":    {Permission: PermPushManage},
-	"/happybabytracker.v1.HappybabytrackerService/RenamePushDevice":    {Permission: PermPushManage},
-	"/happybabytracker.v1.HappybabytrackerService/DeletePushDevice":    {Permission: PermPushManage},
-	"/happybabytracker.v1.HappybabytrackerService/GetNtfyState":        {Permission: PermNtfyManage},
-	"/happybabytracker.v1.HappybabytrackerService/EnableNtfy":          {Permission: PermNtfyManage},
-	"/happybabytracker.v1.HappybabytrackerService/RegenerateNtfyTopic": {Permission: PermNtfyManage},
-	"/happybabytracker.v1.HappybabytrackerService/DeleteNtfyTopic":     {Permission: PermNtfyManage},
-	"/happybabytracker.v1.HappybabytrackerService/ListGrowthSources":   {Permission: PermCatalogRead},
-	"/happybabytracker.v1.HappybabytrackerService/ListVaccineSchemas":  {Permission: PermCatalogRead},
-	"/happybabytracker.v1.HappybabytrackerService/GetVaccineCatalogue": {Permission: PermCatalogRead},
-	"/happybabytracker.v1.HappybabytrackerService/GetProviderState":    {Permission: PermCatalogRead},
-	"/happybabytracker.v1.HappybabytrackerService/SearchProviders":     {Permission: PermCatalogRead},
+	"/happybabytracker.v1.HappybabytrackerService/GetStatus":             {Public: true},
+	"/happybabytracker.v1.HappybabytrackerService/ListParents":           {Permission: PermParentRead},
+	"/happybabytracker.v1.HappybabytrackerService/CreateParent":          {Permission: PermParentManage},
+	"/happybabytracker.v1.HappybabytrackerService/IssueResetLink":        {Permission: PermInviteIssue},
+	"/happybabytracker.v1.HappybabytrackerService/SetParentDisabled":     {Permission: PermParentManage},
+	"/happybabytracker.v1.HappybabytrackerService/UnlinkParent":          {Permission: PermParentManage},
+	"/happybabytracker.v1.HappybabytrackerService/GetProfile":            {Permission: PermProfileRead},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateProfile":         {Permission: PermProfileUpdate},
+	"/happybabytracker.v1.HappybabytrackerService/GetPushState":          {Permission: PermPushManage},
+	"/happybabytracker.v1.HappybabytrackerService/ListPushDevices":       {Permission: PermPushManage},
+	"/happybabytracker.v1.HappybabytrackerService/UpsertPushDevice":      {Permission: PermPushManage},
+	"/happybabytracker.v1.HappybabytrackerService/RenamePushDevice":      {Permission: PermPushManage},
+	"/happybabytracker.v1.HappybabytrackerService/DeletePushDevice":      {Permission: PermPushManage},
+	"/happybabytracker.v1.HappybabytrackerService/GetNtfyState":          {Permission: PermNtfyManage},
+	"/happybabytracker.v1.HappybabytrackerService/EnableNtfy":            {Permission: PermNtfyManage},
+	"/happybabytracker.v1.HappybabytrackerService/RegenerateNtfyTopic":   {Permission: PermNtfyManage},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteNtfyTopic":       {Permission: PermNtfyManage},
+	"/happybabytracker.v1.HappybabytrackerService/ListGrowthSources":     {Permission: PermCatalogRead},
+	"/happybabytracker.v1.HappybabytrackerService/ListVaccineSchemas":    {Permission: PermCatalogRead},
+	"/happybabytracker.v1.HappybabytrackerService/GetVaccineCatalogue":   {Permission: PermCatalogRead},
+	"/happybabytracker.v1.HappybabytrackerService/GetProviderState":      {Permission: PermCatalogRead},
+	"/happybabytracker.v1.HappybabytrackerService/SearchProviders":       {Permission: PermCatalogRead},
+	"/happybabytracker.v1.HappybabytrackerService/ListKids":              {Permission: PermKidRead, ResourceType: "kid"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateKid":             {Permission: PermKidCreate},
+	"/happybabytracker.v1.HappybabytrackerService/GetKid":                {Permission: PermKidRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateKid":             {Permission: PermKidUpdate, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteKid":             {Permission: PermKidDelete, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetKidCounts":          {Permission: PermKidDelete, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListModules":           {Permission: PermKidRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/SetModule":             {Permission: PermModuleManage, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/SetPushOptin":          {Permission: PermKidRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ClearPushOptin":        {Permission: PermKidRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/SetNtfyOptin":          {Permission: PermKidRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ClearNtfyOptin":        {Permission: PermKidRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListAccess":            {Permission: PermKidShare, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/SetAccess":             {Permission: PermKidShare, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/RemoveAccess":          {Permission: PermKidShare, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/LeaveKid":              {Permission: PermKidLeave, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListBottles":           {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateBottle":          {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetBottle":             {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateBottle":          {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteBottle":          {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListDiapers":           {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateDiaper":          {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetDiaper":             {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateDiaper":          {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteDiaper":          {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListMeals":             {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateMeal":            {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetMeal":               {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateMeal":            {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteMeal":            {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListPumping":           {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreatePumping":         {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetPumping":            {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdatePumping":         {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeletePumping":         {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListSleep":             {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateSleep":           {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetSleep":              {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateSleep":           {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteSleep":           {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/EndSleep":              {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListTummy":             {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateTummy":           {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetTummy":              {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateTummy":           {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteTummy":           {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/EndTummy":              {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListNursing":           {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateNursing":         {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetNursing":            {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateNursing":         {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteNursing":         {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/EndNursing":            {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/SwitchNursingSide":     {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListGrowth":            {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateGrowth":          {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetGrowthCurves":       {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetGrowth":             {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateGrowth":          {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteGrowth":          {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListVisits":            {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateVisit":           {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetVisit":              {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateVisit":           {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteVisit":           {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/RecordVisitOutcome":    {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListSymptoms":          {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateSymptom":         {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetSymptom":            {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateSymptom":         {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteSymptom":         {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListMedications":       {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateMedication":      {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetMedication":         {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateMedication":      {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteMedication":      {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListDoses":             {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateDose":            {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetDose":               {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateDose":            {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteDose":            {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetKidVaccines":        {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListVaccinations":      {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateVaccination":     {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetVaccination":        {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateVaccination":     {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteVaccination":     {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/SetVaccineDismissal":   {Permission: PermDismissalManage, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ClearVaccineDismissal": {Permission: PermDismissalManage, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DismissVaccinesBefore": {Permission: PermDismissalManage, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetMilestones":         {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/CreateMilestone":       {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetMilestone":          {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/UpdateMilestone":       {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/DeleteMilestone":       {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ListTimeline":          {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetSummary":            {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetHome":               {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/ExportPdf":             {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/GetVisitCalendar":      {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
 }
 
 // MCPTools is mcp_tools.gen.json: the package's methods exposed as MCP tools.

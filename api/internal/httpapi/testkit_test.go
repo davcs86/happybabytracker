@@ -67,6 +67,8 @@ type kit struct {
 	Push     push.Sender
 	Recorder *push.Recorder
 	Resolver push.Resolver
+	// The kid RPCs, for the kid routes (kidroute_test.go).
+	kidServer *httptest.Server
 }
 
 // testVAPID is one P-256 pair per test binary; the kit runs with Web Push on and the fake sender.
@@ -269,6 +271,9 @@ func (k *kit) newReq(method, path string, body any) *http.Request {
 }
 
 func (k *kit) serve(r *http.Request) *httptest.ResponseRecorder {
+	if strings.HasPrefix(r.URL.Path, "/v1/kids") {
+		return k.kidRoute(r)
+	}
 	rec := httptest.NewRecorder()
 	k.Handler.ServeHTTP(rec, r)
 	return rec

@@ -18,6 +18,7 @@ import (
 	"github.com/davcs86/happybabytracker/api/internal/hooks"
 	"github.com/davcs86/happybabytracker/api/internal/npi"
 	"github.com/davcs86/happybabytracker/api/internal/push"
+	"github.com/davcs86/happybabytracker/api/internal/service/kidapi"
 	"github.com/davcs86/happybabytracker/api/internal/store"
 )
 
@@ -87,6 +88,7 @@ func (s *Service) Open(_ context.Context, d app.Deps, o Options) error {
 		rt.NPI, rt.NPILimiter = npi.New(o.NPITransport, rt.Now), auth.NewLimiter(constants.NPISearchesPerMinute, rt.Now)
 	}
 	s.rt = rt
+	s.API = kidapi.New(kidapi.Deps{Store: rt.Store, Cfg: cfg, Now: rt.Now, PushOn: rt.Push != nil}, s.log)
 	return nil
 }
 
