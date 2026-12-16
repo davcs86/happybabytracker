@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/davcs86/happybabytracker/api/internal/constants"
@@ -37,7 +38,9 @@ type Config struct {
 	Ntfy        ntfy.Config
 	NtfyEnabled bool
 	NPISearch   bool
-	AuthMode    AuthMode
+	// NPIRegistryURL is empty for the NPPES registry; set, it is a loopback http(s) URL: a test's stub registry.
+	NPIRegistryURL string
+	AuthMode       AuthMode
 }
 
 // Load errors name the variable and never echo its value.
@@ -69,6 +72,9 @@ func Load(getenv func(string) string) (Config, error) {
 	if cfg.NPISearch, err = loadNPI(getenv); err != nil {
 		return Config{}, err
 	}
+	if cfg.NPIRegistryURL, err = loadNPIRegistry(getenv); err != nil {
+		return Config{}, err
+	}
 	if cfg.AuthMode, err = loadAuthMode(getenv); err != nil {
 		return Config{}, err
 	}
@@ -84,6 +90,24 @@ func loadNPI(getenv func(string) string) (bool, error) {
 		return true, nil
 	}
 	return false, errors.New("NPI_SEARCH must be 1 or unset")
+}
+
+// loopbackHosts are the only hosts NPI_REGISTRY_URL may name: the search stays on NPPES or on this machine.
+var loopbackHosts = map[string]bool{"127.0.0.1": true, "::1": true, "localhost": true}
+
+// loadNPIRegistry is NPI_REGISTRY_URL (B9d): unset for NPPES, or an http(s) URL on a loopback host with no user,
+// query or fragment, so a test's stub registry can stand in and nothing else can; the error never echoes the value.
+func loadNPIRegistry(getenv func(string) string) (string, error) {
+	raw := getenv("NPI_REGISTRY_URL")
+	if raw == "" {
+		return "", nil
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Opaque != "" || u.User != nil ||
+		u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || !loopbackHosts[strings.ToLower(u.Hostname())] {
+		return "", errors.New("NPI_REGISTRY_URL must be an http(s) URL on 127.0.0.1, ::1 or localhost, or unset")
+	}
+	return raw, nil
 }
 
 // loadAuthMode: unset is both, as serve's sign-in reads it; the error never echoes the value.
