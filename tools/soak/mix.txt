@@ -11,5 +11,6 @@ sign-in             3  role:parent
 sign-in             1  role:admin
 admin-parents       6  role:admin
 admin-kid-refused   2  role:admin
+parent-enrol        1  role:admin
 health             10  none
 ui-pages            6  none

@@ -5,13 +5,15 @@
 #   1. the import smoke's source (hbt-v12-full.db grown by testdata/import-smoke/grow.sql) imported with migrate
 #      --import, --network none, at the manifest's API mem_limit and one CPU, its peak sampled (scripts/mem-sampler.sh)
 #      and held under constants.ImportPeakMaxBytes, 75% of that limit (decision 25);
-#   2. two synthetic parents created with the admin CLI's create-external; the admin is the one the import carried;
+#   2. two synthetic parents, enrolled by the client as production enrols one: the admin's CreateParent (user, profile
+#      and invite), then the invite redeemed through RedeemInviteSSO with dummy claims; the admin is the import's;
 #   3. the API serves the import with its tasks, with --network none and every secret a dummy (a valid P-256 VAPID key
 #      with the fake push sender, an LDAP directory that cannot answer); the UI shares its network namespace; each at
 #      its manifest mem_limit (API 128m, UI 192m) and one CPU;
-#   4. a load client (tools/soak) on --network container: plays the committed mix (tools/soak/mix.txt) as the
-#      parents and the admin, signed in through the kit's CreateOIDCSession with the dummy internal token: kids and
-#      grants, tracker writes, timeline reads, exports, a reminder armed for the API's tick, the admin's reads;
+#   4. a load client (tools/soak) on --network container: enrols the parents, then plays the committed mix
+#      (tools/soak/mix.txt) as the parents and the admin, signed in through the kit's CreateOIDCSession with the dummy
+#      internal token: kids and grants, tracker writes, timeline reads, exports, a reminder armed for the API's tick,
+#      the admin's reads and enrolments;
 #   5. it passes when the client saw no error, both services served throughout, each peaked under 75% of its limit, a
 #      reminder tick delivered (the fake sender, never a device), and no log holds a secret, username or kid name.
 # Every container runs as 10001:10001 with a read-only root, no capabilities and no-new-privileges. Nothing in it can
@@ -147,11 +149,6 @@ docker volume create "$LEGACY" >/dev/null
 docker volume create "$DATA" >/dev/null
 put "$LEGACY" "$src" "$KIT_FILE"
 IMPORT_ENV=(-e IMPORT_FROM=/legacy -e "IMPORT_FILE=${KIT_FILE}" -e "OIDC_ISSUER=${ISSUER}" -e AUTH_MODE=oidc)
-# cli runs an API command hardened at the API's limit, with no network, over the data volume and the legacy source.
-cli() {
-  docker run --rm --network none "${HARDENED[@]}" --memory "$API_MEMORY" --cpus 1 -v "${DATA}:/data" \
-    -v "${LEGACY}:/legacy:ro" "${IMPORT_ENV[@]}" "${TENANT_ENV[@]}" "$API_IMAGE" "$@" 2>&1
-}
 began=$SECONDS
 docker run -d --name "${P}-import" --network none "${HARDENED[@]}" --memory "$API_MEMORY" --cpus 1 -v "${DATA}:/data" \
   -v "${LEGACY}:/legacy:ro" "${IMPORT_ENV[@]}" "${TENANT_ENV[@]}" "$API_IMAGE" migrate --import >/dev/null
@@ -185,12 +182,11 @@ echo "admin ${admin} ${admin_subject}" >"${WORK}/client/users"
 for n in $(seq 1 "$PARENTS"); do
   name="soak-$(random 4)-${n}"
   subject="$(random 16)"
-  cli admin create-external "$name" --issuer "$ISSUER" --subject "$subject" >/dev/null || fail "users" "create-external refused"
   echo "parent ${name} ${subject}" >>"${WORK}/client/users"
   printf '%s\n%s\n' "$name" "$subject" >>"${WORK}/names"
 done
 chmod 0644 "${WORK}/client/"*
-pass "${PARENTS} synthetic parents created with create-external; the admin is the import's"
+pass "${PARENTS} synthetic parents named for the client to enrol through their invites; the admin is the import's"
 
 # --- 3. Serve, with every secret a dummy ------------------------------------------------------------------------------
 KEYS=""

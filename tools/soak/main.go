@@ -7,8 +7,9 @@
 //	soak vapid-key
 //
 // The environment holds INTERNAL_API_TOKEN and OIDC_ISSUER, the API's dummy token and issuer. -users lists "<role>
-// <username> <subject>" a line: the parents the soak created with the admin CLI's create-external, and the admin the
-// import carried, each signed in through the kit's CreateOIDCSession with the internal token and its role's group.
+// <username> <subject>" a line: the admin the import carried, and the parents the client first enrols as production
+// does (the admin's CreateParent, then the invite redeemed through RedeemInviteSSO with dummy claims); each then signs
+// in through the kit's CreateOIDCSession with the internal token and its role's group.
 // vapid-key prints a fresh P-256 scalar in unpadded base64url, the API's dummy VAPID_PRIVATE_KEY. It prints counts,
 // rates and enumerated outcomes only: never a token, session, username or kid name.
 package main
@@ -66,6 +67,7 @@ var classes = map[string]class{
 	"export":            {"role", []string{"parent"}, (*client).export},
 	"reminder-arm":      {"role", []string{"parent"}, (*client).reminderArm},
 	"admin-parents":     {"role", []string{"admin"}, (*client).adminParents},
+	"parent-enrol":      {"role", []string{"admin"}, (*client).parentEnrol},
 	"admin-kid-refused": {"role", []string{"admin"}, (*client).adminKidRefused},
 	"health":            {"none", nil, (*client).health},
 	"ui-pages":          {"none", nil, (*client).uiPages},
@@ -151,7 +153,14 @@ func run() error {
 			return err
 		}
 	}
-	// Every user signs in once before the mix, so a refusal there stops the soak at once.
+	// The admin enrols the parents through their invites, then every user signs in once before the mix, so a refusal
+	// there stops the soak at once.
+	admin := c.byRole["admin"][0]
+	for _, u := range c.byRole["parent"] {
+		if outcome, err := c.enrol(admin, u.username, u.subject); err != nil || outcome != ok {
+			return fmt.Errorf("a synthetic parent could not be enrolled: %s %v", outcome, err)
+		}
+	}
 	for _, role := range sortedKeys(c.byRole) {
 		for _, u := range c.byRole[role] {
 			if _, err := c.session(u, true); err != nil {
@@ -810,6 +819,41 @@ func (c *client) adminParents(u *user) (string, error) {
 		return "ListParents_empty", nil
 	}
 	return ok, nil
+}
+
+// enrol creates a parent as the admin's CreateParent does (the user, profile and invite in one transaction), then
+// redeems the invite as the UI server does after the provider's callback: RedeemInviteSSO with the internal token and
+// dummy claims at the issuer, which links the identity and starts the parent's session.
+func (c *client) enrol(admin *user, username, subject string) (string, error) {
+	var created struct {
+		InviteURL string `json:"inviteUrl"`
+	}
+	code, err := c.call(admin, "CreateParent", map[string]any{"username": username, "displayName": "Soak Parent"}, &created)
+	if out, err := expect("CreateParent", code, err); out != ok {
+		return out, err
+	}
+	_, token, found := strings.Cut(created.InviteURL, "/invite/")
+	if !found || token == "" || strings.Contains(token, "/") {
+		return "CreateParent_no_invite", nil
+	}
+	code, b, err := c.rpc(service+"RedeemInviteSSO", "", map[string]any{"token": token, "deviceLabel": "Soak",
+		"claims": map[string]any{"iss": c.issuer, "sub": subject, "preferredUsername": username,
+			"groups": []string{groupPrefix + "parent"}, "authTime": time.Now().UTC().Format(time.RFC3339)}})
+	if out, err := expect("RedeemInviteSSO", code, err); out != ok {
+		return out, err
+	}
+	var res struct {
+		SessionToken string `json:"sessionToken"`
+	}
+	if json.Unmarshal(b, &res) != nil || res.SessionToken == "" {
+		return "RedeemInviteSSO_no_session", nil
+	}
+	return ok, nil
+}
+
+// parentEnrol enrols a throwaway parent, who plays nothing else.
+func (c *client) parentEnrol(u *user) (string, error) {
+	return c.enrol(u, "soak-e"+randHex(4), randHex(16))
 }
 
 // adminKidRefused: the admin never sees a kid; the kid list and a kid the soak made answer permission denied.
