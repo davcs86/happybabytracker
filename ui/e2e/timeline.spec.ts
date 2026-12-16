@@ -14,7 +14,7 @@ import {
 	pathOf,
 	pageAs,
 	parentsTest as test,
-	postForm,
+	postRedirect,
 	setModules,
 	setUnits,
 	share,
@@ -107,7 +107,7 @@ async function seedVisits(page: Page, kid: string) {
 		['sick', `${DAY1}T10:00`],
 		['dental', `${DAY1}T15:00`]
 	]) {
-		await postForm(page, `/kids/${kid}/visits/new?/save`, {
+		await postRedirect(page, `/kids/${kid}/visits/new?/save`, {
 			kind,
 			starts_at: at,
 			duration_min: String(DEFAULT_VISIT_DURATION_MIN)

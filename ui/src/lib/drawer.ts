@@ -133,6 +133,9 @@ export const savedAs =
 		return async ({ result, update }) => {
 			const { follow = false, stay = false, inPlace = [] } = options;
 			if (result.type === 'error') {
+				// A record gone meanwhile is the Not found page, as eed1177's savedAs rendered every error result;
+				// any other failure is the kit's failedSave.
+				if (result.status === 404) return update({ reset: false });
 				failedSave(result.status === undefined && !navigator.onLine ? OFFLINE : SERVER_ERROR);
 				return;
 			}

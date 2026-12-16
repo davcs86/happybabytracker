@@ -13,7 +13,7 @@ import {
 	overflows,
 	pageAs,
 	parentsTest as test,
-	postForm,
+	postRedirect,
 	setModules,
 	setUnits,
 	share,
@@ -104,7 +104,7 @@ async function editKid(page: Page, kid: string, change: { schedule?: string; ove
 
 /** A course of one daily dose from start, through the Add a course form's plain post. */
 const dailyCourse = (page: Page, kid: string, name: string, start: Date, zone = 'UTC') =>
-	postForm(page, `/kids/${kid}/medication/new?/save`, {
+	postRedirect(page, `/kids/${kid}/medication/new?/save`, {
 		name,
 		dose: '1 drop',
 		kind: 'every',
@@ -115,7 +115,7 @@ const dailyCourse = (page: Page, kid: string, name: string, start: Date, zone = 
 
 /** A visit through the Add a visit form's plain post. */
 const addVisit = (page: Page, kid: string, kind: string, at: Date, zone = 'UTC') =>
-	postForm(page, `/kids/${kid}/visits/new?/save`, {
+	postRedirect(page, `/kids/${kid}/visits/new?/save`, {
 		kind,
 		starts_at: local(at, zone),
 		duration_min: String(DEFAULT_VISIT_DURATION_MIN)

@@ -172,23 +172,33 @@ export async function pageAs(browser: Browser, parent: SharedParent) {
 
 /**
  * Posts a page's form action as a browser without JavaScript sends it: each field by the form's name, repeated for a
- * list (a bottle's contents). path names the action (`…?/save`); returns where the 303 that answers it goes.
+ * list (a bottle's contents), an undefined one left out. path names the action (`…?/save`); redirects are not
+ * followed, and the response is returned as it came.
  */
 export async function postForm(
 	page: Page,
 	path: string,
-	fields: Record<string, string | string[]>
+	fields: Record<string, string | string[] | undefined>
 ) {
 	const body = new URLSearchParams();
 	for (const [name, value] of Object.entries(fields)) {
-		for (const v of [value].flat()) body.append(name, v);
+		for (const v of [value ?? []].flat()) body.append(name, v);
 	}
-	const response = await page.request.post(path, {
+	return page.request.post(path, {
 		data: body.toString(),
 		// text/html: a browser's form post, answered with the 303; */* would get the JSON an enhanced form reads.
 		headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'text/html', origin },
 		maxRedirects: 0
 	});
+}
+
+/** postForm for an action that saves: it must answer with a 303, and where that goes is returned. */
+export async function postRedirect(
+	page: Page,
+	path: string,
+	fields: Record<string, string | string[] | undefined>
+) {
+	const response = await postForm(page, path, fields);
 	expect(response.status(), `${path} did not save`).toBe(303);
 	return response.headers()['location'];
 }
@@ -199,7 +209,7 @@ export const logEntry = (
 	kidId: string,
 	kind: string,
 	fields: Record<string, string | string[]>
-) => postForm(page, `/kids/${kidId}/log/${kind}?/save`, fields);
+) => postRedirect(page, `/kids/${kidId}/log/${kind}?/save`, fields);
 
 /** The signed-in parent's units, saved through the account's Details section. */
 export async function setUnits(
@@ -341,3 +351,56 @@ export async function expectLanding(
 	await expect(page).toHaveURL(new RegExp(`/kids/${landing.kid.id}$`));
 	await expect(page.getByRole('heading', { name: landing.kid.name, level: 1 })).toBeVisible();
 }
+
+// B9c-2's helpers (the health-record specs).
+
+/** A parent made once for a spec file (sharedParent): sign any test's page in with asParent. */
+export type ParentSession = SharedParent;
+export const parentSession = (browser: Browser, displayName = 'Parent') =>
+	sharedParent(browser, displayName);
+
+/** Signs page in as a parent made by parentSession or sharedParent, in place of whoever was signed in. */
+export async function asParent(page: Page, parent: SharedParent) {
+	await page.context().clearCookies();
+	await page.context().addCookies(parent.state.cookies);
+}
+
+export type NewKid = {
+	name?: string;
+	birthDate?: string;
+	sex?: 'female' | 'male';
+	timeZone?: string;
+	gestation?: { weeks: number; days: number };
+	growthSource?: string;
+	vaccineSchema?: string;
+};
+
+/** A child the signed-in parent adds through the Add a child form's plain post, as its guardian. */
+export async function newKid(page: Page, kid: NewKid = {}) {
+	const made = {
+		name: kid.name ?? `Kid ${randomBytes(2).toString('hex')}`,
+		birthDate: kid.birthDate ?? '2026-06-01',
+		timeZone: kid.timeZone ?? 'UTC'
+	};
+	const location = await postRedirect(page, '/kids/new', {
+		name: made.name,
+		birth_date: made.birthDate,
+		sex: kid.sex ?? 'female',
+		time_zone: made.timeZone,
+		...(kid.gestation
+			? {
+					born_early: 'on',
+					gestation_weeks: String(kid.gestation.weeks),
+					gestation_days: String(kid.gestation.days)
+				}
+			: {}),
+		growth_source: kid.growthSource ?? 'who',
+		vaccine_schema: kid.vaccineSchema ?? ''
+	});
+	const id = /^\/kids\/([^/?#]+)$/.exec(location)?.[1];
+	if (!id) throw new Error(`Add a child went to ${location}`);
+	return { ...made, id };
+}
+
+/** The legacy suite's phone project. */
+export const PHONE = { width: 390, height: 844 };
