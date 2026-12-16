@@ -1,7 +1,14 @@
 import type { ModuleId, ModuleState, Role } from './types';
 
 /** An entry of the app's own: the kit's NavEntry with an id, which picks its icon (nav-icons.ts). */
-export type AppNavEntry = { id: string; href: string; label: string; primary?: boolean; note?: string };
+export type AppNavEntry = {
+	id: string;
+	href: string;
+	label: string;
+	primary?: boolean;
+	note?: string;
+	match?: string[];
+};
 
 /** The app's own entries in the main navigation, after the kit's. */
 export const nav: { href: string; label: string }[] = [];
@@ -29,8 +36,9 @@ export function parentNav(i: ParentNavInput): AppNavEntry[] {
 		kid === null || off.has(MODULE_OF[id] as ModuleId) ? [] : [{ id, href: `${kid}/${id}`, label, note }];
 	return [
 		{ id: 'home', href: '/', label: 'Home', primary: true },
-		{ id: 'timeline', href: '/timeline', label: 'Timeline', primary: true },
-		{ id: 'growth', href: '/growth', label: 'Growth', primary: true },
+		// /timeline and /growth send on to the child's page, where the tab is current too.
+		{ id: 'timeline', href: '/timeline', label: 'Timeline', primary: true, match: ['/kids/*/timeline'] },
+		{ id: 'growth', href: '/growth', label: 'Growth', primary: true, match: ['/kids/*/growth'] },
 		...section('vaccines', 'Vaccines', 'Open'),
 		...section('medication', 'Medication', 'Open'),
 		...section('visits', 'Visits', 'Open'),

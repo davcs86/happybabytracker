@@ -45,9 +45,7 @@ test('Edit details opens in a sheet, saves, closes and says so', async ({ page }
 });
 
 test('a settings row opens Edit details with its field focused', async ({ page }) => {
-	// Pinned: the sheet opens at /settings#kid-growth_source, but nothing focuses the fragment's field in a sheet (the
-	// kit's DrawerHost and FormSheet ignore the hash, and the settings page does not read it). Kit v1.4.2 or the app.
-	test.fail();
+	// The row's data-drawer-focus names the field the sheet opens on (kit v1.4.2's FormSheet initialFocus).
 	const { mia, profile } = await anaAndMia(page);
 	const sheet = await openSheet(page, profile, link(/^Growth chart source/), 'Edit details');
 	await expect(page).toHaveURL(`/kids/${mia.id}/settings#kid-growth_source`);
@@ -116,9 +114,7 @@ test.describe('without JavaScript', () => {
 });
 
 test('Undo takes back an added person, a role change and a removal', async ({ page, browser }) => {
-	// Pinned: while a sheet is open the kit's modal sets body { pointer-events: none }, and the toaster outside the
-	// sheet inherits it, so a toast's Undo cannot be pressed (kit v1.4.2: the toaster, or savedAs's Undo in a sheet).
-	test.fail();
+	// The toaster stays clickable above an open sheet (kit v1.4.2), so the toast's Undo works in the sheet.
 	const dan = await otherParent(browser, 'Dan');
 	await dan.page.context().close();
 	const { profile } = await anaAndMia(page);
@@ -128,8 +124,7 @@ test('Undo takes back an added person, a role change and a removal', async ({ pa
 	await sheet.getByLabel('Parent’s username').fill(dan.username);
 	await sheet.getByRole('button', { name: 'Give access', exact: true }).click();
 	await expect(row).toContainText('Caregiver');
-	// Short: a pinned failure must fail by its own assertion, not the test's timeout.
-	await undo(page, 'Access added').click({ timeout: 5000 });
+	await undo(page, 'Access added').click();
 	await expect(row).toHaveCount(0);
 	await expect(toast(page, 'Access removed')).toBeVisible();
 
