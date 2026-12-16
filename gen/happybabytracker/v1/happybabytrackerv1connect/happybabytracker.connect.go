@@ -51,6 +51,9 @@ const (
 	// HappybabytrackerServiceUnlinkParentProcedure is the fully-qualified name of the
 	// HappybabytrackerService's UnlinkParent RPC.
 	HappybabytrackerServiceUnlinkParentProcedure = "/happybabytracker.v1.HappybabytrackerService/UnlinkParent"
+	// HappybabytrackerServiceCountKidsWithoutActiveGuardianProcedure is the fully-qualified name of the
+	// HappybabytrackerService's CountKidsWithoutActiveGuardian RPC.
+	HappybabytrackerServiceCountKidsWithoutActiveGuardianProcedure = "/happybabytracker.v1.HappybabytrackerService/CountKidsWithoutActiveGuardian"
 	// HappybabytrackerServiceGetProfileProcedure is the fully-qualified name of the
 	// HappybabytrackerService's GetProfile RPC.
 	HappybabytrackerServiceGetProfileProcedure = "/happybabytracker.v1.HappybabytrackerService/GetProfile"
@@ -431,6 +434,8 @@ type HappybabytrackerServiceClient interface {
 	SetParentDisabled(context.Context, *connect.Request[v1.SetParentDisabledRequest]) (*connect.Response[v1.SetParentDisabledResponse], error)
 	// Unlinks a parent's single sign-on identities, ending their sessions, push devices and ntfy topic.
 	UnlinkParent(context.Context, *connect.Request[v1.UnlinkParentRequest]) (*connect.Response[v1.UnlinkParentResponse], error)
+	// Counts the kids no active guardian holds: a count only, never a kid (spec 2026-12-09 §8.3).
+	CountKidsWithoutActiveGuardian(context.Context, *connect.Request[v1.CountKidsWithoutActiveGuardianRequest]) (*connect.Response[v1.CountKidsWithoutActiveGuardianResponse], error)
 	// The caller's own profile.
 	GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error)
 	// Changes the caller's display name and units.
@@ -722,6 +727,12 @@ func NewHappybabytrackerServiceClient(httpClient connect.HTTPClient, baseURL str
 			httpClient,
 			baseURL+HappybabytrackerServiceUnlinkParentProcedure,
 			connect.WithSchema(happybabytrackerServiceMethods.ByName("UnlinkParent")),
+			connect.WithClientOptions(opts...),
+		),
+		countKidsWithoutActiveGuardian: connect.NewClient[v1.CountKidsWithoutActiveGuardianRequest, v1.CountKidsWithoutActiveGuardianResponse](
+			httpClient,
+			baseURL+HappybabytrackerServiceCountKidsWithoutActiveGuardianProcedure,
+			connect.WithSchema(happybabytrackerServiceMethods.ByName("CountKidsWithoutActiveGuardian")),
 			connect.WithClientOptions(opts...),
 		),
 		getProfile: connect.NewClient[v1.GetProfileRequest, v1.GetProfileResponse](
@@ -1455,133 +1466,134 @@ func NewHappybabytrackerServiceClient(httpClient connect.HTTPClient, baseURL str
 
 // happybabytrackerServiceClient implements HappybabytrackerServiceClient.
 type happybabytrackerServiceClient struct {
-	getStatus             *connect.Client[v1.GetStatusRequest, v1.GetStatusResponse]
-	listParents           *connect.Client[v1.ListParentsRequest, v1.ListParentsResponse]
-	createParent          *connect.Client[v1.CreateParentRequest, v1.CreateParentResponse]
-	issueResetLink        *connect.Client[v1.IssueResetLinkRequest, v1.IssueResetLinkResponse]
-	setParentDisabled     *connect.Client[v1.SetParentDisabledRequest, v1.SetParentDisabledResponse]
-	unlinkParent          *connect.Client[v1.UnlinkParentRequest, v1.UnlinkParentResponse]
-	getProfile            *connect.Client[v1.GetProfileRequest, v1.GetProfileResponse]
-	updateProfile         *connect.Client[v1.UpdateProfileRequest, v1.UpdateProfileResponse]
-	getPushState          *connect.Client[v1.GetPushStateRequest, v1.GetPushStateResponse]
-	listPushDevices       *connect.Client[v1.ListPushDevicesRequest, v1.ListPushDevicesResponse]
-	upsertPushDevice      *connect.Client[v1.UpsertPushDeviceRequest, v1.UpsertPushDeviceResponse]
-	renamePushDevice      *connect.Client[v1.RenamePushDeviceRequest, v1.RenamePushDeviceResponse]
-	deletePushDevice      *connect.Client[v1.DeletePushDeviceRequest, v1.DeletePushDeviceResponse]
-	getNtfyState          *connect.Client[v1.GetNtfyStateRequest, v1.GetNtfyStateResponse]
-	enableNtfy            *connect.Client[v1.EnableNtfyRequest, v1.EnableNtfyResponse]
-	regenerateNtfyTopic   *connect.Client[v1.RegenerateNtfyTopicRequest, v1.RegenerateNtfyTopicResponse]
-	deleteNtfyTopic       *connect.Client[v1.DeleteNtfyTopicRequest, v1.DeleteNtfyTopicResponse]
-	listGrowthSources     *connect.Client[v1.ListGrowthSourcesRequest, v1.ListGrowthSourcesResponse]
-	listVaccineSchemas    *connect.Client[v1.ListVaccineSchemasRequest, v1.ListVaccineSchemasResponse]
-	getVaccineCatalogue   *connect.Client[v1.GetVaccineCatalogueRequest, v1.GetVaccineCatalogueResponse]
-	getProviderState      *connect.Client[v1.GetProviderStateRequest, v1.GetProviderStateResponse]
-	searchProviders       *connect.Client[v1.SearchProvidersRequest, v1.SearchProvidersResponse]
-	listKids              *connect.Client[v1.ListKidsRequest, v1.ListKidsResponse]
-	createKid             *connect.Client[v1.CreateKidRequest, v1.CreateKidResponse]
-	getKid                *connect.Client[v1.GetKidRequest, v1.GetKidResponse]
-	updateKid             *connect.Client[v1.UpdateKidRequest, v1.UpdateKidResponse]
-	deleteKid             *connect.Client[v1.DeleteKidRequest, v1.DeleteKidResponse]
-	getKidCounts          *connect.Client[v1.GetKidCountsRequest, v1.GetKidCountsResponse]
-	listModules           *connect.Client[v1.ListModulesRequest, v1.ListModulesResponse]
-	setModule             *connect.Client[v1.SetModuleRequest, v1.SetModuleResponse]
-	setPushOptin          *connect.Client[v1.SetPushOptinRequest, v1.SetPushOptinResponse]
-	clearPushOptin        *connect.Client[v1.ClearPushOptinRequest, v1.ClearPushOptinResponse]
-	setNtfyOptin          *connect.Client[v1.SetNtfyOptinRequest, v1.SetNtfyOptinResponse]
-	clearNtfyOptin        *connect.Client[v1.ClearNtfyOptinRequest, v1.ClearNtfyOptinResponse]
-	listAccess            *connect.Client[v1.ListAccessRequest, v1.ListAccessResponse]
-	setAccess             *connect.Client[v1.SetAccessRequest, v1.SetAccessResponse]
-	removeAccess          *connect.Client[v1.RemoveAccessRequest, v1.RemoveAccessResponse]
-	leaveKid              *connect.Client[v1.LeaveKidRequest, v1.LeaveKidResponse]
-	listBottles           *connect.Client[v1.ListBottlesRequest, v1.ListBottlesResponse]
-	createBottle          *connect.Client[v1.CreateBottleRequest, v1.CreateBottleResponse]
-	getBottle             *connect.Client[v1.GetBottleRequest, v1.GetBottleResponse]
-	updateBottle          *connect.Client[v1.UpdateBottleRequest, v1.UpdateBottleResponse]
-	deleteBottle          *connect.Client[v1.DeleteBottleRequest, v1.DeleteBottleResponse]
-	listDiapers           *connect.Client[v1.ListDiapersRequest, v1.ListDiapersResponse]
-	createDiaper          *connect.Client[v1.CreateDiaperRequest, v1.CreateDiaperResponse]
-	getDiaper             *connect.Client[v1.GetDiaperRequest, v1.GetDiaperResponse]
-	updateDiaper          *connect.Client[v1.UpdateDiaperRequest, v1.UpdateDiaperResponse]
-	deleteDiaper          *connect.Client[v1.DeleteDiaperRequest, v1.DeleteDiaperResponse]
-	listMeals             *connect.Client[v1.ListMealsRequest, v1.ListMealsResponse]
-	createMeal            *connect.Client[v1.CreateMealRequest, v1.CreateMealResponse]
-	getMeal               *connect.Client[v1.GetMealRequest, v1.GetMealResponse]
-	updateMeal            *connect.Client[v1.UpdateMealRequest, v1.UpdateMealResponse]
-	deleteMeal            *connect.Client[v1.DeleteMealRequest, v1.DeleteMealResponse]
-	listPumping           *connect.Client[v1.ListPumpingRequest, v1.ListPumpingResponse]
-	createPumping         *connect.Client[v1.CreatePumpingRequest, v1.CreatePumpingResponse]
-	getPumping            *connect.Client[v1.GetPumpingRequest, v1.GetPumpingResponse]
-	updatePumping         *connect.Client[v1.UpdatePumpingRequest, v1.UpdatePumpingResponse]
-	deletePumping         *connect.Client[v1.DeletePumpingRequest, v1.DeletePumpingResponse]
-	listSleep             *connect.Client[v1.ListSleepRequest, v1.ListSleepResponse]
-	createSleep           *connect.Client[v1.CreateSleepRequest, v1.CreateSleepResponse]
-	getSleep              *connect.Client[v1.GetSleepRequest, v1.GetSleepResponse]
-	updateSleep           *connect.Client[v1.UpdateSleepRequest, v1.UpdateSleepResponse]
-	deleteSleep           *connect.Client[v1.DeleteSleepRequest, v1.DeleteSleepResponse]
-	endSleep              *connect.Client[v1.EndSleepRequest, v1.EndSleepResponse]
-	listTummy             *connect.Client[v1.ListTummyRequest, v1.ListTummyResponse]
-	createTummy           *connect.Client[v1.CreateTummyRequest, v1.CreateTummyResponse]
-	getTummy              *connect.Client[v1.GetTummyRequest, v1.GetTummyResponse]
-	updateTummy           *connect.Client[v1.UpdateTummyRequest, v1.UpdateTummyResponse]
-	deleteTummy           *connect.Client[v1.DeleteTummyRequest, v1.DeleteTummyResponse]
-	endTummy              *connect.Client[v1.EndTummyRequest, v1.EndTummyResponse]
-	listNursing           *connect.Client[v1.ListNursingRequest, v1.ListNursingResponse]
-	createNursing         *connect.Client[v1.CreateNursingRequest, v1.CreateNursingResponse]
-	getNursing            *connect.Client[v1.GetNursingRequest, v1.GetNursingResponse]
-	updateNursing         *connect.Client[v1.UpdateNursingRequest, v1.UpdateNursingResponse]
-	deleteNursing         *connect.Client[v1.DeleteNursingRequest, v1.DeleteNursingResponse]
-	endNursing            *connect.Client[v1.EndNursingRequest, v1.EndNursingResponse]
-	switchNursingSide     *connect.Client[v1.SwitchNursingSideRequest, v1.SwitchNursingSideResponse]
-	listGrowth            *connect.Client[v1.ListGrowthRequest, v1.ListGrowthResponse]
-	createGrowth          *connect.Client[v1.CreateGrowthRequest, v1.CreateGrowthResponse]
-	getGrowthCurves       *connect.Client[v1.GetGrowthCurvesRequest, v1.GetGrowthCurvesResponse]
-	getGrowth             *connect.Client[v1.GetGrowthRequest, v1.GetGrowthResponse]
-	updateGrowth          *connect.Client[v1.UpdateGrowthRequest, v1.UpdateGrowthResponse]
-	deleteGrowth          *connect.Client[v1.DeleteGrowthRequest, v1.DeleteGrowthResponse]
-	listVisits            *connect.Client[v1.ListVisitsRequest, v1.ListVisitsResponse]
-	createVisit           *connect.Client[v1.CreateVisitRequest, v1.CreateVisitResponse]
-	getVisit              *connect.Client[v1.GetVisitRequest, v1.GetVisitResponse]
-	updateVisit           *connect.Client[v1.UpdateVisitRequest, v1.UpdateVisitResponse]
-	deleteVisit           *connect.Client[v1.DeleteVisitRequest, v1.DeleteVisitResponse]
-	recordVisitOutcome    *connect.Client[v1.RecordVisitOutcomeRequest, v1.RecordVisitOutcomeResponse]
-	listSymptoms          *connect.Client[v1.ListSymptomsRequest, v1.ListSymptomsResponse]
-	createSymptom         *connect.Client[v1.CreateSymptomRequest, v1.CreateSymptomResponse]
-	getSymptom            *connect.Client[v1.GetSymptomRequest, v1.GetSymptomResponse]
-	updateSymptom         *connect.Client[v1.UpdateSymptomRequest, v1.UpdateSymptomResponse]
-	deleteSymptom         *connect.Client[v1.DeleteSymptomRequest, v1.DeleteSymptomResponse]
-	listMedications       *connect.Client[v1.ListMedicationsRequest, v1.ListMedicationsResponse]
-	createMedication      *connect.Client[v1.CreateMedicationRequest, v1.CreateMedicationResponse]
-	getMedication         *connect.Client[v1.GetMedicationRequest, v1.GetMedicationResponse]
-	updateMedication      *connect.Client[v1.UpdateMedicationRequest, v1.UpdateMedicationResponse]
-	deleteMedication      *connect.Client[v1.DeleteMedicationRequest, v1.DeleteMedicationResponse]
-	listDoses             *connect.Client[v1.ListDosesRequest, v1.ListDosesResponse]
-	createDose            *connect.Client[v1.CreateDoseRequest, v1.CreateDoseResponse]
-	getDose               *connect.Client[v1.GetDoseRequest, v1.GetDoseResponse]
-	updateDose            *connect.Client[v1.UpdateDoseRequest, v1.UpdateDoseResponse]
-	deleteDose            *connect.Client[v1.DeleteDoseRequest, v1.DeleteDoseResponse]
-	getKidVaccines        *connect.Client[v1.GetKidVaccinesRequest, v1.GetKidVaccinesResponse]
-	listVaccinations      *connect.Client[v1.ListVaccinationsRequest, v1.ListVaccinationsResponse]
-	createVaccination     *connect.Client[v1.CreateVaccinationRequest, v1.CreateVaccinationResponse]
-	getVaccination        *connect.Client[v1.GetVaccinationRequest, v1.GetVaccinationResponse]
-	updateVaccination     *connect.Client[v1.UpdateVaccinationRequest, v1.UpdateVaccinationResponse]
-	deleteVaccination     *connect.Client[v1.DeleteVaccinationRequest, v1.DeleteVaccinationResponse]
-	setVaccineDismissal   *connect.Client[v1.SetVaccineDismissalRequest, v1.SetVaccineDismissalResponse]
-	clearVaccineDismissal *connect.Client[v1.ClearVaccineDismissalRequest, v1.ClearVaccineDismissalResponse]
-	dismissVaccinesBefore *connect.Client[v1.DismissVaccinesBeforeRequest, v1.DismissVaccinesBeforeResponse]
-	getMilestones         *connect.Client[v1.GetMilestonesRequest, v1.GetMilestonesResponse]
-	createMilestone       *connect.Client[v1.CreateMilestoneRequest, v1.CreateMilestoneResponse]
-	getMilestone          *connect.Client[v1.GetMilestoneRequest, v1.GetMilestoneResponse]
-	updateMilestone       *connect.Client[v1.UpdateMilestoneRequest, v1.UpdateMilestoneResponse]
-	deleteMilestone       *connect.Client[v1.DeleteMilestoneRequest, v1.DeleteMilestoneResponse]
-	listTimeline          *connect.Client[v1.ListTimelineRequest, v1.ListTimelineResponse]
-	getSummary            *connect.Client[v1.GetSummaryRequest, v1.GetSummaryResponse]
-	getHome               *connect.Client[v1.GetHomeRequest, v1.GetHomeResponse]
-	exportPdf             *connect.Client[v1.ExportPdfRequest, v1.ExportPdfResponse]
-	getVisitCalendar      *connect.Client[v1.GetVisitCalendarRequest, v1.GetVisitCalendarResponse]
-	getRemindersHealth    *connect.Client[v1.GetRemindersHealthRequest, v1.GetRemindersHealthResponse]
-	peekLink              *connect.Client[v1.PeekLinkRequest, v1.PeekLinkResponse]
-	redeemLink            *connect.Client[v1.RedeemLinkRequest, v1.RedeemLinkResponse]
-	redeemInviteSSO       *connect.Client[v1.RedeemInviteSSORequest, v1.RedeemInviteSSOResponse]
+	getStatus                      *connect.Client[v1.GetStatusRequest, v1.GetStatusResponse]
+	listParents                    *connect.Client[v1.ListParentsRequest, v1.ListParentsResponse]
+	createParent                   *connect.Client[v1.CreateParentRequest, v1.CreateParentResponse]
+	issueResetLink                 *connect.Client[v1.IssueResetLinkRequest, v1.IssueResetLinkResponse]
+	setParentDisabled              *connect.Client[v1.SetParentDisabledRequest, v1.SetParentDisabledResponse]
+	unlinkParent                   *connect.Client[v1.UnlinkParentRequest, v1.UnlinkParentResponse]
+	countKidsWithoutActiveGuardian *connect.Client[v1.CountKidsWithoutActiveGuardianRequest, v1.CountKidsWithoutActiveGuardianResponse]
+	getProfile                     *connect.Client[v1.GetProfileRequest, v1.GetProfileResponse]
+	updateProfile                  *connect.Client[v1.UpdateProfileRequest, v1.UpdateProfileResponse]
+	getPushState                   *connect.Client[v1.GetPushStateRequest, v1.GetPushStateResponse]
+	listPushDevices                *connect.Client[v1.ListPushDevicesRequest, v1.ListPushDevicesResponse]
+	upsertPushDevice               *connect.Client[v1.UpsertPushDeviceRequest, v1.UpsertPushDeviceResponse]
+	renamePushDevice               *connect.Client[v1.RenamePushDeviceRequest, v1.RenamePushDeviceResponse]
+	deletePushDevice               *connect.Client[v1.DeletePushDeviceRequest, v1.DeletePushDeviceResponse]
+	getNtfyState                   *connect.Client[v1.GetNtfyStateRequest, v1.GetNtfyStateResponse]
+	enableNtfy                     *connect.Client[v1.EnableNtfyRequest, v1.EnableNtfyResponse]
+	regenerateNtfyTopic            *connect.Client[v1.RegenerateNtfyTopicRequest, v1.RegenerateNtfyTopicResponse]
+	deleteNtfyTopic                *connect.Client[v1.DeleteNtfyTopicRequest, v1.DeleteNtfyTopicResponse]
+	listGrowthSources              *connect.Client[v1.ListGrowthSourcesRequest, v1.ListGrowthSourcesResponse]
+	listVaccineSchemas             *connect.Client[v1.ListVaccineSchemasRequest, v1.ListVaccineSchemasResponse]
+	getVaccineCatalogue            *connect.Client[v1.GetVaccineCatalogueRequest, v1.GetVaccineCatalogueResponse]
+	getProviderState               *connect.Client[v1.GetProviderStateRequest, v1.GetProviderStateResponse]
+	searchProviders                *connect.Client[v1.SearchProvidersRequest, v1.SearchProvidersResponse]
+	listKids                       *connect.Client[v1.ListKidsRequest, v1.ListKidsResponse]
+	createKid                      *connect.Client[v1.CreateKidRequest, v1.CreateKidResponse]
+	getKid                         *connect.Client[v1.GetKidRequest, v1.GetKidResponse]
+	updateKid                      *connect.Client[v1.UpdateKidRequest, v1.UpdateKidResponse]
+	deleteKid                      *connect.Client[v1.DeleteKidRequest, v1.DeleteKidResponse]
+	getKidCounts                   *connect.Client[v1.GetKidCountsRequest, v1.GetKidCountsResponse]
+	listModules                    *connect.Client[v1.ListModulesRequest, v1.ListModulesResponse]
+	setModule                      *connect.Client[v1.SetModuleRequest, v1.SetModuleResponse]
+	setPushOptin                   *connect.Client[v1.SetPushOptinRequest, v1.SetPushOptinResponse]
+	clearPushOptin                 *connect.Client[v1.ClearPushOptinRequest, v1.ClearPushOptinResponse]
+	setNtfyOptin                   *connect.Client[v1.SetNtfyOptinRequest, v1.SetNtfyOptinResponse]
+	clearNtfyOptin                 *connect.Client[v1.ClearNtfyOptinRequest, v1.ClearNtfyOptinResponse]
+	listAccess                     *connect.Client[v1.ListAccessRequest, v1.ListAccessResponse]
+	setAccess                      *connect.Client[v1.SetAccessRequest, v1.SetAccessResponse]
+	removeAccess                   *connect.Client[v1.RemoveAccessRequest, v1.RemoveAccessResponse]
+	leaveKid                       *connect.Client[v1.LeaveKidRequest, v1.LeaveKidResponse]
+	listBottles                    *connect.Client[v1.ListBottlesRequest, v1.ListBottlesResponse]
+	createBottle                   *connect.Client[v1.CreateBottleRequest, v1.CreateBottleResponse]
+	getBottle                      *connect.Client[v1.GetBottleRequest, v1.GetBottleResponse]
+	updateBottle                   *connect.Client[v1.UpdateBottleRequest, v1.UpdateBottleResponse]
+	deleteBottle                   *connect.Client[v1.DeleteBottleRequest, v1.DeleteBottleResponse]
+	listDiapers                    *connect.Client[v1.ListDiapersRequest, v1.ListDiapersResponse]
+	createDiaper                   *connect.Client[v1.CreateDiaperRequest, v1.CreateDiaperResponse]
+	getDiaper                      *connect.Client[v1.GetDiaperRequest, v1.GetDiaperResponse]
+	updateDiaper                   *connect.Client[v1.UpdateDiaperRequest, v1.UpdateDiaperResponse]
+	deleteDiaper                   *connect.Client[v1.DeleteDiaperRequest, v1.DeleteDiaperResponse]
+	listMeals                      *connect.Client[v1.ListMealsRequest, v1.ListMealsResponse]
+	createMeal                     *connect.Client[v1.CreateMealRequest, v1.CreateMealResponse]
+	getMeal                        *connect.Client[v1.GetMealRequest, v1.GetMealResponse]
+	updateMeal                     *connect.Client[v1.UpdateMealRequest, v1.UpdateMealResponse]
+	deleteMeal                     *connect.Client[v1.DeleteMealRequest, v1.DeleteMealResponse]
+	listPumping                    *connect.Client[v1.ListPumpingRequest, v1.ListPumpingResponse]
+	createPumping                  *connect.Client[v1.CreatePumpingRequest, v1.CreatePumpingResponse]
+	getPumping                     *connect.Client[v1.GetPumpingRequest, v1.GetPumpingResponse]
+	updatePumping                  *connect.Client[v1.UpdatePumpingRequest, v1.UpdatePumpingResponse]
+	deletePumping                  *connect.Client[v1.DeletePumpingRequest, v1.DeletePumpingResponse]
+	listSleep                      *connect.Client[v1.ListSleepRequest, v1.ListSleepResponse]
+	createSleep                    *connect.Client[v1.CreateSleepRequest, v1.CreateSleepResponse]
+	getSleep                       *connect.Client[v1.GetSleepRequest, v1.GetSleepResponse]
+	updateSleep                    *connect.Client[v1.UpdateSleepRequest, v1.UpdateSleepResponse]
+	deleteSleep                    *connect.Client[v1.DeleteSleepRequest, v1.DeleteSleepResponse]
+	endSleep                       *connect.Client[v1.EndSleepRequest, v1.EndSleepResponse]
+	listTummy                      *connect.Client[v1.ListTummyRequest, v1.ListTummyResponse]
+	createTummy                    *connect.Client[v1.CreateTummyRequest, v1.CreateTummyResponse]
+	getTummy                       *connect.Client[v1.GetTummyRequest, v1.GetTummyResponse]
+	updateTummy                    *connect.Client[v1.UpdateTummyRequest, v1.UpdateTummyResponse]
+	deleteTummy                    *connect.Client[v1.DeleteTummyRequest, v1.DeleteTummyResponse]
+	endTummy                       *connect.Client[v1.EndTummyRequest, v1.EndTummyResponse]
+	listNursing                    *connect.Client[v1.ListNursingRequest, v1.ListNursingResponse]
+	createNursing                  *connect.Client[v1.CreateNursingRequest, v1.CreateNursingResponse]
+	getNursing                     *connect.Client[v1.GetNursingRequest, v1.GetNursingResponse]
+	updateNursing                  *connect.Client[v1.UpdateNursingRequest, v1.UpdateNursingResponse]
+	deleteNursing                  *connect.Client[v1.DeleteNursingRequest, v1.DeleteNursingResponse]
+	endNursing                     *connect.Client[v1.EndNursingRequest, v1.EndNursingResponse]
+	switchNursingSide              *connect.Client[v1.SwitchNursingSideRequest, v1.SwitchNursingSideResponse]
+	listGrowth                     *connect.Client[v1.ListGrowthRequest, v1.ListGrowthResponse]
+	createGrowth                   *connect.Client[v1.CreateGrowthRequest, v1.CreateGrowthResponse]
+	getGrowthCurves                *connect.Client[v1.GetGrowthCurvesRequest, v1.GetGrowthCurvesResponse]
+	getGrowth                      *connect.Client[v1.GetGrowthRequest, v1.GetGrowthResponse]
+	updateGrowth                   *connect.Client[v1.UpdateGrowthRequest, v1.UpdateGrowthResponse]
+	deleteGrowth                   *connect.Client[v1.DeleteGrowthRequest, v1.DeleteGrowthResponse]
+	listVisits                     *connect.Client[v1.ListVisitsRequest, v1.ListVisitsResponse]
+	createVisit                    *connect.Client[v1.CreateVisitRequest, v1.CreateVisitResponse]
+	getVisit                       *connect.Client[v1.GetVisitRequest, v1.GetVisitResponse]
+	updateVisit                    *connect.Client[v1.UpdateVisitRequest, v1.UpdateVisitResponse]
+	deleteVisit                    *connect.Client[v1.DeleteVisitRequest, v1.DeleteVisitResponse]
+	recordVisitOutcome             *connect.Client[v1.RecordVisitOutcomeRequest, v1.RecordVisitOutcomeResponse]
+	listSymptoms                   *connect.Client[v1.ListSymptomsRequest, v1.ListSymptomsResponse]
+	createSymptom                  *connect.Client[v1.CreateSymptomRequest, v1.CreateSymptomResponse]
+	getSymptom                     *connect.Client[v1.GetSymptomRequest, v1.GetSymptomResponse]
+	updateSymptom                  *connect.Client[v1.UpdateSymptomRequest, v1.UpdateSymptomResponse]
+	deleteSymptom                  *connect.Client[v1.DeleteSymptomRequest, v1.DeleteSymptomResponse]
+	listMedications                *connect.Client[v1.ListMedicationsRequest, v1.ListMedicationsResponse]
+	createMedication               *connect.Client[v1.CreateMedicationRequest, v1.CreateMedicationResponse]
+	getMedication                  *connect.Client[v1.GetMedicationRequest, v1.GetMedicationResponse]
+	updateMedication               *connect.Client[v1.UpdateMedicationRequest, v1.UpdateMedicationResponse]
+	deleteMedication               *connect.Client[v1.DeleteMedicationRequest, v1.DeleteMedicationResponse]
+	listDoses                      *connect.Client[v1.ListDosesRequest, v1.ListDosesResponse]
+	createDose                     *connect.Client[v1.CreateDoseRequest, v1.CreateDoseResponse]
+	getDose                        *connect.Client[v1.GetDoseRequest, v1.GetDoseResponse]
+	updateDose                     *connect.Client[v1.UpdateDoseRequest, v1.UpdateDoseResponse]
+	deleteDose                     *connect.Client[v1.DeleteDoseRequest, v1.DeleteDoseResponse]
+	getKidVaccines                 *connect.Client[v1.GetKidVaccinesRequest, v1.GetKidVaccinesResponse]
+	listVaccinations               *connect.Client[v1.ListVaccinationsRequest, v1.ListVaccinationsResponse]
+	createVaccination              *connect.Client[v1.CreateVaccinationRequest, v1.CreateVaccinationResponse]
+	getVaccination                 *connect.Client[v1.GetVaccinationRequest, v1.GetVaccinationResponse]
+	updateVaccination              *connect.Client[v1.UpdateVaccinationRequest, v1.UpdateVaccinationResponse]
+	deleteVaccination              *connect.Client[v1.DeleteVaccinationRequest, v1.DeleteVaccinationResponse]
+	setVaccineDismissal            *connect.Client[v1.SetVaccineDismissalRequest, v1.SetVaccineDismissalResponse]
+	clearVaccineDismissal          *connect.Client[v1.ClearVaccineDismissalRequest, v1.ClearVaccineDismissalResponse]
+	dismissVaccinesBefore          *connect.Client[v1.DismissVaccinesBeforeRequest, v1.DismissVaccinesBeforeResponse]
+	getMilestones                  *connect.Client[v1.GetMilestonesRequest, v1.GetMilestonesResponse]
+	createMilestone                *connect.Client[v1.CreateMilestoneRequest, v1.CreateMilestoneResponse]
+	getMilestone                   *connect.Client[v1.GetMilestoneRequest, v1.GetMilestoneResponse]
+	updateMilestone                *connect.Client[v1.UpdateMilestoneRequest, v1.UpdateMilestoneResponse]
+	deleteMilestone                *connect.Client[v1.DeleteMilestoneRequest, v1.DeleteMilestoneResponse]
+	listTimeline                   *connect.Client[v1.ListTimelineRequest, v1.ListTimelineResponse]
+	getSummary                     *connect.Client[v1.GetSummaryRequest, v1.GetSummaryResponse]
+	getHome                        *connect.Client[v1.GetHomeRequest, v1.GetHomeResponse]
+	exportPdf                      *connect.Client[v1.ExportPdfRequest, v1.ExportPdfResponse]
+	getVisitCalendar               *connect.Client[v1.GetVisitCalendarRequest, v1.GetVisitCalendarResponse]
+	getRemindersHealth             *connect.Client[v1.GetRemindersHealthRequest, v1.GetRemindersHealthResponse]
+	peekLink                       *connect.Client[v1.PeekLinkRequest, v1.PeekLinkResponse]
+	redeemLink                     *connect.Client[v1.RedeemLinkRequest, v1.RedeemLinkResponse]
+	redeemInviteSSO                *connect.Client[v1.RedeemInviteSSORequest, v1.RedeemInviteSSOResponse]
 }
 
 // GetStatus calls happybabytracker.v1.HappybabytrackerService.GetStatus.
@@ -1612,6 +1624,12 @@ func (c *happybabytrackerServiceClient) SetParentDisabled(ctx context.Context, r
 // UnlinkParent calls happybabytracker.v1.HappybabytrackerService.UnlinkParent.
 func (c *happybabytrackerServiceClient) UnlinkParent(ctx context.Context, req *connect.Request[v1.UnlinkParentRequest]) (*connect.Response[v1.UnlinkParentResponse], error) {
 	return c.unlinkParent.CallUnary(ctx, req)
+}
+
+// CountKidsWithoutActiveGuardian calls
+// happybabytracker.v1.HappybabytrackerService.CountKidsWithoutActiveGuardian.
+func (c *happybabytrackerServiceClient) CountKidsWithoutActiveGuardian(ctx context.Context, req *connect.Request[v1.CountKidsWithoutActiveGuardianRequest]) (*connect.Response[v1.CountKidsWithoutActiveGuardianResponse], error) {
+	return c.countKidsWithoutActiveGuardian.CallUnary(ctx, req)
 }
 
 // GetProfile calls happybabytracker.v1.HappybabytrackerService.GetProfile.
@@ -2234,6 +2252,8 @@ type HappybabytrackerServiceHandler interface {
 	SetParentDisabled(context.Context, *connect.Request[v1.SetParentDisabledRequest]) (*connect.Response[v1.SetParentDisabledResponse], error)
 	// Unlinks a parent's single sign-on identities, ending their sessions, push devices and ntfy topic.
 	UnlinkParent(context.Context, *connect.Request[v1.UnlinkParentRequest]) (*connect.Response[v1.UnlinkParentResponse], error)
+	// Counts the kids no active guardian holds: a count only, never a kid (spec 2026-12-09 §8.3).
+	CountKidsWithoutActiveGuardian(context.Context, *connect.Request[v1.CountKidsWithoutActiveGuardianRequest]) (*connect.Response[v1.CountKidsWithoutActiveGuardianResponse], error)
 	// The caller's own profile.
 	GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error)
 	// Changes the caller's display name and units.
@@ -2520,6 +2540,12 @@ func NewHappybabytrackerServiceHandler(svc HappybabytrackerServiceHandler, opts 
 		HappybabytrackerServiceUnlinkParentProcedure,
 		svc.UnlinkParent,
 		connect.WithSchema(happybabytrackerServiceMethods.ByName("UnlinkParent")),
+		connect.WithHandlerOptions(opts...),
+	)
+	happybabytrackerServiceCountKidsWithoutActiveGuardianHandler := connect.NewUnaryHandler(
+		HappybabytrackerServiceCountKidsWithoutActiveGuardianProcedure,
+		svc.CountKidsWithoutActiveGuardian,
+		connect.WithSchema(happybabytrackerServiceMethods.ByName("CountKidsWithoutActiveGuardian")),
 		connect.WithHandlerOptions(opts...),
 	)
 	happybabytrackerServiceGetProfileHandler := connect.NewUnaryHandler(
@@ -3262,6 +3288,8 @@ func NewHappybabytrackerServiceHandler(svc HappybabytrackerServiceHandler, opts 
 			happybabytrackerServiceSetParentDisabledHandler.ServeHTTP(w, r)
 		case HappybabytrackerServiceUnlinkParentProcedure:
 			happybabytrackerServiceUnlinkParentHandler.ServeHTTP(w, r)
+		case HappybabytrackerServiceCountKidsWithoutActiveGuardianProcedure:
+			happybabytrackerServiceCountKidsWithoutActiveGuardianHandler.ServeHTTP(w, r)
 		case HappybabytrackerServiceGetProfileProcedure:
 			happybabytrackerServiceGetProfileHandler.ServeHTTP(w, r)
 		case HappybabytrackerServiceUpdateProfileProcedure:
@@ -3535,6 +3563,10 @@ func (UnimplementedHappybabytrackerServiceHandler) SetParentDisabled(context.Con
 
 func (UnimplementedHappybabytrackerServiceHandler) UnlinkParent(context.Context, *connect.Request[v1.UnlinkParentRequest]) (*connect.Response[v1.UnlinkParentResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.UnlinkParent is not implemented"))
+}
+
+func (UnimplementedHappybabytrackerServiceHandler) CountKidsWithoutActiveGuardian(context.Context, *connect.Request[v1.CountKidsWithoutActiveGuardianRequest]) (*connect.Response[v1.CountKidsWithoutActiveGuardianResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("happybabytracker.v1.HappybabytrackerService.CountKidsWithoutActiveGuardian is not implemented"))
 }
 
 func (UnimplementedHappybabytrackerServiceHandler) GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error) {

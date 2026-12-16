@@ -664,6 +664,87 @@ func (*UnlinkParentResponse) Descriptor() ([]byte, []int) {
 	return file_happybabytracker_v1_admin_proto_rawDescGZIP(), []int{11}
 }
 
+type CountKidsWithoutActiveGuardianRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CountKidsWithoutActiveGuardianRequest) Reset() {
+	*x = CountKidsWithoutActiveGuardianRequest{}
+	mi := &file_happybabytracker_v1_admin_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CountKidsWithoutActiveGuardianRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CountKidsWithoutActiveGuardianRequest) ProtoMessage() {}
+
+func (x *CountKidsWithoutActiveGuardianRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_happybabytracker_v1_admin_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CountKidsWithoutActiveGuardianRequest.ProtoReflect.Descriptor instead.
+func (*CountKidsWithoutActiveGuardianRequest) Descriptor() ([]byte, []int) {
+	return file_happybabytracker_v1_admin_proto_rawDescGZIP(), []int{12}
+}
+
+// CountKidsWithoutActiveGuardianResponse carries the count alone.
+type CountKidsWithoutActiveGuardianResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Count         uint32                 `protobuf:"varint,1,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CountKidsWithoutActiveGuardianResponse) Reset() {
+	*x = CountKidsWithoutActiveGuardianResponse{}
+	mi := &file_happybabytracker_v1_admin_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CountKidsWithoutActiveGuardianResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CountKidsWithoutActiveGuardianResponse) ProtoMessage() {}
+
+func (x *CountKidsWithoutActiveGuardianResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_happybabytracker_v1_admin_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CountKidsWithoutActiveGuardianResponse.ProtoReflect.Descriptor instead.
+func (*CountKidsWithoutActiveGuardianResponse) Descriptor() ([]byte, []int) {
+	return file_happybabytracker_v1_admin_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CountKidsWithoutActiveGuardianResponse) GetCount() uint32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
 var File_happybabytracker_v1_admin_proto protoreflect.FileDescriptor
 
 const file_happybabytracker_v1_admin_proto_rawDesc = "" +
@@ -712,7 +793,10 @@ const file_happybabytracker_v1_admin_proto_rawDesc = "" +
 	"\x19SetParentDisabledResponse\"=\n" +
 	"\x13UnlinkParentRequest\x12&\n" +
 	"\tparent_id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\bparentId\"\x16\n" +
-	"\x14UnlinkParentResponseBPZNgithub.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1b\x06proto3"
+	"\x14UnlinkParentResponse\"'\n" +
+	"%CountKidsWithoutActiveGuardianRequest\">\n" +
+	"&CountKidsWithoutActiveGuardianResponse\x12\x14\n" +
+	"\x05count\x18\x01 \x01(\rR\x05countBPZNgithub.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1b\x06proto3"
 
 var (
 	file_happybabytracker_v1_admin_proto_rawDescOnce sync.Once
@@ -726,32 +810,34 @@ func file_happybabytracker_v1_admin_proto_rawDescGZIP() []byte {
 	return file_happybabytracker_v1_admin_proto_rawDescData
 }
 
-var file_happybabytracker_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_happybabytracker_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_happybabytracker_v1_admin_proto_goTypes = []any{
-	(*AdminParent)(nil),               // 0: happybabytracker.v1.AdminParent
-	(*PendingLink)(nil),               // 1: happybabytracker.v1.PendingLink
-	(*ListParentsRequest)(nil),        // 2: happybabytracker.v1.ListParentsRequest
-	(*ListParentsResponse)(nil),       // 3: happybabytracker.v1.ListParentsResponse
-	(*CreateParentRequest)(nil),       // 4: happybabytracker.v1.CreateParentRequest
-	(*CreateParentResponse)(nil),      // 5: happybabytracker.v1.CreateParentResponse
-	(*IssueResetLinkRequest)(nil),     // 6: happybabytracker.v1.IssueResetLinkRequest
-	(*IssueResetLinkResponse)(nil),    // 7: happybabytracker.v1.IssueResetLinkResponse
-	(*SetParentDisabledRequest)(nil),  // 8: happybabytracker.v1.SetParentDisabledRequest
-	(*SetParentDisabledResponse)(nil), // 9: happybabytracker.v1.SetParentDisabledResponse
-	(*UnlinkParentRequest)(nil),       // 10: happybabytracker.v1.UnlinkParentRequest
-	(*UnlinkParentResponse)(nil),      // 11: happybabytracker.v1.UnlinkParentResponse
-	(*timestamppb.Timestamp)(nil),     // 12: google.protobuf.Timestamp
+	(*AdminParent)(nil),                            // 0: happybabytracker.v1.AdminParent
+	(*PendingLink)(nil),                            // 1: happybabytracker.v1.PendingLink
+	(*ListParentsRequest)(nil),                     // 2: happybabytracker.v1.ListParentsRequest
+	(*ListParentsResponse)(nil),                    // 3: happybabytracker.v1.ListParentsResponse
+	(*CreateParentRequest)(nil),                    // 4: happybabytracker.v1.CreateParentRequest
+	(*CreateParentResponse)(nil),                   // 5: happybabytracker.v1.CreateParentResponse
+	(*IssueResetLinkRequest)(nil),                  // 6: happybabytracker.v1.IssueResetLinkRequest
+	(*IssueResetLinkResponse)(nil),                 // 7: happybabytracker.v1.IssueResetLinkResponse
+	(*SetParentDisabledRequest)(nil),               // 8: happybabytracker.v1.SetParentDisabledRequest
+	(*SetParentDisabledResponse)(nil),              // 9: happybabytracker.v1.SetParentDisabledResponse
+	(*UnlinkParentRequest)(nil),                    // 10: happybabytracker.v1.UnlinkParentRequest
+	(*UnlinkParentResponse)(nil),                   // 11: happybabytracker.v1.UnlinkParentResponse
+	(*CountKidsWithoutActiveGuardianRequest)(nil),  // 12: happybabytracker.v1.CountKidsWithoutActiveGuardianRequest
+	(*CountKidsWithoutActiveGuardianResponse)(nil), // 13: happybabytracker.v1.CountKidsWithoutActiveGuardianResponse
+	(*timestamppb.Timestamp)(nil),                  // 14: google.protobuf.Timestamp
 }
 var file_happybabytracker_v1_admin_proto_depIdxs = []int32{
-	12, // 0: happybabytracker.v1.AdminParent.created_at:type_name -> google.protobuf.Timestamp
-	12, // 1: happybabytracker.v1.AdminParent.last_active_at:type_name -> google.protobuf.Timestamp
+	14, // 0: happybabytracker.v1.AdminParent.created_at:type_name -> google.protobuf.Timestamp
+	14, // 1: happybabytracker.v1.AdminParent.last_active_at:type_name -> google.protobuf.Timestamp
 	1,  // 2: happybabytracker.v1.AdminParent.link:type_name -> happybabytracker.v1.PendingLink
-	12, // 3: happybabytracker.v1.PendingLink.issued_at:type_name -> google.protobuf.Timestamp
-	12, // 4: happybabytracker.v1.PendingLink.expires_at:type_name -> google.protobuf.Timestamp
+	14, // 3: happybabytracker.v1.PendingLink.issued_at:type_name -> google.protobuf.Timestamp
+	14, // 4: happybabytracker.v1.PendingLink.expires_at:type_name -> google.protobuf.Timestamp
 	0,  // 5: happybabytracker.v1.ListParentsResponse.parents:type_name -> happybabytracker.v1.AdminParent
 	0,  // 6: happybabytracker.v1.CreateParentResponse.parent:type_name -> happybabytracker.v1.AdminParent
-	12, // 7: happybabytracker.v1.CreateParentResponse.expires_at:type_name -> google.protobuf.Timestamp
-	12, // 8: happybabytracker.v1.IssueResetLinkResponse.expires_at:type_name -> google.protobuf.Timestamp
+	14, // 7: happybabytracker.v1.CreateParentResponse.expires_at:type_name -> google.protobuf.Timestamp
+	14, // 8: happybabytracker.v1.IssueResetLinkResponse.expires_at:type_name -> google.protobuf.Timestamp
 	9,  // [9:9] is the sub-list for method output_type
 	9,  // [9:9] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
@@ -770,7 +856,7 @@ func file_happybabytracker_v1_admin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_happybabytracker_v1_admin_proto_rawDesc), len(file_happybabytracker_v1_admin_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

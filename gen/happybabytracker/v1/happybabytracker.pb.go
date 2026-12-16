@@ -109,7 +109,7 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"*happybabytracker/v1/happybabytracker.proto\x12\x13happybabytracker.v1\x1a happybabytracker/v1/access.proto\x1a\x1fhappybabytracker/v1/admin.proto\x1a!happybabytracker/v1/catalog.proto\x1a happybabytracker/v1/export.proto\x1a happybabytracker/v1/health.proto\x1a(happybabytracker/v1/health_records.proto\x1a!happybabytracker/v1/invites.proto\x1a\x1ehappybabytracker/v1/kids.proto\x1a\x1chappybabytracker/v1/me.proto\x1a'happybabytracker/v1/notifications.proto\x1a\"happybabytracker/v1/timeline.proto\x1a\"happybabytracker/v1/trackers.proto\x1a\x1ftenantkit/auth/v1/options.proto\"\x12\n" +
 	"\x10GetStatusRequest\"#\n" +
 	"\x11GetStatusResponse\x12\x0e\n" +
-	"\x02ok\x18\x01 \x01(\bR\x02ok2\xb7w\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok2\xe6x\n" +
 	"\x17HappybabytrackerService\x12b\n" +
 	"\tGetStatus\x12%.happybabytracker.v1.GetStatusRequest\x1a&.happybabytracker.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12s\n" +
 	"\vListParents\x12'.happybabytracker.v1.ListParentsRequest\x1a(.happybabytracker.v1.ListParentsResponse\"\x11\x8a\xb5\x18\r\n" +
@@ -121,7 +121,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\x11SetParentDisabled\x12-.happybabytracker.v1.SetParentDisabledRequest\x1a..happybabytracker.v1.SetParentDisabledResponse\"\x13\x8a\xb5\x18\x0f\n" +
 	"\rparent:manage\x12x\n" +
 	"\fUnlinkParent\x12(.happybabytracker.v1.UnlinkParentRequest\x1a).happybabytracker.v1.UnlinkParentResponse\"\x13\x8a\xb5\x18\x0f\n" +
-	"\rparent:manage\x12q\n" +
+	"\rparent:manage\x12\xac\x01\n" +
+	"\x1eCountKidsWithoutActiveGuardian\x12:.happybabytracker.v1.CountKidsWithoutActiveGuardianRequest\x1a;.happybabytracker.v1.CountKidsWithoutActiveGuardianResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vparent:read\x12q\n" +
 	"\n" +
 	"GetProfile\x12&.happybabytracker.v1.GetProfileRequest\x1a'.happybabytracker.v1.GetProfileResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\fprofile:read\x12|\n" +
@@ -437,260 +439,262 @@ func file_happybabytracker_v1_happybabytracker_proto_rawDescGZIP() []byte {
 
 var file_happybabytracker_v1_happybabytracker_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_happybabytracker_v1_happybabytracker_proto_goTypes = []any{
-	(*GetStatusRequest)(nil),              // 0: happybabytracker.v1.GetStatusRequest
-	(*GetStatusResponse)(nil),             // 1: happybabytracker.v1.GetStatusResponse
-	(*ListParentsRequest)(nil),            // 2: happybabytracker.v1.ListParentsRequest
-	(*CreateParentRequest)(nil),           // 3: happybabytracker.v1.CreateParentRequest
-	(*IssueResetLinkRequest)(nil),         // 4: happybabytracker.v1.IssueResetLinkRequest
-	(*SetParentDisabledRequest)(nil),      // 5: happybabytracker.v1.SetParentDisabledRequest
-	(*UnlinkParentRequest)(nil),           // 6: happybabytracker.v1.UnlinkParentRequest
-	(*GetProfileRequest)(nil),             // 7: happybabytracker.v1.GetProfileRequest
-	(*UpdateProfileRequest)(nil),          // 8: happybabytracker.v1.UpdateProfileRequest
-	(*GetPushStateRequest)(nil),           // 9: happybabytracker.v1.GetPushStateRequest
-	(*ListPushDevicesRequest)(nil),        // 10: happybabytracker.v1.ListPushDevicesRequest
-	(*UpsertPushDeviceRequest)(nil),       // 11: happybabytracker.v1.UpsertPushDeviceRequest
-	(*RenamePushDeviceRequest)(nil),       // 12: happybabytracker.v1.RenamePushDeviceRequest
-	(*DeletePushDeviceRequest)(nil),       // 13: happybabytracker.v1.DeletePushDeviceRequest
-	(*GetNtfyStateRequest)(nil),           // 14: happybabytracker.v1.GetNtfyStateRequest
-	(*EnableNtfyRequest)(nil),             // 15: happybabytracker.v1.EnableNtfyRequest
-	(*RegenerateNtfyTopicRequest)(nil),    // 16: happybabytracker.v1.RegenerateNtfyTopicRequest
-	(*DeleteNtfyTopicRequest)(nil),        // 17: happybabytracker.v1.DeleteNtfyTopicRequest
-	(*ListGrowthSourcesRequest)(nil),      // 18: happybabytracker.v1.ListGrowthSourcesRequest
-	(*ListVaccineSchemasRequest)(nil),     // 19: happybabytracker.v1.ListVaccineSchemasRequest
-	(*GetVaccineCatalogueRequest)(nil),    // 20: happybabytracker.v1.GetVaccineCatalogueRequest
-	(*GetProviderStateRequest)(nil),       // 21: happybabytracker.v1.GetProviderStateRequest
-	(*SearchProvidersRequest)(nil),        // 22: happybabytracker.v1.SearchProvidersRequest
-	(*ListKidsRequest)(nil),               // 23: happybabytracker.v1.ListKidsRequest
-	(*CreateKidRequest)(nil),              // 24: happybabytracker.v1.CreateKidRequest
-	(*GetKidRequest)(nil),                 // 25: happybabytracker.v1.GetKidRequest
-	(*UpdateKidRequest)(nil),              // 26: happybabytracker.v1.UpdateKidRequest
-	(*DeleteKidRequest)(nil),              // 27: happybabytracker.v1.DeleteKidRequest
-	(*GetKidCountsRequest)(nil),           // 28: happybabytracker.v1.GetKidCountsRequest
-	(*ListModulesRequest)(nil),            // 29: happybabytracker.v1.ListModulesRequest
-	(*SetModuleRequest)(nil),              // 30: happybabytracker.v1.SetModuleRequest
-	(*SetPushOptinRequest)(nil),           // 31: happybabytracker.v1.SetPushOptinRequest
-	(*ClearPushOptinRequest)(nil),         // 32: happybabytracker.v1.ClearPushOptinRequest
-	(*SetNtfyOptinRequest)(nil),           // 33: happybabytracker.v1.SetNtfyOptinRequest
-	(*ClearNtfyOptinRequest)(nil),         // 34: happybabytracker.v1.ClearNtfyOptinRequest
-	(*ListAccessRequest)(nil),             // 35: happybabytracker.v1.ListAccessRequest
-	(*SetAccessRequest)(nil),              // 36: happybabytracker.v1.SetAccessRequest
-	(*RemoveAccessRequest)(nil),           // 37: happybabytracker.v1.RemoveAccessRequest
-	(*LeaveKidRequest)(nil),               // 38: happybabytracker.v1.LeaveKidRequest
-	(*ListBottlesRequest)(nil),            // 39: happybabytracker.v1.ListBottlesRequest
-	(*CreateBottleRequest)(nil),           // 40: happybabytracker.v1.CreateBottleRequest
-	(*GetBottleRequest)(nil),              // 41: happybabytracker.v1.GetBottleRequest
-	(*UpdateBottleRequest)(nil),           // 42: happybabytracker.v1.UpdateBottleRequest
-	(*DeleteBottleRequest)(nil),           // 43: happybabytracker.v1.DeleteBottleRequest
-	(*ListDiapersRequest)(nil),            // 44: happybabytracker.v1.ListDiapersRequest
-	(*CreateDiaperRequest)(nil),           // 45: happybabytracker.v1.CreateDiaperRequest
-	(*GetDiaperRequest)(nil),              // 46: happybabytracker.v1.GetDiaperRequest
-	(*UpdateDiaperRequest)(nil),           // 47: happybabytracker.v1.UpdateDiaperRequest
-	(*DeleteDiaperRequest)(nil),           // 48: happybabytracker.v1.DeleteDiaperRequest
-	(*ListMealsRequest)(nil),              // 49: happybabytracker.v1.ListMealsRequest
-	(*CreateMealRequest)(nil),             // 50: happybabytracker.v1.CreateMealRequest
-	(*GetMealRequest)(nil),                // 51: happybabytracker.v1.GetMealRequest
-	(*UpdateMealRequest)(nil),             // 52: happybabytracker.v1.UpdateMealRequest
-	(*DeleteMealRequest)(nil),             // 53: happybabytracker.v1.DeleteMealRequest
-	(*ListPumpingRequest)(nil),            // 54: happybabytracker.v1.ListPumpingRequest
-	(*CreatePumpingRequest)(nil),          // 55: happybabytracker.v1.CreatePumpingRequest
-	(*GetPumpingRequest)(nil),             // 56: happybabytracker.v1.GetPumpingRequest
-	(*UpdatePumpingRequest)(nil),          // 57: happybabytracker.v1.UpdatePumpingRequest
-	(*DeletePumpingRequest)(nil),          // 58: happybabytracker.v1.DeletePumpingRequest
-	(*ListSleepRequest)(nil),              // 59: happybabytracker.v1.ListSleepRequest
-	(*CreateSleepRequest)(nil),            // 60: happybabytracker.v1.CreateSleepRequest
-	(*GetSleepRequest)(nil),               // 61: happybabytracker.v1.GetSleepRequest
-	(*UpdateSleepRequest)(nil),            // 62: happybabytracker.v1.UpdateSleepRequest
-	(*DeleteSleepRequest)(nil),            // 63: happybabytracker.v1.DeleteSleepRequest
-	(*EndSleepRequest)(nil),               // 64: happybabytracker.v1.EndSleepRequest
-	(*ListTummyRequest)(nil),              // 65: happybabytracker.v1.ListTummyRequest
-	(*CreateTummyRequest)(nil),            // 66: happybabytracker.v1.CreateTummyRequest
-	(*GetTummyRequest)(nil),               // 67: happybabytracker.v1.GetTummyRequest
-	(*UpdateTummyRequest)(nil),            // 68: happybabytracker.v1.UpdateTummyRequest
-	(*DeleteTummyRequest)(nil),            // 69: happybabytracker.v1.DeleteTummyRequest
-	(*EndTummyRequest)(nil),               // 70: happybabytracker.v1.EndTummyRequest
-	(*ListNursingRequest)(nil),            // 71: happybabytracker.v1.ListNursingRequest
-	(*CreateNursingRequest)(nil),          // 72: happybabytracker.v1.CreateNursingRequest
-	(*GetNursingRequest)(nil),             // 73: happybabytracker.v1.GetNursingRequest
-	(*UpdateNursingRequest)(nil),          // 74: happybabytracker.v1.UpdateNursingRequest
-	(*DeleteNursingRequest)(nil),          // 75: happybabytracker.v1.DeleteNursingRequest
-	(*EndNursingRequest)(nil),             // 76: happybabytracker.v1.EndNursingRequest
-	(*SwitchNursingSideRequest)(nil),      // 77: happybabytracker.v1.SwitchNursingSideRequest
-	(*ListGrowthRequest)(nil),             // 78: happybabytracker.v1.ListGrowthRequest
-	(*CreateGrowthRequest)(nil),           // 79: happybabytracker.v1.CreateGrowthRequest
-	(*GetGrowthCurvesRequest)(nil),        // 80: happybabytracker.v1.GetGrowthCurvesRequest
-	(*GetGrowthRequest)(nil),              // 81: happybabytracker.v1.GetGrowthRequest
-	(*UpdateGrowthRequest)(nil),           // 82: happybabytracker.v1.UpdateGrowthRequest
-	(*DeleteGrowthRequest)(nil),           // 83: happybabytracker.v1.DeleteGrowthRequest
-	(*ListVisitsRequest)(nil),             // 84: happybabytracker.v1.ListVisitsRequest
-	(*CreateVisitRequest)(nil),            // 85: happybabytracker.v1.CreateVisitRequest
-	(*GetVisitRequest)(nil),               // 86: happybabytracker.v1.GetVisitRequest
-	(*UpdateVisitRequest)(nil),            // 87: happybabytracker.v1.UpdateVisitRequest
-	(*DeleteVisitRequest)(nil),            // 88: happybabytracker.v1.DeleteVisitRequest
-	(*RecordVisitOutcomeRequest)(nil),     // 89: happybabytracker.v1.RecordVisitOutcomeRequest
-	(*ListSymptomsRequest)(nil),           // 90: happybabytracker.v1.ListSymptomsRequest
-	(*CreateSymptomRequest)(nil),          // 91: happybabytracker.v1.CreateSymptomRequest
-	(*GetSymptomRequest)(nil),             // 92: happybabytracker.v1.GetSymptomRequest
-	(*UpdateSymptomRequest)(nil),          // 93: happybabytracker.v1.UpdateSymptomRequest
-	(*DeleteSymptomRequest)(nil),          // 94: happybabytracker.v1.DeleteSymptomRequest
-	(*ListMedicationsRequest)(nil),        // 95: happybabytracker.v1.ListMedicationsRequest
-	(*CreateMedicationRequest)(nil),       // 96: happybabytracker.v1.CreateMedicationRequest
-	(*GetMedicationRequest)(nil),          // 97: happybabytracker.v1.GetMedicationRequest
-	(*UpdateMedicationRequest)(nil),       // 98: happybabytracker.v1.UpdateMedicationRequest
-	(*DeleteMedicationRequest)(nil),       // 99: happybabytracker.v1.DeleteMedicationRequest
-	(*ListDosesRequest)(nil),              // 100: happybabytracker.v1.ListDosesRequest
-	(*CreateDoseRequest)(nil),             // 101: happybabytracker.v1.CreateDoseRequest
-	(*GetDoseRequest)(nil),                // 102: happybabytracker.v1.GetDoseRequest
-	(*UpdateDoseRequest)(nil),             // 103: happybabytracker.v1.UpdateDoseRequest
-	(*DeleteDoseRequest)(nil),             // 104: happybabytracker.v1.DeleteDoseRequest
-	(*GetKidVaccinesRequest)(nil),         // 105: happybabytracker.v1.GetKidVaccinesRequest
-	(*ListVaccinationsRequest)(nil),       // 106: happybabytracker.v1.ListVaccinationsRequest
-	(*CreateVaccinationRequest)(nil),      // 107: happybabytracker.v1.CreateVaccinationRequest
-	(*GetVaccinationRequest)(nil),         // 108: happybabytracker.v1.GetVaccinationRequest
-	(*UpdateVaccinationRequest)(nil),      // 109: happybabytracker.v1.UpdateVaccinationRequest
-	(*DeleteVaccinationRequest)(nil),      // 110: happybabytracker.v1.DeleteVaccinationRequest
-	(*SetVaccineDismissalRequest)(nil),    // 111: happybabytracker.v1.SetVaccineDismissalRequest
-	(*ClearVaccineDismissalRequest)(nil),  // 112: happybabytracker.v1.ClearVaccineDismissalRequest
-	(*DismissVaccinesBeforeRequest)(nil),  // 113: happybabytracker.v1.DismissVaccinesBeforeRequest
-	(*GetMilestonesRequest)(nil),          // 114: happybabytracker.v1.GetMilestonesRequest
-	(*CreateMilestoneRequest)(nil),        // 115: happybabytracker.v1.CreateMilestoneRequest
-	(*GetMilestoneRequest)(nil),           // 116: happybabytracker.v1.GetMilestoneRequest
-	(*UpdateMilestoneRequest)(nil),        // 117: happybabytracker.v1.UpdateMilestoneRequest
-	(*DeleteMilestoneRequest)(nil),        // 118: happybabytracker.v1.DeleteMilestoneRequest
-	(*ListTimelineRequest)(nil),           // 119: happybabytracker.v1.ListTimelineRequest
-	(*GetSummaryRequest)(nil),             // 120: happybabytracker.v1.GetSummaryRequest
-	(*GetHomeRequest)(nil),                // 121: happybabytracker.v1.GetHomeRequest
-	(*ExportPdfRequest)(nil),              // 122: happybabytracker.v1.ExportPdfRequest
-	(*GetVisitCalendarRequest)(nil),       // 123: happybabytracker.v1.GetVisitCalendarRequest
-	(*GetRemindersHealthRequest)(nil),     // 124: happybabytracker.v1.GetRemindersHealthRequest
-	(*PeekLinkRequest)(nil),               // 125: happybabytracker.v1.PeekLinkRequest
-	(*RedeemLinkRequest)(nil),             // 126: happybabytracker.v1.RedeemLinkRequest
-	(*RedeemInviteSSORequest)(nil),        // 127: happybabytracker.v1.RedeemInviteSSORequest
-	(*ListParentsResponse)(nil),           // 128: happybabytracker.v1.ListParentsResponse
-	(*CreateParentResponse)(nil),          // 129: happybabytracker.v1.CreateParentResponse
-	(*IssueResetLinkResponse)(nil),        // 130: happybabytracker.v1.IssueResetLinkResponse
-	(*SetParentDisabledResponse)(nil),     // 131: happybabytracker.v1.SetParentDisabledResponse
-	(*UnlinkParentResponse)(nil),          // 132: happybabytracker.v1.UnlinkParentResponse
-	(*GetProfileResponse)(nil),            // 133: happybabytracker.v1.GetProfileResponse
-	(*UpdateProfileResponse)(nil),         // 134: happybabytracker.v1.UpdateProfileResponse
-	(*GetPushStateResponse)(nil),          // 135: happybabytracker.v1.GetPushStateResponse
-	(*ListPushDevicesResponse)(nil),       // 136: happybabytracker.v1.ListPushDevicesResponse
-	(*UpsertPushDeviceResponse)(nil),      // 137: happybabytracker.v1.UpsertPushDeviceResponse
-	(*RenamePushDeviceResponse)(nil),      // 138: happybabytracker.v1.RenamePushDeviceResponse
-	(*DeletePushDeviceResponse)(nil),      // 139: happybabytracker.v1.DeletePushDeviceResponse
-	(*GetNtfyStateResponse)(nil),          // 140: happybabytracker.v1.GetNtfyStateResponse
-	(*EnableNtfyResponse)(nil),            // 141: happybabytracker.v1.EnableNtfyResponse
-	(*RegenerateNtfyTopicResponse)(nil),   // 142: happybabytracker.v1.RegenerateNtfyTopicResponse
-	(*DeleteNtfyTopicResponse)(nil),       // 143: happybabytracker.v1.DeleteNtfyTopicResponse
-	(*ListGrowthSourcesResponse)(nil),     // 144: happybabytracker.v1.ListGrowthSourcesResponse
-	(*ListVaccineSchemasResponse)(nil),    // 145: happybabytracker.v1.ListVaccineSchemasResponse
-	(*GetVaccineCatalogueResponse)(nil),   // 146: happybabytracker.v1.GetVaccineCatalogueResponse
-	(*GetProviderStateResponse)(nil),      // 147: happybabytracker.v1.GetProviderStateResponse
-	(*SearchProvidersResponse)(nil),       // 148: happybabytracker.v1.SearchProvidersResponse
-	(*ListKidsResponse)(nil),              // 149: happybabytracker.v1.ListKidsResponse
-	(*CreateKidResponse)(nil),             // 150: happybabytracker.v1.CreateKidResponse
-	(*GetKidResponse)(nil),                // 151: happybabytracker.v1.GetKidResponse
-	(*UpdateKidResponse)(nil),             // 152: happybabytracker.v1.UpdateKidResponse
-	(*DeleteKidResponse)(nil),             // 153: happybabytracker.v1.DeleteKidResponse
-	(*GetKidCountsResponse)(nil),          // 154: happybabytracker.v1.GetKidCountsResponse
-	(*ListModulesResponse)(nil),           // 155: happybabytracker.v1.ListModulesResponse
-	(*SetModuleResponse)(nil),             // 156: happybabytracker.v1.SetModuleResponse
-	(*SetPushOptinResponse)(nil),          // 157: happybabytracker.v1.SetPushOptinResponse
-	(*ClearPushOptinResponse)(nil),        // 158: happybabytracker.v1.ClearPushOptinResponse
-	(*SetNtfyOptinResponse)(nil),          // 159: happybabytracker.v1.SetNtfyOptinResponse
-	(*ClearNtfyOptinResponse)(nil),        // 160: happybabytracker.v1.ClearNtfyOptinResponse
-	(*ListAccessResponse)(nil),            // 161: happybabytracker.v1.ListAccessResponse
-	(*SetAccessResponse)(nil),             // 162: happybabytracker.v1.SetAccessResponse
-	(*RemoveAccessResponse)(nil),          // 163: happybabytracker.v1.RemoveAccessResponse
-	(*LeaveKidResponse)(nil),              // 164: happybabytracker.v1.LeaveKidResponse
-	(*ListBottlesResponse)(nil),           // 165: happybabytracker.v1.ListBottlesResponse
-	(*CreateBottleResponse)(nil),          // 166: happybabytracker.v1.CreateBottleResponse
-	(*GetBottleResponse)(nil),             // 167: happybabytracker.v1.GetBottleResponse
-	(*UpdateBottleResponse)(nil),          // 168: happybabytracker.v1.UpdateBottleResponse
-	(*DeleteBottleResponse)(nil),          // 169: happybabytracker.v1.DeleteBottleResponse
-	(*ListDiapersResponse)(nil),           // 170: happybabytracker.v1.ListDiapersResponse
-	(*CreateDiaperResponse)(nil),          // 171: happybabytracker.v1.CreateDiaperResponse
-	(*GetDiaperResponse)(nil),             // 172: happybabytracker.v1.GetDiaperResponse
-	(*UpdateDiaperResponse)(nil),          // 173: happybabytracker.v1.UpdateDiaperResponse
-	(*DeleteDiaperResponse)(nil),          // 174: happybabytracker.v1.DeleteDiaperResponse
-	(*ListMealsResponse)(nil),             // 175: happybabytracker.v1.ListMealsResponse
-	(*CreateMealResponse)(nil),            // 176: happybabytracker.v1.CreateMealResponse
-	(*GetMealResponse)(nil),               // 177: happybabytracker.v1.GetMealResponse
-	(*UpdateMealResponse)(nil),            // 178: happybabytracker.v1.UpdateMealResponse
-	(*DeleteMealResponse)(nil),            // 179: happybabytracker.v1.DeleteMealResponse
-	(*ListPumpingResponse)(nil),           // 180: happybabytracker.v1.ListPumpingResponse
-	(*CreatePumpingResponse)(nil),         // 181: happybabytracker.v1.CreatePumpingResponse
-	(*GetPumpingResponse)(nil),            // 182: happybabytracker.v1.GetPumpingResponse
-	(*UpdatePumpingResponse)(nil),         // 183: happybabytracker.v1.UpdatePumpingResponse
-	(*DeletePumpingResponse)(nil),         // 184: happybabytracker.v1.DeletePumpingResponse
-	(*ListSleepResponse)(nil),             // 185: happybabytracker.v1.ListSleepResponse
-	(*CreateSleepResponse)(nil),           // 186: happybabytracker.v1.CreateSleepResponse
-	(*GetSleepResponse)(nil),              // 187: happybabytracker.v1.GetSleepResponse
-	(*UpdateSleepResponse)(nil),           // 188: happybabytracker.v1.UpdateSleepResponse
-	(*DeleteSleepResponse)(nil),           // 189: happybabytracker.v1.DeleteSleepResponse
-	(*EndSleepResponse)(nil),              // 190: happybabytracker.v1.EndSleepResponse
-	(*ListTummyResponse)(nil),             // 191: happybabytracker.v1.ListTummyResponse
-	(*CreateTummyResponse)(nil),           // 192: happybabytracker.v1.CreateTummyResponse
-	(*GetTummyResponse)(nil),              // 193: happybabytracker.v1.GetTummyResponse
-	(*UpdateTummyResponse)(nil),           // 194: happybabytracker.v1.UpdateTummyResponse
-	(*DeleteTummyResponse)(nil),           // 195: happybabytracker.v1.DeleteTummyResponse
-	(*EndTummyResponse)(nil),              // 196: happybabytracker.v1.EndTummyResponse
-	(*ListNursingResponse)(nil),           // 197: happybabytracker.v1.ListNursingResponse
-	(*CreateNursingResponse)(nil),         // 198: happybabytracker.v1.CreateNursingResponse
-	(*GetNursingResponse)(nil),            // 199: happybabytracker.v1.GetNursingResponse
-	(*UpdateNursingResponse)(nil),         // 200: happybabytracker.v1.UpdateNursingResponse
-	(*DeleteNursingResponse)(nil),         // 201: happybabytracker.v1.DeleteNursingResponse
-	(*EndNursingResponse)(nil),            // 202: happybabytracker.v1.EndNursingResponse
-	(*SwitchNursingSideResponse)(nil),     // 203: happybabytracker.v1.SwitchNursingSideResponse
-	(*ListGrowthResponse)(nil),            // 204: happybabytracker.v1.ListGrowthResponse
-	(*CreateGrowthResponse)(nil),          // 205: happybabytracker.v1.CreateGrowthResponse
-	(*GetGrowthCurvesResponse)(nil),       // 206: happybabytracker.v1.GetGrowthCurvesResponse
-	(*GetGrowthResponse)(nil),             // 207: happybabytracker.v1.GetGrowthResponse
-	(*UpdateGrowthResponse)(nil),          // 208: happybabytracker.v1.UpdateGrowthResponse
-	(*DeleteGrowthResponse)(nil),          // 209: happybabytracker.v1.DeleteGrowthResponse
-	(*ListVisitsResponse)(nil),            // 210: happybabytracker.v1.ListVisitsResponse
-	(*CreateVisitResponse)(nil),           // 211: happybabytracker.v1.CreateVisitResponse
-	(*GetVisitResponse)(nil),              // 212: happybabytracker.v1.GetVisitResponse
-	(*UpdateVisitResponse)(nil),           // 213: happybabytracker.v1.UpdateVisitResponse
-	(*DeleteVisitResponse)(nil),           // 214: happybabytracker.v1.DeleteVisitResponse
-	(*RecordVisitOutcomeResponse)(nil),    // 215: happybabytracker.v1.RecordVisitOutcomeResponse
-	(*ListSymptomsResponse)(nil),          // 216: happybabytracker.v1.ListSymptomsResponse
-	(*CreateSymptomResponse)(nil),         // 217: happybabytracker.v1.CreateSymptomResponse
-	(*GetSymptomResponse)(nil),            // 218: happybabytracker.v1.GetSymptomResponse
-	(*UpdateSymptomResponse)(nil),         // 219: happybabytracker.v1.UpdateSymptomResponse
-	(*DeleteSymptomResponse)(nil),         // 220: happybabytracker.v1.DeleteSymptomResponse
-	(*ListMedicationsResponse)(nil),       // 221: happybabytracker.v1.ListMedicationsResponse
-	(*CreateMedicationResponse)(nil),      // 222: happybabytracker.v1.CreateMedicationResponse
-	(*GetMedicationResponse)(nil),         // 223: happybabytracker.v1.GetMedicationResponse
-	(*UpdateMedicationResponse)(nil),      // 224: happybabytracker.v1.UpdateMedicationResponse
-	(*DeleteMedicationResponse)(nil),      // 225: happybabytracker.v1.DeleteMedicationResponse
-	(*ListDosesResponse)(nil),             // 226: happybabytracker.v1.ListDosesResponse
-	(*CreateDoseResponse)(nil),            // 227: happybabytracker.v1.CreateDoseResponse
-	(*GetDoseResponse)(nil),               // 228: happybabytracker.v1.GetDoseResponse
-	(*UpdateDoseResponse)(nil),            // 229: happybabytracker.v1.UpdateDoseResponse
-	(*DeleteDoseResponse)(nil),            // 230: happybabytracker.v1.DeleteDoseResponse
-	(*GetKidVaccinesResponse)(nil),        // 231: happybabytracker.v1.GetKidVaccinesResponse
-	(*ListVaccinationsResponse)(nil),      // 232: happybabytracker.v1.ListVaccinationsResponse
-	(*CreateVaccinationResponse)(nil),     // 233: happybabytracker.v1.CreateVaccinationResponse
-	(*GetVaccinationResponse)(nil),        // 234: happybabytracker.v1.GetVaccinationResponse
-	(*UpdateVaccinationResponse)(nil),     // 235: happybabytracker.v1.UpdateVaccinationResponse
-	(*DeleteVaccinationResponse)(nil),     // 236: happybabytracker.v1.DeleteVaccinationResponse
-	(*SetVaccineDismissalResponse)(nil),   // 237: happybabytracker.v1.SetVaccineDismissalResponse
-	(*ClearVaccineDismissalResponse)(nil), // 238: happybabytracker.v1.ClearVaccineDismissalResponse
-	(*DismissVaccinesBeforeResponse)(nil), // 239: happybabytracker.v1.DismissVaccinesBeforeResponse
-	(*GetMilestonesResponse)(nil),         // 240: happybabytracker.v1.GetMilestonesResponse
-	(*CreateMilestoneResponse)(nil),       // 241: happybabytracker.v1.CreateMilestoneResponse
-	(*GetMilestoneResponse)(nil),          // 242: happybabytracker.v1.GetMilestoneResponse
-	(*UpdateMilestoneResponse)(nil),       // 243: happybabytracker.v1.UpdateMilestoneResponse
-	(*DeleteMilestoneResponse)(nil),       // 244: happybabytracker.v1.DeleteMilestoneResponse
-	(*ListTimelineResponse)(nil),          // 245: happybabytracker.v1.ListTimelineResponse
-	(*GetSummaryResponse)(nil),            // 246: happybabytracker.v1.GetSummaryResponse
-	(*GetHomeResponse)(nil),               // 247: happybabytracker.v1.GetHomeResponse
-	(*ExportPdfResponse)(nil),             // 248: happybabytracker.v1.ExportPdfResponse
-	(*GetVisitCalendarResponse)(nil),      // 249: happybabytracker.v1.GetVisitCalendarResponse
-	(*GetRemindersHealthResponse)(nil),    // 250: happybabytracker.v1.GetRemindersHealthResponse
-	(*PeekLinkResponse)(nil),              // 251: happybabytracker.v1.PeekLinkResponse
-	(*RedeemLinkResponse)(nil),            // 252: happybabytracker.v1.RedeemLinkResponse
-	(*RedeemInviteSSOResponse)(nil),       // 253: happybabytracker.v1.RedeemInviteSSOResponse
+	(*GetStatusRequest)(nil),                       // 0: happybabytracker.v1.GetStatusRequest
+	(*GetStatusResponse)(nil),                      // 1: happybabytracker.v1.GetStatusResponse
+	(*ListParentsRequest)(nil),                     // 2: happybabytracker.v1.ListParentsRequest
+	(*CreateParentRequest)(nil),                    // 3: happybabytracker.v1.CreateParentRequest
+	(*IssueResetLinkRequest)(nil),                  // 4: happybabytracker.v1.IssueResetLinkRequest
+	(*SetParentDisabledRequest)(nil),               // 5: happybabytracker.v1.SetParentDisabledRequest
+	(*UnlinkParentRequest)(nil),                    // 6: happybabytracker.v1.UnlinkParentRequest
+	(*CountKidsWithoutActiveGuardianRequest)(nil),  // 7: happybabytracker.v1.CountKidsWithoutActiveGuardianRequest
+	(*GetProfileRequest)(nil),                      // 8: happybabytracker.v1.GetProfileRequest
+	(*UpdateProfileRequest)(nil),                   // 9: happybabytracker.v1.UpdateProfileRequest
+	(*GetPushStateRequest)(nil),                    // 10: happybabytracker.v1.GetPushStateRequest
+	(*ListPushDevicesRequest)(nil),                 // 11: happybabytracker.v1.ListPushDevicesRequest
+	(*UpsertPushDeviceRequest)(nil),                // 12: happybabytracker.v1.UpsertPushDeviceRequest
+	(*RenamePushDeviceRequest)(nil),                // 13: happybabytracker.v1.RenamePushDeviceRequest
+	(*DeletePushDeviceRequest)(nil),                // 14: happybabytracker.v1.DeletePushDeviceRequest
+	(*GetNtfyStateRequest)(nil),                    // 15: happybabytracker.v1.GetNtfyStateRequest
+	(*EnableNtfyRequest)(nil),                      // 16: happybabytracker.v1.EnableNtfyRequest
+	(*RegenerateNtfyTopicRequest)(nil),             // 17: happybabytracker.v1.RegenerateNtfyTopicRequest
+	(*DeleteNtfyTopicRequest)(nil),                 // 18: happybabytracker.v1.DeleteNtfyTopicRequest
+	(*ListGrowthSourcesRequest)(nil),               // 19: happybabytracker.v1.ListGrowthSourcesRequest
+	(*ListVaccineSchemasRequest)(nil),              // 20: happybabytracker.v1.ListVaccineSchemasRequest
+	(*GetVaccineCatalogueRequest)(nil),             // 21: happybabytracker.v1.GetVaccineCatalogueRequest
+	(*GetProviderStateRequest)(nil),                // 22: happybabytracker.v1.GetProviderStateRequest
+	(*SearchProvidersRequest)(nil),                 // 23: happybabytracker.v1.SearchProvidersRequest
+	(*ListKidsRequest)(nil),                        // 24: happybabytracker.v1.ListKidsRequest
+	(*CreateKidRequest)(nil),                       // 25: happybabytracker.v1.CreateKidRequest
+	(*GetKidRequest)(nil),                          // 26: happybabytracker.v1.GetKidRequest
+	(*UpdateKidRequest)(nil),                       // 27: happybabytracker.v1.UpdateKidRequest
+	(*DeleteKidRequest)(nil),                       // 28: happybabytracker.v1.DeleteKidRequest
+	(*GetKidCountsRequest)(nil),                    // 29: happybabytracker.v1.GetKidCountsRequest
+	(*ListModulesRequest)(nil),                     // 30: happybabytracker.v1.ListModulesRequest
+	(*SetModuleRequest)(nil),                       // 31: happybabytracker.v1.SetModuleRequest
+	(*SetPushOptinRequest)(nil),                    // 32: happybabytracker.v1.SetPushOptinRequest
+	(*ClearPushOptinRequest)(nil),                  // 33: happybabytracker.v1.ClearPushOptinRequest
+	(*SetNtfyOptinRequest)(nil),                    // 34: happybabytracker.v1.SetNtfyOptinRequest
+	(*ClearNtfyOptinRequest)(nil),                  // 35: happybabytracker.v1.ClearNtfyOptinRequest
+	(*ListAccessRequest)(nil),                      // 36: happybabytracker.v1.ListAccessRequest
+	(*SetAccessRequest)(nil),                       // 37: happybabytracker.v1.SetAccessRequest
+	(*RemoveAccessRequest)(nil),                    // 38: happybabytracker.v1.RemoveAccessRequest
+	(*LeaveKidRequest)(nil),                        // 39: happybabytracker.v1.LeaveKidRequest
+	(*ListBottlesRequest)(nil),                     // 40: happybabytracker.v1.ListBottlesRequest
+	(*CreateBottleRequest)(nil),                    // 41: happybabytracker.v1.CreateBottleRequest
+	(*GetBottleRequest)(nil),                       // 42: happybabytracker.v1.GetBottleRequest
+	(*UpdateBottleRequest)(nil),                    // 43: happybabytracker.v1.UpdateBottleRequest
+	(*DeleteBottleRequest)(nil),                    // 44: happybabytracker.v1.DeleteBottleRequest
+	(*ListDiapersRequest)(nil),                     // 45: happybabytracker.v1.ListDiapersRequest
+	(*CreateDiaperRequest)(nil),                    // 46: happybabytracker.v1.CreateDiaperRequest
+	(*GetDiaperRequest)(nil),                       // 47: happybabytracker.v1.GetDiaperRequest
+	(*UpdateDiaperRequest)(nil),                    // 48: happybabytracker.v1.UpdateDiaperRequest
+	(*DeleteDiaperRequest)(nil),                    // 49: happybabytracker.v1.DeleteDiaperRequest
+	(*ListMealsRequest)(nil),                       // 50: happybabytracker.v1.ListMealsRequest
+	(*CreateMealRequest)(nil),                      // 51: happybabytracker.v1.CreateMealRequest
+	(*GetMealRequest)(nil),                         // 52: happybabytracker.v1.GetMealRequest
+	(*UpdateMealRequest)(nil),                      // 53: happybabytracker.v1.UpdateMealRequest
+	(*DeleteMealRequest)(nil),                      // 54: happybabytracker.v1.DeleteMealRequest
+	(*ListPumpingRequest)(nil),                     // 55: happybabytracker.v1.ListPumpingRequest
+	(*CreatePumpingRequest)(nil),                   // 56: happybabytracker.v1.CreatePumpingRequest
+	(*GetPumpingRequest)(nil),                      // 57: happybabytracker.v1.GetPumpingRequest
+	(*UpdatePumpingRequest)(nil),                   // 58: happybabytracker.v1.UpdatePumpingRequest
+	(*DeletePumpingRequest)(nil),                   // 59: happybabytracker.v1.DeletePumpingRequest
+	(*ListSleepRequest)(nil),                       // 60: happybabytracker.v1.ListSleepRequest
+	(*CreateSleepRequest)(nil),                     // 61: happybabytracker.v1.CreateSleepRequest
+	(*GetSleepRequest)(nil),                        // 62: happybabytracker.v1.GetSleepRequest
+	(*UpdateSleepRequest)(nil),                     // 63: happybabytracker.v1.UpdateSleepRequest
+	(*DeleteSleepRequest)(nil),                     // 64: happybabytracker.v1.DeleteSleepRequest
+	(*EndSleepRequest)(nil),                        // 65: happybabytracker.v1.EndSleepRequest
+	(*ListTummyRequest)(nil),                       // 66: happybabytracker.v1.ListTummyRequest
+	(*CreateTummyRequest)(nil),                     // 67: happybabytracker.v1.CreateTummyRequest
+	(*GetTummyRequest)(nil),                        // 68: happybabytracker.v1.GetTummyRequest
+	(*UpdateTummyRequest)(nil),                     // 69: happybabytracker.v1.UpdateTummyRequest
+	(*DeleteTummyRequest)(nil),                     // 70: happybabytracker.v1.DeleteTummyRequest
+	(*EndTummyRequest)(nil),                        // 71: happybabytracker.v1.EndTummyRequest
+	(*ListNursingRequest)(nil),                     // 72: happybabytracker.v1.ListNursingRequest
+	(*CreateNursingRequest)(nil),                   // 73: happybabytracker.v1.CreateNursingRequest
+	(*GetNursingRequest)(nil),                      // 74: happybabytracker.v1.GetNursingRequest
+	(*UpdateNursingRequest)(nil),                   // 75: happybabytracker.v1.UpdateNursingRequest
+	(*DeleteNursingRequest)(nil),                   // 76: happybabytracker.v1.DeleteNursingRequest
+	(*EndNursingRequest)(nil),                      // 77: happybabytracker.v1.EndNursingRequest
+	(*SwitchNursingSideRequest)(nil),               // 78: happybabytracker.v1.SwitchNursingSideRequest
+	(*ListGrowthRequest)(nil),                      // 79: happybabytracker.v1.ListGrowthRequest
+	(*CreateGrowthRequest)(nil),                    // 80: happybabytracker.v1.CreateGrowthRequest
+	(*GetGrowthCurvesRequest)(nil),                 // 81: happybabytracker.v1.GetGrowthCurvesRequest
+	(*GetGrowthRequest)(nil),                       // 82: happybabytracker.v1.GetGrowthRequest
+	(*UpdateGrowthRequest)(nil),                    // 83: happybabytracker.v1.UpdateGrowthRequest
+	(*DeleteGrowthRequest)(nil),                    // 84: happybabytracker.v1.DeleteGrowthRequest
+	(*ListVisitsRequest)(nil),                      // 85: happybabytracker.v1.ListVisitsRequest
+	(*CreateVisitRequest)(nil),                     // 86: happybabytracker.v1.CreateVisitRequest
+	(*GetVisitRequest)(nil),                        // 87: happybabytracker.v1.GetVisitRequest
+	(*UpdateVisitRequest)(nil),                     // 88: happybabytracker.v1.UpdateVisitRequest
+	(*DeleteVisitRequest)(nil),                     // 89: happybabytracker.v1.DeleteVisitRequest
+	(*RecordVisitOutcomeRequest)(nil),              // 90: happybabytracker.v1.RecordVisitOutcomeRequest
+	(*ListSymptomsRequest)(nil),                    // 91: happybabytracker.v1.ListSymptomsRequest
+	(*CreateSymptomRequest)(nil),                   // 92: happybabytracker.v1.CreateSymptomRequest
+	(*GetSymptomRequest)(nil),                      // 93: happybabytracker.v1.GetSymptomRequest
+	(*UpdateSymptomRequest)(nil),                   // 94: happybabytracker.v1.UpdateSymptomRequest
+	(*DeleteSymptomRequest)(nil),                   // 95: happybabytracker.v1.DeleteSymptomRequest
+	(*ListMedicationsRequest)(nil),                 // 96: happybabytracker.v1.ListMedicationsRequest
+	(*CreateMedicationRequest)(nil),                // 97: happybabytracker.v1.CreateMedicationRequest
+	(*GetMedicationRequest)(nil),                   // 98: happybabytracker.v1.GetMedicationRequest
+	(*UpdateMedicationRequest)(nil),                // 99: happybabytracker.v1.UpdateMedicationRequest
+	(*DeleteMedicationRequest)(nil),                // 100: happybabytracker.v1.DeleteMedicationRequest
+	(*ListDosesRequest)(nil),                       // 101: happybabytracker.v1.ListDosesRequest
+	(*CreateDoseRequest)(nil),                      // 102: happybabytracker.v1.CreateDoseRequest
+	(*GetDoseRequest)(nil),                         // 103: happybabytracker.v1.GetDoseRequest
+	(*UpdateDoseRequest)(nil),                      // 104: happybabytracker.v1.UpdateDoseRequest
+	(*DeleteDoseRequest)(nil),                      // 105: happybabytracker.v1.DeleteDoseRequest
+	(*GetKidVaccinesRequest)(nil),                  // 106: happybabytracker.v1.GetKidVaccinesRequest
+	(*ListVaccinationsRequest)(nil),                // 107: happybabytracker.v1.ListVaccinationsRequest
+	(*CreateVaccinationRequest)(nil),               // 108: happybabytracker.v1.CreateVaccinationRequest
+	(*GetVaccinationRequest)(nil),                  // 109: happybabytracker.v1.GetVaccinationRequest
+	(*UpdateVaccinationRequest)(nil),               // 110: happybabytracker.v1.UpdateVaccinationRequest
+	(*DeleteVaccinationRequest)(nil),               // 111: happybabytracker.v1.DeleteVaccinationRequest
+	(*SetVaccineDismissalRequest)(nil),             // 112: happybabytracker.v1.SetVaccineDismissalRequest
+	(*ClearVaccineDismissalRequest)(nil),           // 113: happybabytracker.v1.ClearVaccineDismissalRequest
+	(*DismissVaccinesBeforeRequest)(nil),           // 114: happybabytracker.v1.DismissVaccinesBeforeRequest
+	(*GetMilestonesRequest)(nil),                   // 115: happybabytracker.v1.GetMilestonesRequest
+	(*CreateMilestoneRequest)(nil),                 // 116: happybabytracker.v1.CreateMilestoneRequest
+	(*GetMilestoneRequest)(nil),                    // 117: happybabytracker.v1.GetMilestoneRequest
+	(*UpdateMilestoneRequest)(nil),                 // 118: happybabytracker.v1.UpdateMilestoneRequest
+	(*DeleteMilestoneRequest)(nil),                 // 119: happybabytracker.v1.DeleteMilestoneRequest
+	(*ListTimelineRequest)(nil),                    // 120: happybabytracker.v1.ListTimelineRequest
+	(*GetSummaryRequest)(nil),                      // 121: happybabytracker.v1.GetSummaryRequest
+	(*GetHomeRequest)(nil),                         // 122: happybabytracker.v1.GetHomeRequest
+	(*ExportPdfRequest)(nil),                       // 123: happybabytracker.v1.ExportPdfRequest
+	(*GetVisitCalendarRequest)(nil),                // 124: happybabytracker.v1.GetVisitCalendarRequest
+	(*GetRemindersHealthRequest)(nil),              // 125: happybabytracker.v1.GetRemindersHealthRequest
+	(*PeekLinkRequest)(nil),                        // 126: happybabytracker.v1.PeekLinkRequest
+	(*RedeemLinkRequest)(nil),                      // 127: happybabytracker.v1.RedeemLinkRequest
+	(*RedeemInviteSSORequest)(nil),                 // 128: happybabytracker.v1.RedeemInviteSSORequest
+	(*ListParentsResponse)(nil),                    // 129: happybabytracker.v1.ListParentsResponse
+	(*CreateParentResponse)(nil),                   // 130: happybabytracker.v1.CreateParentResponse
+	(*IssueResetLinkResponse)(nil),                 // 131: happybabytracker.v1.IssueResetLinkResponse
+	(*SetParentDisabledResponse)(nil),              // 132: happybabytracker.v1.SetParentDisabledResponse
+	(*UnlinkParentResponse)(nil),                   // 133: happybabytracker.v1.UnlinkParentResponse
+	(*CountKidsWithoutActiveGuardianResponse)(nil), // 134: happybabytracker.v1.CountKidsWithoutActiveGuardianResponse
+	(*GetProfileResponse)(nil),                     // 135: happybabytracker.v1.GetProfileResponse
+	(*UpdateProfileResponse)(nil),                  // 136: happybabytracker.v1.UpdateProfileResponse
+	(*GetPushStateResponse)(nil),                   // 137: happybabytracker.v1.GetPushStateResponse
+	(*ListPushDevicesResponse)(nil),                // 138: happybabytracker.v1.ListPushDevicesResponse
+	(*UpsertPushDeviceResponse)(nil),               // 139: happybabytracker.v1.UpsertPushDeviceResponse
+	(*RenamePushDeviceResponse)(nil),               // 140: happybabytracker.v1.RenamePushDeviceResponse
+	(*DeletePushDeviceResponse)(nil),               // 141: happybabytracker.v1.DeletePushDeviceResponse
+	(*GetNtfyStateResponse)(nil),                   // 142: happybabytracker.v1.GetNtfyStateResponse
+	(*EnableNtfyResponse)(nil),                     // 143: happybabytracker.v1.EnableNtfyResponse
+	(*RegenerateNtfyTopicResponse)(nil),            // 144: happybabytracker.v1.RegenerateNtfyTopicResponse
+	(*DeleteNtfyTopicResponse)(nil),                // 145: happybabytracker.v1.DeleteNtfyTopicResponse
+	(*ListGrowthSourcesResponse)(nil),              // 146: happybabytracker.v1.ListGrowthSourcesResponse
+	(*ListVaccineSchemasResponse)(nil),             // 147: happybabytracker.v1.ListVaccineSchemasResponse
+	(*GetVaccineCatalogueResponse)(nil),            // 148: happybabytracker.v1.GetVaccineCatalogueResponse
+	(*GetProviderStateResponse)(nil),               // 149: happybabytracker.v1.GetProviderStateResponse
+	(*SearchProvidersResponse)(nil),                // 150: happybabytracker.v1.SearchProvidersResponse
+	(*ListKidsResponse)(nil),                       // 151: happybabytracker.v1.ListKidsResponse
+	(*CreateKidResponse)(nil),                      // 152: happybabytracker.v1.CreateKidResponse
+	(*GetKidResponse)(nil),                         // 153: happybabytracker.v1.GetKidResponse
+	(*UpdateKidResponse)(nil),                      // 154: happybabytracker.v1.UpdateKidResponse
+	(*DeleteKidResponse)(nil),                      // 155: happybabytracker.v1.DeleteKidResponse
+	(*GetKidCountsResponse)(nil),                   // 156: happybabytracker.v1.GetKidCountsResponse
+	(*ListModulesResponse)(nil),                    // 157: happybabytracker.v1.ListModulesResponse
+	(*SetModuleResponse)(nil),                      // 158: happybabytracker.v1.SetModuleResponse
+	(*SetPushOptinResponse)(nil),                   // 159: happybabytracker.v1.SetPushOptinResponse
+	(*ClearPushOptinResponse)(nil),                 // 160: happybabytracker.v1.ClearPushOptinResponse
+	(*SetNtfyOptinResponse)(nil),                   // 161: happybabytracker.v1.SetNtfyOptinResponse
+	(*ClearNtfyOptinResponse)(nil),                 // 162: happybabytracker.v1.ClearNtfyOptinResponse
+	(*ListAccessResponse)(nil),                     // 163: happybabytracker.v1.ListAccessResponse
+	(*SetAccessResponse)(nil),                      // 164: happybabytracker.v1.SetAccessResponse
+	(*RemoveAccessResponse)(nil),                   // 165: happybabytracker.v1.RemoveAccessResponse
+	(*LeaveKidResponse)(nil),                       // 166: happybabytracker.v1.LeaveKidResponse
+	(*ListBottlesResponse)(nil),                    // 167: happybabytracker.v1.ListBottlesResponse
+	(*CreateBottleResponse)(nil),                   // 168: happybabytracker.v1.CreateBottleResponse
+	(*GetBottleResponse)(nil),                      // 169: happybabytracker.v1.GetBottleResponse
+	(*UpdateBottleResponse)(nil),                   // 170: happybabytracker.v1.UpdateBottleResponse
+	(*DeleteBottleResponse)(nil),                   // 171: happybabytracker.v1.DeleteBottleResponse
+	(*ListDiapersResponse)(nil),                    // 172: happybabytracker.v1.ListDiapersResponse
+	(*CreateDiaperResponse)(nil),                   // 173: happybabytracker.v1.CreateDiaperResponse
+	(*GetDiaperResponse)(nil),                      // 174: happybabytracker.v1.GetDiaperResponse
+	(*UpdateDiaperResponse)(nil),                   // 175: happybabytracker.v1.UpdateDiaperResponse
+	(*DeleteDiaperResponse)(nil),                   // 176: happybabytracker.v1.DeleteDiaperResponse
+	(*ListMealsResponse)(nil),                      // 177: happybabytracker.v1.ListMealsResponse
+	(*CreateMealResponse)(nil),                     // 178: happybabytracker.v1.CreateMealResponse
+	(*GetMealResponse)(nil),                        // 179: happybabytracker.v1.GetMealResponse
+	(*UpdateMealResponse)(nil),                     // 180: happybabytracker.v1.UpdateMealResponse
+	(*DeleteMealResponse)(nil),                     // 181: happybabytracker.v1.DeleteMealResponse
+	(*ListPumpingResponse)(nil),                    // 182: happybabytracker.v1.ListPumpingResponse
+	(*CreatePumpingResponse)(nil),                  // 183: happybabytracker.v1.CreatePumpingResponse
+	(*GetPumpingResponse)(nil),                     // 184: happybabytracker.v1.GetPumpingResponse
+	(*UpdatePumpingResponse)(nil),                  // 185: happybabytracker.v1.UpdatePumpingResponse
+	(*DeletePumpingResponse)(nil),                  // 186: happybabytracker.v1.DeletePumpingResponse
+	(*ListSleepResponse)(nil),                      // 187: happybabytracker.v1.ListSleepResponse
+	(*CreateSleepResponse)(nil),                    // 188: happybabytracker.v1.CreateSleepResponse
+	(*GetSleepResponse)(nil),                       // 189: happybabytracker.v1.GetSleepResponse
+	(*UpdateSleepResponse)(nil),                    // 190: happybabytracker.v1.UpdateSleepResponse
+	(*DeleteSleepResponse)(nil),                    // 191: happybabytracker.v1.DeleteSleepResponse
+	(*EndSleepResponse)(nil),                       // 192: happybabytracker.v1.EndSleepResponse
+	(*ListTummyResponse)(nil),                      // 193: happybabytracker.v1.ListTummyResponse
+	(*CreateTummyResponse)(nil),                    // 194: happybabytracker.v1.CreateTummyResponse
+	(*GetTummyResponse)(nil),                       // 195: happybabytracker.v1.GetTummyResponse
+	(*UpdateTummyResponse)(nil),                    // 196: happybabytracker.v1.UpdateTummyResponse
+	(*DeleteTummyResponse)(nil),                    // 197: happybabytracker.v1.DeleteTummyResponse
+	(*EndTummyResponse)(nil),                       // 198: happybabytracker.v1.EndTummyResponse
+	(*ListNursingResponse)(nil),                    // 199: happybabytracker.v1.ListNursingResponse
+	(*CreateNursingResponse)(nil),                  // 200: happybabytracker.v1.CreateNursingResponse
+	(*GetNursingResponse)(nil),                     // 201: happybabytracker.v1.GetNursingResponse
+	(*UpdateNursingResponse)(nil),                  // 202: happybabytracker.v1.UpdateNursingResponse
+	(*DeleteNursingResponse)(nil),                  // 203: happybabytracker.v1.DeleteNursingResponse
+	(*EndNursingResponse)(nil),                     // 204: happybabytracker.v1.EndNursingResponse
+	(*SwitchNursingSideResponse)(nil),              // 205: happybabytracker.v1.SwitchNursingSideResponse
+	(*ListGrowthResponse)(nil),                     // 206: happybabytracker.v1.ListGrowthResponse
+	(*CreateGrowthResponse)(nil),                   // 207: happybabytracker.v1.CreateGrowthResponse
+	(*GetGrowthCurvesResponse)(nil),                // 208: happybabytracker.v1.GetGrowthCurvesResponse
+	(*GetGrowthResponse)(nil),                      // 209: happybabytracker.v1.GetGrowthResponse
+	(*UpdateGrowthResponse)(nil),                   // 210: happybabytracker.v1.UpdateGrowthResponse
+	(*DeleteGrowthResponse)(nil),                   // 211: happybabytracker.v1.DeleteGrowthResponse
+	(*ListVisitsResponse)(nil),                     // 212: happybabytracker.v1.ListVisitsResponse
+	(*CreateVisitResponse)(nil),                    // 213: happybabytracker.v1.CreateVisitResponse
+	(*GetVisitResponse)(nil),                       // 214: happybabytracker.v1.GetVisitResponse
+	(*UpdateVisitResponse)(nil),                    // 215: happybabytracker.v1.UpdateVisitResponse
+	(*DeleteVisitResponse)(nil),                    // 216: happybabytracker.v1.DeleteVisitResponse
+	(*RecordVisitOutcomeResponse)(nil),             // 217: happybabytracker.v1.RecordVisitOutcomeResponse
+	(*ListSymptomsResponse)(nil),                   // 218: happybabytracker.v1.ListSymptomsResponse
+	(*CreateSymptomResponse)(nil),                  // 219: happybabytracker.v1.CreateSymptomResponse
+	(*GetSymptomResponse)(nil),                     // 220: happybabytracker.v1.GetSymptomResponse
+	(*UpdateSymptomResponse)(nil),                  // 221: happybabytracker.v1.UpdateSymptomResponse
+	(*DeleteSymptomResponse)(nil),                  // 222: happybabytracker.v1.DeleteSymptomResponse
+	(*ListMedicationsResponse)(nil),                // 223: happybabytracker.v1.ListMedicationsResponse
+	(*CreateMedicationResponse)(nil),               // 224: happybabytracker.v1.CreateMedicationResponse
+	(*GetMedicationResponse)(nil),                  // 225: happybabytracker.v1.GetMedicationResponse
+	(*UpdateMedicationResponse)(nil),               // 226: happybabytracker.v1.UpdateMedicationResponse
+	(*DeleteMedicationResponse)(nil),               // 227: happybabytracker.v1.DeleteMedicationResponse
+	(*ListDosesResponse)(nil),                      // 228: happybabytracker.v1.ListDosesResponse
+	(*CreateDoseResponse)(nil),                     // 229: happybabytracker.v1.CreateDoseResponse
+	(*GetDoseResponse)(nil),                        // 230: happybabytracker.v1.GetDoseResponse
+	(*UpdateDoseResponse)(nil),                     // 231: happybabytracker.v1.UpdateDoseResponse
+	(*DeleteDoseResponse)(nil),                     // 232: happybabytracker.v1.DeleteDoseResponse
+	(*GetKidVaccinesResponse)(nil),                 // 233: happybabytracker.v1.GetKidVaccinesResponse
+	(*ListVaccinationsResponse)(nil),               // 234: happybabytracker.v1.ListVaccinationsResponse
+	(*CreateVaccinationResponse)(nil),              // 235: happybabytracker.v1.CreateVaccinationResponse
+	(*GetVaccinationResponse)(nil),                 // 236: happybabytracker.v1.GetVaccinationResponse
+	(*UpdateVaccinationResponse)(nil),              // 237: happybabytracker.v1.UpdateVaccinationResponse
+	(*DeleteVaccinationResponse)(nil),              // 238: happybabytracker.v1.DeleteVaccinationResponse
+	(*SetVaccineDismissalResponse)(nil),            // 239: happybabytracker.v1.SetVaccineDismissalResponse
+	(*ClearVaccineDismissalResponse)(nil),          // 240: happybabytracker.v1.ClearVaccineDismissalResponse
+	(*DismissVaccinesBeforeResponse)(nil),          // 241: happybabytracker.v1.DismissVaccinesBeforeResponse
+	(*GetMilestonesResponse)(nil),                  // 242: happybabytracker.v1.GetMilestonesResponse
+	(*CreateMilestoneResponse)(nil),                // 243: happybabytracker.v1.CreateMilestoneResponse
+	(*GetMilestoneResponse)(nil),                   // 244: happybabytracker.v1.GetMilestoneResponse
+	(*UpdateMilestoneResponse)(nil),                // 245: happybabytracker.v1.UpdateMilestoneResponse
+	(*DeleteMilestoneResponse)(nil),                // 246: happybabytracker.v1.DeleteMilestoneResponse
+	(*ListTimelineResponse)(nil),                   // 247: happybabytracker.v1.ListTimelineResponse
+	(*GetSummaryResponse)(nil),                     // 248: happybabytracker.v1.GetSummaryResponse
+	(*GetHomeResponse)(nil),                        // 249: happybabytracker.v1.GetHomeResponse
+	(*ExportPdfResponse)(nil),                      // 250: happybabytracker.v1.ExportPdfResponse
+	(*GetVisitCalendarResponse)(nil),               // 251: happybabytracker.v1.GetVisitCalendarResponse
+	(*GetRemindersHealthResponse)(nil),             // 252: happybabytracker.v1.GetRemindersHealthResponse
+	(*PeekLinkResponse)(nil),                       // 253: happybabytracker.v1.PeekLinkResponse
+	(*RedeemLinkResponse)(nil),                     // 254: happybabytracker.v1.RedeemLinkResponse
+	(*RedeemInviteSSOResponse)(nil),                // 255: happybabytracker.v1.RedeemInviteSSOResponse
 }
 var file_happybabytracker_v1_happybabytracker_proto_depIdxs = []int32{
 	0,   // 0: happybabytracker.v1.HappybabytrackerService.GetStatus:input_type -> happybabytracker.v1.GetStatusRequest
@@ -699,256 +703,258 @@ var file_happybabytracker_v1_happybabytracker_proto_depIdxs = []int32{
 	4,   // 3: happybabytracker.v1.HappybabytrackerService.IssueResetLink:input_type -> happybabytracker.v1.IssueResetLinkRequest
 	5,   // 4: happybabytracker.v1.HappybabytrackerService.SetParentDisabled:input_type -> happybabytracker.v1.SetParentDisabledRequest
 	6,   // 5: happybabytracker.v1.HappybabytrackerService.UnlinkParent:input_type -> happybabytracker.v1.UnlinkParentRequest
-	7,   // 6: happybabytracker.v1.HappybabytrackerService.GetProfile:input_type -> happybabytracker.v1.GetProfileRequest
-	8,   // 7: happybabytracker.v1.HappybabytrackerService.UpdateProfile:input_type -> happybabytracker.v1.UpdateProfileRequest
-	9,   // 8: happybabytracker.v1.HappybabytrackerService.GetPushState:input_type -> happybabytracker.v1.GetPushStateRequest
-	10,  // 9: happybabytracker.v1.HappybabytrackerService.ListPushDevices:input_type -> happybabytracker.v1.ListPushDevicesRequest
-	11,  // 10: happybabytracker.v1.HappybabytrackerService.UpsertPushDevice:input_type -> happybabytracker.v1.UpsertPushDeviceRequest
-	12,  // 11: happybabytracker.v1.HappybabytrackerService.RenamePushDevice:input_type -> happybabytracker.v1.RenamePushDeviceRequest
-	13,  // 12: happybabytracker.v1.HappybabytrackerService.DeletePushDevice:input_type -> happybabytracker.v1.DeletePushDeviceRequest
-	14,  // 13: happybabytracker.v1.HappybabytrackerService.GetNtfyState:input_type -> happybabytracker.v1.GetNtfyStateRequest
-	15,  // 14: happybabytracker.v1.HappybabytrackerService.EnableNtfy:input_type -> happybabytracker.v1.EnableNtfyRequest
-	16,  // 15: happybabytracker.v1.HappybabytrackerService.RegenerateNtfyTopic:input_type -> happybabytracker.v1.RegenerateNtfyTopicRequest
-	17,  // 16: happybabytracker.v1.HappybabytrackerService.DeleteNtfyTopic:input_type -> happybabytracker.v1.DeleteNtfyTopicRequest
-	18,  // 17: happybabytracker.v1.HappybabytrackerService.ListGrowthSources:input_type -> happybabytracker.v1.ListGrowthSourcesRequest
-	19,  // 18: happybabytracker.v1.HappybabytrackerService.ListVaccineSchemas:input_type -> happybabytracker.v1.ListVaccineSchemasRequest
-	20,  // 19: happybabytracker.v1.HappybabytrackerService.GetVaccineCatalogue:input_type -> happybabytracker.v1.GetVaccineCatalogueRequest
-	21,  // 20: happybabytracker.v1.HappybabytrackerService.GetProviderState:input_type -> happybabytracker.v1.GetProviderStateRequest
-	22,  // 21: happybabytracker.v1.HappybabytrackerService.SearchProviders:input_type -> happybabytracker.v1.SearchProvidersRequest
-	23,  // 22: happybabytracker.v1.HappybabytrackerService.ListKids:input_type -> happybabytracker.v1.ListKidsRequest
-	24,  // 23: happybabytracker.v1.HappybabytrackerService.CreateKid:input_type -> happybabytracker.v1.CreateKidRequest
-	25,  // 24: happybabytracker.v1.HappybabytrackerService.GetKid:input_type -> happybabytracker.v1.GetKidRequest
-	26,  // 25: happybabytracker.v1.HappybabytrackerService.UpdateKid:input_type -> happybabytracker.v1.UpdateKidRequest
-	27,  // 26: happybabytracker.v1.HappybabytrackerService.DeleteKid:input_type -> happybabytracker.v1.DeleteKidRequest
-	28,  // 27: happybabytracker.v1.HappybabytrackerService.GetKidCounts:input_type -> happybabytracker.v1.GetKidCountsRequest
-	29,  // 28: happybabytracker.v1.HappybabytrackerService.ListModules:input_type -> happybabytracker.v1.ListModulesRequest
-	30,  // 29: happybabytracker.v1.HappybabytrackerService.SetModule:input_type -> happybabytracker.v1.SetModuleRequest
-	31,  // 30: happybabytracker.v1.HappybabytrackerService.SetPushOptin:input_type -> happybabytracker.v1.SetPushOptinRequest
-	32,  // 31: happybabytracker.v1.HappybabytrackerService.ClearPushOptin:input_type -> happybabytracker.v1.ClearPushOptinRequest
-	33,  // 32: happybabytracker.v1.HappybabytrackerService.SetNtfyOptin:input_type -> happybabytracker.v1.SetNtfyOptinRequest
-	34,  // 33: happybabytracker.v1.HappybabytrackerService.ClearNtfyOptin:input_type -> happybabytracker.v1.ClearNtfyOptinRequest
-	35,  // 34: happybabytracker.v1.HappybabytrackerService.ListAccess:input_type -> happybabytracker.v1.ListAccessRequest
-	36,  // 35: happybabytracker.v1.HappybabytrackerService.SetAccess:input_type -> happybabytracker.v1.SetAccessRequest
-	37,  // 36: happybabytracker.v1.HappybabytrackerService.RemoveAccess:input_type -> happybabytracker.v1.RemoveAccessRequest
-	38,  // 37: happybabytracker.v1.HappybabytrackerService.LeaveKid:input_type -> happybabytracker.v1.LeaveKidRequest
-	39,  // 38: happybabytracker.v1.HappybabytrackerService.ListBottles:input_type -> happybabytracker.v1.ListBottlesRequest
-	40,  // 39: happybabytracker.v1.HappybabytrackerService.CreateBottle:input_type -> happybabytracker.v1.CreateBottleRequest
-	41,  // 40: happybabytracker.v1.HappybabytrackerService.GetBottle:input_type -> happybabytracker.v1.GetBottleRequest
-	42,  // 41: happybabytracker.v1.HappybabytrackerService.UpdateBottle:input_type -> happybabytracker.v1.UpdateBottleRequest
-	43,  // 42: happybabytracker.v1.HappybabytrackerService.DeleteBottle:input_type -> happybabytracker.v1.DeleteBottleRequest
-	44,  // 43: happybabytracker.v1.HappybabytrackerService.ListDiapers:input_type -> happybabytracker.v1.ListDiapersRequest
-	45,  // 44: happybabytracker.v1.HappybabytrackerService.CreateDiaper:input_type -> happybabytracker.v1.CreateDiaperRequest
-	46,  // 45: happybabytracker.v1.HappybabytrackerService.GetDiaper:input_type -> happybabytracker.v1.GetDiaperRequest
-	47,  // 46: happybabytracker.v1.HappybabytrackerService.UpdateDiaper:input_type -> happybabytracker.v1.UpdateDiaperRequest
-	48,  // 47: happybabytracker.v1.HappybabytrackerService.DeleteDiaper:input_type -> happybabytracker.v1.DeleteDiaperRequest
-	49,  // 48: happybabytracker.v1.HappybabytrackerService.ListMeals:input_type -> happybabytracker.v1.ListMealsRequest
-	50,  // 49: happybabytracker.v1.HappybabytrackerService.CreateMeal:input_type -> happybabytracker.v1.CreateMealRequest
-	51,  // 50: happybabytracker.v1.HappybabytrackerService.GetMeal:input_type -> happybabytracker.v1.GetMealRequest
-	52,  // 51: happybabytracker.v1.HappybabytrackerService.UpdateMeal:input_type -> happybabytracker.v1.UpdateMealRequest
-	53,  // 52: happybabytracker.v1.HappybabytrackerService.DeleteMeal:input_type -> happybabytracker.v1.DeleteMealRequest
-	54,  // 53: happybabytracker.v1.HappybabytrackerService.ListPumping:input_type -> happybabytracker.v1.ListPumpingRequest
-	55,  // 54: happybabytracker.v1.HappybabytrackerService.CreatePumping:input_type -> happybabytracker.v1.CreatePumpingRequest
-	56,  // 55: happybabytracker.v1.HappybabytrackerService.GetPumping:input_type -> happybabytracker.v1.GetPumpingRequest
-	57,  // 56: happybabytracker.v1.HappybabytrackerService.UpdatePumping:input_type -> happybabytracker.v1.UpdatePumpingRequest
-	58,  // 57: happybabytracker.v1.HappybabytrackerService.DeletePumping:input_type -> happybabytracker.v1.DeletePumpingRequest
-	59,  // 58: happybabytracker.v1.HappybabytrackerService.ListSleep:input_type -> happybabytracker.v1.ListSleepRequest
-	60,  // 59: happybabytracker.v1.HappybabytrackerService.CreateSleep:input_type -> happybabytracker.v1.CreateSleepRequest
-	61,  // 60: happybabytracker.v1.HappybabytrackerService.GetSleep:input_type -> happybabytracker.v1.GetSleepRequest
-	62,  // 61: happybabytracker.v1.HappybabytrackerService.UpdateSleep:input_type -> happybabytracker.v1.UpdateSleepRequest
-	63,  // 62: happybabytracker.v1.HappybabytrackerService.DeleteSleep:input_type -> happybabytracker.v1.DeleteSleepRequest
-	64,  // 63: happybabytracker.v1.HappybabytrackerService.EndSleep:input_type -> happybabytracker.v1.EndSleepRequest
-	65,  // 64: happybabytracker.v1.HappybabytrackerService.ListTummy:input_type -> happybabytracker.v1.ListTummyRequest
-	66,  // 65: happybabytracker.v1.HappybabytrackerService.CreateTummy:input_type -> happybabytracker.v1.CreateTummyRequest
-	67,  // 66: happybabytracker.v1.HappybabytrackerService.GetTummy:input_type -> happybabytracker.v1.GetTummyRequest
-	68,  // 67: happybabytracker.v1.HappybabytrackerService.UpdateTummy:input_type -> happybabytracker.v1.UpdateTummyRequest
-	69,  // 68: happybabytracker.v1.HappybabytrackerService.DeleteTummy:input_type -> happybabytracker.v1.DeleteTummyRequest
-	70,  // 69: happybabytracker.v1.HappybabytrackerService.EndTummy:input_type -> happybabytracker.v1.EndTummyRequest
-	71,  // 70: happybabytracker.v1.HappybabytrackerService.ListNursing:input_type -> happybabytracker.v1.ListNursingRequest
-	72,  // 71: happybabytracker.v1.HappybabytrackerService.CreateNursing:input_type -> happybabytracker.v1.CreateNursingRequest
-	73,  // 72: happybabytracker.v1.HappybabytrackerService.GetNursing:input_type -> happybabytracker.v1.GetNursingRequest
-	74,  // 73: happybabytracker.v1.HappybabytrackerService.UpdateNursing:input_type -> happybabytracker.v1.UpdateNursingRequest
-	75,  // 74: happybabytracker.v1.HappybabytrackerService.DeleteNursing:input_type -> happybabytracker.v1.DeleteNursingRequest
-	76,  // 75: happybabytracker.v1.HappybabytrackerService.EndNursing:input_type -> happybabytracker.v1.EndNursingRequest
-	77,  // 76: happybabytracker.v1.HappybabytrackerService.SwitchNursingSide:input_type -> happybabytracker.v1.SwitchNursingSideRequest
-	78,  // 77: happybabytracker.v1.HappybabytrackerService.ListGrowth:input_type -> happybabytracker.v1.ListGrowthRequest
-	79,  // 78: happybabytracker.v1.HappybabytrackerService.CreateGrowth:input_type -> happybabytracker.v1.CreateGrowthRequest
-	80,  // 79: happybabytracker.v1.HappybabytrackerService.GetGrowthCurves:input_type -> happybabytracker.v1.GetGrowthCurvesRequest
-	81,  // 80: happybabytracker.v1.HappybabytrackerService.GetGrowth:input_type -> happybabytracker.v1.GetGrowthRequest
-	82,  // 81: happybabytracker.v1.HappybabytrackerService.UpdateGrowth:input_type -> happybabytracker.v1.UpdateGrowthRequest
-	83,  // 82: happybabytracker.v1.HappybabytrackerService.DeleteGrowth:input_type -> happybabytracker.v1.DeleteGrowthRequest
-	84,  // 83: happybabytracker.v1.HappybabytrackerService.ListVisits:input_type -> happybabytracker.v1.ListVisitsRequest
-	85,  // 84: happybabytracker.v1.HappybabytrackerService.CreateVisit:input_type -> happybabytracker.v1.CreateVisitRequest
-	86,  // 85: happybabytracker.v1.HappybabytrackerService.GetVisit:input_type -> happybabytracker.v1.GetVisitRequest
-	87,  // 86: happybabytracker.v1.HappybabytrackerService.UpdateVisit:input_type -> happybabytracker.v1.UpdateVisitRequest
-	88,  // 87: happybabytracker.v1.HappybabytrackerService.DeleteVisit:input_type -> happybabytracker.v1.DeleteVisitRequest
-	89,  // 88: happybabytracker.v1.HappybabytrackerService.RecordVisitOutcome:input_type -> happybabytracker.v1.RecordVisitOutcomeRequest
-	90,  // 89: happybabytracker.v1.HappybabytrackerService.ListSymptoms:input_type -> happybabytracker.v1.ListSymptomsRequest
-	91,  // 90: happybabytracker.v1.HappybabytrackerService.CreateSymptom:input_type -> happybabytracker.v1.CreateSymptomRequest
-	92,  // 91: happybabytracker.v1.HappybabytrackerService.GetSymptom:input_type -> happybabytracker.v1.GetSymptomRequest
-	93,  // 92: happybabytracker.v1.HappybabytrackerService.UpdateSymptom:input_type -> happybabytracker.v1.UpdateSymptomRequest
-	94,  // 93: happybabytracker.v1.HappybabytrackerService.DeleteSymptom:input_type -> happybabytracker.v1.DeleteSymptomRequest
-	95,  // 94: happybabytracker.v1.HappybabytrackerService.ListMedications:input_type -> happybabytracker.v1.ListMedicationsRequest
-	96,  // 95: happybabytracker.v1.HappybabytrackerService.CreateMedication:input_type -> happybabytracker.v1.CreateMedicationRequest
-	97,  // 96: happybabytracker.v1.HappybabytrackerService.GetMedication:input_type -> happybabytracker.v1.GetMedicationRequest
-	98,  // 97: happybabytracker.v1.HappybabytrackerService.UpdateMedication:input_type -> happybabytracker.v1.UpdateMedicationRequest
-	99,  // 98: happybabytracker.v1.HappybabytrackerService.DeleteMedication:input_type -> happybabytracker.v1.DeleteMedicationRequest
-	100, // 99: happybabytracker.v1.HappybabytrackerService.ListDoses:input_type -> happybabytracker.v1.ListDosesRequest
-	101, // 100: happybabytracker.v1.HappybabytrackerService.CreateDose:input_type -> happybabytracker.v1.CreateDoseRequest
-	102, // 101: happybabytracker.v1.HappybabytrackerService.GetDose:input_type -> happybabytracker.v1.GetDoseRequest
-	103, // 102: happybabytracker.v1.HappybabytrackerService.UpdateDose:input_type -> happybabytracker.v1.UpdateDoseRequest
-	104, // 103: happybabytracker.v1.HappybabytrackerService.DeleteDose:input_type -> happybabytracker.v1.DeleteDoseRequest
-	105, // 104: happybabytracker.v1.HappybabytrackerService.GetKidVaccines:input_type -> happybabytracker.v1.GetKidVaccinesRequest
-	106, // 105: happybabytracker.v1.HappybabytrackerService.ListVaccinations:input_type -> happybabytracker.v1.ListVaccinationsRequest
-	107, // 106: happybabytracker.v1.HappybabytrackerService.CreateVaccination:input_type -> happybabytracker.v1.CreateVaccinationRequest
-	108, // 107: happybabytracker.v1.HappybabytrackerService.GetVaccination:input_type -> happybabytracker.v1.GetVaccinationRequest
-	109, // 108: happybabytracker.v1.HappybabytrackerService.UpdateVaccination:input_type -> happybabytracker.v1.UpdateVaccinationRequest
-	110, // 109: happybabytracker.v1.HappybabytrackerService.DeleteVaccination:input_type -> happybabytracker.v1.DeleteVaccinationRequest
-	111, // 110: happybabytracker.v1.HappybabytrackerService.SetVaccineDismissal:input_type -> happybabytracker.v1.SetVaccineDismissalRequest
-	112, // 111: happybabytracker.v1.HappybabytrackerService.ClearVaccineDismissal:input_type -> happybabytracker.v1.ClearVaccineDismissalRequest
-	113, // 112: happybabytracker.v1.HappybabytrackerService.DismissVaccinesBefore:input_type -> happybabytracker.v1.DismissVaccinesBeforeRequest
-	114, // 113: happybabytracker.v1.HappybabytrackerService.GetMilestones:input_type -> happybabytracker.v1.GetMilestonesRequest
-	115, // 114: happybabytracker.v1.HappybabytrackerService.CreateMilestone:input_type -> happybabytracker.v1.CreateMilestoneRequest
-	116, // 115: happybabytracker.v1.HappybabytrackerService.GetMilestone:input_type -> happybabytracker.v1.GetMilestoneRequest
-	117, // 116: happybabytracker.v1.HappybabytrackerService.UpdateMilestone:input_type -> happybabytracker.v1.UpdateMilestoneRequest
-	118, // 117: happybabytracker.v1.HappybabytrackerService.DeleteMilestone:input_type -> happybabytracker.v1.DeleteMilestoneRequest
-	119, // 118: happybabytracker.v1.HappybabytrackerService.ListTimeline:input_type -> happybabytracker.v1.ListTimelineRequest
-	120, // 119: happybabytracker.v1.HappybabytrackerService.GetSummary:input_type -> happybabytracker.v1.GetSummaryRequest
-	121, // 120: happybabytracker.v1.HappybabytrackerService.GetHome:input_type -> happybabytracker.v1.GetHomeRequest
-	122, // 121: happybabytracker.v1.HappybabytrackerService.ExportPdf:input_type -> happybabytracker.v1.ExportPdfRequest
-	123, // 122: happybabytracker.v1.HappybabytrackerService.GetVisitCalendar:input_type -> happybabytracker.v1.GetVisitCalendarRequest
-	124, // 123: happybabytracker.v1.HappybabytrackerService.GetRemindersHealth:input_type -> happybabytracker.v1.GetRemindersHealthRequest
-	125, // 124: happybabytracker.v1.HappybabytrackerService.PeekLink:input_type -> happybabytracker.v1.PeekLinkRequest
-	126, // 125: happybabytracker.v1.HappybabytrackerService.RedeemLink:input_type -> happybabytracker.v1.RedeemLinkRequest
-	127, // 126: happybabytracker.v1.HappybabytrackerService.RedeemInviteSSO:input_type -> happybabytracker.v1.RedeemInviteSSORequest
-	1,   // 127: happybabytracker.v1.HappybabytrackerService.GetStatus:output_type -> happybabytracker.v1.GetStatusResponse
-	128, // 128: happybabytracker.v1.HappybabytrackerService.ListParents:output_type -> happybabytracker.v1.ListParentsResponse
-	129, // 129: happybabytracker.v1.HappybabytrackerService.CreateParent:output_type -> happybabytracker.v1.CreateParentResponse
-	130, // 130: happybabytracker.v1.HappybabytrackerService.IssueResetLink:output_type -> happybabytracker.v1.IssueResetLinkResponse
-	131, // 131: happybabytracker.v1.HappybabytrackerService.SetParentDisabled:output_type -> happybabytracker.v1.SetParentDisabledResponse
-	132, // 132: happybabytracker.v1.HappybabytrackerService.UnlinkParent:output_type -> happybabytracker.v1.UnlinkParentResponse
-	133, // 133: happybabytracker.v1.HappybabytrackerService.GetProfile:output_type -> happybabytracker.v1.GetProfileResponse
-	134, // 134: happybabytracker.v1.HappybabytrackerService.UpdateProfile:output_type -> happybabytracker.v1.UpdateProfileResponse
-	135, // 135: happybabytracker.v1.HappybabytrackerService.GetPushState:output_type -> happybabytracker.v1.GetPushStateResponse
-	136, // 136: happybabytracker.v1.HappybabytrackerService.ListPushDevices:output_type -> happybabytracker.v1.ListPushDevicesResponse
-	137, // 137: happybabytracker.v1.HappybabytrackerService.UpsertPushDevice:output_type -> happybabytracker.v1.UpsertPushDeviceResponse
-	138, // 138: happybabytracker.v1.HappybabytrackerService.RenamePushDevice:output_type -> happybabytracker.v1.RenamePushDeviceResponse
-	139, // 139: happybabytracker.v1.HappybabytrackerService.DeletePushDevice:output_type -> happybabytracker.v1.DeletePushDeviceResponse
-	140, // 140: happybabytracker.v1.HappybabytrackerService.GetNtfyState:output_type -> happybabytracker.v1.GetNtfyStateResponse
-	141, // 141: happybabytracker.v1.HappybabytrackerService.EnableNtfy:output_type -> happybabytracker.v1.EnableNtfyResponse
-	142, // 142: happybabytracker.v1.HappybabytrackerService.RegenerateNtfyTopic:output_type -> happybabytracker.v1.RegenerateNtfyTopicResponse
-	143, // 143: happybabytracker.v1.HappybabytrackerService.DeleteNtfyTopic:output_type -> happybabytracker.v1.DeleteNtfyTopicResponse
-	144, // 144: happybabytracker.v1.HappybabytrackerService.ListGrowthSources:output_type -> happybabytracker.v1.ListGrowthSourcesResponse
-	145, // 145: happybabytracker.v1.HappybabytrackerService.ListVaccineSchemas:output_type -> happybabytracker.v1.ListVaccineSchemasResponse
-	146, // 146: happybabytracker.v1.HappybabytrackerService.GetVaccineCatalogue:output_type -> happybabytracker.v1.GetVaccineCatalogueResponse
-	147, // 147: happybabytracker.v1.HappybabytrackerService.GetProviderState:output_type -> happybabytracker.v1.GetProviderStateResponse
-	148, // 148: happybabytracker.v1.HappybabytrackerService.SearchProviders:output_type -> happybabytracker.v1.SearchProvidersResponse
-	149, // 149: happybabytracker.v1.HappybabytrackerService.ListKids:output_type -> happybabytracker.v1.ListKidsResponse
-	150, // 150: happybabytracker.v1.HappybabytrackerService.CreateKid:output_type -> happybabytracker.v1.CreateKidResponse
-	151, // 151: happybabytracker.v1.HappybabytrackerService.GetKid:output_type -> happybabytracker.v1.GetKidResponse
-	152, // 152: happybabytracker.v1.HappybabytrackerService.UpdateKid:output_type -> happybabytracker.v1.UpdateKidResponse
-	153, // 153: happybabytracker.v1.HappybabytrackerService.DeleteKid:output_type -> happybabytracker.v1.DeleteKidResponse
-	154, // 154: happybabytracker.v1.HappybabytrackerService.GetKidCounts:output_type -> happybabytracker.v1.GetKidCountsResponse
-	155, // 155: happybabytracker.v1.HappybabytrackerService.ListModules:output_type -> happybabytracker.v1.ListModulesResponse
-	156, // 156: happybabytracker.v1.HappybabytrackerService.SetModule:output_type -> happybabytracker.v1.SetModuleResponse
-	157, // 157: happybabytracker.v1.HappybabytrackerService.SetPushOptin:output_type -> happybabytracker.v1.SetPushOptinResponse
-	158, // 158: happybabytracker.v1.HappybabytrackerService.ClearPushOptin:output_type -> happybabytracker.v1.ClearPushOptinResponse
-	159, // 159: happybabytracker.v1.HappybabytrackerService.SetNtfyOptin:output_type -> happybabytracker.v1.SetNtfyOptinResponse
-	160, // 160: happybabytracker.v1.HappybabytrackerService.ClearNtfyOptin:output_type -> happybabytracker.v1.ClearNtfyOptinResponse
-	161, // 161: happybabytracker.v1.HappybabytrackerService.ListAccess:output_type -> happybabytracker.v1.ListAccessResponse
-	162, // 162: happybabytracker.v1.HappybabytrackerService.SetAccess:output_type -> happybabytracker.v1.SetAccessResponse
-	163, // 163: happybabytracker.v1.HappybabytrackerService.RemoveAccess:output_type -> happybabytracker.v1.RemoveAccessResponse
-	164, // 164: happybabytracker.v1.HappybabytrackerService.LeaveKid:output_type -> happybabytracker.v1.LeaveKidResponse
-	165, // 165: happybabytracker.v1.HappybabytrackerService.ListBottles:output_type -> happybabytracker.v1.ListBottlesResponse
-	166, // 166: happybabytracker.v1.HappybabytrackerService.CreateBottle:output_type -> happybabytracker.v1.CreateBottleResponse
-	167, // 167: happybabytracker.v1.HappybabytrackerService.GetBottle:output_type -> happybabytracker.v1.GetBottleResponse
-	168, // 168: happybabytracker.v1.HappybabytrackerService.UpdateBottle:output_type -> happybabytracker.v1.UpdateBottleResponse
-	169, // 169: happybabytracker.v1.HappybabytrackerService.DeleteBottle:output_type -> happybabytracker.v1.DeleteBottleResponse
-	170, // 170: happybabytracker.v1.HappybabytrackerService.ListDiapers:output_type -> happybabytracker.v1.ListDiapersResponse
-	171, // 171: happybabytracker.v1.HappybabytrackerService.CreateDiaper:output_type -> happybabytracker.v1.CreateDiaperResponse
-	172, // 172: happybabytracker.v1.HappybabytrackerService.GetDiaper:output_type -> happybabytracker.v1.GetDiaperResponse
-	173, // 173: happybabytracker.v1.HappybabytrackerService.UpdateDiaper:output_type -> happybabytracker.v1.UpdateDiaperResponse
-	174, // 174: happybabytracker.v1.HappybabytrackerService.DeleteDiaper:output_type -> happybabytracker.v1.DeleteDiaperResponse
-	175, // 175: happybabytracker.v1.HappybabytrackerService.ListMeals:output_type -> happybabytracker.v1.ListMealsResponse
-	176, // 176: happybabytracker.v1.HappybabytrackerService.CreateMeal:output_type -> happybabytracker.v1.CreateMealResponse
-	177, // 177: happybabytracker.v1.HappybabytrackerService.GetMeal:output_type -> happybabytracker.v1.GetMealResponse
-	178, // 178: happybabytracker.v1.HappybabytrackerService.UpdateMeal:output_type -> happybabytracker.v1.UpdateMealResponse
-	179, // 179: happybabytracker.v1.HappybabytrackerService.DeleteMeal:output_type -> happybabytracker.v1.DeleteMealResponse
-	180, // 180: happybabytracker.v1.HappybabytrackerService.ListPumping:output_type -> happybabytracker.v1.ListPumpingResponse
-	181, // 181: happybabytracker.v1.HappybabytrackerService.CreatePumping:output_type -> happybabytracker.v1.CreatePumpingResponse
-	182, // 182: happybabytracker.v1.HappybabytrackerService.GetPumping:output_type -> happybabytracker.v1.GetPumpingResponse
-	183, // 183: happybabytracker.v1.HappybabytrackerService.UpdatePumping:output_type -> happybabytracker.v1.UpdatePumpingResponse
-	184, // 184: happybabytracker.v1.HappybabytrackerService.DeletePumping:output_type -> happybabytracker.v1.DeletePumpingResponse
-	185, // 185: happybabytracker.v1.HappybabytrackerService.ListSleep:output_type -> happybabytracker.v1.ListSleepResponse
-	186, // 186: happybabytracker.v1.HappybabytrackerService.CreateSleep:output_type -> happybabytracker.v1.CreateSleepResponse
-	187, // 187: happybabytracker.v1.HappybabytrackerService.GetSleep:output_type -> happybabytracker.v1.GetSleepResponse
-	188, // 188: happybabytracker.v1.HappybabytrackerService.UpdateSleep:output_type -> happybabytracker.v1.UpdateSleepResponse
-	189, // 189: happybabytracker.v1.HappybabytrackerService.DeleteSleep:output_type -> happybabytracker.v1.DeleteSleepResponse
-	190, // 190: happybabytracker.v1.HappybabytrackerService.EndSleep:output_type -> happybabytracker.v1.EndSleepResponse
-	191, // 191: happybabytracker.v1.HappybabytrackerService.ListTummy:output_type -> happybabytracker.v1.ListTummyResponse
-	192, // 192: happybabytracker.v1.HappybabytrackerService.CreateTummy:output_type -> happybabytracker.v1.CreateTummyResponse
-	193, // 193: happybabytracker.v1.HappybabytrackerService.GetTummy:output_type -> happybabytracker.v1.GetTummyResponse
-	194, // 194: happybabytracker.v1.HappybabytrackerService.UpdateTummy:output_type -> happybabytracker.v1.UpdateTummyResponse
-	195, // 195: happybabytracker.v1.HappybabytrackerService.DeleteTummy:output_type -> happybabytracker.v1.DeleteTummyResponse
-	196, // 196: happybabytracker.v1.HappybabytrackerService.EndTummy:output_type -> happybabytracker.v1.EndTummyResponse
-	197, // 197: happybabytracker.v1.HappybabytrackerService.ListNursing:output_type -> happybabytracker.v1.ListNursingResponse
-	198, // 198: happybabytracker.v1.HappybabytrackerService.CreateNursing:output_type -> happybabytracker.v1.CreateNursingResponse
-	199, // 199: happybabytracker.v1.HappybabytrackerService.GetNursing:output_type -> happybabytracker.v1.GetNursingResponse
-	200, // 200: happybabytracker.v1.HappybabytrackerService.UpdateNursing:output_type -> happybabytracker.v1.UpdateNursingResponse
-	201, // 201: happybabytracker.v1.HappybabytrackerService.DeleteNursing:output_type -> happybabytracker.v1.DeleteNursingResponse
-	202, // 202: happybabytracker.v1.HappybabytrackerService.EndNursing:output_type -> happybabytracker.v1.EndNursingResponse
-	203, // 203: happybabytracker.v1.HappybabytrackerService.SwitchNursingSide:output_type -> happybabytracker.v1.SwitchNursingSideResponse
-	204, // 204: happybabytracker.v1.HappybabytrackerService.ListGrowth:output_type -> happybabytracker.v1.ListGrowthResponse
-	205, // 205: happybabytracker.v1.HappybabytrackerService.CreateGrowth:output_type -> happybabytracker.v1.CreateGrowthResponse
-	206, // 206: happybabytracker.v1.HappybabytrackerService.GetGrowthCurves:output_type -> happybabytracker.v1.GetGrowthCurvesResponse
-	207, // 207: happybabytracker.v1.HappybabytrackerService.GetGrowth:output_type -> happybabytracker.v1.GetGrowthResponse
-	208, // 208: happybabytracker.v1.HappybabytrackerService.UpdateGrowth:output_type -> happybabytracker.v1.UpdateGrowthResponse
-	209, // 209: happybabytracker.v1.HappybabytrackerService.DeleteGrowth:output_type -> happybabytracker.v1.DeleteGrowthResponse
-	210, // 210: happybabytracker.v1.HappybabytrackerService.ListVisits:output_type -> happybabytracker.v1.ListVisitsResponse
-	211, // 211: happybabytracker.v1.HappybabytrackerService.CreateVisit:output_type -> happybabytracker.v1.CreateVisitResponse
-	212, // 212: happybabytracker.v1.HappybabytrackerService.GetVisit:output_type -> happybabytracker.v1.GetVisitResponse
-	213, // 213: happybabytracker.v1.HappybabytrackerService.UpdateVisit:output_type -> happybabytracker.v1.UpdateVisitResponse
-	214, // 214: happybabytracker.v1.HappybabytrackerService.DeleteVisit:output_type -> happybabytracker.v1.DeleteVisitResponse
-	215, // 215: happybabytracker.v1.HappybabytrackerService.RecordVisitOutcome:output_type -> happybabytracker.v1.RecordVisitOutcomeResponse
-	216, // 216: happybabytracker.v1.HappybabytrackerService.ListSymptoms:output_type -> happybabytracker.v1.ListSymptomsResponse
-	217, // 217: happybabytracker.v1.HappybabytrackerService.CreateSymptom:output_type -> happybabytracker.v1.CreateSymptomResponse
-	218, // 218: happybabytracker.v1.HappybabytrackerService.GetSymptom:output_type -> happybabytracker.v1.GetSymptomResponse
-	219, // 219: happybabytracker.v1.HappybabytrackerService.UpdateSymptom:output_type -> happybabytracker.v1.UpdateSymptomResponse
-	220, // 220: happybabytracker.v1.HappybabytrackerService.DeleteSymptom:output_type -> happybabytracker.v1.DeleteSymptomResponse
-	221, // 221: happybabytracker.v1.HappybabytrackerService.ListMedications:output_type -> happybabytracker.v1.ListMedicationsResponse
-	222, // 222: happybabytracker.v1.HappybabytrackerService.CreateMedication:output_type -> happybabytracker.v1.CreateMedicationResponse
-	223, // 223: happybabytracker.v1.HappybabytrackerService.GetMedication:output_type -> happybabytracker.v1.GetMedicationResponse
-	224, // 224: happybabytracker.v1.HappybabytrackerService.UpdateMedication:output_type -> happybabytracker.v1.UpdateMedicationResponse
-	225, // 225: happybabytracker.v1.HappybabytrackerService.DeleteMedication:output_type -> happybabytracker.v1.DeleteMedicationResponse
-	226, // 226: happybabytracker.v1.HappybabytrackerService.ListDoses:output_type -> happybabytracker.v1.ListDosesResponse
-	227, // 227: happybabytracker.v1.HappybabytrackerService.CreateDose:output_type -> happybabytracker.v1.CreateDoseResponse
-	228, // 228: happybabytracker.v1.HappybabytrackerService.GetDose:output_type -> happybabytracker.v1.GetDoseResponse
-	229, // 229: happybabytracker.v1.HappybabytrackerService.UpdateDose:output_type -> happybabytracker.v1.UpdateDoseResponse
-	230, // 230: happybabytracker.v1.HappybabytrackerService.DeleteDose:output_type -> happybabytracker.v1.DeleteDoseResponse
-	231, // 231: happybabytracker.v1.HappybabytrackerService.GetKidVaccines:output_type -> happybabytracker.v1.GetKidVaccinesResponse
-	232, // 232: happybabytracker.v1.HappybabytrackerService.ListVaccinations:output_type -> happybabytracker.v1.ListVaccinationsResponse
-	233, // 233: happybabytracker.v1.HappybabytrackerService.CreateVaccination:output_type -> happybabytracker.v1.CreateVaccinationResponse
-	234, // 234: happybabytracker.v1.HappybabytrackerService.GetVaccination:output_type -> happybabytracker.v1.GetVaccinationResponse
-	235, // 235: happybabytracker.v1.HappybabytrackerService.UpdateVaccination:output_type -> happybabytracker.v1.UpdateVaccinationResponse
-	236, // 236: happybabytracker.v1.HappybabytrackerService.DeleteVaccination:output_type -> happybabytracker.v1.DeleteVaccinationResponse
-	237, // 237: happybabytracker.v1.HappybabytrackerService.SetVaccineDismissal:output_type -> happybabytracker.v1.SetVaccineDismissalResponse
-	238, // 238: happybabytracker.v1.HappybabytrackerService.ClearVaccineDismissal:output_type -> happybabytracker.v1.ClearVaccineDismissalResponse
-	239, // 239: happybabytracker.v1.HappybabytrackerService.DismissVaccinesBefore:output_type -> happybabytracker.v1.DismissVaccinesBeforeResponse
-	240, // 240: happybabytracker.v1.HappybabytrackerService.GetMilestones:output_type -> happybabytracker.v1.GetMilestonesResponse
-	241, // 241: happybabytracker.v1.HappybabytrackerService.CreateMilestone:output_type -> happybabytracker.v1.CreateMilestoneResponse
-	242, // 242: happybabytracker.v1.HappybabytrackerService.GetMilestone:output_type -> happybabytracker.v1.GetMilestoneResponse
-	243, // 243: happybabytracker.v1.HappybabytrackerService.UpdateMilestone:output_type -> happybabytracker.v1.UpdateMilestoneResponse
-	244, // 244: happybabytracker.v1.HappybabytrackerService.DeleteMilestone:output_type -> happybabytracker.v1.DeleteMilestoneResponse
-	245, // 245: happybabytracker.v1.HappybabytrackerService.ListTimeline:output_type -> happybabytracker.v1.ListTimelineResponse
-	246, // 246: happybabytracker.v1.HappybabytrackerService.GetSummary:output_type -> happybabytracker.v1.GetSummaryResponse
-	247, // 247: happybabytracker.v1.HappybabytrackerService.GetHome:output_type -> happybabytracker.v1.GetHomeResponse
-	248, // 248: happybabytracker.v1.HappybabytrackerService.ExportPdf:output_type -> happybabytracker.v1.ExportPdfResponse
-	249, // 249: happybabytracker.v1.HappybabytrackerService.GetVisitCalendar:output_type -> happybabytracker.v1.GetVisitCalendarResponse
-	250, // 250: happybabytracker.v1.HappybabytrackerService.GetRemindersHealth:output_type -> happybabytracker.v1.GetRemindersHealthResponse
-	251, // 251: happybabytracker.v1.HappybabytrackerService.PeekLink:output_type -> happybabytracker.v1.PeekLinkResponse
-	252, // 252: happybabytracker.v1.HappybabytrackerService.RedeemLink:output_type -> happybabytracker.v1.RedeemLinkResponse
-	253, // 253: happybabytracker.v1.HappybabytrackerService.RedeemInviteSSO:output_type -> happybabytracker.v1.RedeemInviteSSOResponse
-	127, // [127:254] is the sub-list for method output_type
-	0,   // [0:127] is the sub-list for method input_type
+	7,   // 6: happybabytracker.v1.HappybabytrackerService.CountKidsWithoutActiveGuardian:input_type -> happybabytracker.v1.CountKidsWithoutActiveGuardianRequest
+	8,   // 7: happybabytracker.v1.HappybabytrackerService.GetProfile:input_type -> happybabytracker.v1.GetProfileRequest
+	9,   // 8: happybabytracker.v1.HappybabytrackerService.UpdateProfile:input_type -> happybabytracker.v1.UpdateProfileRequest
+	10,  // 9: happybabytracker.v1.HappybabytrackerService.GetPushState:input_type -> happybabytracker.v1.GetPushStateRequest
+	11,  // 10: happybabytracker.v1.HappybabytrackerService.ListPushDevices:input_type -> happybabytracker.v1.ListPushDevicesRequest
+	12,  // 11: happybabytracker.v1.HappybabytrackerService.UpsertPushDevice:input_type -> happybabytracker.v1.UpsertPushDeviceRequest
+	13,  // 12: happybabytracker.v1.HappybabytrackerService.RenamePushDevice:input_type -> happybabytracker.v1.RenamePushDeviceRequest
+	14,  // 13: happybabytracker.v1.HappybabytrackerService.DeletePushDevice:input_type -> happybabytracker.v1.DeletePushDeviceRequest
+	15,  // 14: happybabytracker.v1.HappybabytrackerService.GetNtfyState:input_type -> happybabytracker.v1.GetNtfyStateRequest
+	16,  // 15: happybabytracker.v1.HappybabytrackerService.EnableNtfy:input_type -> happybabytracker.v1.EnableNtfyRequest
+	17,  // 16: happybabytracker.v1.HappybabytrackerService.RegenerateNtfyTopic:input_type -> happybabytracker.v1.RegenerateNtfyTopicRequest
+	18,  // 17: happybabytracker.v1.HappybabytrackerService.DeleteNtfyTopic:input_type -> happybabytracker.v1.DeleteNtfyTopicRequest
+	19,  // 18: happybabytracker.v1.HappybabytrackerService.ListGrowthSources:input_type -> happybabytracker.v1.ListGrowthSourcesRequest
+	20,  // 19: happybabytracker.v1.HappybabytrackerService.ListVaccineSchemas:input_type -> happybabytracker.v1.ListVaccineSchemasRequest
+	21,  // 20: happybabytracker.v1.HappybabytrackerService.GetVaccineCatalogue:input_type -> happybabytracker.v1.GetVaccineCatalogueRequest
+	22,  // 21: happybabytracker.v1.HappybabytrackerService.GetProviderState:input_type -> happybabytracker.v1.GetProviderStateRequest
+	23,  // 22: happybabytracker.v1.HappybabytrackerService.SearchProviders:input_type -> happybabytracker.v1.SearchProvidersRequest
+	24,  // 23: happybabytracker.v1.HappybabytrackerService.ListKids:input_type -> happybabytracker.v1.ListKidsRequest
+	25,  // 24: happybabytracker.v1.HappybabytrackerService.CreateKid:input_type -> happybabytracker.v1.CreateKidRequest
+	26,  // 25: happybabytracker.v1.HappybabytrackerService.GetKid:input_type -> happybabytracker.v1.GetKidRequest
+	27,  // 26: happybabytracker.v1.HappybabytrackerService.UpdateKid:input_type -> happybabytracker.v1.UpdateKidRequest
+	28,  // 27: happybabytracker.v1.HappybabytrackerService.DeleteKid:input_type -> happybabytracker.v1.DeleteKidRequest
+	29,  // 28: happybabytracker.v1.HappybabytrackerService.GetKidCounts:input_type -> happybabytracker.v1.GetKidCountsRequest
+	30,  // 29: happybabytracker.v1.HappybabytrackerService.ListModules:input_type -> happybabytracker.v1.ListModulesRequest
+	31,  // 30: happybabytracker.v1.HappybabytrackerService.SetModule:input_type -> happybabytracker.v1.SetModuleRequest
+	32,  // 31: happybabytracker.v1.HappybabytrackerService.SetPushOptin:input_type -> happybabytracker.v1.SetPushOptinRequest
+	33,  // 32: happybabytracker.v1.HappybabytrackerService.ClearPushOptin:input_type -> happybabytracker.v1.ClearPushOptinRequest
+	34,  // 33: happybabytracker.v1.HappybabytrackerService.SetNtfyOptin:input_type -> happybabytracker.v1.SetNtfyOptinRequest
+	35,  // 34: happybabytracker.v1.HappybabytrackerService.ClearNtfyOptin:input_type -> happybabytracker.v1.ClearNtfyOptinRequest
+	36,  // 35: happybabytracker.v1.HappybabytrackerService.ListAccess:input_type -> happybabytracker.v1.ListAccessRequest
+	37,  // 36: happybabytracker.v1.HappybabytrackerService.SetAccess:input_type -> happybabytracker.v1.SetAccessRequest
+	38,  // 37: happybabytracker.v1.HappybabytrackerService.RemoveAccess:input_type -> happybabytracker.v1.RemoveAccessRequest
+	39,  // 38: happybabytracker.v1.HappybabytrackerService.LeaveKid:input_type -> happybabytracker.v1.LeaveKidRequest
+	40,  // 39: happybabytracker.v1.HappybabytrackerService.ListBottles:input_type -> happybabytracker.v1.ListBottlesRequest
+	41,  // 40: happybabytracker.v1.HappybabytrackerService.CreateBottle:input_type -> happybabytracker.v1.CreateBottleRequest
+	42,  // 41: happybabytracker.v1.HappybabytrackerService.GetBottle:input_type -> happybabytracker.v1.GetBottleRequest
+	43,  // 42: happybabytracker.v1.HappybabytrackerService.UpdateBottle:input_type -> happybabytracker.v1.UpdateBottleRequest
+	44,  // 43: happybabytracker.v1.HappybabytrackerService.DeleteBottle:input_type -> happybabytracker.v1.DeleteBottleRequest
+	45,  // 44: happybabytracker.v1.HappybabytrackerService.ListDiapers:input_type -> happybabytracker.v1.ListDiapersRequest
+	46,  // 45: happybabytracker.v1.HappybabytrackerService.CreateDiaper:input_type -> happybabytracker.v1.CreateDiaperRequest
+	47,  // 46: happybabytracker.v1.HappybabytrackerService.GetDiaper:input_type -> happybabytracker.v1.GetDiaperRequest
+	48,  // 47: happybabytracker.v1.HappybabytrackerService.UpdateDiaper:input_type -> happybabytracker.v1.UpdateDiaperRequest
+	49,  // 48: happybabytracker.v1.HappybabytrackerService.DeleteDiaper:input_type -> happybabytracker.v1.DeleteDiaperRequest
+	50,  // 49: happybabytracker.v1.HappybabytrackerService.ListMeals:input_type -> happybabytracker.v1.ListMealsRequest
+	51,  // 50: happybabytracker.v1.HappybabytrackerService.CreateMeal:input_type -> happybabytracker.v1.CreateMealRequest
+	52,  // 51: happybabytracker.v1.HappybabytrackerService.GetMeal:input_type -> happybabytracker.v1.GetMealRequest
+	53,  // 52: happybabytracker.v1.HappybabytrackerService.UpdateMeal:input_type -> happybabytracker.v1.UpdateMealRequest
+	54,  // 53: happybabytracker.v1.HappybabytrackerService.DeleteMeal:input_type -> happybabytracker.v1.DeleteMealRequest
+	55,  // 54: happybabytracker.v1.HappybabytrackerService.ListPumping:input_type -> happybabytracker.v1.ListPumpingRequest
+	56,  // 55: happybabytracker.v1.HappybabytrackerService.CreatePumping:input_type -> happybabytracker.v1.CreatePumpingRequest
+	57,  // 56: happybabytracker.v1.HappybabytrackerService.GetPumping:input_type -> happybabytracker.v1.GetPumpingRequest
+	58,  // 57: happybabytracker.v1.HappybabytrackerService.UpdatePumping:input_type -> happybabytracker.v1.UpdatePumpingRequest
+	59,  // 58: happybabytracker.v1.HappybabytrackerService.DeletePumping:input_type -> happybabytracker.v1.DeletePumpingRequest
+	60,  // 59: happybabytracker.v1.HappybabytrackerService.ListSleep:input_type -> happybabytracker.v1.ListSleepRequest
+	61,  // 60: happybabytracker.v1.HappybabytrackerService.CreateSleep:input_type -> happybabytracker.v1.CreateSleepRequest
+	62,  // 61: happybabytracker.v1.HappybabytrackerService.GetSleep:input_type -> happybabytracker.v1.GetSleepRequest
+	63,  // 62: happybabytracker.v1.HappybabytrackerService.UpdateSleep:input_type -> happybabytracker.v1.UpdateSleepRequest
+	64,  // 63: happybabytracker.v1.HappybabytrackerService.DeleteSleep:input_type -> happybabytracker.v1.DeleteSleepRequest
+	65,  // 64: happybabytracker.v1.HappybabytrackerService.EndSleep:input_type -> happybabytracker.v1.EndSleepRequest
+	66,  // 65: happybabytracker.v1.HappybabytrackerService.ListTummy:input_type -> happybabytracker.v1.ListTummyRequest
+	67,  // 66: happybabytracker.v1.HappybabytrackerService.CreateTummy:input_type -> happybabytracker.v1.CreateTummyRequest
+	68,  // 67: happybabytracker.v1.HappybabytrackerService.GetTummy:input_type -> happybabytracker.v1.GetTummyRequest
+	69,  // 68: happybabytracker.v1.HappybabytrackerService.UpdateTummy:input_type -> happybabytracker.v1.UpdateTummyRequest
+	70,  // 69: happybabytracker.v1.HappybabytrackerService.DeleteTummy:input_type -> happybabytracker.v1.DeleteTummyRequest
+	71,  // 70: happybabytracker.v1.HappybabytrackerService.EndTummy:input_type -> happybabytracker.v1.EndTummyRequest
+	72,  // 71: happybabytracker.v1.HappybabytrackerService.ListNursing:input_type -> happybabytracker.v1.ListNursingRequest
+	73,  // 72: happybabytracker.v1.HappybabytrackerService.CreateNursing:input_type -> happybabytracker.v1.CreateNursingRequest
+	74,  // 73: happybabytracker.v1.HappybabytrackerService.GetNursing:input_type -> happybabytracker.v1.GetNursingRequest
+	75,  // 74: happybabytracker.v1.HappybabytrackerService.UpdateNursing:input_type -> happybabytracker.v1.UpdateNursingRequest
+	76,  // 75: happybabytracker.v1.HappybabytrackerService.DeleteNursing:input_type -> happybabytracker.v1.DeleteNursingRequest
+	77,  // 76: happybabytracker.v1.HappybabytrackerService.EndNursing:input_type -> happybabytracker.v1.EndNursingRequest
+	78,  // 77: happybabytracker.v1.HappybabytrackerService.SwitchNursingSide:input_type -> happybabytracker.v1.SwitchNursingSideRequest
+	79,  // 78: happybabytracker.v1.HappybabytrackerService.ListGrowth:input_type -> happybabytracker.v1.ListGrowthRequest
+	80,  // 79: happybabytracker.v1.HappybabytrackerService.CreateGrowth:input_type -> happybabytracker.v1.CreateGrowthRequest
+	81,  // 80: happybabytracker.v1.HappybabytrackerService.GetGrowthCurves:input_type -> happybabytracker.v1.GetGrowthCurvesRequest
+	82,  // 81: happybabytracker.v1.HappybabytrackerService.GetGrowth:input_type -> happybabytracker.v1.GetGrowthRequest
+	83,  // 82: happybabytracker.v1.HappybabytrackerService.UpdateGrowth:input_type -> happybabytracker.v1.UpdateGrowthRequest
+	84,  // 83: happybabytracker.v1.HappybabytrackerService.DeleteGrowth:input_type -> happybabytracker.v1.DeleteGrowthRequest
+	85,  // 84: happybabytracker.v1.HappybabytrackerService.ListVisits:input_type -> happybabytracker.v1.ListVisitsRequest
+	86,  // 85: happybabytracker.v1.HappybabytrackerService.CreateVisit:input_type -> happybabytracker.v1.CreateVisitRequest
+	87,  // 86: happybabytracker.v1.HappybabytrackerService.GetVisit:input_type -> happybabytracker.v1.GetVisitRequest
+	88,  // 87: happybabytracker.v1.HappybabytrackerService.UpdateVisit:input_type -> happybabytracker.v1.UpdateVisitRequest
+	89,  // 88: happybabytracker.v1.HappybabytrackerService.DeleteVisit:input_type -> happybabytracker.v1.DeleteVisitRequest
+	90,  // 89: happybabytracker.v1.HappybabytrackerService.RecordVisitOutcome:input_type -> happybabytracker.v1.RecordVisitOutcomeRequest
+	91,  // 90: happybabytracker.v1.HappybabytrackerService.ListSymptoms:input_type -> happybabytracker.v1.ListSymptomsRequest
+	92,  // 91: happybabytracker.v1.HappybabytrackerService.CreateSymptom:input_type -> happybabytracker.v1.CreateSymptomRequest
+	93,  // 92: happybabytracker.v1.HappybabytrackerService.GetSymptom:input_type -> happybabytracker.v1.GetSymptomRequest
+	94,  // 93: happybabytracker.v1.HappybabytrackerService.UpdateSymptom:input_type -> happybabytracker.v1.UpdateSymptomRequest
+	95,  // 94: happybabytracker.v1.HappybabytrackerService.DeleteSymptom:input_type -> happybabytracker.v1.DeleteSymptomRequest
+	96,  // 95: happybabytracker.v1.HappybabytrackerService.ListMedications:input_type -> happybabytracker.v1.ListMedicationsRequest
+	97,  // 96: happybabytracker.v1.HappybabytrackerService.CreateMedication:input_type -> happybabytracker.v1.CreateMedicationRequest
+	98,  // 97: happybabytracker.v1.HappybabytrackerService.GetMedication:input_type -> happybabytracker.v1.GetMedicationRequest
+	99,  // 98: happybabytracker.v1.HappybabytrackerService.UpdateMedication:input_type -> happybabytracker.v1.UpdateMedicationRequest
+	100, // 99: happybabytracker.v1.HappybabytrackerService.DeleteMedication:input_type -> happybabytracker.v1.DeleteMedicationRequest
+	101, // 100: happybabytracker.v1.HappybabytrackerService.ListDoses:input_type -> happybabytracker.v1.ListDosesRequest
+	102, // 101: happybabytracker.v1.HappybabytrackerService.CreateDose:input_type -> happybabytracker.v1.CreateDoseRequest
+	103, // 102: happybabytracker.v1.HappybabytrackerService.GetDose:input_type -> happybabytracker.v1.GetDoseRequest
+	104, // 103: happybabytracker.v1.HappybabytrackerService.UpdateDose:input_type -> happybabytracker.v1.UpdateDoseRequest
+	105, // 104: happybabytracker.v1.HappybabytrackerService.DeleteDose:input_type -> happybabytracker.v1.DeleteDoseRequest
+	106, // 105: happybabytracker.v1.HappybabytrackerService.GetKidVaccines:input_type -> happybabytracker.v1.GetKidVaccinesRequest
+	107, // 106: happybabytracker.v1.HappybabytrackerService.ListVaccinations:input_type -> happybabytracker.v1.ListVaccinationsRequest
+	108, // 107: happybabytracker.v1.HappybabytrackerService.CreateVaccination:input_type -> happybabytracker.v1.CreateVaccinationRequest
+	109, // 108: happybabytracker.v1.HappybabytrackerService.GetVaccination:input_type -> happybabytracker.v1.GetVaccinationRequest
+	110, // 109: happybabytracker.v1.HappybabytrackerService.UpdateVaccination:input_type -> happybabytracker.v1.UpdateVaccinationRequest
+	111, // 110: happybabytracker.v1.HappybabytrackerService.DeleteVaccination:input_type -> happybabytracker.v1.DeleteVaccinationRequest
+	112, // 111: happybabytracker.v1.HappybabytrackerService.SetVaccineDismissal:input_type -> happybabytracker.v1.SetVaccineDismissalRequest
+	113, // 112: happybabytracker.v1.HappybabytrackerService.ClearVaccineDismissal:input_type -> happybabytracker.v1.ClearVaccineDismissalRequest
+	114, // 113: happybabytracker.v1.HappybabytrackerService.DismissVaccinesBefore:input_type -> happybabytracker.v1.DismissVaccinesBeforeRequest
+	115, // 114: happybabytracker.v1.HappybabytrackerService.GetMilestones:input_type -> happybabytracker.v1.GetMilestonesRequest
+	116, // 115: happybabytracker.v1.HappybabytrackerService.CreateMilestone:input_type -> happybabytracker.v1.CreateMilestoneRequest
+	117, // 116: happybabytracker.v1.HappybabytrackerService.GetMilestone:input_type -> happybabytracker.v1.GetMilestoneRequest
+	118, // 117: happybabytracker.v1.HappybabytrackerService.UpdateMilestone:input_type -> happybabytracker.v1.UpdateMilestoneRequest
+	119, // 118: happybabytracker.v1.HappybabytrackerService.DeleteMilestone:input_type -> happybabytracker.v1.DeleteMilestoneRequest
+	120, // 119: happybabytracker.v1.HappybabytrackerService.ListTimeline:input_type -> happybabytracker.v1.ListTimelineRequest
+	121, // 120: happybabytracker.v1.HappybabytrackerService.GetSummary:input_type -> happybabytracker.v1.GetSummaryRequest
+	122, // 121: happybabytracker.v1.HappybabytrackerService.GetHome:input_type -> happybabytracker.v1.GetHomeRequest
+	123, // 122: happybabytracker.v1.HappybabytrackerService.ExportPdf:input_type -> happybabytracker.v1.ExportPdfRequest
+	124, // 123: happybabytracker.v1.HappybabytrackerService.GetVisitCalendar:input_type -> happybabytracker.v1.GetVisitCalendarRequest
+	125, // 124: happybabytracker.v1.HappybabytrackerService.GetRemindersHealth:input_type -> happybabytracker.v1.GetRemindersHealthRequest
+	126, // 125: happybabytracker.v1.HappybabytrackerService.PeekLink:input_type -> happybabytracker.v1.PeekLinkRequest
+	127, // 126: happybabytracker.v1.HappybabytrackerService.RedeemLink:input_type -> happybabytracker.v1.RedeemLinkRequest
+	128, // 127: happybabytracker.v1.HappybabytrackerService.RedeemInviteSSO:input_type -> happybabytracker.v1.RedeemInviteSSORequest
+	1,   // 128: happybabytracker.v1.HappybabytrackerService.GetStatus:output_type -> happybabytracker.v1.GetStatusResponse
+	129, // 129: happybabytracker.v1.HappybabytrackerService.ListParents:output_type -> happybabytracker.v1.ListParentsResponse
+	130, // 130: happybabytracker.v1.HappybabytrackerService.CreateParent:output_type -> happybabytracker.v1.CreateParentResponse
+	131, // 131: happybabytracker.v1.HappybabytrackerService.IssueResetLink:output_type -> happybabytracker.v1.IssueResetLinkResponse
+	132, // 132: happybabytracker.v1.HappybabytrackerService.SetParentDisabled:output_type -> happybabytracker.v1.SetParentDisabledResponse
+	133, // 133: happybabytracker.v1.HappybabytrackerService.UnlinkParent:output_type -> happybabytracker.v1.UnlinkParentResponse
+	134, // 134: happybabytracker.v1.HappybabytrackerService.CountKidsWithoutActiveGuardian:output_type -> happybabytracker.v1.CountKidsWithoutActiveGuardianResponse
+	135, // 135: happybabytracker.v1.HappybabytrackerService.GetProfile:output_type -> happybabytracker.v1.GetProfileResponse
+	136, // 136: happybabytracker.v1.HappybabytrackerService.UpdateProfile:output_type -> happybabytracker.v1.UpdateProfileResponse
+	137, // 137: happybabytracker.v1.HappybabytrackerService.GetPushState:output_type -> happybabytracker.v1.GetPushStateResponse
+	138, // 138: happybabytracker.v1.HappybabytrackerService.ListPushDevices:output_type -> happybabytracker.v1.ListPushDevicesResponse
+	139, // 139: happybabytracker.v1.HappybabytrackerService.UpsertPushDevice:output_type -> happybabytracker.v1.UpsertPushDeviceResponse
+	140, // 140: happybabytracker.v1.HappybabytrackerService.RenamePushDevice:output_type -> happybabytracker.v1.RenamePushDeviceResponse
+	141, // 141: happybabytracker.v1.HappybabytrackerService.DeletePushDevice:output_type -> happybabytracker.v1.DeletePushDeviceResponse
+	142, // 142: happybabytracker.v1.HappybabytrackerService.GetNtfyState:output_type -> happybabytracker.v1.GetNtfyStateResponse
+	143, // 143: happybabytracker.v1.HappybabytrackerService.EnableNtfy:output_type -> happybabytracker.v1.EnableNtfyResponse
+	144, // 144: happybabytracker.v1.HappybabytrackerService.RegenerateNtfyTopic:output_type -> happybabytracker.v1.RegenerateNtfyTopicResponse
+	145, // 145: happybabytracker.v1.HappybabytrackerService.DeleteNtfyTopic:output_type -> happybabytracker.v1.DeleteNtfyTopicResponse
+	146, // 146: happybabytracker.v1.HappybabytrackerService.ListGrowthSources:output_type -> happybabytracker.v1.ListGrowthSourcesResponse
+	147, // 147: happybabytracker.v1.HappybabytrackerService.ListVaccineSchemas:output_type -> happybabytracker.v1.ListVaccineSchemasResponse
+	148, // 148: happybabytracker.v1.HappybabytrackerService.GetVaccineCatalogue:output_type -> happybabytracker.v1.GetVaccineCatalogueResponse
+	149, // 149: happybabytracker.v1.HappybabytrackerService.GetProviderState:output_type -> happybabytracker.v1.GetProviderStateResponse
+	150, // 150: happybabytracker.v1.HappybabytrackerService.SearchProviders:output_type -> happybabytracker.v1.SearchProvidersResponse
+	151, // 151: happybabytracker.v1.HappybabytrackerService.ListKids:output_type -> happybabytracker.v1.ListKidsResponse
+	152, // 152: happybabytracker.v1.HappybabytrackerService.CreateKid:output_type -> happybabytracker.v1.CreateKidResponse
+	153, // 153: happybabytracker.v1.HappybabytrackerService.GetKid:output_type -> happybabytracker.v1.GetKidResponse
+	154, // 154: happybabytracker.v1.HappybabytrackerService.UpdateKid:output_type -> happybabytracker.v1.UpdateKidResponse
+	155, // 155: happybabytracker.v1.HappybabytrackerService.DeleteKid:output_type -> happybabytracker.v1.DeleteKidResponse
+	156, // 156: happybabytracker.v1.HappybabytrackerService.GetKidCounts:output_type -> happybabytracker.v1.GetKidCountsResponse
+	157, // 157: happybabytracker.v1.HappybabytrackerService.ListModules:output_type -> happybabytracker.v1.ListModulesResponse
+	158, // 158: happybabytracker.v1.HappybabytrackerService.SetModule:output_type -> happybabytracker.v1.SetModuleResponse
+	159, // 159: happybabytracker.v1.HappybabytrackerService.SetPushOptin:output_type -> happybabytracker.v1.SetPushOptinResponse
+	160, // 160: happybabytracker.v1.HappybabytrackerService.ClearPushOptin:output_type -> happybabytracker.v1.ClearPushOptinResponse
+	161, // 161: happybabytracker.v1.HappybabytrackerService.SetNtfyOptin:output_type -> happybabytracker.v1.SetNtfyOptinResponse
+	162, // 162: happybabytracker.v1.HappybabytrackerService.ClearNtfyOptin:output_type -> happybabytracker.v1.ClearNtfyOptinResponse
+	163, // 163: happybabytracker.v1.HappybabytrackerService.ListAccess:output_type -> happybabytracker.v1.ListAccessResponse
+	164, // 164: happybabytracker.v1.HappybabytrackerService.SetAccess:output_type -> happybabytracker.v1.SetAccessResponse
+	165, // 165: happybabytracker.v1.HappybabytrackerService.RemoveAccess:output_type -> happybabytracker.v1.RemoveAccessResponse
+	166, // 166: happybabytracker.v1.HappybabytrackerService.LeaveKid:output_type -> happybabytracker.v1.LeaveKidResponse
+	167, // 167: happybabytracker.v1.HappybabytrackerService.ListBottles:output_type -> happybabytracker.v1.ListBottlesResponse
+	168, // 168: happybabytracker.v1.HappybabytrackerService.CreateBottle:output_type -> happybabytracker.v1.CreateBottleResponse
+	169, // 169: happybabytracker.v1.HappybabytrackerService.GetBottle:output_type -> happybabytracker.v1.GetBottleResponse
+	170, // 170: happybabytracker.v1.HappybabytrackerService.UpdateBottle:output_type -> happybabytracker.v1.UpdateBottleResponse
+	171, // 171: happybabytracker.v1.HappybabytrackerService.DeleteBottle:output_type -> happybabytracker.v1.DeleteBottleResponse
+	172, // 172: happybabytracker.v1.HappybabytrackerService.ListDiapers:output_type -> happybabytracker.v1.ListDiapersResponse
+	173, // 173: happybabytracker.v1.HappybabytrackerService.CreateDiaper:output_type -> happybabytracker.v1.CreateDiaperResponse
+	174, // 174: happybabytracker.v1.HappybabytrackerService.GetDiaper:output_type -> happybabytracker.v1.GetDiaperResponse
+	175, // 175: happybabytracker.v1.HappybabytrackerService.UpdateDiaper:output_type -> happybabytracker.v1.UpdateDiaperResponse
+	176, // 176: happybabytracker.v1.HappybabytrackerService.DeleteDiaper:output_type -> happybabytracker.v1.DeleteDiaperResponse
+	177, // 177: happybabytracker.v1.HappybabytrackerService.ListMeals:output_type -> happybabytracker.v1.ListMealsResponse
+	178, // 178: happybabytracker.v1.HappybabytrackerService.CreateMeal:output_type -> happybabytracker.v1.CreateMealResponse
+	179, // 179: happybabytracker.v1.HappybabytrackerService.GetMeal:output_type -> happybabytracker.v1.GetMealResponse
+	180, // 180: happybabytracker.v1.HappybabytrackerService.UpdateMeal:output_type -> happybabytracker.v1.UpdateMealResponse
+	181, // 181: happybabytracker.v1.HappybabytrackerService.DeleteMeal:output_type -> happybabytracker.v1.DeleteMealResponse
+	182, // 182: happybabytracker.v1.HappybabytrackerService.ListPumping:output_type -> happybabytracker.v1.ListPumpingResponse
+	183, // 183: happybabytracker.v1.HappybabytrackerService.CreatePumping:output_type -> happybabytracker.v1.CreatePumpingResponse
+	184, // 184: happybabytracker.v1.HappybabytrackerService.GetPumping:output_type -> happybabytracker.v1.GetPumpingResponse
+	185, // 185: happybabytracker.v1.HappybabytrackerService.UpdatePumping:output_type -> happybabytracker.v1.UpdatePumpingResponse
+	186, // 186: happybabytracker.v1.HappybabytrackerService.DeletePumping:output_type -> happybabytracker.v1.DeletePumpingResponse
+	187, // 187: happybabytracker.v1.HappybabytrackerService.ListSleep:output_type -> happybabytracker.v1.ListSleepResponse
+	188, // 188: happybabytracker.v1.HappybabytrackerService.CreateSleep:output_type -> happybabytracker.v1.CreateSleepResponse
+	189, // 189: happybabytracker.v1.HappybabytrackerService.GetSleep:output_type -> happybabytracker.v1.GetSleepResponse
+	190, // 190: happybabytracker.v1.HappybabytrackerService.UpdateSleep:output_type -> happybabytracker.v1.UpdateSleepResponse
+	191, // 191: happybabytracker.v1.HappybabytrackerService.DeleteSleep:output_type -> happybabytracker.v1.DeleteSleepResponse
+	192, // 192: happybabytracker.v1.HappybabytrackerService.EndSleep:output_type -> happybabytracker.v1.EndSleepResponse
+	193, // 193: happybabytracker.v1.HappybabytrackerService.ListTummy:output_type -> happybabytracker.v1.ListTummyResponse
+	194, // 194: happybabytracker.v1.HappybabytrackerService.CreateTummy:output_type -> happybabytracker.v1.CreateTummyResponse
+	195, // 195: happybabytracker.v1.HappybabytrackerService.GetTummy:output_type -> happybabytracker.v1.GetTummyResponse
+	196, // 196: happybabytracker.v1.HappybabytrackerService.UpdateTummy:output_type -> happybabytracker.v1.UpdateTummyResponse
+	197, // 197: happybabytracker.v1.HappybabytrackerService.DeleteTummy:output_type -> happybabytracker.v1.DeleteTummyResponse
+	198, // 198: happybabytracker.v1.HappybabytrackerService.EndTummy:output_type -> happybabytracker.v1.EndTummyResponse
+	199, // 199: happybabytracker.v1.HappybabytrackerService.ListNursing:output_type -> happybabytracker.v1.ListNursingResponse
+	200, // 200: happybabytracker.v1.HappybabytrackerService.CreateNursing:output_type -> happybabytracker.v1.CreateNursingResponse
+	201, // 201: happybabytracker.v1.HappybabytrackerService.GetNursing:output_type -> happybabytracker.v1.GetNursingResponse
+	202, // 202: happybabytracker.v1.HappybabytrackerService.UpdateNursing:output_type -> happybabytracker.v1.UpdateNursingResponse
+	203, // 203: happybabytracker.v1.HappybabytrackerService.DeleteNursing:output_type -> happybabytracker.v1.DeleteNursingResponse
+	204, // 204: happybabytracker.v1.HappybabytrackerService.EndNursing:output_type -> happybabytracker.v1.EndNursingResponse
+	205, // 205: happybabytracker.v1.HappybabytrackerService.SwitchNursingSide:output_type -> happybabytracker.v1.SwitchNursingSideResponse
+	206, // 206: happybabytracker.v1.HappybabytrackerService.ListGrowth:output_type -> happybabytracker.v1.ListGrowthResponse
+	207, // 207: happybabytracker.v1.HappybabytrackerService.CreateGrowth:output_type -> happybabytracker.v1.CreateGrowthResponse
+	208, // 208: happybabytracker.v1.HappybabytrackerService.GetGrowthCurves:output_type -> happybabytracker.v1.GetGrowthCurvesResponse
+	209, // 209: happybabytracker.v1.HappybabytrackerService.GetGrowth:output_type -> happybabytracker.v1.GetGrowthResponse
+	210, // 210: happybabytracker.v1.HappybabytrackerService.UpdateGrowth:output_type -> happybabytracker.v1.UpdateGrowthResponse
+	211, // 211: happybabytracker.v1.HappybabytrackerService.DeleteGrowth:output_type -> happybabytracker.v1.DeleteGrowthResponse
+	212, // 212: happybabytracker.v1.HappybabytrackerService.ListVisits:output_type -> happybabytracker.v1.ListVisitsResponse
+	213, // 213: happybabytracker.v1.HappybabytrackerService.CreateVisit:output_type -> happybabytracker.v1.CreateVisitResponse
+	214, // 214: happybabytracker.v1.HappybabytrackerService.GetVisit:output_type -> happybabytracker.v1.GetVisitResponse
+	215, // 215: happybabytracker.v1.HappybabytrackerService.UpdateVisit:output_type -> happybabytracker.v1.UpdateVisitResponse
+	216, // 216: happybabytracker.v1.HappybabytrackerService.DeleteVisit:output_type -> happybabytracker.v1.DeleteVisitResponse
+	217, // 217: happybabytracker.v1.HappybabytrackerService.RecordVisitOutcome:output_type -> happybabytracker.v1.RecordVisitOutcomeResponse
+	218, // 218: happybabytracker.v1.HappybabytrackerService.ListSymptoms:output_type -> happybabytracker.v1.ListSymptomsResponse
+	219, // 219: happybabytracker.v1.HappybabytrackerService.CreateSymptom:output_type -> happybabytracker.v1.CreateSymptomResponse
+	220, // 220: happybabytracker.v1.HappybabytrackerService.GetSymptom:output_type -> happybabytracker.v1.GetSymptomResponse
+	221, // 221: happybabytracker.v1.HappybabytrackerService.UpdateSymptom:output_type -> happybabytracker.v1.UpdateSymptomResponse
+	222, // 222: happybabytracker.v1.HappybabytrackerService.DeleteSymptom:output_type -> happybabytracker.v1.DeleteSymptomResponse
+	223, // 223: happybabytracker.v1.HappybabytrackerService.ListMedications:output_type -> happybabytracker.v1.ListMedicationsResponse
+	224, // 224: happybabytracker.v1.HappybabytrackerService.CreateMedication:output_type -> happybabytracker.v1.CreateMedicationResponse
+	225, // 225: happybabytracker.v1.HappybabytrackerService.GetMedication:output_type -> happybabytracker.v1.GetMedicationResponse
+	226, // 226: happybabytracker.v1.HappybabytrackerService.UpdateMedication:output_type -> happybabytracker.v1.UpdateMedicationResponse
+	227, // 227: happybabytracker.v1.HappybabytrackerService.DeleteMedication:output_type -> happybabytracker.v1.DeleteMedicationResponse
+	228, // 228: happybabytracker.v1.HappybabytrackerService.ListDoses:output_type -> happybabytracker.v1.ListDosesResponse
+	229, // 229: happybabytracker.v1.HappybabytrackerService.CreateDose:output_type -> happybabytracker.v1.CreateDoseResponse
+	230, // 230: happybabytracker.v1.HappybabytrackerService.GetDose:output_type -> happybabytracker.v1.GetDoseResponse
+	231, // 231: happybabytracker.v1.HappybabytrackerService.UpdateDose:output_type -> happybabytracker.v1.UpdateDoseResponse
+	232, // 232: happybabytracker.v1.HappybabytrackerService.DeleteDose:output_type -> happybabytracker.v1.DeleteDoseResponse
+	233, // 233: happybabytracker.v1.HappybabytrackerService.GetKidVaccines:output_type -> happybabytracker.v1.GetKidVaccinesResponse
+	234, // 234: happybabytracker.v1.HappybabytrackerService.ListVaccinations:output_type -> happybabytracker.v1.ListVaccinationsResponse
+	235, // 235: happybabytracker.v1.HappybabytrackerService.CreateVaccination:output_type -> happybabytracker.v1.CreateVaccinationResponse
+	236, // 236: happybabytracker.v1.HappybabytrackerService.GetVaccination:output_type -> happybabytracker.v1.GetVaccinationResponse
+	237, // 237: happybabytracker.v1.HappybabytrackerService.UpdateVaccination:output_type -> happybabytracker.v1.UpdateVaccinationResponse
+	238, // 238: happybabytracker.v1.HappybabytrackerService.DeleteVaccination:output_type -> happybabytracker.v1.DeleteVaccinationResponse
+	239, // 239: happybabytracker.v1.HappybabytrackerService.SetVaccineDismissal:output_type -> happybabytracker.v1.SetVaccineDismissalResponse
+	240, // 240: happybabytracker.v1.HappybabytrackerService.ClearVaccineDismissal:output_type -> happybabytracker.v1.ClearVaccineDismissalResponse
+	241, // 241: happybabytracker.v1.HappybabytrackerService.DismissVaccinesBefore:output_type -> happybabytracker.v1.DismissVaccinesBeforeResponse
+	242, // 242: happybabytracker.v1.HappybabytrackerService.GetMilestones:output_type -> happybabytracker.v1.GetMilestonesResponse
+	243, // 243: happybabytracker.v1.HappybabytrackerService.CreateMilestone:output_type -> happybabytracker.v1.CreateMilestoneResponse
+	244, // 244: happybabytracker.v1.HappybabytrackerService.GetMilestone:output_type -> happybabytracker.v1.GetMilestoneResponse
+	245, // 245: happybabytracker.v1.HappybabytrackerService.UpdateMilestone:output_type -> happybabytracker.v1.UpdateMilestoneResponse
+	246, // 246: happybabytracker.v1.HappybabytrackerService.DeleteMilestone:output_type -> happybabytracker.v1.DeleteMilestoneResponse
+	247, // 247: happybabytracker.v1.HappybabytrackerService.ListTimeline:output_type -> happybabytracker.v1.ListTimelineResponse
+	248, // 248: happybabytracker.v1.HappybabytrackerService.GetSummary:output_type -> happybabytracker.v1.GetSummaryResponse
+	249, // 249: happybabytracker.v1.HappybabytrackerService.GetHome:output_type -> happybabytracker.v1.GetHomeResponse
+	250, // 250: happybabytracker.v1.HappybabytrackerService.ExportPdf:output_type -> happybabytracker.v1.ExportPdfResponse
+	251, // 251: happybabytracker.v1.HappybabytrackerService.GetVisitCalendar:output_type -> happybabytracker.v1.GetVisitCalendarResponse
+	252, // 252: happybabytracker.v1.HappybabytrackerService.GetRemindersHealth:output_type -> happybabytracker.v1.GetRemindersHealthResponse
+	253, // 253: happybabytracker.v1.HappybabytrackerService.PeekLink:output_type -> happybabytracker.v1.PeekLinkResponse
+	254, // 254: happybabytracker.v1.HappybabytrackerService.RedeemLink:output_type -> happybabytracker.v1.RedeemLinkResponse
+	255, // 255: happybabytracker.v1.HappybabytrackerService.RedeemInviteSSO:output_type -> happybabytracker.v1.RedeemInviteSSOResponse
+	128, // [128:256] is the sub-list for method output_type
+	0,   // [0:128] is the sub-list for method input_type
 	0,   // [0:0] is the sub-list for extension type_name
 	0,   // [0:0] is the sub-list for extension extendee
 	0,   // [0:0] is the sub-list for field type_name
