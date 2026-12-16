@@ -1,4 +1,4 @@
-package httpapi
+package kidapi
 
 import (
 	"net/http"

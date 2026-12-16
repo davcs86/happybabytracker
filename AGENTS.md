@@ -21,8 +21,8 @@ These four behaviors are the operating defaults; the rest of this file is contex
    *(Enforced by the plans in `docs/superpowers/plans/`: a later plan's feature does not land early.)*
 3. **Touch only what the task requires.** Surgical, auditable diffs; clean up only orphans *you*
    introduced. *Red flag:* "cleaner if I also…" — propose it, don't do it.
-   *(Enforced by the access matrix: `routes.go` and the pinned `routeClasses` in
-   `api/internal/httpapi/matrix_test.go` must agree, so a route edit ripples into both.)*
+   *(Enforced by the access matrix: the proto's access options and the pinned `rpcClasses` in
+   `api/internal/service/matrix_test.go` must agree, so an RPC edit ripples into both.)*
 4. **Define success up front, then loop until verified.** State the pass condition before you
    start; claim done only with the check's output from this session in hand.
    *Red flag:* "should work", "looks right", "probably passes".
@@ -52,7 +52,8 @@ From the repository root (one Go module, `go.mod`):
 - UI: `cd ui && pnpm install --frozen-lockfile && pnpm check && pnpm test:e2e` (e2e needs
   `pnpm exec playwright install chromium`)
 - Images and smoke (needs Docker): `docker build -f api/Dockerfile -t hbt-api:dev .` then
-  `scripts/smoke.sh hbt-api:dev`; `docker build -t hbt-ui:dev ui` then `scripts/ui-smoke.sh hbt-ui:dev`
+  `scripts/smoke.sh hbt-api:dev`; `docker build -t hbt-ui:dev ui` then `scripts/ui-smoke.sh hbt-ui:dev`; both, then
+  `scripts/contract-smoke.sh hbt-api:dev hbt-ui:dev` (the public contract end to end)
 
 ## Rules
 

@@ -13,7 +13,7 @@ import (
 	"github.com/davcs86/happybabytracker/api/internal/push"
 )
 
-// AuthMode is AUTH_MODE; unset loads as AuthLocal.
+// AuthMode is AUTH_MODE; unset loads as AuthBoth, the kit-owned main.go's default.
 type AuthMode string
 
 const (
@@ -86,11 +86,11 @@ func loadNPI(getenv func(string) string) (bool, error) {
 	return false, errors.New("NPI_SEARCH must be 1 or unset")
 }
 
-// loadAuthMode: unset is local; the error never echoes the value.
+// loadAuthMode: unset is both, as serve's sign-in reads it; the error never echoes the value.
 func loadAuthMode(getenv func(string) string) (AuthMode, error) {
 	switch m := AuthMode(getenv("AUTH_MODE")); m {
 	case "":
-		return AuthLocal, nil
+		return AuthBoth, nil
 	case AuthLocal, AuthOIDC, AuthBoth:
 		return m, nil
 	}

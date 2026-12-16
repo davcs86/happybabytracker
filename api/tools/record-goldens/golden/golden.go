@@ -132,3 +132,16 @@ func clip(s string) string {
 	}
 	return s
 }
+
+// swVersionRE is SvelteKit's build version in the service worker: kit.version.name defaults to the build's
+// Date.now(), and the global's name is a hash of it. ui/e2e/pwa.spec.ts applies the same replacement.
+var swVersionRE = regexp.MustCompile("globalThis\\.__sveltekit_[0-9a-z]+=\\{(.*?)version:`[0-9]+`\\}")
+
+// NormaliseServiceWorker replaces the build version and the global's name, once each, by placeholders, as the
+// service-worker golden holds them.
+func NormaliseServiceWorker(b []byte) ([]byte, error) {
+	if n := len(swVersionRE.FindAllIndex(b, -1)); n != 1 {
+		return nil, fmt.Errorf("service-worker.js: %d build-version globals, want 1", n)
+	}
+	return swVersionRE.ReplaceAll(b, []byte("globalThis.__sveltekit_{{version_hash}}={${1}version:`{{version}}`}")), nil
+}
