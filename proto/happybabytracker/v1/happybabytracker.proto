@@ -48,6 +48,11 @@ service HappybabytrackerService {
     option (tenantkit.auth.v1.access) = {permission: "parent:manage"};
   }
 
+  // Counts the kids no active guardian holds: a count only, never a kid (spec 2026-12-09 §8.3).
+  rpc CountKidsWithoutActiveGuardian(CountKidsWithoutActiveGuardianRequest) returns (CountKidsWithoutActiveGuardianResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "parent:read"};
+  }
+
   // The caller's own profile.
   rpc GetProfile(GetProfileRequest) returns (GetProfileResponse) {
     option (tenantkit.auth.v1.access) = {permission: "profile:read"};
