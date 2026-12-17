@@ -189,9 +189,9 @@ func tenantTables(db *sql.DB) ([]string, error) {
 	return out, nil
 }
 
-// kitTables are the tables the kit's own stream creates (go/migrate/kit/sqlite, v1.4.0).
+// kitTables are the tables the kit's own stream creates (go/migrate/kit/sqlite, v1.5.0).
 var kitTables = []string{"users", "identities", "sessions", "roles", "role_permissions", "assignments", "grants",
-	"access_tokens", "directory_roles"}
+	"access_tokens", "directory_roles", "idempotency_keys"}
 
 // shapes reads every table's shape from db's catalog.
 func shapes(db *sql.DB) (map[string]tableShape, error) {

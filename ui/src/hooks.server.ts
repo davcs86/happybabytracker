@@ -6,7 +6,7 @@ import { readTheme, THEME_RESOLVE_SCRIPT } from '@hom3lab/tenant-kit-ui';
 import { server } from './lib/server/api.js';
 import { handle as tenantHandle } from './lib/slots/handle.js';
 
-// Reachable without a session; every other path redirects an anonymous visitor to /login.
+// Reachable without a session; elsewhere an anonymous visitor goes to /login, or gets 401 from the routes client code calls.
 // The app's own, tenantkit.yaml's ui.public_paths, follow the kit's; PUBLIC_UNDER admits every path below a pattern.
 const PUBLIC = new Set([
 	'/login',
@@ -26,6 +26,9 @@ const signedIn: Handle = async ({ event, resolve }) => {
 		!(PUBLIC.has(path) || PUBLIC_UNDER.some((under) => path.startsWith(under))) &&
 		(await event.locals.user) === null
 	) {
+		// Client code fetches these: it is told 401, which it can tell from a page, instead of a redirect.
+		if (path.startsWith('/api/') || path === '/offline/identity' || path === '/offline/outbox')
+			return new Response(null, { status: 401 });
 		redirect(303, toLogin(event.request.method, event.url));
 	}
 	return resolve(event);
