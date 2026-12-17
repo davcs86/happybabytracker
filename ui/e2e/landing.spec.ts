@@ -15,15 +15,6 @@ test('the admin is sent from a parent’s page to the parents list', async ({ pa
 	await expect(page).toHaveURL('/account');
 });
 
-// Kit gap: the kit's harness signIn (env.ts) expects every sign-in to land on '/', and the run's person is the admin,
-// so '/' stays the admin's. ui.e2e_role cannot help: no role holds tenantkit_users:manage, so naming parent there makes
-// every harness account a parent and leaves the run without an admin. It flips once the kit's harness makes an admin
-// account of its own, or its signIn accepts the tenant's landing.
-test.skip('the admin lands on the parents list after sign-in', async ({ page }) => {
-	await signIn(page, person);
-	await expect(page).toHaveURL('/admin/parents');
-});
-
 test('a page asked for while signed out opens after sign-in', async ({ page }) => {
 	await page.goto('/admin/parents?show=invited');
 	await expect(page).toHaveURL(`/login?next=${encodeURIComponent('/admin/parents?show=invited')}`);

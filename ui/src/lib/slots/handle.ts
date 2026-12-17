@@ -14,8 +14,8 @@ const sameOriginReferrer = (path: string) =>
 const isPublic = (path: string) =>
 	['/login', '/logout', '/theme'].includes(path) || sameOriginReferrer(path);
 
-// The admin's own pages: the parents' list, their account and its sessions; '/' stays theirs too while the kit's
-// harness signs its person, the run's only admin, in to '/' (a kit gap: landing.spec.ts).
+// The admin's own pages: the parents' list, their account and its sessions, and '/' (owner 2026-12-17: the kit's
+// generated e2e specs sign the run's admin in to '/').
 const adminMay = (path: string) =>
 	isAdminArea(path) ||
 	path === '/' ||
