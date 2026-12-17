@@ -320,6 +320,9 @@ relying-party settings, the UI shows no SSO button, its login page in `oidc` say
 **UI routes.** Every path under `/auth/` is public (no session needed) and exempt from the admin redirect in
 `hooks.server.ts`; `/auth/*`, `/invite/*` and `/reset/*` send `Referrer-Policy: same-origin` **(coordinator decision 2026-11-27 under the owner's standing authority (no-referrer breaks the § 18 origin check))**.
 
+**Admin landing (owner 2026-12-17).** On the tenant kit the admin is sent to `/admin/parents` from a parent's page,
+but `/` stays the admin's, unlike the legacy UI: the kit's generated e2e specs sign the run's admin in to `/`.
+
 - `POST /auth/sso`: the login page's SSO button; purpose `login`, with the validated `next` path.
 - `POST /invite/{token}?/sso`: the invite page's SSO button; purpose `invite`. Starting from a form POST keeps the token
   out of any new URL.
