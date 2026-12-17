@@ -79,13 +79,16 @@ function skipNearMidnight(minutes: number) {
 	test.skip(since < minutes * MS_PER_MINUTE, 'entries would fall on yesterday');
 }
 
-// A due entry is listed only before the kid-local day ends: stay an hour clear of UTC and Madrid midnight.
+// A due entry is listed only within the kid-local day: stay an hour clear of UTC and Madrid midnight before it, and a
+// quarter hour after it, since a dose set minutes in the past would fall on yesterday.
 function skipNearDayEnd() {
-	const left = (zone: string) => {
+	const since = (zone: string) => {
 		const [h, m] = clock(new Date().toISOString(), zone).split(':').map(Number);
-		return 24 * 60 - (h * 60 + m);
+		return h * 60 + m;
 	};
-	test.skip(Math.min(left('UTC'), left(MADRID)) < 60, 'entries would fall on tomorrow');
+	const zones = ['UTC', MADRID].map(since);
+	test.skip(Math.min(...zones.map((s) => 24 * 60 - s)) < 60, 'entries would fall on tomorrow');
+	test.skip(Math.min(...zones) < 15, 'entries would fall on yesterday');
 }
 
 /** A child's details saved on its settings page: the vaccination schedule, the minutes a missed dose is overdue. */
