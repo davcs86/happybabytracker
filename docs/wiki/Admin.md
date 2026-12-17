@@ -124,6 +124,6 @@ The shots are in the [screenshot catalogue](../screenshots/README.md#admin). The
 
 ### Not built yet
 
-The design shows a "Last active" time and a line saying when a link was issued. Neither exists, and the admin has no notification bell because an admin session cannot open any page outside the admin panel: see [Not built yet](Not-built-yet.md).
+The design shows a "Last active" time and a line saying when a link was issued. Neither exists, and the admin has no notification bell because notifications belong to a parent and an admin session reaches only the parents list, their account and Home: see [Not built yet](Not-built-yet.md).
 
 Back to the [wiki home](Home.md).
