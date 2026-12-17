@@ -45,10 +45,7 @@ services:
       VAPID_PRIVATE_KEY: "${secret.vapid_private_key}"
       VAPID_SUBJECT: "${route.ui.origin}"
       NPI_SEARCH: {value: "1", when: settings.npi_search}
-      # The legacy volume, mounted read-only, is imported once by serve (spec 6.3); dropped when the mount retires.
-      IMPORT_FROM: /legacy
-      IMPORT_FILE: happybabytracker.db
-    volumes: {data: /data, legacy: {path: /legacy, read_only: true}}
+    volumes: {data: /data}
     needs_sso_issuer: true
     mem_limit: 128m
     stop_grace_period: 30s
