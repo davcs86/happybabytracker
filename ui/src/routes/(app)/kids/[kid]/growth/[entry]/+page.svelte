@@ -1,12 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
+	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import RecordedAtVisit from '#lib/components/visits/RecordedAtVisit.svelte';
 	import MeasurementFields from '#lib/components/growth/MeasurementFields.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import type { PageProps } from './$types';
 
@@ -44,9 +41,9 @@
 		use:enhance={savedAs('Measurement saved')}
 	>
 		{#if save?.field}
-			<Alert class="xl:col-span-2">Check the fields with a message.</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
 		{:else if save?.message}
-			<Alert class="xl:col-span-2">{save.message}</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">{save.message}</Alert.Root>
 		{/if}
 		<MeasurementFields {values} {error} birthDate={data.kid.birthDate} today={data.today} edit />
 		<div class="flex gap-2">
@@ -69,7 +66,7 @@
 			use:enhance={savedAs('Measurement deleted')}
 		>
 			{#if del?.message}
-				<Alert>{del.message}</Alert>
+				<Alert.Root role="alert">{del.message}</Alert.Root>
 			{/if}
 			<p class="text-[13.5px] leading-normal">
 				This removes the measurement for everyone with access to {data.kid.name}.

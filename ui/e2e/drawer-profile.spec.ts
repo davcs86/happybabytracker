@@ -1,19 +1,40 @@
-import { expect, test, type Page } from '@playwright/test';
-import { expectAccessible, openSheet, signIn } from './helpers.js';
-import { ANA, MIA, resetStub, stubAs } from './stub-api.js';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expectAccessible } from './accessible';
+import { addKid, otherParent, signedInParent } from './hbt';
 
-test.beforeEach(async () => {
-	await resetStub();
-});
+// The child profile's sheets (legacy drawer-profile.spec.ts) against the real API: each opens the form page in the
+// kit's FormSheet (lib/drawer.ts), saves, closes or stays, and toasts; Undo takes a change back.
 
-const profile = `/kids/${MIA.id}/profile`;
-const link = (name: string) => (p: Page) => p.getByRole('link', { name });
+const link = (name: string | RegExp) => (p: Page) => p.getByRole('link', { name });
 const toast = (page: Page, text: string) => page.locator('[data-sonner-toast]').getByText(text);
+const undo = (page: Page, message: string) =>
+	page
+		.locator('[data-sonner-toast]')
+		.filter({ hasText: message })
+		.getByRole('button', { name: 'Undo' });
+
+// A form link opens a sheet once the page has hydrated; a click before that loads the page, so load again.
+async function openSheet(page: Page, from: string, trigger: (page: Page) => Locator, name: string) {
+	const sheet = page.getByRole('dialog', { name }).and(page.locator('[data-state="open"]'));
+	await expect(async () => {
+		await page.goto(from);
+		await trigger(page).click();
+		await expect(sheet).toBeVisible({ timeout: 1500 });
+	}).toPass();
+	return sheet;
+}
+
+/** Ana and her child Mia, on Mia's profile. */
+async function anaAndMia(page: Page) {
+	await signedInParent(page, 'Ana');
+	const mia = await addKid(page, { name: 'Mia', birthDate: '2026-05-01', sex: 'Female' });
+	return { mia, profile: `/kids/${mia.id}/profile` };
+}
 
 test('Edit details opens in a sheet, saves, closes and says so', async ({ page }) => {
-	await signIn(page, ANA);
+	const { mia, profile } = await anaAndMia(page);
 	const sheet = await openSheet(page, profile, link('Edit details'), 'Edit details');
-	await expect(page).toHaveURL(`/kids/${MIA.id}/settings`);
+	await expect(page).toHaveURL(`/kids/${mia.id}/settings`);
 	await expectAccessible(page);
 	await sheet.getByLabel('Name', { exact: true }).fill('Mia Rose');
 	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
@@ -24,41 +45,44 @@ test('Edit details opens in a sheet, saves, closes and says so', async ({ page }
 });
 
 test('a settings row opens Edit details with its field focused', async ({ page }) => {
-	await signIn(page, ANA);
+	// The row's data-drawer-focus names the field the sheet opens on (kit v1.4.2's FormSheet initialFocus).
+	const { mia, profile } = await anaAndMia(page);
 	const sheet = await openSheet(page, profile, link(/^Growth chart source/), 'Edit details');
-	await expect(page).toHaveURL(`/kids/${MIA.id}/settings#kid-growth_source`);
+	await expect(page).toHaveURL(`/kids/${mia.id}/settings#kid-growth_source`);
 	await expect(sheet.getByLabel('Growth chart source')).toBeFocused();
 });
 
 test('Modules opens in a sheet and saves', async ({ page }) => {
-	await signIn(page, ANA);
-	const sheet = await openSheet(page, profile, link(/^Trackers/), `Modules for ${MIA.name}`);
-	await expect(page).toHaveURL(`/kids/${MIA.id}/modules`);
+	const { mia, profile } = await anaAndMia(page);
+	const sheet = await openSheet(page, profile, link(/^Trackers/), `Modules for ${mia.name}`);
+	await expect(page).toHaveURL(`/kids/${mia.id}/modules`);
 	await expectAccessible(page);
 	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(sheet).toBeHidden();
 	await expect(toast(page, 'Modules saved')).toBeVisible();
 });
 
-test('Access changes update the open sheet in place', async ({ page }) => {
-	await signIn(page, ANA);
+test('Access changes update the open sheet in place', async ({ page, browser }) => {
+	const dan = await otherParent(browser, 'Dan');
+	await dan.page.context().close();
+	const { mia, profile } = await anaAndMia(page);
 	const sheet = await openSheet(page, profile, link('Manage access'), 'Access');
-	await expect(page).toHaveURL(`/kids/${MIA.id}/access`);
-	await sheet.getByLabel('Parent’s username').fill('dan');
+	await expect(page).toHaveURL(`/kids/${mia.id}/access`);
+	await sheet.getByLabel('Parent’s username').fill(dan.username);
 	await sheet.getByRole('button', { name: 'Give access', exact: true }).click();
-	const dan = sheet.getByRole('listitem').filter({ hasText: 'Dan' });
-	await expect(dan).toContainText('Caregiver');
+	const row = sheet.getByRole('listitem').filter({ hasText: 'Dan' });
+	await expect(row).toContainText('Caregiver');
 	await expect(sheet).toBeVisible();
 	await expect(toast(page, 'Access added')).toBeVisible();
-	await dan.getByRole('button', { name: 'Make Dan a guardian' }).click();
-	await expect(dan).toContainText('Guardian');
+	await row.getByRole('button', { name: 'Make Dan a guardian' }).click();
+	await expect(row).toContainText('Guardian');
 	await sheet.getByRole('button', { name: 'Close' }).click();
 	await expect(sheet).toBeHidden();
 	await expect(page).toHaveURL(profile);
 });
 
 test('Add a child opens from the switcher and lands on the new child', async ({ page }) => {
-	await signIn(page, ANA);
+	await anaAndMia(page);
 	const switcher = page.getByRole('dialog', { name: 'Switch child' });
 	await expect(async () => {
 		await page.goto('/');
@@ -81,57 +105,53 @@ test('Add a child opens from the switcher and lands on the new child', async ({ 
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 	test('the links are the pages', async ({ page }) => {
-		await signIn(page, ANA);
+		const { mia, profile } = await anaAndMia(page);
 		await page.goto(profile);
 		await page.getByRole('link', { name: 'Edit details' }).click();
-		await expect(page).toHaveURL(`/kids/${MIA.id}/settings`);
+		await expect(page).toHaveURL(`/kids/${mia.id}/settings`);
 		await expect(page.getByRole('heading', { name: 'Edit details', level: 1 })).toBeVisible();
 	});
 });
 
-const undo = (page: Page, message: string) =>
-	page
-		.locator('[data-sonner-toast]')
-		.filter({ hasText: message })
-		.getByRole('button', { name: 'Undo' });
-
-test('Undo takes back an added person, a role change and a removal', async ({ page }) => {
-	await signIn(page, ANA);
+test('Undo takes back an added person, a role change and a removal', async ({ page, browser }) => {
+	// The toaster stays clickable above an open sheet (kit v1.4.2), so the toast's Undo works in the sheet.
+	const dan = await otherParent(browser, 'Dan');
+	await dan.page.context().close();
+	const { profile } = await anaAndMia(page);
 	const sheet = await openSheet(page, profile, link('Manage access'), 'Access');
-	const dan = sheet.getByRole('listitem').filter({ hasText: 'Dan' });
+	const row = sheet.getByRole('listitem').filter({ hasText: 'Dan' });
 
-	await sheet.getByLabel('Parent’s username').fill('dan');
+	await sheet.getByLabel('Parent’s username').fill(dan.username);
 	await sheet.getByRole('button', { name: 'Give access', exact: true }).click();
-	await expect(dan).toContainText('Caregiver');
+	await expect(row).toContainText('Caregiver');
 	await undo(page, 'Access added').click();
-	await expect(dan).toHaveCount(0);
+	await expect(row).toHaveCount(0);
 	await expect(toast(page, 'Access removed')).toBeVisible();
 
-	await sheet.getByLabel('Parent’s username').fill('dan');
+	await sheet.getByLabel('Parent’s username').fill(dan.username);
 	await sheet.getByRole('button', { name: 'Give access', exact: true }).click();
-	await expect(dan).toContainText('Caregiver');
-	await dan.getByRole('button', { name: 'Make Dan a guardian' }).click();
-	await expect(dan).toContainText('Guardian');
+	await expect(row).toContainText('Caregiver');
+	await row.getByRole('button', { name: 'Make Dan a guardian' }).click();
+	await expect(row).toContainText('Guardian');
 	await undo(page, 'Role changed').click();
 	await expect(toast(page, 'Role restored')).toBeVisible();
-	await expect(dan).toContainText('Caregiver');
+	await expect(row).toContainText('Caregiver');
 
-	await dan.getByRole('button', { name: /^Remove Dan/ }).click();
-	await expect(dan).toHaveCount(0);
+	await row.getByRole('button', { name: /^Remove Dan/ }).click();
+	await expect(row).toHaveCount(0);
 	await undo(page, 'Access removed').click();
 	await expect(toast(page, 'Access restored')).toBeVisible();
-	await expect(dan).toContainText('Caregiver');
+	await expect(row).toContainText('Caregiver');
 });
 
 test('Undo restores a deleted entry', async ({ page }) => {
-	const ana = await stubAs(ANA);
-	const made = await ana('POST', `/kids/${MIA.id}/diapers`.replace('/kids/', '/v1/kids/'), {
-		kind: 'dirty',
-		note: 'blowout'
-	});
-	expect(made.status).toBe(201);
-	await signIn(page, ANA);
-	const timeline = `/kids/${MIA.id}/timeline`;
+	const { mia } = await anaAndMia(page);
+	await page.goto(`/kids/${mia.id}/log/diapers`);
+	await page.getByRole('radio', { name: 'Dirty', exact: true }).check();
+	await page.getByLabel('Note', { exact: true }).fill('blowout');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await page.waitForURL(/\/timeline\?/);
+	const timeline = new URL(page.url()).pathname + new URL(page.url()).search;
 	const sheet = await openSheet(
 		page,
 		timeline,

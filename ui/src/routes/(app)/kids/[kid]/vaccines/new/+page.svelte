@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import DoseFields from '#lib/components/vaccines/DoseFields.svelte';
 	import type { PageProps } from './$types';
@@ -36,9 +33,9 @@
 		use:enhance={savedAs('Vaccination recorded')}
 	>
 		{#if form && !form.field && form.message}
-			<Alert class="xl:col-span-2">{form.message}</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">{form.message}</Alert.Root>
 		{:else if form?.field}
-			<Alert class="xl:col-span-2">Check the fields with a message.</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
 		{/if}
 		<DoseFields
 			{values}

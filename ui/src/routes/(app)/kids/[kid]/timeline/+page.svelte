@@ -3,10 +3,7 @@
 	import { resolve } from '$app/paths';
 	import Field from '#lib/components/entry/Field.svelte';
 	import TimelineRow, { TIMELINE_VISUAL } from '#lib/components/TimelineRow.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Card } from '#lib/components/ui/card/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Alert, Button, Card, Input } from '@hom3lab/tenant-kit-ui';
 	import { TIMELINE_KINDS, TIMELINE_LABEL, TIMELINE_TYPE } from '#lib/constants.js';
 	import RunningTimer, { type Timer } from '#lib/components/RunningTimer.svelte';
 	import { SECTION_HEADING } from '#lib/components/home.js';
@@ -175,19 +172,19 @@
 			</section>
 		{/if}
 		{#if data.error?.field === 'cursor'}
-			<Alert>{data.error.message}</Alert>
+			<Alert.Root role="alert">{data.error.message}</Alert.Root>
 			<a href="{path}?{data.newest}" class="inline-flex min-h-12 items-center self-start underline"
 				>Back to newest</a
 			>
 		{:else if !data.error}
 			{#if data.days.length === 0}
-				<Card class="items-start gap-2 border-dashed px-[22px] py-[22px]">
+				<Card.Root class="items-start gap-2 border-dashed px-[22px] py-[22px]">
 					<p class="text-[17px] font-semibold">Nothing logged in this range</p>
 					<p class="text-[13.5px] leading-normal text-muted-foreground">
 						Entries from every tracker appear here, newest first, grouped by day.
 					</p>
 					<Button href={home} variant="outline">Log something</Button>
-				</Card>
+				</Card.Root>
 			{:else}
 				<div class="flex flex-col gap-5">
 					{#each data.days as day (day.date)}

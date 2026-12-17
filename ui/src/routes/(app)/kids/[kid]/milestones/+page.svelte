@@ -2,8 +2,7 @@
 	import { resolve } from '$app/paths';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import Checklist from '#lib/components/milestones/Checklist.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Alert, Button } from '@hom3lab/tenant-kit-ui';
 	import { checklistTitle, domainLabel, reachedLabel } from '#lib/milestones.js';
 	import { milestoneEntryPath, milestoneNewPath } from '#lib/paths.js';
 	import type { PageProps } from './$types';
@@ -79,7 +78,7 @@
 	{/if}
 
 	{#if form?.message && !failed}
-		<Alert class="xl:col-span-2">{form.message}</Alert>
+		<Alert.Root role="alert" class="xl:col-span-2">{form.message}</Alert.Root>
 	{/if}
 
 	<div class={COLUMN}>

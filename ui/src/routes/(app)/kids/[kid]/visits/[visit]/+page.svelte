@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '$app/forms';
-	import { toast } from 'svelte-sonner';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+		import { Alert, Badge, Button, buttonVariants, toast } from '@hom3lab/tenant-kit-ui';
 	import { CHOICE_CLASS } from '#lib/components/field.js';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
 	import {
@@ -96,7 +93,7 @@
 
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 		{#if form?.form === 'status' && form.message}
-			<Alert class="[overflow-wrap:anywhere]">{form.message}</Alert>
+			<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{form.message}</Alert.Root>
 		{/if}
 		<div class="flex flex-wrap gap-2">
 			<Button
@@ -176,7 +173,7 @@
 				use:enhance={done('Visit deleted')}
 			>
 				{#if del?.message}
-					<Alert class="[overflow-wrap:anywhere]">{del.message}</Alert>
+					<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{del.message}</Alert.Root>
 				{/if}
 				{#if consequences.length > 0}
 					<p class="text-[13.5px]">This visit recorded:</p>

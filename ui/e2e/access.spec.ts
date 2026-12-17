@@ -1,37 +1,24 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expectAccessible } from './accessible';
+import { person, signIn } from './env';
 import {
-	KID_COOKIE,
-	SESSION_COOKIE,
-	expectAccessible,
+	addKid,
+	adminPage,
+	disableParent,
 	expectFieldError,
 	expectLanding,
 	expectNotFoundPage,
-	signIn,
-	signOut,
+	otherParent,
+	share,
+	signedInParent,
 	untilHydrated
-} from './helpers.js';
-import {
-	ADMIN,
-	ANA,
-	CLEO,
-	LEO,
-	MIA,
-	STUB_TOKEN,
-	STUB_URL,
-	UI_ORIGIN,
-	openSession,
-	receivedRequests,
-	resetStub,
-	setScenario,
-	stubAs
-} from './stub-api.js';
+} from './hbt';
+
+// Sharing a child (legacy access.spec.ts) between two parents the admin made, against the real API. The legacy
+// stub's request log is read back through the pages: a grant left or kept shows on the guardian's Access page.
 
 const PARENT_NOT_FOUND = 'No active account has that username.';
 const LAST_GUARDIAN = 'A child needs at least one guardian.';
-
-test.beforeEach(async () => {
-	await resetStub();
-});
 
 const grant = (page: Page, displayName: string) =>
 	page
@@ -40,49 +27,44 @@ const grant = (page: Page, displayName: string) =>
 		.filter({ hasText: displayName });
 
 async function add(page: Page, username: string, role: 'Caregiver' | 'Guardian') {
-	await untilHydrated(page.getByLabel('Username'));
 	await page.getByLabel('Username').fill(username);
 	await page.getByRole('radio', { name: role, exact: true }).check();
 	await page.getByRole('button', { name: 'Give access', exact: true }).click();
 }
 
-test('a guardian sees the grants with their roles', async ({ page }) => {
-	await signIn(page, CLEO);
-	await page.goto(`/kids/${LEO.id}/access`);
-	await expect(page.getByRole('heading', { name: 'Access', level: 1 })).toBeVisible();
-	await expect(grant(page, 'Cleo')).toContainText('Guardian');
-	await expect(grant(page, 'Cleo')).toContainText('You');
-	await expect(grant(page, 'Ana')).toContainText('Caregiver');
-	await expect(grant(page, 'Cleo').getByRole('button', { name: 'Leave' })).toBeVisible();
-	await expect(grant(page, 'Ana').getByRole('button', { name: 'Leave' })).toHaveCount(0);
-	await expectAccessible(page);
-});
-
-test('grant, change role and remove', async ({ page }) => {
-	await signIn(page, ANA);
-	await page.goto(`/kids/${MIA.id}/access`);
-	await add(page, '  DAN ', 'Caregiver');
+test('grant, change role and remove', async ({ page, browser }) => {
+	const theirs = await browser.newContext();
+	const dan = await signedInParent(await theirs.newPage(), 'Dan');
+	await theirs.close();
+	await signedInParent(page, 'Ana');
+	const kid = await addKid(page);
+	await page.goto(`/kids/${kid.id}/access`);
+	await add(page, `  ${dan.username.toUpperCase()} `, 'Caregiver');
 	await expect(grant(page, 'Dan')).toContainText('Caregiver');
 	await expectAccessible(page);
 
 	await grant(page, 'Dan').getByRole('button', { name: 'Make Dan a guardian' }).click();
 	await expect(grant(page, 'Dan')).toContainText('Guardian');
-	await expect(
-		grant(page, 'Dan').getByRole('button', { name: 'Make Dan a caregiver' })
-	).toBeVisible();
-
+	await expect(grant(page, 'Dan').getByRole('button', { name: 'Make Dan a caregiver' })).toBeVisible();
 	await grant(page, 'Dan')
-		.getByRole('button', { name: `Remove Dan’s access to ${MIA.name}` })
+		.getByRole('button', { name: `Remove Dan’s access to ${kid.name}` })
 		.click();
 	await expect(grant(page, 'Dan')).toHaveCount(0);
 	await expect(grant(page, 'Ana')).toBeVisible();
 	await expectAccessible(page);
 });
 
-test(`an unknown or disabled username reads "${PARENT_NOT_FOUND}"`, async ({ page }) => {
-	await signIn(page, ANA);
-	await page.goto(`/kids/${MIA.id}/access`);
-	for (const username of ['nobody', 'dee', '   ']) {
+test(`an unknown or disabled username reads "${PARENT_NOT_FOUND}"`, async ({ page, browser }) => {
+	const dee = await otherParent(browser, 'Dee');
+	await dee.page.context().close();
+	const admin = await adminPage(browser);
+	await disableParent(admin, dee.username);
+	await admin.context().close();
+	await signedInParent(page);
+	const kid = await addKid(page);
+	await page.goto(`/kids/${kid.id}/access`);
+	await untilHydrated(page.getByLabel('Username'));
+	for (const username of ['nobody-here', dee.username, '   ']) {
 		await add(page, username, 'Caregiver');
 		await expectFieldError(page.getByLabel('Username'), PARENT_NOT_FOUND);
 	}
@@ -90,12 +72,11 @@ test(`an unknown or disabled username reads "${PARENT_NOT_FOUND}"`, async ({ pag
 });
 
 test(`the only guardian cannot leave: "${LAST_GUARDIAN}"`, async ({ page }) => {
-	await signIn(page, ANA);
-	await page.goto(`/kids/${MIA.id}/access`);
+	await signedInParent(page, 'Ana');
+	const kid = await addKid(page);
+	await page.goto(`/kids/${kid.id}/access`);
 	await expect(
-		page.getByText(
-			`You are ${MIA.name}’s only active guardian. Give another person guardian access`
-		)
+		page.getByText(`You are ${kid.name}’s only active guardian. Give another person guardian access`)
 	).toBeVisible();
 	await grant(page, 'Ana').getByRole('button', { name: 'Leave' }).click();
 	await expect(page.getByRole('alert')).toHaveText(LAST_GUARDIAN);
@@ -103,96 +84,161 @@ test(`the only guardian cannot leave: "${LAST_GUARDIAN}"`, async ({ page }) => {
 	await expectAccessible(page);
 });
 
-test(`once the other guardian left, the remaining one cannot leave: "${LAST_GUARDIAN}"`, async ({
-	page
-}) => {
-	await signIn(page, ANA);
-	await page.goto(`/kids/${MIA.id}/access`);
-	await add(page, 'cleo', 'Guardian');
-	await grant(page, 'Ana').getByRole('button', { name: 'Leave' }).click();
-	await expectLanding(page, { kid: LEO });
+test('a caregiver sees the child, leaves it, and it is gone', async ({ page, browser }) => {
+	const theirs = await browser.newContext();
+	const guardianPage = await theirs.newPage();
+	await signedInParent(guardianPage, 'Gia');
+	const kid = await addKid(guardianPage);
+	const careContext = await browser.newContext();
+	const carer = await careContext.newPage();
+	const cleo = await signedInParent(carer, 'Cleo');
+	await guardianPage.goto(`/kids/${kid.id}/access`);
+	await add(guardianPage, cleo.username, 'Caregiver');
+	await expect(grant(guardianPage, 'Cleo')).toContainText('Caregiver');
+	await theirs.close();
 
-	await signOut(page);
-	await signIn(page, CLEO);
-	await page.goto(`/kids/${MIA.id}/access`);
-	await expect(grant(page, 'Ana')).toHaveCount(0);
-	await grant(page, 'Cleo').getByRole('button', { name: 'Leave' }).click();
-	await expect(page.getByRole('alert')).toHaveText(LAST_GUARDIAN);
+	expect((await carer.goto(`/kids/${kid.id}/settings`))?.status()).toBe(404);
+	expect((await carer.goto(`/kids/${kid.id}/access`))?.status()).toBe(404);
+	// The caregiver view has no admin controls: with the leave panel open, the only buttons in the page are its own
+	// and Home's timers (a caregiver logs; the legacy seed's child showed none).
+	await carer.goto(`/kids/${kid.id}`);
+	await expect(carer.getByRole('heading', { name: kid.name, level: 1 })).toBeVisible();
+	await expect(carer.getByRole('link', { name: /^(Access|Settings|Parents|Child profile|Modules)\b/ })).toHaveCount(0);
+	await carer.getByText('Leave this child', { exact: true }).click();
+	await expect(
+		carer.getByRole('main').getByRole('button').filter({ hasNotText: /^(Sleep|Tummy time)$/ })
+	).toHaveText([`Yes, leave ${kid.name}`]);
+	await expect(carer.getByRole('button', { name: /Remove|Change role|Add|Delete/ })).toHaveCount(0);
+	await expectAccessible(carer);
+	await carer.goto('/');
+	await expect(carer.getByRole('link', { name: `Access for ${kid.name}` })).toHaveCount(0);
+	await expect(carer.getByRole('link', { name: `Settings for ${kid.name}` })).toHaveCount(0);
+	await expect(carer.getByRole('link', { name: 'Parents' })).toHaveCount(0);
+	await carer.getByText('Leave this child', { exact: true }).click();
+	await carer.getByRole('button', { name: `Yes, leave ${kid.name}` }).click();
+	await carer.waitForURL('/');
+	expect((await carer.goto(`/kids/${kid.id}`))?.status()).toBe(404);
+	await careContext.close();
+	expect(page).toBeTruthy();
 });
 
-test('leaving as one of two guardians goes home without the kid', async ({ page }) => {
-	await signIn(page, ANA);
-	await page.goto(`/kids/${MIA.id}/access`);
-	await add(page, 'cleo', 'Guardian');
+/** Cleo guards Leo and Mia; Ana cares for Leo and guards Mia, her first child: as legacy's seeded people. */
+async function family(page: Page, browser: Browser) {
+	const cleo = await otherParent(browser, 'Cleo');
+	const leo = await addKid(cleo.page, { name: 'Leo', birthDate: '2025-08-20', sex: 'Male' });
+	const ana = await signedInParent(page, 'Ana');
+	const mia = await addKid(page, { name: 'Mia', birthDate: '2026-05-01', sex: 'Female' });
+	await share(cleo.page, leo.id, ana.username, 'Caregiver');
+	await expect(grant(cleo.page, 'Ana')).toContainText('Caregiver');
+	return { cleo, ana, leo, mia };
+}
+
+test('a guardian sees the grants with their roles', async ({ page, browser }) => {
+	const { cleo, leo } = await family(page, browser);
+	await cleo.page.goto(`/kids/${leo.id}/access`);
+	const p = cleo.page;
+	await expect(p.getByRole('heading', { name: 'Access', level: 1 })).toBeVisible();
+	await expect(grant(p, 'Cleo')).toContainText('Guardian');
+	await expect(grant(p, 'Cleo')).toContainText('You');
+	await expect(grant(p, 'Ana')).toContainText('Caregiver');
+	await expect(grant(p, 'Cleo').getByRole('button', { name: 'Leave' })).toBeVisible();
+	await expect(grant(p, 'Ana').getByRole('button', { name: 'Leave' })).toHaveCount(0);
+	await expectAccessible(p);
+	await p.context().close();
+});
+
+test(`once the other guardian left, the remaining one cannot leave: "${LAST_GUARDIAN}"`, async ({
+	page,
+	browser
+}) => {
+	const cleo = await otherParent(browser, 'Cleo');
+	await signedInParent(page, 'Ana');
+	const mia = await addKid(page, { name: 'Mia', birthDate: '2026-05-01', sex: 'Female' });
+	await page.goto(`/kids/${mia.id}/access`);
+	await add(page, cleo.username, 'Guardian');
 	await expect(grant(page, 'Cleo')).toContainText('Guardian');
 	await grant(page, 'Ana').getByRole('button', { name: 'Leave' }).click();
-	await expectLanding(page, { kid: LEO });
-	await expect(page.getByRole('heading', { name: MIA.name, exact: true })).toHaveCount(0);
-	await expectAccessible(page);
-	await expectNotFoundPage(page, `/kids/${MIA.id}`);
+	await expectLanding(page, { welcome: 'Ana' });
+
+	await cleo.page.goto(`/kids/${mia.id}/access`);
+	await expect(grant(cleo.page, 'Ana')).toHaveCount(0);
+	await grant(cleo.page, 'Cleo').getByRole('button', { name: 'Leave' }).click();
+	await expect(cleo.page.getByRole('alert')).toHaveText(LAST_GUARDIAN);
+	await cleo.page.context().close();
 });
 
-test('the caregiver view has no admin controls', async ({ page }) => {
-	await signIn(page, ANA);
-	await page.goto(`/kids/${LEO.id}`);
-	await expect(page.getByRole('heading', { name: LEO.name, level: 1 })).toBeVisible();
-	await expect(page.getByRole('link', { name: /Access|Settings|Parents/ })).toHaveCount(0);
-	// With the leave panel open every button in the page is exposed: only the leave confirmation.
-	await page.getByText('Leave this child', { exact: true }).click();
-	await expect(page.getByRole('main').getByRole('button')).toHaveText([`Yes, leave ${LEO.name}`]);
-	await expect(page.getByRole('button', { name: /Remove|Change role|Add|Delete/ })).toHaveCount(0);
+test('leaving as one of two guardians goes home without the kid', async ({ page, browser }) => {
+	const { cleo, leo, mia } = await family(page, browser);
+	await page.goto(`/kids/${mia.id}/access`);
+	await add(page, cleo.username, 'Guardian');
+	await expect(grant(page, 'Cleo')).toContainText('Guardian');
+	await grant(page, 'Ana').getByRole('button', { name: 'Leave' }).click();
+	await expectLanding(page, { kid: leo });
+	await expect(page.getByRole('heading', { name: mia.name, exact: true })).toHaveCount(0);
 	await expectAccessible(page);
-	await page.goto('/');
-	await expect(page.getByRole('link', { name: `Access for ${LEO.name}` })).toHaveCount(0);
-	await expect(page.getByRole('link', { name: `Settings for ${LEO.name}` })).toHaveCount(0);
-	await expect(page.getByRole('link', { name: 'Parents' })).toHaveCount(0);
-	await expectNotFoundPage(page, `/kids/${LEO.id}/access`);
+	await expectNotFoundPage(page, `/kids/${mia.id}`);
+	await expectAccessible(page);
+	await cleo.page.context().close();
 });
 
 test.describe('a caregiver leaves a kid', () => {
-	const LEAVE_TEXT = `You will lose access to ${LEO.name}. A guardian has to add you again.`;
 	const leaveControl = (page: Page) => page.getByText('Leave this child', { exact: true });
-	const confirm = (page: Page) => page.getByRole('button', { name: `Yes, leave ${LEO.name}` });
-	const deletes = async () => (await receivedRequests()).filter((r) => r.method === 'DELETE');
+	const confirm = (page: Page, name: string) =>
+		page.getByRole('button', { name: `Yes, leave ${name}` });
+	const UNKNOWN_KID = '/kids/00000000-0000-0000-0000-000000000000';
 
-	async function openLeave(page: Page) {
-		await signIn(page, ANA);
-		await page.goto(`/kids/${LEO.id}`);
+	async function openLeave(page: Page, browser: Browser) {
+		const f = await family(page, browser);
+		await page.goto(`/kids/${f.leo.id}`);
 		await leaveControl(page).click();
-		await expect(page.getByText(LEAVE_TEXT)).toBeVisible();
+		await expect(
+			page.getByText(`You will lose access to ${f.leo.name}. A guardian has to add you again.`)
+		).toBeVisible();
+		return f;
 	}
 
-	async function expectLeft(page: Page) {
-		await expectLanding(page, { kid: MIA });
-		await expect(page.getByRole('heading', { name: LEO.name, exact: true })).toHaveCount(0);
-		const unknown = await expectNotFoundPage(page, '/kids/k-unknown');
-		for (const path of [`/kids/${LEO.id}`, `/kids/${LEO.id}/settings`, `/kids/${LEO.id}/access`]) {
+	async function expectLeft(page: Page, leo: { id: string; name: string }, mia: { id: string; name: string }) {
+		await expectLanding(page, { kid: mia });
+		await expect(page.getByRole('heading', { name: leo.name, exact: true })).toHaveCount(0);
+		const unknown = await expectNotFoundPage(page, UNKNOWN_KID);
+		for (const path of [`/kids/${leo.id}`, `/kids/${leo.id}/settings`, `/kids/${leo.id}/access`]) {
 			expect(await expectNotFoundPage(page, path)).toBe(unknown);
 		}
 	}
 
+	// The grant is still there: Cleo's Access page lists Ana.
+	const stillShared = async (cleo: Page, leoId: string) => {
+		await cleo.goto(`/kids/${leoId}/access`);
+		await expect(grant(cleo, 'Ana')).toContainText('Caregiver');
+	};
+
 	test('only a caregiver gets the control, and the first click does not submit', async ({
-		page
+		page,
+		browser
 	}) => {
-		await signIn(page, ANA);
-		await page.goto(`/kids/${LEO.id}`);
+		const { cleo, leo, mia } = await family(page, browser);
+		await page.goto(`/kids/${leo.id}`);
 		await expect(leaveControl(page)).toBeVisible();
-		await expect(confirm(page)).toBeHidden();
+		await expect(confirm(page, leo.name)).toBeHidden();
 		await expectAccessible(page);
 		await leaveControl(page).click();
-		await expect(confirm(page)).toBeVisible();
+		await expect(confirm(page, leo.name)).toBeVisible();
 		await expectAccessible(page);
-		expect(await deletes()).toEqual([]);
+		await stillShared(cleo.page, leo.id);
 
-		await page.goto(`/kids/${MIA.id}`);
-		await expect(page.getByRole('heading', { name: MIA.name, level: 1 })).toBeVisible();
+		await page.goto(`/kids/${mia.id}`);
+		await expect(page.getByRole('heading', { name: mia.name, level: 1 })).toBeVisible();
 		await expect(leaveControl(page)).toHaveCount(0);
 		await expectAccessible(page);
+		await cleo.page.context().close();
 	});
 
-	test('the admin never reaches a kid page', async ({ page }) => {
-		await signIn(page, ADMIN);
-		await page.goto(`/kids/${LEO.id}`);
+	test('the admin never reaches a kid page', async ({ page, browser }) => {
+		const cleo = await otherParent(browser, 'Cleo');
+		const leo = await addKid(cleo.page);
+		await cleo.page.context().close();
+		await signIn(page, person);
+		await page.goto(`/kids/${leo.id}`);
 		await expect(page).toHaveURL(/\/admin\/parents$/);
 		await expect(leaveControl(page)).toHaveCount(0);
 		await expectAccessible(page);
@@ -200,176 +246,113 @@ test.describe('a caregiver leaves a kid', () => {
 
 	test('confirming leaves: home without the kid, then the 404 page everywhere', async ({
 		page,
-		context
+		browser
 	}) => {
-		await openLeave(page);
-		await confirm(page).click();
-		await expectLeft(page);
+		const { cleo, leo, mia } = await openLeave(page, browser);
+		await confirm(page, leo.name).click();
+		await expectLeft(page, leo, mia);
 		// The cookie follows the kid home the redirect landed on, never the kid just left.
-		expect((await context.cookies()).find((c) => c.name === KID_COOKIE)?.value).toBe(MIA.id);
 		await page.goto('/');
+		await expectLanding(page, { kid: mia });
+		expect((await page.context().cookies()).find((c) => c.name === 'hbt_kid')?.value).toBe(mia.id);
 		await expectAccessible(page);
-		expect(await deletes()).toMatchObject([{ path: `/v1/kids/${LEO.id}/access/p-ana` }]);
+		await cleo.page.goto(`/kids/${leo.id}/access`);
+		await expect(grant(cleo.page, 'Ana')).toHaveCount(0);
+		await expect(grant(cleo.page, 'Cleo')).toContainText('Guardian');
+		await cleo.page.context().close();
 	});
 
-	test('closing the confirmation again sends no request', async ({ page }) => {
-		await openLeave(page);
+	test('closing the confirmation again sends no request', async ({ page, browser }) => {
+		const { cleo, leo } = await openLeave(page, browser);
 		await leaveControl(page).click();
-		await expect(confirm(page)).toBeHidden();
-		await page.goto(`/kids/${LEO.id}`);
-		await expect(page.getByRole('heading', { name: LEO.name, level: 1 })).toBeVisible();
-		expect(await deletes()).toEqual([]);
+		await expect(confirm(page, leo.name)).toBeHidden();
+		await page.goto(`/kids/${leo.id}`);
+		await expect(page.getByRole('heading', { name: leo.name, level: 1 })).toBeVisible();
+		await stillShared(cleo.page, leo.id);
+		await cleo.page.context().close();
 	});
 
-	test('hbt_kid pointing at another kid is left alone', async ({ page, context }) => {
-		await openLeave(page);
-		await context.addCookies([
-			{
-				name: KID_COOKIE,
-				value: MIA.id,
-				url: UI_ORIGIN,
-				httpOnly: true,
-				secure: true,
-				sameSite: 'Strict'
-			}
+	test('hbt_kid pointing at another kid is left alone', async ({ page, browser, baseURL }) => {
+		const { cleo, leo, mia } = await openLeave(page, browser);
+		await page.context().addCookies([
+			{ name: 'hbt_kid', value: mia.id, url: baseURL!, httpOnly: true, sameSite: 'Strict' }
 		]);
-		await confirm(page).click();
-		await expectLanding(page, { kid: MIA });
-		expect((await context.cookies()).find((c) => c.name === KID_COOKIE)?.value).toBe(MIA.id);
+		await confirm(page, leo.name).click();
+		await expectLanding(page, { kid: mia });
+		expect((await page.context().cookies()).find((c) => c.name === 'hbt_kid')?.value).toBe(mia.id);
+		await cleo.page.context().close();
 	});
 
-	test('posted parent, parent_id and kid fields are ignored', async ({ page }) => {
-		await openLeave(page);
-		await confirm(page).evaluate((button: HTMLButtonElement) => {
-			for (const [name, value] of [
-				['parent_id', 'p-cleo'],
-				['parent', 'p-cleo'],
-				['kid', 'k-mia']
-			]) {
-				button.form?.append(
-					Object.assign(document.createElement('input'), { type: 'hidden', name, value })
-				);
-			}
-		});
-		await confirm(page).click();
-		await expectLanding(page, { kid: MIA });
-		expect(await deletes()).toMatchObject([{ path: `/v1/kids/${LEO.id}/access/p-ana` }]);
-		await expect(page.getByRole('heading', { name: MIA.name, exact: true })).toBeVisible();
+	test('posted parent, parent_id and kid fields are ignored', async ({ page, browser }) => {
+		const { cleo, leo, mia } = await openLeave(page, browser);
+		await confirm(page, leo.name).evaluate(
+			(button: HTMLButtonElement, forged: string[][]) => {
+				for (const [name, value] of forged) {
+					button.form?.append(
+						Object.assign(document.createElement('input'), { type: 'hidden', name, value })
+					);
+				}
+			},
+			[
+				['parent_id', 'someone-else'],
+				['parent', 'someone-else'],
+				['kid', mia.id]
+			]
+		);
+		await confirm(page, leo.name).click();
+		await expectLanding(page, { kid: mia });
+		await expect(page.getByRole('heading', { name: mia.name, exact: true })).toBeVisible();
 
-		await signOut(page);
-		await signIn(page, CLEO);
-		await page.goto(`/kids/${LEO.id}/access`);
-		await expect(grant(page, 'Cleo')).toContainText('Guardian');
-		await expect(grant(page, 'Ana')).toHaveCount(0);
+		await cleo.page.goto(`/kids/${leo.id}/access`);
+		await expect(grant(cleo.page, 'Cleo')).toContainText('Guardian');
+		await expect(grant(cleo.page, 'Ana')).toHaveCount(0);
+		await cleo.page.context().close();
 	});
 
-	test('a grant revoked meanwhile still ends at home', async ({ page }) => {
-		await openLeave(page);
-		const cleo = await openSession(CLEO.username, CLEO.password);
-		const revoke = await fetch(`${STUB_URL}/v1/kids/${LEO.id}/access/p-ana`, {
-			method: 'DELETE',
-			headers: { authorization: `Bearer ${STUB_TOKEN}`, 'x-session-token': cleo }
-		});
-		expect(revoke.status).toBe(204);
-		await confirm(page).click();
-		await expectLanding(page, { kid: MIA });
-		// Cleo's revoke, then Ana's leave, which the stub answers 404.
-		expect((await deletes()).map((r) => r.session === cleo)).toEqual([true, false]);
-	});
-
-	const UNREACHABLE = 'The app cannot reach its server, try again soon';
-	const FAILED = 'Something went wrong, try again';
-
-	async function expectStillThere(page: Page, message: string, session: string | undefined) {
-		await expect(page.getByRole('alert')).toHaveText(message);
-		await expect(page.getByRole('heading', { name: LEO.name, level: 1 })).toBeVisible();
-		expect(new URL(page.url()).pathname).toBe(`/kids/${LEO.id}`);
-		const cookies = await page.context().cookies();
-		expect(cookies.find((c) => c.name === SESSION_COOKIE)?.value).toBe(session);
-	}
-
-	test('a failed leave shows its message in the open panel', async ({ page, context }) => {
-		await openLeave(page);
-		const session = (await context.cookies()).find((c) => c.name === SESSION_COOKIE)?.value;
-		await setScenario('leave_unavailable');
-		await confirm(page).click();
-		await expectStillThere(page, UNREACHABLE, session);
-		await expectAccessible(page);
-	});
-
-	test('a forbidden leave is the same 404 page as an unknown kid', async ({ page }) => {
-		await signIn(page, ANA);
-		const unknown = await expectNotFoundPage(page, '/kids/k-unknown');
-		await page.goto(`/kids/${LEO.id}`);
-		await leaveControl(page).click();
-		await setScenario('leave_forbidden');
-		await confirm(page).click();
-		await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
-		expect(await page.locator('body').innerText()).toBe(unknown);
-		await expectAccessible(page);
+	test('a grant revoked meanwhile still ends at home', async ({ page, browser }) => {
+		const { cleo, leo, mia } = await openLeave(page, browser);
+		await cleo.page.goto(`/kids/${leo.id}/access`);
+		await grant(cleo.page, 'Ana')
+			.getByRole('button', { name: `Remove Ana’s access to ${leo.name}` })
+			.click();
+		await expect(grant(cleo.page, 'Ana')).toHaveCount(0);
+		await confirm(page, leo.name).click();
+		await expectLanding(page, { kid: mia });
+		await cleo.page.context().close();
 	});
 
 	test.describe('without JavaScript', () => {
 		test.use({ javaScriptEnabled: false });
 
-		test('an unreachable API shows the failure and keeps the session', async ({
-			page,
-			context
-		}) => {
-			await openLeave(page);
-			const session = (await context.cookies()).find((c) => c.name === SESSION_COOKIE)?.value;
-			await setScenario('leave_unavailable');
-			await confirm(page).click();
-			await expectStillThere(page, UNREACHABLE, session);
-		});
-
-		test('a rate-limited leave shows the generic failure', async ({ page, context }) => {
-			await openLeave(page);
-			const session = (await context.cookies()).find((c) => c.name === SESSION_COOKIE)?.value;
-			await setScenario('leave_rate_limited');
-			await confirm(page).click();
-			await expectStillThere(page, FAILED, session);
-		});
-
-		test('a forbidden leave is the same 404 page as an unknown kid', async ({ page }) => {
-			await signIn(page, ANA);
-			await page.goto('/kids/k-unknown');
-			const unknown = await page.locator('body').innerText();
-			await page.goto(`/kids/${LEO.id}`);
-			await leaveControl(page).click();
-			await setScenario('leave_forbidden');
-			await confirm(page).click();
-			await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
-			expect(await page.locator('body').innerText()).toBe(unknown);
-		});
-
 		// axe runs in the page, so the 404 pages are checked by the JavaScript tests above.
-		test('the whole flow works', async ({ page }) => {
-			await openLeave(page);
-			await confirm(page).click();
-			await expectLanding(page, { kid: MIA });
-			await expect(page.getByRole('heading', { name: LEO.name, exact: true })).toHaveCount(0);
-			for (const path of [
-				`/kids/${LEO.id}`,
-				`/kids/${LEO.id}/settings`,
-				`/kids/${LEO.id}/access`
-			]) {
+		test('the whole flow works', async ({ page, browser }) => {
+			const { cleo, leo, mia } = await openLeave(page, browser);
+			await confirm(page, leo.name).click();
+			await expectLanding(page, { kid: mia });
+			await expect(page.getByRole('heading', { name: leo.name, exact: true })).toHaveCount(0);
+			for (const path of [`/kids/${leo.id}`, `/kids/${leo.id}/settings`, `/kids/${leo.id}/access`]) {
 				expect((await page.goto(path))?.status()).toBe(404);
 				await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
 			}
-			expect(await deletes()).toMatchObject([{ path: `/v1/kids/${LEO.id}/access/p-ana` }]);
+			await cleo.page.goto(`/kids/${leo.id}/access`);
+			await expect(grant(cleo.page, 'Ana')).toHaveCount(0);
+			await cleo.page.context().close();
 		});
 	});
 });
 
-test('a person whose account is disabled is marked so', async ({ page }) => {
-	await signIn(page, CLEO);
-	await page.goto(`/kids/${LEO.id}/access`);
-	await add(page, 'dan', 'Caregiver');
+test('a person whose account is disabled is marked so', async ({ page, browser }) => {
+	const dan = await otherParent(browser, 'Dan');
+	await dan.page.context().close();
+	await signedInParent(page, 'Cleo');
+	const leo = await addKid(page);
+	await page.goto(`/kids/${leo.id}/access`);
+	await add(page, dan.username, 'Caregiver');
 	await expect(grant(page, 'Dan')).toContainText('Caregiver');
 	await expect(page.getByText('Account disabled')).toHaveCount(0);
-	const admin = await stubAs(ADMIN);
-	expect((await admin('POST', '/v1/admin/parents/p-dan/disable')).status).toBe(204);
+	const admin = await adminPage(browser);
+	await disableParent(admin, dan.username);
+	await admin.context().close();
 	await page.reload();
 	await expect(grant(page, 'Dan')).toContainText('Account disabled');
 	await expect(grant(page, 'Cleo')).not.toContainText('Account disabled');

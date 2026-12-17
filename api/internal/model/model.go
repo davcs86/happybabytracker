@@ -33,7 +33,6 @@ type Principal struct {
 	AdminID   string
 	SessionID string
 	ExpiresAt time.Time
-	ReauthAt  time.Time // zero when the session never re-authenticated
 }
 
 type Units struct {

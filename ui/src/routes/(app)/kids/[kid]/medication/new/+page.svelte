@@ -2,10 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import CourseFields from '#lib/components/medication/CourseFields.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import type { PageProps } from './$types';
 
@@ -35,7 +32,7 @@
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
 	{#if form && !form.field && form.message}
-		<Alert class="[overflow-wrap:anywhere]">{form.message}</Alert>
+		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{form.message}</Alert.Root>
 	{/if}
 	<form
 		method="POST"

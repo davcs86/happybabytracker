@@ -1,5 +1,5 @@
 import type { ApiFailure } from './outcome';
-import type { ApiResult } from './api';
+import type { ApiResult } from './hbt-api';
 import type { PushDevice } from '../types';
 
 type RenewCalls = {

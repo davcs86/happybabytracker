@@ -1,7 +1,6 @@
 <script lang="ts">
 	import PencilIcon from '@lucide/svelte/icons/pencil';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Card } from '#lib/components/ui/card/index.js';
+	import { Button, Card } from '@hom3lab/tenant-kit-ui';
 	import { correctedAgeLabel, rowMeasures } from '#lib/growth.js';
 	import { growthEntryPath, growthMeasurePath } from '#lib/paths.js';
 	import { formatDayHeading } from '#lib/timeline.js';
@@ -23,7 +22,7 @@
 </script>
 
 <section aria-labelledby="selected-heading">
-	<Card class="gap-2 border-[1.5px] border-primary p-3.5">
+	<Card.Root class="gap-2 border-[1.5px] border-primary p-3.5">
 		<div class="flex items-center gap-2">
 			<div class="min-w-0 flex-1">
 				<h2
@@ -62,5 +61,5 @@
 			class="inline-flex min-h-11 items-center text-sm underline">Clear selection</a
 		>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
-	</Card>
+	</Card.Root>
 </section>

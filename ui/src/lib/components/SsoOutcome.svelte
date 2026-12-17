@@ -1,6 +1,5 @@
 <script lang="ts">
-	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Alert, Button } from '@hom3lab/tenant-kit-ui';
 
 	let {
 		heading,
@@ -22,12 +21,11 @@
 		<p class="text-base font-bold">Happy baby</p>
 		<h1>{heading}</h1>
 		{#if message}
-			<Alert.Root>
+			<Alert.Root role="alert">
 				<Alert.Description>{message}</Alert.Description>
 			</Alert.Root>
 		{/if}
 		<div class="flex flex-wrap gap-2">
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a same-origin path from ssoBack or landing -->
 			<Button href={back.href} size="xl">{back.label}</Button>
 		</div>
 	</div>

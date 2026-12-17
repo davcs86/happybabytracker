@@ -1,11 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
+	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import RecordedAtVisit from '#lib/components/visits/RecordedAtVisit.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import DoseFields from '#lib/components/vaccines/DoseFields.svelte';
 	import type { PageProps } from './$types';
@@ -46,9 +43,9 @@
 		use:enhance={savedAs('Vaccination saved')}
 	>
 		{#if save && !save.field && save.message}
-			<Alert class="xl:col-span-2">{save.message}</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">{save.message}</Alert.Root>
 		{:else if save?.field}
-			<Alert class="xl:col-span-2">Check the fields with a message.</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
 		{/if}
 		<DoseFields
 			{values}
@@ -79,7 +76,7 @@
 			use:enhance={savedAs('Vaccination deleted')}
 		>
 			{#if del?.message}
-				<Alert>{del.message}</Alert>
+				<Alert.Root role="alert">{del.message}</Alert.Root>
 			{/if}
 			<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere]">
 				This removes the dose for everyone with access to {data.kid.name}.

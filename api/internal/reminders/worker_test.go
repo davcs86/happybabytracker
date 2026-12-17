@@ -739,3 +739,107 @@ func TestRunReturnsOnCancel(t *testing.T) {
 	}
 	e.logLines(t)
 }
+
+// moveToAdminGroup gives the parent a single sign-on identity whose last sign-in, at now, recorded the admin role
+// from the directory: the parent's person was moved from the parent group to the admin group.
+func (e *env) moveToAdminGroup(t *testing.T, parentID string) {
+	t.Helper()
+	for _, q := range []struct {
+		sql  string
+		args []any
+	}{
+		{`INSERT INTO identities(user_id, issuer, subject) VALUES (?, 'https://sso.example.test', ?)`, []any{parentID, "sub-" + parentID}},
+		{`INSERT INTO directory_roles(user_id, role) VALUES (?, 'admin')`, []any{parentID}},
+		{`UPDATE users SET signed_in_at = ? WHERE id = ?`, []any{e.now().Unix(), parentID}},
+	} {
+		if _, err := e.db.Exec(q.sql, q.args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// TestAParentMovedToTheAdminGroupGetsNoReminder (plan 6 B8 matrix): reminders go to enabled, opted-in active holders
+// of guardian or caregiver (acl.ActiveHolders); a parent whose directory roles became admin holds neither.
+func TestAParentMovedToTheAdminGroupGetsNoReminder(t *testing.T) {
+	for _, moved := range []bool{false, true} {
+		e := newEnv(t)
+		if err := e.st.SetPushOptin(ctx, e.kid.ID, e.bo.ID, e.boDev.ID); err != nil {
+			t.Fatal(err)
+		}
+		boTopic := e.topic(t, e.bo.ID)
+		if moved {
+			e.moveToAdminGroup(t, e.bo.ID)
+		}
+		e.tick(t, e.worker(true, true), at(14, 10))
+		var devices, topics []string
+		for _, s := range e.push.rec.Sends() {
+			devices = append(devices, s.Device)
+		}
+		for _, p := range e.ntfy.published() {
+			topics = append(topics, p.Topic)
+		}
+		wantDevices, wantTopics := []string{e.anaDev.ID, e.boDev.ID}, []string{e.anaTopic, boTopic}
+		if moved {
+			wantDevices, wantTopics = []string{e.anaDev.ID}, []string{e.anaTopic}
+		}
+		slices.Sort(devices)
+		slices.Sort(topics)
+		slices.Sort(wantDevices)
+		slices.Sort(wantTopics)
+		if !slices.Equal(devices, wantDevices) || !slices.Equal(topics, wantTopics) {
+			t.Errorf("bo moved %v: push to %v, ntfy to %v; want %v and %v", moved, devices, topics, wantDevices, wantTopics)
+		}
+	}
+}
+
+// guardianLines are the logged counts of kids without an active guardian, in order.
+func (e *env) guardianLines(t *testing.T) []float64 {
+	t.Helper()
+	var out []float64
+	for _, l := range e.logLines(t) {
+		if l["msg"] == "kids without an active guardian" {
+			if len(l) != 4 {
+				t.Errorf("line %v, want time, level, msg and count only", l)
+			}
+			out = append(out, l["count"].(float64))
+		}
+	}
+	return out
+}
+
+// TestKidsWithoutAnActiveGuardianAreLoggedWhenTheCountChanges (spec §8.3 "logged"): one line per change of the count,
+// at the worker's clock; the first value only when above 0.
+func TestKidsWithoutAnActiveGuardianAreLoggedWhenTheCountChanges(t *testing.T) {
+	e := newEnv(t)
+	setDisabled := func(disabled bool) {
+		t.Helper()
+		if _, err := e.db.Exec(`UPDATE users SET disabled = ? WHERE id = ?`, disabled, e.ana.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w := e.worker(false, false)
+	e.tick(t, w, at(14, 0))
+	if got := e.guardianLines(t); len(got) != 0 {
+		t.Fatalf("a first count of 0 was logged: %v", got)
+	}
+	setDisabled(true)
+	e.tick(t, w, at(14, 1))
+	e.tick(t, w, at(14, 2))
+	setDisabled(false)
+	e.tick(t, w, at(14, 3))
+	e.tick(t, w, at(14, 4))
+	if got := e.guardianLines(t); !slices.Equal(got, []float64{1, 0}) {
+		t.Fatalf("logged counts %v, want [1 0]", got)
+	}
+
+	// A restart with a kid already without one logs it at once.
+	setDisabled(true)
+	e.log.Reset()
+	e.tick(t, e.worker(false, false), at(14, 5))
+	if got := e.guardianLines(t); !slices.Equal(got, []float64{1}) {
+		t.Fatalf("logged counts after a restart %v, want [1]", got)
+	}
+	if strings.Contains(e.log.String(), e.kid.ID) {
+		t.Error("the log names a kid")
+	}
+}

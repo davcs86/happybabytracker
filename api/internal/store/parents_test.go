@@ -50,7 +50,7 @@ func TestUpdateParentProfile(t *testing.T) {
 		t.Fatalf("after update: %+v, %v", got, err)
 	}
 	var updated int64
-	if err := s.r.QueryRow(`SELECT updated_at FROM parents WHERE id = ?`, p.ID).Scan(&updated); err != nil || updated != later.Unix() {
+	if err := s.r.QueryRow(`SELECT updated_at FROM profiles WHERE user_id = ?`, p.ID).Scan(&updated); err != nil || updated != later.Unix() {
 		t.Errorf("updated_at = %d, %v; want %d", updated, err, later.Unix())
 	}
 	if err := s.UpdateParentProfile(ctx, "nobody", "X", units, later); !errors.Is(err, ErrNotFound) {

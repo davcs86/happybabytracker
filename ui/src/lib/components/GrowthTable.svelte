@@ -1,6 +1,6 @@
 <script lang="ts">
 	import PencilIcon from '@lucide/svelte/icons/pencil';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@hom3lab/tenant-kit-ui';
 	import { correctedAgeLabel, rowMeasures } from '#lib/growth.js';
 	import { growthEntryPath, growthMeasurePath } from '#lib/paths.js';
 	import { formatDayHeading } from '#lib/timeline.js';

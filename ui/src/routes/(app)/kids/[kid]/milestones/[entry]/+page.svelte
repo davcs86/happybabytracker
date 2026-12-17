@@ -2,10 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import MilestoneFields from '#lib/components/milestones/MilestoneFields.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import type { PageProps } from './$types';
 
@@ -59,9 +56,9 @@
 		use:enhance={savedAs('Milestone saved')}
 	>
 		{#if top}
-			<Alert class="xl:col-span-2">{top}</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">{top}</Alert.Root>
 		{:else if refused}
-			<Alert class="xl:col-span-2">Check the fields with a message.</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
 		{/if}
 		<MilestoneFields
 			{values}
@@ -101,7 +98,7 @@
 			})}
 		>
 			{#if del?.message}
-				<Alert>{del.message}</Alert>
+				<Alert.Root role="alert">{del.message}</Alert.Root>
 			{/if}
 			<p class="text-[13.5px] leading-[1.5] [overflow-wrap:anywhere]">
 				{words.body} for everyone with access to {data.kid.name}.

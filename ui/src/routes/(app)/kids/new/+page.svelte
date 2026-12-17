@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import FormFrame from '#lib/components/FormFrame.svelte';
+	import { FormFrame } from '@hom3lab/tenant-kit-ui';
 	import KidForm from '#lib/components/KidForm.svelte';
 	import type { PageProps } from './$types';
 

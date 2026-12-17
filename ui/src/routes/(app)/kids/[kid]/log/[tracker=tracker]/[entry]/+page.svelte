@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import TrackerForm from '#lib/components/entry/TrackerForm.svelte';
 	import { ERROR_CLASS } from '#lib/components/field.js';
-	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+	import { Button, buttonVariants } from '@hom3lab/tenant-kit-ui';
 	import { MAX_SESSION_HOURS, TRACKER_TITLE } from '#lib/constants.js';
 	import { savedAs } from '#lib/drawer.js';
 	import { advancedToggle } from '#lib/entry-edit.js';

@@ -1,178 +1,440 @@
-// Command happybabytracker-api serves the baby tracker's HTTP API over SQLite.
+// tenantkit: generated, do not edit
+
+// Command happybabytracker-api serves happybabytracker's API: serve | admin <verb> | migrate.
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
-	"net"
+	"maps"
 	"net/http"
 	"os"
-	"os/signal"
-	"syscall"
+	"slices"
 	"time"
-	_ "time/tzdata"
 
-	"github.com/davcs86/happybabytracker/api/internal/auth"
-	"github.com/davcs86/happybabytracker/api/internal/config"
-	"github.com/davcs86/happybabytracker/api/internal/constants"
-	"github.com/davcs86/happybabytracker/api/internal/export/fonts"
-	"github.com/davcs86/happybabytracker/api/internal/growth"
-	"github.com/davcs86/happybabytracker/api/internal/httpapi"
-	"github.com/davcs86/happybabytracker/api/internal/milestones"
-	"github.com/davcs86/happybabytracker/api/internal/npi"
-	"github.com/davcs86/happybabytracker/api/internal/ntfy"
-	"github.com/davcs86/happybabytracker/api/internal/push"
-	"github.com/davcs86/happybabytracker/api/internal/reminders"
-	"github.com/davcs86/happybabytracker/api/internal/store"
-	"github.com/davcs86/happybabytracker/api/internal/vaccines"
+	"github.com/davcs86/homelab-tenant-kit/go/acl"
+	"github.com/davcs86/homelab-tenant-kit/go/admincli"
+	"github.com/davcs86/homelab-tenant-kit/go/app"
+	"github.com/davcs86/homelab-tenant-kit/go/config"
+	"github.com/davcs86/homelab-tenant-kit/go/directory"
+	identityv1 "github.com/davcs86/homelab-tenant-kit/go/gen/tenantkit/identity/v1"
+	"github.com/davcs86/homelab-tenant-kit/go/gen/tenantkit/identity/v1/identityv1connect"
+	"github.com/davcs86/homelab-tenant-kit/go/health"
+	"github.com/davcs86/homelab-tenant-kit/go/identity"
+	"github.com/davcs86/homelab-tenant-kit/go/identity/adminsvc"
+	"github.com/davcs86/homelab-tenant-kit/go/identity/ldap"
+	"github.com/davcs86/homelab-tenant-kit/go/identity/local"
+	"github.com/davcs86/homelab-tenant-kit/go/identity/sessionsvc"
+	"github.com/davcs86/homelab-tenant-kit/go/importer"
+	"github.com/davcs86/homelab-tenant-kit/go/rpc"
+	"github.com/davcs86/homelab-tenant-kit/go/session"
+	"github.com/davcs86/homelab-tenant-kit/go/store"
+
+	aclfiles "github.com/davcs86/happybabytracker/api/acl"
+	"github.com/davcs86/happybabytracker/api/internal/hooks"
+	"github.com/davcs86/happybabytracker/api/internal/legacy"
+	"github.com/davcs86/happybabytracker/api/internal/listeners"
+	"github.com/davcs86/happybabytracker/api/internal/service"
+	"github.com/davcs86/happybabytracker/api/internal/store/migrations"
+	"github.com/davcs86/happybabytracker/api/internal/tasks"
+	apiv1 "github.com/davcs86/happybabytracker/gen/happybabytracker/v1"
+	apiv1connect "github.com/davcs86/happybabytracker/gen/happybabytracker/v1/happybabytrackerv1connect"
 )
 
+// groupPrefix starts each directory group that grants a role: <tenant>-<role>.
+const groupPrefix = "happybabytracker-"
+
+const (
+	listenAddr        = ":9210"
+	readHeaderTimeout = 10 * time.Second
+	sessionTTL        = 12 * time.Hour
+)
+
+// sessionPolicy and sessionRolePolicies are tenantkit.yaml's sessions (spec 2026-12-09 §6.8): the lifetime of a session
+// whose user holds no role sessionRolePolicies names, and each named role's; of a user's roles, the shortest wins.
+var sessionPolicy = session.Policy{TTL: sessionTTL, TouchInterval: 1 * time.Hour}
+
+var sessionRolePolicies = map[string]session.Policy{"parent": {TTL: 720 * time.Hour, Sliding: true, TouchInterval: 1 * time.Hour}}
+
+// The directory's kit tasks and caches (spec 2026-12-09 decision 20, decision 26, OQ-12): tenantkit-cleanup runs the due
+// role-loss cleanups each cleanupInterval; tenantkit-directory re-checks every directory user each directoryInterval;
+// an answer stands for session use for directoryCacheTTL; without a successful check the last roles stand for
+// directoryBound.
+const (
+	cleanupInterval   = time.Minute
+	directoryInterval = 5 * time.Minute
+	directoryCacheTTL = 2 * time.Minute
+	directoryBound    = 24 * time.Hour
+)
+
+// tenantListeners are tenantkit.yaml's listeners, name to port; serve refuses to start unless listeners.List returns
+// exactly these.
+var tenantListeners = map[string]int{}
+
+// identitySources are the sources compiled in, from tenantkit.yaml.
+var identitySources = []string{"local", "sso"}
+
+// authModes are the AUTH_MODE values the compiled-in sources allow: local (passwords), oidc (single sign-on), both.
+var authModes = []string{"local", "oidc", "both"}
+
+type settings struct {
+	DataDir  string `env:"DATA_DIR" default:"/data"`
+	AuthMode string `env:"AUTH_MODE" default:"both"`
+	// ImportFrom is the legacy file's directory, which serve imports from once; unset, nothing is imported.
+	ImportFrom string `env:"IMPORT_FROM"`
+	// ImportFile is the legacy file's name; the guard refuses a file by that name in DATA_DIR.
+	ImportFile string `env:"IMPORT_FILE"`
+	// ExternalAccounts is tenantkit.yaml's external_accounts: provision or existing.
+	ExternalAccounts string `env:"EXTERNAL_ACCOUNTS" default:"existing"`
+	// OIDCIssuer is the provider whose sign-ins the UI server proves; needed unless AUTH_MODE is local.
+	OIDCIssuer string `env:"OIDC_ISSUER"`
+}
+
+type serveSettings struct {
+	InternalAPIToken string `env:"INTERNAL_API_TOKEN,required"`
+	// ServiceKeys are the keys of the tenant's keyed services, a secret: required when roles.yaml declares
+	// service_classes, refused when it does not, and never accepted by a Connect listener (spec 2026-12-09 §6.7).
+	ServiceKeys string `env:"SERVICE_KEYS"`
+	// AuditKey keys the username_hmac a refused sign-in's audit line holds instead of the username (tenantkit.yaml
+	// audit: {usernames: hashed}, spec 2026-12-09 §6.7), a secret of at least sessionsvc.MinAuditKey characters.
+	AuditKey string `env:"AUDIT_KEY,required"`
+}
+
 func main() {
-	if len(os.Args) > 1 && os.Args[1] == "admin" {
-		os.Exit(runAdmin(context.Background(), os.Args[2:], os.Getenv, os.Stdin, os.Stdout, os.Stderr, time.Now()))
-	}
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
-	defer stop()
-	// Restoring default handling after the first signal lets a second one kill the process.
-	go func() { <-ctx.Done(); stop() }()
-	if err := run(ctx, os.Getenv, os.Stdout); err != nil {
-		slog.New(slog.NewJSONHandler(os.Stdout, nil)).Error("happybabytracker-api failed", "error", err.Error())
+	if err := run(context.Background(), os.Args[1:], os.Getenv, os.Stdin, os.Stdout, os.Stderr); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-// app is what start prepares; the caller runs worker and closes store.
-type app struct {
-	cfg     config.Config
-	log     *slog.Logger
-	store   *store.Store
-	handler http.Handler
-	worker  *reminders.Worker
-}
-
-// start does everything before listening, so tests can call it without binding cfg.Addr.
-func start(ctx context.Context, getenv func(string) string, stdout io.Writer) (*app, error) {
-	cfg, err := config.Load(getenv)
+func run(ctx context.Context, args []string, getenv func(string) string, stdin io.Reader, stdout, stderr io.Writer) error {
+	var cfg settings
+	if err := config.Load(getenv, &cfg); err != nil {
+		return err
+	}
+	if !slices.Contains(authModes, cfg.AuthMode) {
+		return fmt.Errorf("config: AUTH_MODE must be one of %v", authModes)
+	}
+	accounts, err := identity.ParseExternalAccounts(cfg.ExternalAccounts)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("config: EXTERNAL_ACCOUNTS %w", err)
 	}
-	log := slog.New(slog.NewJSONHandler(stdout, nil))
-	st, err := store.Open(cfg.DataDir)
+	// Before anything opens the store, on every start: legacy data in DATA_DIR refuses it.
+	if err := importer.Guard(cfg.DataDir, "happybabytracker.db", cfg.ImportFile); err != nil {
+		return err
+	}
+	imp := importer.Settings{DataDir: cfg.DataDir, From: cfg.ImportFrom, File: cmp.Or(cfg.ImportFile, "happybabytracker.db")}
+
+	roles, err := acl.LoadRoles(aclfiles.FS, "roles.yaml")
 	if err != nil {
-		return nil, err
+		return err
 	}
-	if err := prepare(ctx, st, cfg, log); err != nil {
-		return nil, errors.Join(err, st.Close())
+	// The tenant's user-created hook runs inside every creation's transaction: the admin CLI's, the admin RPCs', a first
+	// sign-in's and identity.CreateUserTx's.
+	identity.SetUserCreatedHook(hooks.UserCreated)
+	// tenantkit.yaml's directory: the import's pre-flight resolves every enabled imported directory user before the
+	// marker (spec 2026-12-09 §6.3, §7.2). serve and migrate --import-check --directory need the directory's settings;
+	// migrate --import runs it only with them, so the rehearsal, with no network and no settings, skips it.
+	importDirectory := func(required bool) (importer.Directory, error) {
+		return importer.PreFlightDirectory(getenv, required, func() (importer.Directory, error) {
+			var settings ldap.Settings
+			if err := config.Load(getenv, &settings); err != nil {
+				return nil, err
+			}
+			dir, err := ldap.NewDirectory(settings, "happybabytracker", roles)
+			if err != nil {
+				return nil, err
+			}
+			return dir, nil
+		})
 	}
-	pushState := "off"
-	if cfg.VAPIDKey != nil {
-		pushState = "on"
-	}
-	ntfyState := "off"
-	if cfg.NtfyEnabled {
-		ntfyState = "on"
-	}
-	log.Info("channels", "push", pushState, "ntfy", ntfyState)
-
-	deps := httpapi.Deps{
-		Store: st, Cfg: cfg, Limiter: auth.NewLimiter(constants.LoginAttemptsPerMinute, time.Now), Now: time.Now, Log: log,
-		Resolver: net.DefaultResolver,
-	}
-	if cfg.NPISearch {
-		deps.NPI, deps.NPILimiter = npi.New(nil, time.Now), auth.NewLimiter(constants.NPISearchesPerMinute, time.Now)
-	}
-	if err := wirePush(&deps, cfg); err != nil {
-		return nil, errors.Join(err, st.Close())
-	}
-	var publisher ntfy.Publisher
-	if cfg.NtfyEnabled {
-		publisher = ntfy.NewPublisher(cfg.Ntfy)
-	}
-	// Before the first tick: a row left sending may have been delivered, so it is never resent.
-	if err := st.MarkUnconfirmed(ctx); err != nil {
-		return nil, errors.Join(err, st.Close())
-	}
-	worker := reminders.New(reminders.Deps{Store: st, Push: deps.Push, Ntfy: publisher, Origin: cfg.PublicOrigin, Now: time.Now, Log: log})
-	deps.LastTick = worker.LastTick
-	return &app{cfg: cfg, log: log, store: st, handler: httpapi.NewHandler(deps), worker: worker}, nil
-}
-
-// wirePush sets the sender and the public key from the one VAPID key, so the key is served only with a sender.
-func wirePush(d *httpapi.Deps, cfg config.Config) error {
-	if cfg.VAPIDKey == nil {
-		return nil
-	}
-	if cfg.AllowFakePush {
-		d.PushRecorder = &push.Recorder{}
-		d.Push = d.PushRecorder
-	} else {
-		sig, err := push.NewSigner(cfg.VAPIDKey, cfg.VAPIDSubject)
-		if err != nil {
+	var db *store.DB
+	var lock *importer.Lock
+	defer func() {
+		if db != nil {
+			_ = db.Close()
+		}
+		if lock != nil {
+			_ = lock.Release()
+		}
+	}()
+	open := func(ctx context.Context) error {
+		var err error
+		if db, err = store.Open(ctx, store.Config{Driver: "sqlite", DataDir: cfg.DataDir, Name: "happybabytracker", SecureDelete: true}); err != nil {
 			return err
 		}
-		d.Push = push.NewSender(sig, time.Now)
+		return migrations.Run(ctx, db, roles)
 	}
-	d.VAPIDPublicKey = push.PublicKey(cfg.VAPIDKey)
+	return app.Run(ctx, app.Spec{
+		Args:   args,
+		Stdout: stdout,
+		Start: func(ctx context.Context, log *slog.Logger) (app.Runtime, error) {
+			var s serveSettings
+			if err := config.Load(getenv, &s); err != nil {
+				return app.Runtime{}, err
+			}
+			serviceKeys, err := rpc.ParseServiceKeys(s.ServiceKeys, roles)
+			if err != nil {
+				return app.Runtime{}, fmt.Errorf("config: %w", err)
+			}
+			if len(s.AuditKey) < sessionsvc.MinAuditKey {
+				return app.Runtime{}, fmt.Errorf("config: AUDIT_KEY must be at least %d characters", sessionsvc.MinAuditKey)
+			}
+			var signIn []sessionsvc.Option
+			// Refused sign-ins are audited with the username's keyed hash, never the username.
+			signIn = append(signIn, sessionsvc.WithAuditKey([]byte(s.AuditKey)))
+			// tenantkit.yaml's directory: serve builds the directory's client in every AUTH_MODE (spec 2026-12-09 §6.8), so
+			// its settings are refused here, at start-up, never at a sign-in or a check.
+			var ls ldap.Settings
+			if err := config.Load(getenv, &ls); err != nil {
+				return app.Runtime{}, err
+			}
+			dir, err := ldap.NewDirectory(ls, "happybabytracker", roles)
+			if err != nil {
+				return app.Runtime{}, err
+			}
+			// The import's directory pre-flight, before the marker.
+			imp.Directory = dir
+			// A role change found at sign-in is applied as a refresh applies it: the sessions end and a loss records its
+			// delayed cleanup (spec 2026-12-09 decision 20, §6.8).
+			signIn = append(signIn, sessionsvc.WithSignInChanges(directory.SignIn))
+			if cfg.AuthMode != sessionsvc.AuthModeLocal {
+				if cfg.OIDCIssuer == "" {
+					return app.Runtime{}, errors.New("config: OIDC_ISSUER is required unless AUTH_MODE is local")
+				}
+				signIn = append(signIn, sessionsvc.WithOIDC(sessionsvc.OIDC{Issuer: cfg.OIDCIssuer, GroupPrefix: groupPrefix, Accounts: accounts}))
+			}
+			// Held until serve returns; the kernel releases it if the process dies first.
+			l, err := importer.TakeLock(cfg.DataDir)
+			if err != nil {
+				return app.Runtime{}, err
+			}
+			lock = l
+			if err := open(ctx); err != nil {
+				return app.Runtime{}, err
+			}
+			// After migrations, before any task or listener; a refused import stays up serving only /healthz.
+			if _, err := importer.Run(ctx, db, imp, legacy.New(), log); err != nil {
+				if r := (*importer.Refusal)(nil); errors.As(err, &r) {
+					return refused(r), nil
+				}
+				return app.Runtime{}, err
+			}
+			svc := service.New(db, log)
+			// Role refresh: on each session use of a directory user, and in the kit task tenantkit-directory.
+			refresher := &directory.Refresher{DB: db, Directory: dir, Now: time.Now, Log: log, CacheTTL: directoryCacheTTL,
+				Bound: directoryBound}
+			// Every setting of the kit's is checked before tenant code runs: tasks.List and listeners.List may refuse
+			// settings of their own, which must not hide the kit's refusal.
+			h, err := newAPIMux(db, roles, svc, s.InternalAPIToken, cfg.AuthMode, log, refresher.OnSessionUse, signIn...)
+			if err != nil {
+				return app.Runtime{}, err
+			}
+			// The tenant's tasks and listeners get the service keys and the kit's authorizer; the Connect chain's
+			// authenticators stay the internal token's and the sessions'.
+			deps := app.Deps{DB: db, Log: log, Getenv: getenv, ServiceKeys: serviceKeys, Authorizer: acl.NewAuthorizer(db, roles)}
+			jobs, checks, err := tasks.List(svc, deps)
+			if err != nil {
+				return app.Runtime{}, err
+			}
+			// The kit's task: a role lost in the directory is cleaned up a day later, after a fresh check (spec 2026-12-09
+			// decision 26).
+			fresh := func(ctx context.Context, userID string) ([]string, error) {
+				return directory.Fresh(ctx, db, dir, userID)
+			}
+			cleanup := &directory.Runner{DB: db, Resolve: fresh, Hook: hooks.RoleLoss, Now: time.Now, Log: log}
+			jobs = append(jobs, app.Task{Name: "tenantkit-cleanup", Run: func(ctx context.Context) error { return cleanup.Run(ctx, cleanupInterval) }},
+				app.Task{Name: "tenantkit-directory", Run: func(ctx context.Context) error { return refresher.Run(ctx, directoryInterval) }})
+			handleHealthz(h, db, checks)
+			servers := []*http.Server{{Addr: listenAddr, Handler: h, ReadHeaderTimeout: readHeaderTimeout}}
+			deps.Checks = append([]health.Check{db.Check()}, checks...)
+			tenant, err := listeners.List(svc, deps)
+			if err != nil {
+				return app.Runtime{}, err
+			}
+			if err := checkListeners(tenant); err != nil {
+				return app.Runtime{}, err
+			}
+			return app.Runtime{Servers: servers, Listeners: tenant, Tasks: jobs}, nil
+		},
+		Admin: func(ctx context.Context, args []string) error {
+			if err := importer.RefuseWhilePending(ctx, cfg.DataDir, "happybabytracker.db"); err != nil {
+				return err
+			}
+			if err := open(ctx); err != nil {
+				return err
+			}
+			env := admincli.Env{DB: db, Roles: roles, Stdin: stdin, Stdout: stdout, Stderr: stderr,
+				Sources: identitySources, AuthMode: cfg.AuthMode, RoleLoss: hooks.RoleLoss, PreChange: hooks.PreChange, UsesDirectory: true, Tenant: "happybabytracker",
+				Issuer: cfg.OIDCIssuer, UnlinkOff: true}
+			// The directory's verbs need its settings, which a network-less admin service lacks: there they are refused,
+			// pointing to the running API container (spec 2026-12-09 §6.8).
+			var dirSettings ldap.Settings
+			if config.Load(getenv, &dirSettings) == nil {
+				dir, err := ldap.NewDirectory(dirSettings, "happybabytracker", roles)
+				if err != nil {
+					return err
+				}
+				log := slog.New(slog.NewJSONHandler(stderr, nil))
+				env.Directory = &directory.Refresher{DB: db, Directory: dir, Now: time.Now, Log: log, CacheTTL: directoryCacheTTL,
+					Bound: directoryBound}
+				fresh := func(ctx context.Context, userID string) ([]string, error) {
+					return directory.Fresh(ctx, db, dir, userID)
+				}
+				env.Cleanup = &directory.Runner{DB: db, Resolve: fresh, Hook: hooks.RoleLoss, Now: time.Now, Log: log}
+			}
+			return admincli.Run(ctx, env, args)
+		},
+		Migrate: func(ctx context.Context) error {
+			if err := importer.RefuseWhilePending(ctx, cfg.DataDir, "happybabytracker.db"); err != nil {
+				return err
+			}
+			return open(ctx)
+		},
+		// --import-status reads DATA_DIR only and writes nothing; --import-check and --import hold the import lock,
+		// and --import stops before any task or listener.
+		MigrateArgs: func(ctx context.Context, args []string) error {
+			// --import-check --directory adds the directory pre-flight: app.Run admits --directory in that pair only.
+			withDirectory := slices.Equal(args, []string{"--import-check", app.MigrateDirectoryFlag})
+			if withDirectory {
+				args = args[:1]
+			}
+			if len(args) != 1 {
+				return fmt.Errorf("migrate %v: give one of %v, alone", args, app.MigrateFlags)
+			}
+			if args[0] == "--import-status" {
+				present, err := importer.Status(ctx, cfg.DataDir, "happybabytracker.db")
+				if err != nil {
+					return err
+				}
+				if present {
+					_, err = fmt.Fprintln(stdout, "marker present")
+				} else {
+					_, err = fmt.Fprintln(stdout, "no marker")
+				}
+				return err
+			}
+			if cfg.ImportFrom == "" {
+				return fmt.Errorf("config: migrate %s needs IMPORT_FROM", args[0])
+			}
+			if args[0] == "--import" || withDirectory {
+				dir, err := importDirectory(withDirectory)
+				if err != nil {
+					return err
+				}
+				if dir == nil {
+					if _, err := fmt.Fprintln(stdout, "directory pre-flight: skipped, no directory settings (LDAP_URL)"); err != nil {
+						return err
+					}
+				}
+				imp.Directory = dir
+			}
+			l, err := importer.TakeLock(cfg.DataDir)
+			if err != nil {
+				return err
+			}
+			lock = l
+			if args[0] == "--import-check" {
+				return importer.CheckOnly(ctx, imp, legacy.New(), stdout)
+			}
+			if err := open(ctx); err != nil {
+				return err
+			}
+			out, err := importer.Run(ctx, db, imp, legacy.New(), slog.New(slog.NewJSONHandler(stdout, nil)))
+			return errors.Join(err, out.Print(stdout))
+		},
+	})
+}
+
+// refused is serve's runtime after a refused import: the kit's listeners answer only /healthz, 503 with the code, and
+// no task or tenant listener starts.
+func refused(r *importer.Refusal) app.Runtime {
+	return app.Runtime{Servers: []*http.Server{
+		{Addr: listenAddr, Handler: r.Handler(), ReadHeaderTimeout: readHeaderTimeout},
+	}}
+}
+
+// checkListeners refuses listeners that differ from tenantListeners, naming each missing, extra, repeated or
+// re-ported one.
+func checkListeners(got []app.Listener) error {
+	var errs []error
+	seen := map[string]bool{}
+	for _, l := range got {
+		want, listed := tenantListeners[l.Name]
+		switch {
+		case seen[l.Name]:
+			errs = append(errs, fmt.Errorf("listener %s: listeners.List returns it twice", l.Name))
+		case !listed:
+			errs = append(errs, fmt.Errorf("listener %s: listeners.List returns it on port %d, tenantkit.yaml does not list it", l.Name, l.Port))
+		case l.Port != want:
+			errs = append(errs, fmt.Errorf("listener %s: listeners.List returns port %d, tenantkit.yaml lists port %d", l.Name, l.Port, want))
+		}
+		seen[l.Name] = true
+	}
+	for _, name := range slices.Sorted(maps.Keys(tenantListeners)) {
+		if !seen[name] {
+			errs = append(errs, fmt.Errorf("listener %s: tenantkit.yaml lists it on port %d, listeners.List does not return it", name, tenantListeners[name]))
+		}
+	}
+	if len(errs) > 0 {
+		return fmt.Errorf("listeners differ from tenantkit.yaml: %w", errors.Join(errs...))
+	}
 	return nil
 }
 
-func prepare(ctx context.Context, st *store.Store, cfg config.Config, log *slog.Logger) error {
-	if err := importAdmin(ctx, st, cfg, log, time.Now()); err != nil {
-		return err
+// newHandler serves the tenant's RPCs and the kit's session, admin and access-token services behind one
+// interceptor chain, and /healthz. roleCheck, when set, re-checks a directory user's roles on each
+// session use. signIn configures the session service (sessionsvc.WithOIDC, sessionsvc.WithLDAP).
+func newHandler(db *store.DB, roles acl.RoleSet, svc *service.Service, checks []health.Check, internalToken, authMode string, log *slog.Logger, roleCheck session.RoleCheck, signIn ...sessionsvc.Option) (http.Handler, error) {
+	mux, err := newAPIMux(db, roles, svc, internalToken, authMode, log, roleCheck, signIn...)
+	if err != nil {
+		return nil, err
 	}
-	if err := growth.Load(); err != nil {
-		return err
-	}
-	if err := vaccines.Load(); err != nil {
-		return err
-	}
-	if err := milestones.Load(); err != nil {
-		return err
-	}
-	return fonts.Load()
+	handleHealthz(mux, db, checks)
+	return mux, nil
 }
 
-func run(ctx context.Context, getenv func(string) string, stdout io.Writer) error {
-	a, err := start(ctx, getenv, stdout)
+// handleHealthz serves the API listener's /healthz: the store check, then tasks.List's checks.
+func handleHealthz(mux *http.ServeMux, db *store.DB, checks []health.Check) {
+	mux.Handle("GET /healthz", health.Handler(append([]health.Check{db.Check()}, checks...)...))
+}
+
+// newAPIMux is newHandler without /healthz: serve builds it, checking the kit's settings, before tasks.List returns
+// the checks /healthz runs.
+func newAPIMux(db *store.DB, roles acl.RoleSet, svc *service.Service, internalToken, authMode string, log *slog.Logger, roleCheck session.RoleCheck, signIn ...sessionsvc.Option) (*http.ServeMux, error) {
+	internal, err := rpc.InternalTokenAuthenticator(internalToken)
 	if err != nil {
-		return err
+		return nil, fmt.Errorf("config: INTERNAL_API_TOKEN: %w", err)
 	}
-	defer a.store.Close()
-	cfg, log, handler := a.cfg, a.log, a.handler
-
-	ln, err := net.Listen("tcp", cfg.Addr)
+	sessions, err := session.NewManager(db, internal, sessionTTL, session.WithRoleCheck(roleCheck), session.WithPolicies(sessionPolicy, sessionRolePolicies), session.WithLogger(log))
 	if err != nil {
-		return fmt.Errorf("listen %s: %w", cfg.Addr, err)
+		return nil, err
 	}
-	srv := &http.Server{
-		Handler:           handler,
-		ReadHeaderTimeout: constants.ReadHeaderTimeout,
-		ReadTimeout:       constants.ReadTimeout,
-		WriteTimeout:      constants.WriteTimeout,
+	sessionService, err := sessionsvc.New(db, local.NewSource(db), sessions, roles, authMode, log, signIn...)
+	if err != nil {
+		return nil, err
 	}
-	log.Info("listening", "addr", ln.Addr().String())
-
-	wctx, stopWorker := context.WithCancel(ctx)
-	workerDone := make(chan struct{})
-	go func() { a.worker.Run(wctx); close(workerDone) }()
-	// The store closes after the worker has stopped.
-	defer func() { stopWorker(); <-workerDone }()
-
-	serveErr := make(chan error, 1)
-	go func() { serveErr <- srv.Serve(ln) }()
-	select {
-	case err := <-serveErr:
-		return err
-	case <-ctx.Done():
+	admin, err := adminsvc.New(db, roles, authMode, log, adminsvc.WithRoleLossHook(hooks.RoleLoss),
+		adminsvc.WithPreChangeHook(hooks.PreChange))
+	if err != nil {
+		return nil, err
 	}
-	sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), constants.ShutdownTimeout)
-	defer cancel()
-	if err := srv.Shutdown(sctx); err != nil {
-		log.Warn("http shutdown timed out; closing open connections", "timeout_ms", constants.ShutdownTimeout.Milliseconds())
-		return errors.Join(err, srv.Close())
+	methods := maps.Clone(apiv1.Methods)
+	for procedure, rule := range identityv1.Methods {
+		if _, taken := methods[procedure]; taken {
+			return nil, fmt.Errorf("the contracts and the kit both define %s", procedure)
+		}
+		methods[procedure] = rule
 	}
-	return nil
+	chain := rpc.NewHandler(methods, []rpc.Authenticator{internal, sessions}, acl.NewAuthorizer(db, roles), rpc.WithLogger(log))
+	mux := http.NewServeMux()
+	mux.Handle(apiv1connect.NewHappybabytrackerServiceHandler(svc, chain))
+	mux.Handle(identityv1connect.NewSessionServiceHandler(sessionService, chain))
+	mux.Handle(identityv1connect.NewAdminServiceHandler(admin, chain))
+	mux.Handle(identityv1connect.NewAccessTokenServiceHandler(admin, chain))
+	return mux, nil
 }

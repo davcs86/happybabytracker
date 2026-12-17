@@ -2,7 +2,7 @@
 	import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import DoseForm from '#lib/components/medication/DoseForm.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@hom3lab/tenant-kit-ui';
 	import { scheduleLabel, whenLabel } from '#lib/medication.js';
 	import { medicationEntryPath, medicationPath } from '#lib/paths.js';
 	import type { Medication } from '#lib/types.js';

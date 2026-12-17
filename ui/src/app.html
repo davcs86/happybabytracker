@@ -1,18 +1,6 @@
 <!doctype html>
-<html lang="en" data-theme="%hbt.theme%">
+<html lang="en" data-theme="%theme%">
 	<head>
-		<script>
-			(function () {
-				var d = document.documentElement,
-					m = matchMedia('(prefers-color-scheme: dark)');
-				function r() {
-					var t = d.getAttribute('data-theme') || 'auto';
-					d.setAttribute('data-resolved', t === 'auto' ? (m.matches ? 'dark' : 'light') : t);
-				}
-				r();
-				m.addEventListener('change', r);
-			})();
-		</script>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />

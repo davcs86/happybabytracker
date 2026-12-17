@@ -4,7 +4,7 @@
 	import Field from '#lib/components/entry/Field.svelte';
 	import RadioField from '#lib/components/entry/RadioField.svelte';
 	import WeightField from '#lib/components/entry/WeightField.svelte';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Input } from '@hom3lab/tenant-kit-ui';
 	import { NURSING_SIDES, SCALE_CAVEAT } from '#lib/constants.js';
 	import type { EntryStage, EntryValues } from '#lib/entry-edit.js';
 

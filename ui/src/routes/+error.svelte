@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@hom3lab/tenant-kit-ui';
 
 	const unreachable = $derived(page.status === 503);
 	const missing = $derived(page.status === 404);

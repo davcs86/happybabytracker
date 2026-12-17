@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { ERROR_CLASS } from '#lib/components/field.js';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@hom3lab/tenant-kit-ui';
 	import DueList from '#lib/components/DueList.svelte';
 	import LatestList from '#lib/components/LatestList.svelte';
 	import { SECTION_HEADING } from '#lib/components/home.js';

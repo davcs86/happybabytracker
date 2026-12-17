@@ -1,11 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
-	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import FormCancel from '#lib/components/FormCancel.svelte';
+	import { Alert, Button, FormCancel, Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { ERROR_CLASS, SELECT_CLASS } from '#lib/components/field.js';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import {
@@ -104,9 +100,9 @@
 </script>
 
 {#if field}
-	<Alert.Root>Check the fields with a message.</Alert.Root>
+	<Alert.Root role="alert">Check the fields with a message.</Alert.Root>
 {:else if message}
-	<Alert.Root>{message}</Alert.Root>
+	<Alert.Root role="alert">{message}</Alert.Root>
 {/if}
 <form
 	method="POST"

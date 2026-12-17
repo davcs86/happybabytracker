@@ -1,8 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import FormFrame from '#lib/components/FormFrame.svelte';
-	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Alert, Button, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import { MODULE_LABEL } from '#lib/constants.js';
 	import { savedAs } from '#lib/drawer.js';
 	import type { PageProps } from './$types';
@@ -25,7 +23,7 @@
 	{/snippet}
 
 	{#if form?.saved}<Alert.Root role="status">Saved</Alert.Root>{/if}
-	{#if form?.message}<Alert.Root>{form.message}</Alert.Root>{/if}
+	{#if form?.message}<Alert.Root role="alert">{form.message}</Alert.Root>{/if}
 
 	<form
 		method="POST"

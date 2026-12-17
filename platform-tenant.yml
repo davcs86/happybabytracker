@@ -1,42 +1,53 @@
----
 # Env names and values, the API service name and ports 9210/9212 are the app's contract (EDGE-11); 9210 is never
 # published, only the UI reaches the API.
 schema: 1
 name: happybabytracker
+# One directory group happybabytracker-<role> per role; a person needs one, and the group happybabytracker, to sign in.
+# guardian and caregiver are grant-only (api/acl/roles.yaml): no group gives them.
+roles: [admin, parent]
+# A read-only account in the platform's directory: the API proves passwords there and reads people's groups.
+ldap: true
 images:
   api: {repository: ghcr.io/davcs86/happybabytracker-api}
   ui: {repository: ghcr.io/davcs86/happybabytracker-ui}
 secrets:
   internal_api_token: {source: generated, kind: token, length: 48, min_length: 32}
+  # Keys the hash a refused sign-in's audit line holds instead of the username (tenantkit.yaml's audit).
+  audit_key: {source: generated, kind: token, length: 48, min_length: 32}
   session_seal_key: {source: generated, kind: token, length: 48, min_length: 32}
   vapid_private_key: {source: generated, kind: p256_scalar, pattern: '^[A-Za-z0-9_-]{43}$'}
 settings:
   npi_search: {type: boolean, default: false}
   auth_mode: {type: string, enum: [local, oidc, both]}
 routes:
-  # The UI derives its origin and login rate-limit key from Caddy's default X-Forwarded-*; never trust a proxy (EDGE-02).
+  # The UI derives its origin from Caddy's default X-Forwarded-*; never trust a proxy (EDGE-02).
   ui:
     service: ui
     port: 9212
     strip_sso_cookie: true
-    # The six password POSTs (the app's spec 5.5); these zones and the app's limiter are their only throttle.
+    # The password POSTs and the SSO start, each in today's two windows; these zones are their only edge throttle.
     rate_limits:
-      - {name: login, methods: [POST], paths: [/login, /invite/*, /reset/*, /account, /account/link-sso, /admin/account/link-sso]}
-      - {name: login_hourly, methods: [POST], paths: [/login, /invite/*, /reset/*, /account, /account/link-sso, /admin/account/link-sso]}
+      - {name: login, methods: [POST], paths: [/login, /invite/*, /reset/*, /account]}
+      - {name: login_hourly, methods: [POST], paths: [/login, /invite/*, /reset/*, /account]}
+      - {name: sso_login, like: login, methods: [GET], paths: [/auth/login]}
+      - {name: sso_login_hourly, like: login_hourly, methods: [GET], paths: [/auth/login]}
 oidc:
-  - {client: web, route: ui, redirect_path: /auth/callback}
+  - {client: web, route: ui, redirect_path: /auth/callback, groups: true}
 services:
   api:
     image: api
     env:
       INTERNAL_API_TOKEN: "${secret.internal_api_token}"
+      AUDIT_KEY: "${secret.audit_key}"
+      OIDC_ISSUER: "${platform.sso_issuer}"
+      AUTH_MODE: "${setting.auth_mode}"
       PUBLIC_ORIGIN: "${route.ui.origin}"
       VAPID_PRIVATE_KEY: "${secret.vapid_private_key}"
       VAPID_SUBJECT: "${route.ui.origin}"
       NPI_SEARCH: {value: "1", when: settings.npi_search}
-      AUTH_MODE: "${setting.auth_mode}"
     volumes: {data: /data}
-    mem_limit: 96m
+    needs_sso_issuer: true
+    mem_limit: 128m
     stop_grace_period: 30s
   ui:
     image: ui
@@ -48,6 +59,7 @@ services:
       OIDC_CLIENT_ID: "${oidc.web.id}"
       OIDC_CLIENT_SECRET: "${oidc.web.secret}"
       SESSION_SEAL_KEY: "${secret.session_seal_key}"
+      AUTH_MODE: "${setting.auth_mode}"
     depends_on: [api]
     needs_sso_issuer: true
     mem_limit: 192m

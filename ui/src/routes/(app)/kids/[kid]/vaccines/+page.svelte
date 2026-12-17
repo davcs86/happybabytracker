@@ -6,8 +6,7 @@
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 	import Field from '#lib/components/entry/Field.svelte';
 	import { SELECT_CLASS } from '#lib/components/field.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Button, Input } from '@hom3lab/tenant-kit-ui';
 	import VaccineGroup from '#lib/components/vaccines/VaccineGroup.svelte';
 	import { vaccineNewPath } from '#lib/paths.js';
 	import type { VaccineGroup as Group } from '#lib/types.js';

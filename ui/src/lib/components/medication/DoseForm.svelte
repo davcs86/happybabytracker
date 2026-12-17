@@ -3,8 +3,7 @@
 	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 	import Field from '#lib/components/entry/Field.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Button, Input } from '@hom3lab/tenant-kit-ui';
 
 	// value is what a refused submit sent back; error belongs to this course alone.
 	let {

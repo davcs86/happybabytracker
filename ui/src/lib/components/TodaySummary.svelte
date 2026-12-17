@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { SECTION_HEADING } from '#lib/components/home.js';
-	import { Progress } from '#lib/components/ui/progress/index.js';
+	import { Progress } from '@hom3lab/tenant-kit-ui';
 	import { formatAgo } from '#lib/format.js';
 	import type { TodayRow } from '#lib/today.js';
 
@@ -25,7 +25,6 @@
 								aria-labelledby={id}
 								aria-valuetext={row.value}
 								class="h-2"
-								indicatorClass="tracker-bar tracker-tummy"
 							/>
 						</dd>
 					</div>

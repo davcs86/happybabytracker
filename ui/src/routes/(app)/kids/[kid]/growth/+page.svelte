@@ -7,8 +7,7 @@
 	import GrowthChart from '#lib/components/GrowthChart.svelte';
 	import GrowthSelected from '#lib/components/GrowthSelected.svelte';
 	import GrowthTable from '#lib/components/GrowthTable.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Card } from '#lib/components/ui/card/index.js';
+	import { Button, Card } from '@hom3lab/tenant-kit-ui';
 	import { MEASURES } from '#lib/constants.js';
 	import { lacksTable, MEASURE_LABEL } from '#lib/growth-chart.js';
 	import { systemOf } from '#lib/growth-units.js';
@@ -83,7 +82,7 @@
 		{/if}
 
 		{#if data.rows.length === 0}
-			<Card class="items-start gap-2.5 border-dashed px-[22px] py-[22px]">
+			<Card.Root class="items-start gap-2.5 border-dashed px-[22px] py-[22px]">
 				<span class="grid size-11 place-items-center rounded-xl bg-accent text-primary-ink"
 					><TrendingUpIcon aria-hidden="true" class="size-[22px]" /></span
 				>
@@ -92,7 +91,7 @@
 					Add a weight, length or head size from a check-up or from home. The chart appears with the
 					first one.
 				</p>
-			</Card>
+			</Card.Root>
 		{:else}
 			<section aria-labelledby="chart-heading" class="flex flex-col gap-2.5">
 				<h2 id="chart-heading" class={heading}>{MEASURE_LABEL[data.measure]} for age</h2>

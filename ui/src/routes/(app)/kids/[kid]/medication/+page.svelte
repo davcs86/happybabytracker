@@ -3,8 +3,7 @@
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
 	import CourseCard from '#lib/components/medication/CourseCard.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Alert, Button } from '@hom3lab/tenant-kit-ui';
 	import { courseEnded, whenLabel } from '#lib/medication.js';
 	import { doseEntryPath, medicationNewPath } from '#lib/paths.js';
 	import type { PageProps } from './$types';
@@ -50,7 +49,7 @@
 	</div>
 
 	{#if topMessage}
-		<Alert class="[overflow-wrap:anywhere] xl:col-span-2">{topMessage}</Alert>
+		<Alert.Root role="alert" class="[overflow-wrap:anywhere] xl:col-span-2">{topMessage}</Alert.Root>
 	{/if}
 
 	{#if data.medicationOff}

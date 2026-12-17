@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Field from '#lib/components/entry/Field.svelte';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Input } from '@hom3lab/tenant-kit-ui';
 
 	let {
 		values,

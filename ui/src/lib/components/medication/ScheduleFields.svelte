@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Field from '#lib/components/entry/Field.svelte';
 	import { ERROR_CLASS } from '#lib/components/field.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Input } from '@hom3lab/tenant-kit-ui';
 	import { MAX_EVERY_HOURS, MAX_SCHEDULE_TIMES, MIN_EVERY_HOURS } from '#lib/constants.js';
 
 	let {

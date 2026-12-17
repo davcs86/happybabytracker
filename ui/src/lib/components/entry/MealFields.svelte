@@ -1,7 +1,7 @@
 <script lang="ts">
 	import EntryTimeField from '#lib/components/entry/EntryTimeField.svelte';
 	import Field from '#lib/components/entry/Field.svelte';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Input } from '@hom3lab/tenant-kit-ui';
 	import type { EntryValues } from '#lib/entry-edit.js';
 
 	let {

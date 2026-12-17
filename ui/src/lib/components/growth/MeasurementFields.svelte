@@ -1,8 +1,7 @@
 <script lang="ts">
 	import Field from '#lib/components/entry/Field.svelte';
 	import { ERROR_CLASS, SELECT_CLASS } from '#lib/components/field.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import { Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { LENGTH_UNITS, WEIGHT_UNITS } from '#lib/constants.js';
 
 	let {

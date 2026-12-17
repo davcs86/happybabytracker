@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { PUSH_OFF_MESSAGE } from '#lib/constants.js';
-import type { ApiResult } from '#lib/server/api.js';
+import type { ApiResult } from '#lib/server/hbt-api.js';
 import { PUSH_DEVICE_COOKIE } from '#lib/server/constants.js';
 import { clearPushDeviceCookie } from '#lib/server/cookie.js';
 import {

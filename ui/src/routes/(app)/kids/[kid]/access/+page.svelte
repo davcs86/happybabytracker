@@ -1,13 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { ERROR_CLASS } from '#lib/components/field.js';
-	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import { Alert, Badge, Button, FormFrame, Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { savedAs } from '#lib/drawer.js';
-	import FormFrame from '#lib/components/FormFrame.svelte';
 	import type { Role } from '#lib/types.js';
 	import type { PageProps } from './$types';
 
@@ -42,7 +37,7 @@
 		</div>
 	{/snippet}
 	{#if pageError}
-		<Alert.Root class="xl:col-span-2">{pageError}</Alert.Root>
+		<Alert.Root role="alert" class="xl:col-span-2">{pageError}</Alert.Root>
 	{/if}
 
 	<div class="contents xl:block">

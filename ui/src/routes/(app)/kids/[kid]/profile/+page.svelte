@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge, Button } from '@hom3lab/tenant-kit-ui';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -44,19 +43,22 @@
 			title: 'Growth chart source',
 			drawer: 'Edit details',
 			note: 'On the Growth page',
-			href: `${settingsHref}#kid-growth_source`
+			href: `${settingsHref}#kid-growth_source`,
+			focus: 'growth_source'
 		},
 		{
 			title: 'Vaccination schedule',
 			drawer: 'Edit details',
 			note: 'On the Vaccines page',
-			href: `${settingsHref}#kid-vaccine_schema`
+			href: `${settingsHref}#kid-vaccine_schema`,
+			focus: 'vaccine_schema'
 		},
 		{
 			title: 'Show a missed dose as overdue for (minutes)',
 			drawer: 'Edit details',
 			note: unit(kid.reminderOverdueMinutes, 'minute'),
-			href: `${settingsHref}#kid-reminder_overdue_minutes`
+			href: `${settingsHref}#kid-reminder_overdue_minutes`,
+			focus: 'reminder_overdue_minutes'
 		}
 	]);
 </script>
@@ -105,6 +107,7 @@
 						<a
 							href={s.href}
 							data-drawer={s.drawer}
+							data-drawer-focus={s.focus}
 							class="flex min-h-[52px] items-center gap-2 py-1.5"
 						>
 							<span class="flex min-w-0 flex-1 flex-col">

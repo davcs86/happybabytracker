@@ -20,8 +20,7 @@
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { ERROR_CLASS } from '#lib/components/field.js';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Alert, Button } from '@hom3lab/tenant-kit-ui';
 	import { MAX_SESSION_HOURS, TRACKER_TITLE } from '#lib/constants.js';
 	import { formatElapsed } from '#lib/format.js';
 	import { entryPath } from '#lib/paths.js';
@@ -140,7 +139,7 @@
 		</div>
 	{/if}
 	{#if shownOverrun}
-		<Alert>
+		<Alert.Root role="alert">
 			<p>
 				This timer ran over {MAX_SESSION_HOURS} hours:
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() renders a relative href without JavaScript, and the link keeps an absolute path -->
@@ -151,7 +150,7 @@
 				>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</p>
-		</Alert>
+		</Alert.Root>
 	{:else if shownMessage}
 		<p class={ERROR_CLASS} role="alert">{shownMessage}</p>
 	{/if}

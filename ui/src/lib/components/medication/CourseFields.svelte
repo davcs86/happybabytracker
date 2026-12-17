@@ -3,7 +3,7 @@
 	import Field from '#lib/components/entry/Field.svelte';
 	import { ERROR_CLASS } from '#lib/components/field.js';
 	import ScheduleFields from '#lib/components/medication/ScheduleFields.svelte';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Input } from '@hom3lab/tenant-kit-ui';
 	import type { CourseFormValues } from '#lib/server/medication-form.js';
 
 	let {

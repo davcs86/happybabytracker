@@ -4,14 +4,10 @@
 	import { onMount, tick } from 'svelte';
 	import Field from '#lib/components/entry/Field.svelte';
 	import { CHOICE_CLASS } from '#lib/components/field.js';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
+	import { Alert, Button, FormCancel, FormFrame, Textarea } from '@hom3lab/tenant-kit-ui';
 	import MeasurementFields from '#lib/components/growth/MeasurementFields.svelte';
 	import CourseFields from '#lib/components/medication/CourseFields.svelte';
 	import DoseFields from '#lib/components/vaccines/DoseFields.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import {
 		MAX_OUTCOME_MEDICATIONS,
 		MAX_OUTCOME_VACCINATIONS,
@@ -88,7 +84,7 @@
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
 	{#if data.notPast}
-		<Alert class="[overflow-wrap:anywhere]">{data.notPast}</Alert>
+		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{data.notPast}</Alert.Root>
 		<div class="flex gap-2"><FormCancel href={back} size="default" class="" /></div>
 	{:else}
 		<form
@@ -99,9 +95,9 @@
 			use:enhance={savedAs('Visit recorded')}
 		>
 			{#if form?.field}
-				<Alert>Check the fields with a message.</Alert>
+				<Alert.Root role="alert">Check the fields with a message.</Alert.Root>
 			{:else if form?.message}
-				<Alert class="[overflow-wrap:anywhere]">{form.message}</Alert>
+				<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{form.message}</Alert.Root>
 			{/if}
 			<input type="hidden" name="revision" value={current.revision} />
 			<input type="hidden" name="outcome_notes_original" value={current.notes} />

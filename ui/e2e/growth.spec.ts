@@ -1,63 +1,94 @@
 import { expect, test, type Page } from '@playwright/test';
-import { todayIn } from '../src/lib/format.js';
-import { formatDayHeading } from '../src/lib/timeline.js';
-import { expectAccessible, expectNotFoundPage, signIn } from './helpers.js';
-import { ANA, DAN, IVY, LEO, resetStub, stubAs } from './stub-api.js';
+import { todayIn } from '../src/lib/format';
+import { formatDayHeading } from '../src/lib/timeline';
+import { expectAccessible } from './accessible';
+import {
+	asParent,
+	expectNotFoundPage,
+	newKid,
+	overflows,
+	parentSession,
+	PHONE,
+	postForm,
+	postRedirect,
+	setModules,
+	share,
+	type NewKid,
+	type ParentSession
+} from './hbt';
 
-// The stub's scores are fake: a score is checked by its shape, never its number.
+// The growth page: its list, chart, sources and controls (legacy growth.spec.ts) against the real API and its WHO and
+// CDC tables. A score is checked by its shape, as the stub's fake ones were; the stub's attribution is the real one.
 
-test.beforeEach(async () => {
-	await resetStub();
-});
-
-type Api = Awaited<ReturnType<typeof stubAs>>;
+type Kid = Awaited<ReturnType<typeof newKid>>;
 
 const WHO = 'WHO Child Growth Standards (2006) and Growth Reference (2007)';
 const CDC = 'CDC 2000 Growth Charts';
 const MS_PER_DAY = 86_400_000;
 const addDays = (date: string, n: number) =>
 	new Date(Date.parse(`${date}T00:00:00Z`) + n * MS_PER_DAY).toISOString().slice(0, 10);
+const TODAY = todayIn('UTC');
+// Ivy is 13 months old, as the stub's was.
+const IVY_BIRTH = (() => {
+	const d = new Date(`${TODAY}T00:00:00Z`);
+	d.setUTCMonth(d.getUTCMonth() - 13);
+	return d.toISOString().slice(0, 10);
+})();
+const MID = addDays(IVY_BIRTH, 150);
 
-const growthUrl = (kid: string, measure?: string) =>
-	`/kids/${kid}/growth${measure ? `?measure=${measure}` : ''}`;
+let ana: ParentSession;
+let cleo: ParentSession;
+let dan: ParentSession;
+test.beforeAll(async ({ browser }) => {
+	ana = await parentSession(browser, 'Ana');
+	cleo = await parentSession(browser, 'Cleo');
+	dan = await parentSession(browser, 'Dan');
+});
+
+const growthUrl = (kid: Kid, measure?: string) =>
+	`/kids/${kid.id}/growth${measure ? `?measure=${measure}` : ''}`;
 const chart = (page: Page) => page.locator('svg[role="img"]');
 const curveLines = (page: Page) => chart(page).locator('[data-line]');
 const kidPoints = (page: Page) => chart(page).locator('circle[data-point]');
 const rows = (page: Page) => page.getByRole('list', { name: 'Measurements' }).getByRole('listitem');
 const measureLink = (page: Page, name: string) =>
 	page.getByRole('navigation', { name: 'Measures' }).getByRole('link', { name, exact: true });
-const overflows = (page: Page) =>
-	page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 
-const kg = (amount: number) => ({ unit: 'kg', amount });
-const cm = (amount: number) => ({ unit: 'cm', amount });
-const MID = addDays(IVY.birthDate, 150);
-const TODAY = todayIn(IVY.timeZone);
+type Measure = { on: string; kg?: string; cm?: string; headCm?: string; note?: string };
+async function measure(page: Page, kid: Kid, m: Measure) {
+	await postRedirect(page, `/kids/${kid.id}/growth/new?/save`, {
+		measured_on: m.on,
+		weight_unit: 'kg',
+		weight_kg: m.kg ?? '',
+		length_unit: 'cm',
+		length: m.cm ?? '',
+		head_unit: 'cm',
+		head: m.headCm ?? '',
+		note: m.note ?? ''
+	});
+}
 
 // Ivy (term, Ana guards her): at birth, at 150 days with a head circumference, and today.
-async function seedIvy(api: Api, note: string | null = 'after the bath') {
-	const post = async (body: Record<string, unknown>) => {
-		const r = await api('POST', `/v1/kids/${IVY.id}/growth`, body);
-		expect(r.status).toBe(201);
-		return r.body as { id: string };
-	};
-	await post({ measured_on: IVY.birthDate, weight: kg(3300), length: cm(500) });
-	await post({ measured_on: MID, weight: kg(6500), length: cm(640), head: cm(420) });
-	return post({ measured_on: TODAY, weight: kg(9500), length: cm(760), note });
+async function ivy(page: Page, { note = 'after the bath', extra = {} as NewKid } = {}) {
+	await asParent(page, ana);
+	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH, ...extra });
+	await measure(page, kid, { on: IVY_BIRTH, kg: '3.3', cm: '50' });
+	await measure(page, kid, { on: MID, kg: '6.5', cm: '64', headCm: '42' });
+	await measure(page, kid, { on: TODAY, kg: '9.5', cm: '76', note });
+	return kid;
 }
 
 test('three measurements are listed newest first with scores over the source’s lines', async ({
 	page
 }) => {
-	const latest = await seedIvy(await stubAs(ANA));
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
+	const kid = await ivy(page);
+	await page.goto(growthUrl(kid));
 	await expect(page.getByRole('heading', { name: 'Growth', level: 1 })).toBeVisible();
 	await expect(rows(page)).toHaveCount(3);
 	await expect(rows(page)).toHaveText([
 		new RegExp(formatDayHeading(TODAY)),
 		new RegExp(formatDayHeading(MID)),
-		new RegExp(formatDayHeading(IVY.birthDate))
+		new RegExp(formatDayHeading(IVY_BIRTH))
 	]);
 	await expect(rows(page).first()).toContainText(/Weight 9\.5 kg: z -?\d+\.\d{2}, percentile/);
 	await expect(rows(page).first()).toContainText(/Length 76 cm: z -?\d+\.\d{2}, percentile/);
@@ -65,30 +96,35 @@ test('three measurements are listed newest first with scores over the source’s
 	await expect(rows(page).first()).toContainText('after the bath');
 	await expect(rows(page).first().getByRole('link', { name: /Edit/ })).toHaveAttribute(
 		'href',
-		`/kids/${IVY.id}/growth/${latest.id}`
+		new RegExp(`^/kids/${kid.id}/growth/[A-Za-z0-9-]+$`)
 	);
 	await expect(page.getByRole('link', { name: 'Add measurement' })).toHaveAttribute(
 		'href',
-		`/kids/${IVY.id}/growth/new`
+		`/kids/${kid.id}/growth/new`
 	);
 	await expect(measureLink(page, 'Weight')).toHaveAttribute('aria-current', 'page');
 	await expect(curveLines(page)).toHaveCount(5);
 	await expect(kidPoints(page)).toHaveCount(3);
 	await expect(chart(page)).toHaveAccessibleName(/Weight/);
 	await expect(chart(page).getByText('Age (months)', { exact: true })).toHaveCount(1);
-	await expect(page.getByRole('link', { name: 'Growth', exact: true })).toHaveAttribute(
-		'aria-current',
-		'page'
-	);
 	await expectAccessible(page);
 });
 
+test('the Growth tab is the current entry on a child’s growth page', async ({ page }) => {
+	// The Growth tab's href is /growth, which sends on to /kids/<id>/growth: its match (kit v1.4.2's NavEntry.match,
+	// src/lib/nav.ts) makes it current there, as legacy's nav did.
+	const kid = await ivy(page);
+	await page.goto(growthUrl(kid));
+	await expect(
+		page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /^\s*Growth/ })
+	).toHaveAttribute('aria-current', 'page', { timeout: 2000 });
+});
+
 test('the measure links switch the chart and keep the list', async ({ page }) => {
-	await seedIvy(await stubAs(ANA));
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
+	const kid = await ivy(page);
+	await page.goto(growthUrl(kid));
 	await measureLink(page, 'Length').click();
-	await expect(page).toHaveURL(growthUrl(IVY.id, 'length'));
+	await expect(page).toHaveURL(growthUrl(kid, 'length'));
 	await expect(measureLink(page, 'Length')).toHaveAttribute('aria-current', 'page');
 	await expect(measureLink(page, 'Weight')).not.toHaveAttribute('aria-current', 'page');
 	await expect(chart(page)).toHaveAccessibleName(/Length/);
@@ -97,27 +133,26 @@ test('the measure links switch the chart and keep the list', async ({ page }) =>
 	await expect(rows(page)).toHaveCount(3);
 
 	await measureLink(page, 'Head circumference').click();
-	await expect(page).toHaveURL(growthUrl(IVY.id, 'head'));
+	await expect(page).toHaveURL(growthUrl(kid, 'head'));
 	await expect(kidPoints(page)).toHaveCount(1);
 	await expect(rows(page)).toHaveCount(3);
 	await expectAccessible(page);
 
 	await measureLink(page, 'BMI').click();
-	await expect(page).toHaveURL(growthUrl(IVY.id, 'bmi'));
+	await expect(page).toHaveURL(growthUrl(kid, 'bmi'));
 	await expect(chart(page).getByText('BMI (kg/m²)', { exact: true })).toHaveCount(1);
 	await expect(kidPoints(page)).toHaveCount(3);
 });
 
 test('switching the kid’s source changes the shown source and its curves', async ({ page }) => {
-	const api = await stubAs(ANA);
-	await seedIvy(api);
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
+	const who = await ivy(page);
+	await page.goto(growthUrl(who));
 	await expect(page.getByTestId('growth-source')).toContainText(WHO);
 	await expect(curveLines(page)).toHaveCount(5);
 
-	expect((await api('PATCH', `/v1/kids/${IVY.id}`, { growth_source: 'cdc' })).status).toBe(200);
-	await page.goto(growthUrl(IVY.id));
+	// The same child on CDC (the settings save is growth-forms.spec.ts's).
+	const cdc = await ivy(page, { extra: { growthSource: 'cdc' } });
+	await page.goto(growthUrl(cdc));
 	await expect(page.getByTestId('growth-source')).toContainText(CDC);
 	await expect(curveLines(page)).toHaveCount(9);
 	await expect(chart(page).getByText('97th', { exact: true })).toHaveCount(1);
@@ -126,10 +161,18 @@ test('switching the kid’s source changes the shown source and its curves', asy
 });
 
 test('a preterm kid shows both ages and is plotted at corrected age', async ({ page }) => {
-	const api = await stubAs(ANA);
-	await signIn(page, ANA);
-	// Leo is past his second birthday: the axis is chronological, his earlier rows still corrected.
-	await page.goto(growthUrl(LEO.id));
+	// Leo, born at 34 weeks and past his second birthday: the axis is chronological, his earlier rows corrected.
+	await asParent(page, ana);
+	const leo = await newKid(page, {
+		name: 'Leo',
+		birthDate: '2024-08-20',
+		sex: 'male',
+		gestation: { weeks: 34, days: 0 }
+	});
+	await measure(page, leo, { on: '2024-08-20', kg: '2.5' });
+	await measure(page, leo, { on: '2025-02-20', kg: '7.2' });
+	await measure(page, leo, { on: TODAY, kg: '13.1' });
+	await page.goto(growthUrl(leo));
 	await expect(rows(page)).toHaveCount(3);
 	await expect(rows(page).nth(1)).toContainText(/\(corrected [^)]+\)/);
 	await expect(rows(page).nth(2)).toContainText('(before expected term)');
@@ -139,22 +182,14 @@ test('a preterm kid shows both ages and is plotted at corrected age', async ({ p
 		chart(page).getByText('Age (months; corrected before the second birthday)', { exact: true })
 	).toHaveCount(1);
 
-	const born = addDays(todayIn('UTC'), -60);
-	const noa = await api('POST', '/v1/kids', {
+	const born = addDays(TODAY, -60);
+	const noa = await newKid(page, {
 		name: 'Noa',
-		birth_date: born,
-		sex: 'female',
-		gestation_weeks: 30,
-		gestation_days: 0,
-		time_zone: 'UTC'
+		birthDate: born,
+		gestation: { weeks: 30, days: 0 }
 	});
-	expect(noa.status).toBe(201);
-	const r = await api('POST', `/v1/kids/${noa.body.id}/growth`, {
-		measured_on: born,
-		weight: kg(1400)
-	});
-	expect(r.status).toBe(201);
-	await page.goto(growthUrl(noa.body.id));
+	await measure(page, noa, { on: born, kg: '1.4' });
+	await page.goto(growthUrl(noa));
 	await expect(chart(page).getByText('Corrected age (months)', { exact: true })).toHaveCount(1);
 	await expect(rows(page)).toHaveCount(1);
 	await expect(rows(page).first()).toContainText('(before expected term)');
@@ -165,11 +200,8 @@ test('a preterm kid shows both ages and is plotted at corrected age', async ({ p
 test('CDC has no BMI table under 24 months: the points without curves, and it says so', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	await seedIvy(api);
-	await api('PATCH', `/v1/kids/${IVY.id}`, { growth_source: 'cdc' });
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id, 'bmi'));
+	const kid = await ivy(page, { extra: { growthSource: 'cdc' } });
+	await page.goto(growthUrl(kid, 'bmi'));
 	await expect(page.getByText(`${CDC} has no table for this measure at this age`)).toBeVisible();
 	await expect(curveLines(page)).toHaveCount(0);
 	await expect(chart(page).getByText('50th', { exact: true })).toHaveCount(0);
@@ -183,28 +215,12 @@ test('CDC has no BMI table under 24 months: the points without curves, and it sa
 test('WHO has no head circumference table after five years: early curves drawn, and it says so', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const today = todayIn('UTC');
-	const born = addDays(today, -7 * 365 - 2);
-	const kid = await api('POST', '/v1/kids', {
-		name: 'Oli',
-		birth_date: born,
-		sex: 'male',
-		time_zone: 'UTC'
-	});
-	expect(kid.status).toBe(201);
-	for (const [on, mm] of [
-		[addDays(born, 3 * 365), 490],
-		[today, 510]
-	] as const) {
-		const r = await api('POST', `/v1/kids/${kid.body.id}/growth`, {
-			measured_on: on,
-			head: cm(mm)
-		});
-		expect(r.status).toBe(201);
-	}
-	await signIn(page, ANA);
-	await page.goto(growthUrl(kid.body.id, 'head'));
+	await asParent(page, ana);
+	const born = addDays(TODAY, -7 * 365 - 2);
+	const kid = await newKid(page, { name: 'Oli', birthDate: born, sex: 'male' });
+	await measure(page, kid, { on: addDays(born, 3 * 365), headCm: '49' });
+	await measure(page, kid, { on: TODAY, headCm: '51' });
+	await page.goto(growthUrl(kid, 'head'));
 	await expect(page.getByText(`${WHO} has no table for this measure at this age`)).toBeVisible();
 	await expect(curveLines(page)).toHaveCount(5);
 	await expect(kidPoints(page)).toHaveCount(2);
@@ -214,54 +230,63 @@ test('WHO has no head circumference table after five years: early curves drawn, 
 	await expect(rows(page).nth(1)).toContainText(/Head circumference 49 cm: z -?\d+\.\d{2}/);
 	await expectAccessible(page);
 
-	await page.goto(growthUrl(kid.body.id, 'weight'));
+	await page.goto(growthUrl(kid, 'weight'));
 	await expect(page.getByText(/has no table for this measure/)).toHaveCount(0);
 });
 
-test('an imperial parent sees pounds and ounces and inches', async ({ page }) => {
-	const api = await stubAs(ANA);
-	await seedIvy(api);
-	expect((await api('PATCH', '/v1/me', { units: { weight: 'lb', length: 'in' } })).status).toBe(
-		200
-	);
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
+test('an imperial parent sees pounds and ounces and inches', async ({ page, browser }) => {
+	// A parent of their own: the units are the account's.
+	await asParent(page, await parentSession(browser, 'Imp'));
+	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
+	await measure(page, kid, { on: TODAY, kg: '9.5', cm: '76' });
+	const r = await postForm(page, '/account/profile?/profile', {
+		display_name: 'Imp',
+		weight: 'lb',
+		length: 'in',
+		volume: 'ml',
+		temp: 'c'
+	});
+	expect(r.status()).toBe(200);
+	await page.goto(growthUrl(kid));
 	await expect(rows(page).first()).toContainText(/Weight 20 lb 15\.1 oz/);
 	await expect(rows(page).first()).toContainText(/Length 29\.92 in/);
 	await expect(chart(page).getByText('Weight (lb)', { exact: true })).toHaveCount(1);
-	await page.goto(growthUrl(IVY.id, 'length'));
+	await page.goto(growthUrl(kid, 'length'));
 	await expect(chart(page).getByText('Length (in)', { exact: true })).toHaveCount(1);
 });
 
 test('the attribution block names the source and its licence; guardians get a settings link', async ({
 	page
 }) => {
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
+	await asParent(page, ana);
+	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
+	await page.goto(growthUrl(kid));
 	const about = page.getByRole('region', { name: 'About the reference data' });
-	await expect(about).toContainText('Stub attribution: World Health Organization');
+	await expect(about).toContainText('World Health Organization');
 	await expect(about).toContainText('Licence: CC BY-NC-SA 3.0 IGO');
 	const settings = page.getByRole('link', { name: /Change the growth source/ });
 	await expect
 		.poll(() => settings.evaluate((a) => new URL((a as HTMLAnchorElement).href).pathname))
-		.toBe(`/kids/${IVY.id}/settings`);
+		.toBe(`/kids/${kid.id}/settings`);
 	await expect(rows(page)).toHaveCount(0);
 	await expect(page.getByText('No measurements yet')).toBeVisible();
 	await expectAccessible(page);
 
 	// Ana is Leo's caregiver: the source is named, the settings link is not offered.
-	await page.goto(growthUrl(LEO.id));
+	await asParent(page, cleo);
+	const leo = await newKid(page, { name: 'Leo', birthDate: '2024-08-20' });
+	await share(page, leo.id, ana.username, 'Caregiver');
+	await asParent(page, ana);
+	await page.goto(growthUrl(leo));
 	await expect(page.getByTestId('growth-source')).toContainText(WHO);
 	await expect(page.getByRole('link', { name: /Change the growth source/ })).toHaveCount(0);
 });
 
 test('the page stays with the growth module switched off', async ({ page }) => {
-	const api = await stubAs(ANA);
-	expect((await api('PUT', `/v1/kids/${IVY.id}/modules/growth`, { enabled: false })).status).toBe(
-		204
-	);
-	await signIn(page, ANA);
-	const response = await page.goto(growthUrl(IVY.id));
+	await asParent(page, ana);
+	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
+	await setModules(page, kid.id, { Growth: false });
+	const response = await page.goto(growthUrl(kid));
 	expect(response?.status()).toBe(200);
 	expect(response?.headers()['cache-control']).toBe('no-store');
 	await expect(page.getByRole('heading', { name: 'Growth', level: 1 })).toBeVisible();
@@ -270,33 +295,34 @@ test('the page stays with the growth module switched off', async ({ page }) => {
 test('an unknown measure falls back to weight; an unknown kid is the 404 page', async ({
 	page
 }) => {
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id, 'shoe'));
+	await asParent(page, ana);
+	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
+	await page.goto(growthUrl(kid, 'shoe'));
 	await expect(measureLink(page, 'Weight')).toHaveAttribute('aria-current', 'page');
-	await expectNotFoundPage(page, growthUrl('k-nobody'));
-	await page.context().clearCookies();
-	await signIn(page, DAN);
-	await expectNotFoundPage(page, growthUrl(IVY.id));
+	await expectNotFoundPage(page, growthUrl({ ...kid, id: 'k-nobody' }));
+	await asParent(page, dan);
+	await expectNotFoundPage(page, growthUrl(kid));
 });
 
-test('a long unbroken note wraps on a phone', async ({ page }, testInfo) => {
-	test.skip(testInfo.project.name !== 'phone', 'the overflow is a phone-width check');
-	await seedIvy(await stubAs(ANA), 'w'.repeat(200));
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
-	await expect(rows(page)).toHaveCount(3);
-	await page.getByText('Chart data', { exact: true }).click();
-	await expect(page.getByRole('table', { name: 'Percentile values' })).toBeVisible();
-	expect(await overflows(page)).toBe(false);
+test.describe('at phone width', () => {
+	test.use({ viewport: PHONE });
+
+	test('a long unbroken note wraps on a phone', async ({ page }) => {
+		const kid = await ivy(page, { note: 'w'.repeat(200) });
+		await page.goto(growthUrl(kid));
+		await expect(rows(page)).toHaveCount(3);
+		await page.getByText('Chart data', { exact: true }).click();
+		await expect(page.getByRole('table', { name: 'Percentile values' })).toBeVisible();
+		expect(await overflows(page)).toBe(false);
+	});
 });
 
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
 	test('the chart, its data table and the measure links work as plain HTML', async ({ page }) => {
-		await seedIvy(await stubAs(ANA));
-		await signIn(page, ANA);
-		await page.goto(growthUrl(IVY.id));
+		const kid = await ivy(page);
+		await page.goto(growthUrl(kid));
 		await expect(curveLines(page)).toHaveCount(5);
 		await expect(kidPoints(page)).toHaveCount(3);
 		await page.getByText('Chart data', { exact: true }).click();
@@ -306,17 +332,17 @@ test.describe('without JavaScript', () => {
 			page.getByRole('table', { name: 'Measurements plotted' }).getByRole('row')
 		).toHaveCount(4);
 		await measureLink(page, 'Length').click();
-		await expect(page).toHaveURL(growthUrl(IVY.id, 'length'));
+		await expect(page).toHaveURL(growthUrl(kid, 'length'));
 		await expect(measureLink(page, 'Length')).toHaveAttribute('aria-current', 'page');
 	});
 });
 
 test('the chart’s labels are drawn at 12 px or larger on this screen', async ({ page }) => {
-	await seedIvy(await stubAs(ANA));
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
+	const kid = await ivy(page);
+	await page.goto(growthUrl(kid));
+	await expect(chart(page)).not.toHaveAttribute('viewBox');
 	const scale = await page.evaluate(() => {
-		const svg = document.querySelector('figure svg') as SVGSVGElement;
+		const svg = document.querySelector('figure svg[role="img"]') as SVGSVGElement;
 		const text = svg.querySelector('text') as SVGTextElement;
 		// Once mounted the chart draws in CSS pixels and has no viewBox to scale by.
 		const box = svg.viewBox.baseVal?.width || svg.getBoundingClientRect().width;
@@ -325,10 +351,15 @@ test('the chart’s labels are drawn at 12 px or larger on this screen', async (
 	expect(scale).toBeGreaterThanOrEqual(12);
 });
 
-test('the units switch sets weight and length together for the account', async ({ page }) => {
-	await seedIvy(await stubAs(ANA));
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
+test('the units switch sets weight and length together for the account', async ({
+	page,
+	browser
+}) => {
+	// A parent of their own: the units are the account's.
+	await asParent(page, await parentSession(browser, 'Imp'));
+	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
+	await measure(page, kid, { on: TODAY, kg: '9.5', cm: '76' });
+	await page.goto(growthUrl(kid));
 	const units = page.getByRole('group', { name: 'Units' });
 	await expect(units.getByRole('button', { name: 'kg · cm' })).toHaveAttribute(
 		'aria-pressed',
@@ -344,15 +375,15 @@ test('the units switch sets weight and length together for the account', async (
 		/Weight 20 lb 15 oz|Weight 20\.9 lb|Weight \d+ lb/
 	);
 	await expectAccessible(page);
-	await page.goto('/account');
+	// The account's Details section (B9b: /account/profile) shows them.
+	await page.goto('/account/profile');
 	await expect(page.getByLabel('Weight')).toHaveValue('lb');
 	await expect(page.getByLabel('Length')).toHaveValue('in');
 });
 
 test('choosing a row selects it: a card, a ring on the chart, and a way back', async ({ page }) => {
-	const latest = await seedIvy(await stubAs(ANA));
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
+	const kid = await ivy(page);
+	await page.goto(growthUrl(kid));
 	await expect(page.getByRole('region', { name: 'Selected' })).toHaveCount(0);
 	await rows(page).nth(1).getByRole('link', { name: /\d{4}/ }).first().click();
 	await expect(page).toHaveURL(/sel=/);
@@ -365,18 +396,16 @@ test('choosing a row selects it: a card, a ring on the chart, and a way back', a
 	await card.getByRole('link', { name: 'Clear selection' }).click();
 	await expect(page.getByRole('region', { name: 'Selected' })).toHaveCount(0);
 	// A row that is not there selects nothing.
-	await page.goto(`${growthUrl(IVY.id, 'weight')}&sel=no-such-row`);
+	await page.goto(`${growthUrl(kid, 'weight')}&sel=no-such-row`);
 	await expect(rows(page)).toHaveCount(3);
 	await expect(page.getByRole('region', { name: 'Selected' })).toHaveCount(0);
-	expect(latest.id).toBeTruthy();
 });
 
 test('the chart’s tooltip reads the nearest measurement and every percentile, and links to it', async ({
 	page
 }) => {
-	await seedIvy(await stubAs(ANA));
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
+	const kid = await ivy(page);
+	await page.goto(growthUrl(kid));
 	await expect(kidPoints(page)).toHaveCount(3);
 	// The tooltip layer covers the plot, so the pointer goes to the point's place rather than the circle.
 	// Once mounted the chart redraws at its measured size; point at the settled circle.
@@ -405,9 +434,9 @@ test('the chart’s tooltip reads the nearest measurement and every percentile, 
 test('the zoom controls narrow the age axis and reset it; the wheel scrolls the page instead', async ({
 	page
 }) => {
-	await seedIvy(await stubAs(ANA));
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
+	const kid = await ivy(page);
+	await page.goto(growthUrl(kid));
+	await expect(chart(page)).not.toHaveAttribute('viewBox');
 	const controls = ['Zoom in', 'Zoom out', 'Reset zoom'].map((name) =>
 		page.getByRole('button', { name, exact: true })
 	);
@@ -433,13 +462,10 @@ test('the zoom controls narrow the age axis and reset it; the wheel scrolls the 
 });
 
 test('a chart with one measurement draws it and the controls still work', async ({ page }) => {
-	const api = await stubAs(ANA);
-	expect(
-		(await api('POST', `/v1/kids/${IVY.id}/growth`, { measured_on: TODAY, weight: kg(9500) }))
-			.status
-	).toBe(201);
-	await signIn(page, ANA);
-	await page.goto(growthUrl(IVY.id));
+	await asParent(page, ana);
+	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
+	await measure(page, kid, { on: TODAY, kg: '9.5' });
+	await page.goto(growthUrl(kid));
 	await expect(kidPoints(page)).toHaveCount(1);
 	for (const name of ['Zoom in', 'Zoom out', 'Reset zoom']) {
 		await page.getByRole('button', { name, exact: true }).click();
@@ -451,13 +477,12 @@ test('a chart with one measurement draws it and the controls still work', async 
 test('switching the measure shows the new chart whole, whatever was zoomed before', async ({
 	page
 }) => {
-	await seedIvy(await stubAs(ANA));
-	await signIn(page, ANA);
+	const kid = await ivy(page);
 	const xTicks = () => chart(page).locator('text[text-anchor="middle"]').allTextContents();
-	await page.goto(growthUrl(IVY.id, 'length'));
+	await page.goto(growthUrl(kid, 'length'));
 	await expect(chart(page)).not.toHaveAttribute('viewBox');
 	const whole = await xTicks();
-	await page.goto(growthUrl(IVY.id));
+	await page.goto(growthUrl(kid));
 	await expect(chart(page)).not.toHaveAttribute('viewBox');
 	const zoomIn = page.getByRole('button', { name: 'Zoom in', exact: true });
 	const before = await xTicks();
@@ -465,6 +490,6 @@ test('switching the measure shows the new chart whole, whatever was zoomed befor
 	await zoomIn.click();
 	await expect.poll(xTicks).not.toEqual(before);
 	await measureLink(page, 'Length').click();
-	await expect(page).toHaveURL(growthUrl(IVY.id, 'length'));
+	await expect(page).toHaveURL(growthUrl(kid, 'length'));
 	await expect.poll(xTicks).toEqual(whole);
 });

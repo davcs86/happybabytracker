@@ -4,11 +4,7 @@
 	import { resolve } from '$app/paths';
 	import Field from '#lib/components/entry/Field.svelte';
 	import TrackerFields from '#lib/components/entry/TrackerFields.svelte';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Alert, Button, FormCancel, FormFrame, Input } from '@hom3lab/tenant-kit-ui';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import type { EntryStage, EntryValues } from '#lib/entry-edit.js';
 	import type { TrackerKind } from '#lib/types.js';
@@ -90,14 +86,14 @@
 			<input type="hidden" name="advanced" value="1" />
 		{/if}
 		{#if message}
-			<Alert>
+			<Alert.Root role="alert">
 				<p class="[overflow-wrap:anywhere]">
 					{message}{#if running}.
 						<a href={home} class="underline">See {kid.name}'s timer</a>{/if}
 				</p>
-			</Alert>
+			</Alert.Root>
 		{:else if refused}
-			<Alert><p>Check the fields with a message.</p></Alert>
+			<Alert.Root role="alert"><p>Check the fields with a message.</p></Alert.Root>
 		{/if}
 		<div
 			class={[

@@ -2,7 +2,7 @@
 	import EntryTimeField from '#lib/components/entry/EntryTimeField.svelte';
 	import Field from '#lib/components/entry/Field.svelte';
 	import RadioField from '#lib/components/entry/RadioField.svelte';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Input } from '@hom3lab/tenant-kit-ui';
 	import { VISIT_KINDS, VISIT_KIND_LABEL } from '#lib/constants.js';
 	import type { VisitFormValues } from '#lib/server/visit-form.js';
 	import type { Snippet } from 'svelte';

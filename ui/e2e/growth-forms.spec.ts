@@ -1,124 +1,166 @@
 import { expect, test, type Page } from '@playwright/test';
-import { formatAge, todayIn } from '../src/lib/format.js';
+import { formatAge, todayIn } from '../src/lib/format';
+import { expectAccessible } from './accessible';
 import {
-	expectAccessible,
+	asParent,
 	expectFieldError,
 	expectNotFoundPage,
-	signIn,
-	untilHydrated
-} from './helpers.js';
-import { ANA, CLEO, DAN, IVY, LEO, MIA, receivedRequests, resetStub, stubAs } from './stub-api.js';
+	newKid,
+	parentSession,
+	postForm,
+	postRedirect,
+	setModules,
+	share,
+	untilHydrated,
+	type ParentSession
+} from './hbt';
 
-test.beforeEach(async () => {
-	await resetStub();
-});
+// The growth add and edit pages, the growth source and the corrected age (legacy growth-forms.spec.ts; its first
+// test is ui/e2e/records.spec.ts's) against the real API. Measurements are made through the add form; what a save
+// sent is read back through the pages, and the exact bodies are ui/e2e/unit/server/growth-form.spec.ts's.
 
-type Api = Awaited<ReturnType<typeof stubAs>>;
-type Row = Record<string, unknown>;
+type Kid = Awaited<ReturnType<typeof newKid>>;
 
 const MS_PER_DAY = 86_400_000;
 const addDays = (date: string, n: number) =>
 	new Date(Date.parse(`${date}T00:00:00Z`) + n * MS_PER_DAY).toISOString().slice(0, 10);
-const TODAY = todayIn(IVY.timeZone);
+const TODAY = todayIn('UTC');
+// Ivy is 13 months old, as the stub's was.
+const IVY_BIRTH = (() => {
+	const d = new Date(`${TODAY}T00:00:00Z`);
+	d.setUTCMonth(d.getUTCMonth() - 13);
+	return d.toISOString().slice(0, 10);
+})();
 const CDC = 'CDC 2000 Growth Charts';
 
-const newUrl = (kid: string) => `/kids/${kid}/growth/new`;
-const entryUrl = (kid: string, id: unknown) => `/kids/${kid}/growth/${id}`;
-const apiPath = (kid: string, id?: unknown) => `/v1/kids/${kid}/growth${id ? `/${id}` : ''}`;
+let ana: ParentSession;
+let cleo: ParentSession;
+let dan: ParentSession;
+test.beforeAll(async ({ browser }) => {
+	ana = await parentSession(browser, 'Ana');
+	cleo = await parentSession(browser, 'Cleo');
+	dan = await parentSession(browser, 'Dan');
+});
+
+async function ivy(page: Page) {
+	await asParent(page, ana);
+	return newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
+}
+/** Cleo's child in Madrid, born early and past 2, with Ana its caregiver; page is left signed in as who. */
+async function leo(page: Page, who: ParentSession) {
+	await asParent(page, cleo);
+	const kid = await newKid(page, {
+		name: 'Leo',
+		birthDate: '2024-08-20',
+		timeZone: 'Europe/Madrid',
+		sex: 'male',
+		gestation: { weeks: 35, days: 0 }
+	});
+	await share(page, kid.id, ana.username, 'Caregiver');
+	await asParent(page, who);
+	return kid;
+}
+
+const newUrl = (kid: Kid) => `/kids/${kid.id}/growth/new`;
+const entryUrl = (kid: Kid, id: string) => `/kids/${kid.id}/growth/${id}`;
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true }).click();
 const rows = (page: Page) => page.getByRole('list', { name: 'Measurements' }).getByRole('listitem');
 const quickLog = (page: Page) => page.getByRole('region', { name: 'Quick log' });
 
-const stored = async (api: Api, kid = IVY.id) =>
-	((await api('GET', apiPath(kid))).body.growth ?? []) as Row[];
-const seed = async (api: Api, body: Row, kid = IVY.id) => {
-	const r = await api('POST', apiPath(kid), body);
-	expect(r.status).toBe(201);
-	return r.body as Row;
-};
-const written = async (method: string, path: string) => {
-	const writes = (await receivedRequests()).filter((r) => r.method === method && r.path === path);
-	return JSON.parse(writes.at(-1)?.body ?? 'null') as Row;
-};
+const entries = async (page: Page, kid: Kid) =>
+	new Set(
+		[
+			...(await (await page.request.get(`/kids/${kid.id}/growth`)).text()).matchAll(
+				new RegExp(`href="(?:/|(?:\\.\\./)+)kids/${kid.id}/growth/([A-Za-z0-9-]+)"`, 'g')
+			)
+		]
+			.map((m) => m[1])
+			.filter((id) => id !== 'new')
+	);
+type Measure = { kg?: string; cm?: string; headCm?: string; note?: string; on?: string };
+// A measurement made through the add form; its id is the one entry the growth page gained.
+async function seed(page: Page, kid: Kid, m: Measure) {
+	const before = await entries(page, kid);
+	await postRedirect(page, `${newUrl(kid)}?/save`, {
+		measured_on: m.on ?? TODAY,
+		weight_unit: 'kg',
+		weight_kg: m.kg ?? '',
+		length_unit: 'cm',
+		length: m.cm ?? '',
+		head_unit: 'cm',
+		head: m.headCm ?? '',
+		note: m.note ?? ''
+	});
+	const made = [...(await entries(page, kid))].filter((id) => !before.has(id));
+	expect(made).toHaveLength(1);
+	return { id: made[0] };
+}
 
 // The save lands on the growth page that exists, on the chart of the first measure entered.
-async function onGrowth(page: Page, kid: string, measure: string) {
+async function onGrowth(page: Page, kid: Kid, measure: string) {
 	await page.waitForURL(
-		(u) => u.pathname === `/kids/${kid}/growth` && u.search === `?measure=${measure}`
+		(u) => u.pathname === `/kids/${kid.id}/growth` && u.search === `?measure=${measure}`
 	);
 	await expect(page.getByRole('heading', { name: 'Growth', level: 1 })).toBeVisible();
 }
 
-test('create with kilograms and centimetres lands on the growth page with the row', async ({
-	page
-}) => {
-	const api = await stubAs(ANA);
-	await signIn(page, ANA);
-	await page.goto(newUrl(IVY.id));
-	await expect(page.getByRole('heading', { name: 'Add a measurement', level: 1 })).toBeVisible();
+test('a head alone lands on the head chart, and the units start metric', async ({ page }) => {
+	// The rest of legacy "create with kilograms and centimetres …", whose first half is records.spec.ts's.
+	const kid = await ivy(page);
+	await page.goto(newUrl(kid));
 	await expect(field(page, 'Date')).toHaveValue(TODAY);
-	await expect(field(page, 'Weight unit')).toHaveValue('kg');
 	await expect(field(page, 'Length unit')).toHaveValue('cm');
 	await expect(field(page, 'Head circumference unit')).toHaveValue('cm');
 	await expect(field(page, 'Pounds')).toBeHidden();
-	await expectAccessible(page);
-	await field(page, 'Kilograms').fill('9.5');
-	await field(page, 'Length or height').fill('76');
-	await field(page, 'Note').fill('at the clinic');
-	await save(page);
-	await onGrowth(page, IVY.id, 'weight');
-	await expect(rows(page)).toHaveCount(1);
-	await expect(rows(page).first()).toContainText('Weight 9.5 kg');
-	await expect(rows(page).first()).toContainText('Length 76 cm');
-	await expect(rows(page).first()).toContainText('at the clinic');
-	expect((await stored(api))[0]).toMatchObject({
-		measured_on: TODAY,
-		weight: { grams: 9500, typed_unit: 'kg' },
-		length: { mm: 760, typed_unit: 'cm' },
-		head: null
-	});
-
-	await page.goto(newUrl(IVY.id));
+	await untilHydrated(field(page, 'Note'));
 	await field(page, 'Head circumference').fill('45');
 	await save(page);
-	await onGrowth(page, IVY.id, 'head');
+	await onGrowth(page, kid, 'head');
+	await expect(rows(page).first()).toContainText('Head circumference 45 cm');
 });
 
 test('a decimal comma is read as the decimal point', async ({ page }) => {
-	const api = await stubAs(ANA);
-	await signIn(page, ANA);
-	await page.goto(newUrl(IVY.id));
+	const kid = await ivy(page);
+	await page.goto(newUrl(kid));
+	await untilHydrated(field(page, 'Note'));
 	await field(page, 'Kilograms').fill('9,25');
 	await field(page, 'Length or height').fill('75,5');
 	await save(page);
-	await onGrowth(page, IVY.id, 'weight');
+	await onGrowth(page, kid, 'weight');
 	await expect(rows(page).first()).toContainText('Weight 9.25 kg');
-	expect((await stored(api))[0]).toMatchObject({ weight: { grams: 9250 }, length: { mm: 755 } });
+	await expect(rows(page).first()).toContainText('Length 75.5 cm');
 });
 
 test('an imperial parent enters pounds and ounces and sees them back on the edit page', async ({
-	page
+	page,
+	browser
 }) => {
-	const api = await stubAs(ANA);
-	expect((await api('PATCH', '/v1/me', { units: { weight: 'lb', length: 'in' } })).status).toBe(
-		200
-	);
-	await signIn(page, ANA);
-	await page.goto(newUrl(IVY.id));
+	// A parent of their own: the units are the account's.
+	await asParent(page, await parentSession(browser, 'Imp'));
+	const r = await postForm(page, '/account/profile?/profile', {
+		display_name: 'Imp',
+		weight: 'lb',
+		length: 'in',
+		volume: 'ml',
+		temp: 'c'
+	});
+	expect(r.status()).toBe(200);
+	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
+	await page.goto(newUrl(kid));
 	await expect(field(page, 'Weight unit')).toHaveValue('lb');
 	await expect(field(page, 'Length unit')).toHaveValue('in');
 	await expect(field(page, 'Head circumference unit')).toHaveValue('in');
 	await expect(field(page, 'Kilograms')).toBeHidden();
+	await untilHydrated(field(page, 'Note'));
 	await field(page, 'Pounds').fill('8');
 	await field(page, 'Ounces').fill('3.5');
 	await save(page);
-	await onGrowth(page, IVY.id, 'weight');
+	await onGrowth(page, kid, 'weight');
 	await expect(rows(page).first()).toContainText('Weight 8 lb 3.5 oz');
-	const [row] = await stored(api);
-	expect(row.weight).toMatchObject({ oz_hundredths: 13150, typed_unit: 'lb' });
+	const [id] = await entries(page, kid);
 
-	await page.goto(entryUrl(IVY.id, row.id));
+	await page.goto(entryUrl(kid, id));
 	await expect(page.getByRole('heading', { name: 'Edit measurement', level: 1 })).toBeVisible();
 	await expect(field(page, 'Weight unit')).toHaveValue('lb');
 	await expect(field(page, 'Pounds')).toHaveValue('8');
@@ -127,18 +169,16 @@ test('an imperial parent enters pounds and ounces and sees them back on the edit
 	await expectAccessible(page);
 });
 
-test('editing only the note sends no measure; clearing the head sends null', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const row = await seed(api, {
-		measured_on: addDays(TODAY, -3),
-		weight: { unit: 'kg', amount: 9200 },
-		length: { unit: 'cm', amount: 745 },
-		head: { unit: 'cm', amount: 452 },
+test('editing only the note keeps the measures; clearing the head clears it', async ({ page }) => {
+	const kid = await ivy(page);
+	const row = await seed(page, kid, {
+		on: addDays(TODAY, -3),
+		kg: '9.2',
+		cm: '74.5',
+		headCm: '45.2',
 		note: 'seeded'
 	});
-	const path = apiPath(IVY.id, row.id);
-	await signIn(page, ANA);
-	await page.goto(entryUrl(IVY.id, row.id));
+	await page.goto(entryUrl(kid, row.id));
 	await untilHydrated(field(page, 'Note'));
 	await expect(field(page, 'Date')).toHaveValue(addDays(TODAY, -3));
 	await expect(field(page, 'Kilograms')).toHaveValue('9.2');
@@ -148,59 +188,58 @@ test('editing only the note sends no measure; clearing the head sends null', asy
 	await expect(page.locator('input[type="hidden"][name$="_original"]')).toHaveCount(9);
 	await field(page, 'Note').fill('only the note');
 	await save(page);
-	await onGrowth(page, IVY.id, 'weight');
-	expect(await written('PATCH', path)).toEqual({ note: 'only the note' });
+	await onGrowth(page, kid, 'weight');
+	await expect(rows(page).first()).toContainText('only the note');
+	await expect(rows(page).first()).toContainText('Head circumference 45.2 cm');
 
-	await page.goto(entryUrl(IVY.id, row.id));
+	await page.goto(entryUrl(kid, row.id));
 	await untilHydrated(field(page, 'Head circumference'));
 	await field(page, 'Head circumference').fill('');
 	await save(page);
-	await onGrowth(page, IVY.id, 'weight');
-	expect(await written('PATCH', path)).toEqual({ head: null, note: 'only the note' });
-	expect((await stored(api))[0]).toMatchObject({ head: null, weight: { grams: 9200 } });
+	await onGrowth(page, kid, 'weight');
+	await expect(rows(page).first()).not.toContainText('Head circumference');
+	await expect(rows(page).first()).toContainText('Weight 9.2 kg');
+	await expect(rows(page).first()).toContainText('only the note');
 });
 
-test('flipping a unit resends the value in the new unit; a blank text after a flip clears', async ({
+test('flipping a unit saves the value in the new unit; a blank text after a flip clears', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const row = await seed(api, {
-		measured_on: TODAY,
-		weight: { unit: 'kg', amount: 9200 },
-		length: { unit: 'cm', amount: 495 },
-		head: { unit: 'cm', amount: 452 }
-	});
-	const ozColumn = (row.weight as Row).oz_hundredths;
-	const path = apiPath(IVY.id, row.id);
-	await signIn(page, ANA);
-	await page.goto(entryUrl(IVY.id, row.id));
+	const kid = await ivy(page);
+	const row = await seed(page, kid, { kg: '9.2', cm: '49.5', headCm: '45.2' });
+	await page.goto(entryUrl(kid, row.id));
 	await untilHydrated(field(page, 'Note'));
 	await field(page, 'Weight unit').selectOption('lb');
 	await expect(field(page, 'Pounds')).toBeVisible();
 	await expect(field(page, 'Pounds')).not.toHaveValue('');
+	const pounds = await field(page, 'Pounds').inputValue();
+	const ounces = await field(page, 'Ounces').inputValue();
 	await field(page, 'Length unit').selectOption('in');
+	const inches = await field(page, 'Length or height').inputValue();
 	await save(page);
-	await onGrowth(page, IVY.id, 'weight');
-	expect(await written('PATCH', path)).toEqual({
-		weight: { unit: 'lb', amount: ozColumn },
-		length: { unit: 'in', amount: 4950 },
-		note: null
-	});
+	await onGrowth(page, kid, 'weight');
 
-	await page.goto(entryUrl(IVY.id, row.id));
+	// Stored in the new units: the edit page reads them back as converted.
+	await page.goto(entryUrl(kid, row.id));
+	await expect(field(page, 'Weight unit')).toHaveValue('lb');
+	await expect(field(page, 'Pounds')).toHaveValue(pounds);
+	await expect(field(page, 'Ounces')).toHaveValue(ounces);
+	await expect(field(page, 'Length unit')).toHaveValue('in');
+	await expect(field(page, 'Length or height')).toHaveValue(inches);
 	await untilHydrated(field(page, 'Head circumference'));
 	await field(page, 'Head circumference unit').selectOption('in');
 	await field(page, 'Head circumference').fill('');
 	await save(page);
-	await onGrowth(page, IVY.id, 'weight');
-	expect(await written('PATCH', path)).toEqual({ head: null, note: null });
+	await onGrowth(page, kid, 'weight');
+	await expect(rows(page).first()).not.toContainText('Head circumference');
 });
 
 test('a future date, a date before birth and an empty form show field messages, values kept', async ({
 	page
 }) => {
-	await signIn(page, ANA);
-	await page.goto(newUrl(IVY.id));
+	const kid = await ivy(page);
+	await page.goto(newUrl(kid));
+	await untilHydrated(field(page, 'Note'));
 	await field(page, 'Date').fill(addDays(TODAY, 1));
 	await field(page, 'Kilograms').fill('9');
 	await field(page, 'Note').fill('kept');
@@ -211,13 +250,14 @@ test('a future date, a date before birth and an empty form show field messages, 
 	await expect(field(page, 'Note')).toHaveValue('kept');
 	await expectAccessible(page);
 
-	await field(page, 'Date').fill(addDays(IVY.birthDate, -1));
+	await field(page, 'Date').fill(addDays(IVY_BIRTH, -1));
 	await save(page);
 	await expectFieldError(field(page, 'Date'), dateMessage);
-	await expect(field(page, 'Date')).toHaveValue(addDays(IVY.birthDate, -1));
+	await expect(field(page, 'Date')).toHaveValue(addDays(IVY_BIRTH, -1));
 	await expect(field(page, 'Kilograms')).toHaveValue('9');
 
-	await page.goto(newUrl(IVY.id));
+	await page.goto(newUrl(kid));
+	await untilHydrated(field(page, 'Note'));
 	await save(page);
 	const atLeastOne = 'Enter at least one of weight, length or head circumference';
 	await expectFieldError(field(page, 'Kilograms'), atLeastOne);
@@ -230,74 +270,111 @@ test('a future date, a date before birth and an empty form show field messages, 
 	await save(page);
 	await expectFieldError(field(page, 'Kilograms'), 'Enter a weight');
 	await expect(field(page, 'Kilograms')).toHaveValue('9.1234');
+	expect(await entries(page, kid)).toEqual(new Set());
 });
 
 test('delete asks first, then the row is gone', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const row = await seed(api, { measured_on: TODAY, length: { unit: 'cm', amount: 760 } });
-	await signIn(page, ANA);
-	await page.goto(entryUrl(IVY.id, row.id));
-	await expect(page.getByRole('button', { name: 'Yes, delete this measurement' })).toBeHidden();
-	await page.getByText('Delete this measurement', { exact: true }).click();
+	const kid = await ivy(page);
+	const row = await seed(page, kid, { cm: '76' });
+	await page.goto(entryUrl(kid, row.id));
+	const confirm = page.getByRole('button', { name: 'Yes, delete this measurement' });
+	await expect(confirm).toBeHidden();
+	await expect(async () => {
+		if (!(await confirm.isVisible())) {
+			await page.getByText('Delete this measurement', { exact: true }).click();
+		}
+		await expect(confirm).toBeVisible({ timeout: 1000 });
+	}).toPass();
 	await expectAccessible(page);
-	await page.getByRole('button', { name: 'Yes, delete this measurement' }).click();
-	await onGrowth(page, IVY.id, 'length');
+	await confirm.click();
+	await onGrowth(page, kid, 'length');
 	await expect(page.getByText('No measurements yet')).toBeVisible();
-	expect(await stored(api)).toEqual([]);
 });
 
 test('a caregiver can add and edit', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const leoToday = todayIn(LEO.timeZone);
-	await signIn(page, ANA);
-	await page.goto(newUrl(LEO.id));
+	const kid = await leo(page, ana);
+	const leoToday = todayIn(kid.timeZone);
+	await page.goto(newUrl(kid));
 	await expect(field(page, 'Date')).toHaveValue(leoToday);
+	await untilHydrated(field(page, 'Note'));
 	await field(page, 'Kilograms').fill('13.4');
 	await save(page);
-	await onGrowth(page, LEO.id, 'weight');
-	const added = (await stored(api, LEO.id)).find((r) => r.measured_on === leoToday);
-	expect(added).toMatchObject({ weight: { grams: 13400 } });
+	await onGrowth(page, kid, 'weight');
+	await expect(rows(page).first()).toContainText('Weight 13.4 kg');
+	const [id] = await entries(page, kid);
 
-	await page.goto(entryUrl(LEO.id, added?.id));
+	await page.goto(entryUrl(kid, id));
 	await untilHydrated(field(page, 'Note'));
 	await field(page, 'Note').fill('by the caregiver');
 	await save(page);
-	await onGrowth(page, LEO.id, 'weight');
-	expect(await written('PATCH', apiPath(LEO.id, added?.id))).toEqual({ note: 'by the caregiver' });
+	await onGrowth(page, kid, 'weight');
+	await expect(rows(page).first()).toContainText('by the caregiver');
+	await expect(rows(page).first()).toContainText('Weight 13.4 kg');
 
-	await page.goto(entryUrl(LEO.id, added?.id));
-	await page.getByText('Delete this measurement', { exact: true }).click();
-	await page.getByRole('button', { name: 'Yes, delete this measurement' }).click();
-	await onGrowth(page, LEO.id, 'weight');
-	expect((await stored(api, LEO.id)).some((r) => r.id === added?.id)).toBe(false);
+	await page.goto(entryUrl(kid, id));
+	const confirm = page.getByRole('button', { name: 'Yes, delete this measurement' });
+	await expect(async () => {
+		if (!(await confirm.isVisible())) {
+			await page.getByText('Delete this measurement', { exact: true }).click();
+		}
+		await expect(confirm).toBeVisible({ timeout: 1000 });
+	}).toPass();
+	await confirm.click();
+	await onGrowth(page, kid, 'weight');
+	expect(await entries(page, kid)).toEqual(new Set());
 });
 
 test('no grant, an unknown entry and another kid’s entry are the same 404 page', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const row = await seed(api, { measured_on: TODAY, weight: { unit: 'kg', amount: 9000 } });
-	await signIn(page, ANA);
-	const unknown = await expectNotFoundPage(page, entryUrl(IVY.id, 'g-unknown'));
-	const otherKid = await expectNotFoundPage(page, entryUrl(MIA.id, row.id));
+	const kid = await ivy(page);
+	const row = await seed(page, kid, { kg: '9' });
+	const mia = await newKid(page, { name: 'Mia', birthDate: '2026-07-08' });
+	const unknown = await expectNotFoundPage(page, entryUrl(kid, 'g-unknown'));
+	const otherKid = await expectNotFoundPage(page, entryUrl(mia, row.id));
 	expect(otherKid).toBe(unknown);
-	expect(await expectNotFoundPage(page, newUrl('k-nobody'))).toBe(unknown);
+	expect(await expectNotFoundPage(page, newUrl({ ...kid, id: 'k-nobody' }))).toBe(unknown);
 
-	await page.context().clearCookies();
-	await signIn(page, DAN);
-	const noGrantNew = await expectNotFoundPage(page, newUrl(IVY.id));
-	expect(await expectNotFoundPage(page, entryUrl(IVY.id, row.id))).toBe(noGrantNew);
-	expect(await expectNotFoundPage(page, entryUrl(IVY.id, 'g-unknown'))).toBe(noGrantNew);
+	await asParent(page, dan);
+	const noGrantNew = await expectNotFoundPage(page, newUrl(kid));
+	expect(await expectNotFoundPage(page, entryUrl(kid, row.id))).toBe(noGrantNew);
+	expect(await expectNotFoundPage(page, entryUrl(kid, 'g-unknown'))).toBe(noGrantNew);
+});
+
+test('a measurement gone under an open edit form or an open delete confirm is the 404 page', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	const first = await seed(page, kid, { kg: '9' });
+	const second = await seed(page, kid, { kg: '9.1', on: addDays(TODAY, -1) });
+	await page.goto(entryUrl(kid, first.id));
+	await untilHydrated(field(page, 'Note'));
+	// Deleted on another phone.
+	await postRedirect(page, `${entryUrl(kid, first.id)}?/delete`, {});
+	await field(page, 'Note').fill('too late');
+	await save(page);
+	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+
+	await page.goto(entryUrl(kid, second.id));
+	const confirm = page.getByRole('button', { name: 'Yes, delete this measurement' });
+	await expect(async () => {
+		if (!(await confirm.isVisible())) {
+			await page.getByText('Delete this measurement', { exact: true }).click();
+		}
+		await expect(confirm).toBeVisible({ timeout: 1000 });
+	}).toPass();
+	await postRedirect(page, `${entryUrl(kid, second.id)}?/delete`, {});
+	await confirm.click();
+	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
 });
 
 test('kid settings offer who and cdc; saving cdc changes the growth page’s source and curves', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
+	const kid = await ivy(page);
 	// The chart appears with the first measurement.
-	await seed(api, { measured_on: TODAY, weight: { unit: 'kg', amount: 9200 } });
-	await signIn(page, ANA);
-	await page.goto(`/kids/${IVY.id}/settings`);
+	await seed(page, kid, { kg: '9.2' });
+	await page.goto(`/kids/${kid.id}/settings`);
 	await untilHydrated(field(page, 'Name'));
 	const select = field(page, 'Growth chart source');
 	await expect(select).toHaveValue('who');
@@ -310,21 +387,20 @@ test('kid settings offer who and cdc; saving cdc changes the growth page’s sou
 	await select.selectOption('cdc');
 	await save(page);
 	await expect(page.getByRole('status')).toHaveText('Saved');
-	expect(await written('PATCH', `/v1/kids/${IVY.id}`)).toMatchObject({
-		name: IVY.name,
-		birth_date: IVY.birthDate,
-		time_zone: IVY.timeZone,
-		growth_source: 'cdc'
-	});
+	// The rest of the child is kept (the full set the form sends is kid-form.spec.ts's).
+	await page.reload();
+	await expect(field(page, 'Growth chart source')).toHaveValue('cdc');
+	await expect(field(page, 'Name')).toHaveValue('Ivy');
+	await expect(page.getByLabel('Birth date')).toHaveValue(IVY_BIRTH);
+	await expect(page.getByLabel('Time zone')).toHaveValue('UTC');
 
-	await page.goto(`/kids/${IVY.id}/growth`);
+	await page.goto(`/kids/${kid.id}/growth`);
 	await expect(page.getByTestId('growth-source')).toContainText(CDC);
 	await expect(page.locator('svg[role="img"] [data-line]')).toHaveCount(9);
 });
 
 test('a new child defaults to who', async ({ page }) => {
-	const api = await stubAs(ANA);
-	await signIn(page, ANA);
+	await asParent(page, ana);
 	await page.goto('/kids/new');
 	await expect(field(page, 'Growth chart source')).toHaveValue('who');
 	await page.getByLabel('Name', { exact: true }).fill('Noa');
@@ -332,76 +408,64 @@ test('a new child defaults to who', async ({ page }) => {
 	await page.getByRole('radio', { name: 'Female', exact: true }).check();
 	await page.getByRole('button', { name: 'Add child' }).click();
 	await expect(page.getByRole('heading', { name: 'Noa', level: 1 })).toBeVisible();
-	const kids = (await api('GET', '/v1/kids')).body.kids as Row[];
-	expect(kids.find((k) => k.name === 'Noa')).toMatchObject({ growth_source: 'who' });
+	const id = new URL(page.url()).pathname.split('/')[2];
+	await page.goto(`/kids/${id}/settings`);
+	await expect(field(page, 'Growth chart source')).toHaveValue('who');
 });
 
 test('a corrected kid shows the corrected age beside the age on the home and the growth page', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const born = addDays(todayIn('UTC'), -120);
-	const kid = await api('POST', '/v1/kids', {
+	await asParent(page, ana);
+	const born = addDays(TODAY, -120);
+	const kid = await newKid(page, {
 		name: 'Noa',
-		birth_date: born,
-		sex: 'female',
-		gestation_weeks: 30,
-		gestation_days: 0,
-		time_zone: 'UTC'
+		birthDate: born,
+		gestation: { weeks: 30, days: 0 }
 	});
-	expect(kid.status).toBe(201);
-	const corrected = `Corrected age ${formatAge(addDays(born, 70), todayIn('UTC'))} · born 30w 0d`;
+	const corrected = `Corrected age ${formatAge(addDays(born, 70), TODAY)} · born 30w 0d`;
 	const selector = page.getByRole('link', { name: /Switch child$/ });
-	await signIn(page, ANA);
-	await page.goto(`/kids/${kid.body.id}`);
 	// The header's child selector puts the corrected age on its own line, with the weeks at birth.
-	for (const path of [`/kids/${kid.body.id}`, `/kids/${kid.body.id}/growth`]) {
+	for (const path of [`/kids/${kid.id}`, `/kids/${kid.id}/growth`]) {
 		await page.goto(path);
-		await expect(selector).toContainText(formatAge(born, todayIn('UTC')));
+		await expect(selector).toContainText(formatAge(born, TODAY));
 		await expect(selector).toContainText(corrected);
 	}
 	await expectAccessible(page);
 
 	// Leo was born early but is past his second birthday: only his age shows.
-	await page.goto(`/kids/${LEO.id}`);
-	await expect(
-		page.getByText(formatAge(LEO.birthDate, todayIn(LEO.timeZone)), { exact: true })
-	).toBeVisible();
-	await expect(page.getByText(/\(corrected /)).toHaveCount(0);
+	const theirs = await leo(page, ana);
+	await page.goto(`/kids/${theirs.id}`);
+	await expect(selector).toContainText(formatAge(theirs.birthDate, todayIn(theirs.timeZone)));
+	await expect(selector).not.toContainText(/Corrected age/);
 });
 
 test('a preterm kid before the due date says before expected term, never a zero corrected age', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const today = todayIn('UTC');
-	const born = addDays(today, -20);
-	const kid = await api('POST', '/v1/kids', {
+	await asParent(page, ana);
+	const born = addDays(TODAY, -20);
+	const kid = await newKid(page, {
 		name: 'Noa',
-		birth_date: born,
-		sex: 'female',
-		gestation_weeks: 30,
-		gestation_days: 0,
-		time_zone: 'UTC'
+		birthDate: born,
+		gestation: { weeks: 30, days: 0 }
 	});
-	expect(kid.status).toBe(201);
 	const selector = page.getByRole('link', { name: /Switch child$/ });
-	await signIn(page, ANA);
-	await page.goto(`/kids/${kid.body.id}`);
-	await expect(selector).toContainText(formatAge(born, today));
+	await page.goto(`/kids/${kid.id}`);
+	await expect(selector).toContainText(formatAge(born, TODAY));
 	await expect(selector).toContainText('Before expected term · born 30w 0d');
 	await expect(page.getByText(/corrected 0 days/i)).toHaveCount(0);
-	await page.goto(`/kids/${kid.body.id}/growth`);
+	await page.goto(`/kids/${kid.id}/growth`);
 	await expect(selector).toContainText('Before expected term · born 30w 0d');
-	await expect(page.getByText(/corrected 0 days/)).toHaveCount(0);
+	await expect(page.getByText(/corrected 0 days/i)).toHaveCount(0);
 	await expectAccessible(page);
 });
 
 test('the Growth tile follows Sickness and Medication in the 24+ band and is gone with the module off', async ({
 	page
 }) => {
-	await signIn(page, ANA);
-	await page.goto(`/kids/${LEO.id}`);
+	const kid = await leo(page, cleo);
+	await page.goto(`/kids/${kid.id}`);
 	await expect(quickLog(page).getByRole('listitem')).toHaveText([
 		/^\s*Sickness/,
 		/^\s*Medication/,
@@ -411,16 +475,13 @@ test('the Growth tile follows Sickness and Medication in the 24+ band and is gon
 	]);
 	await expect(quickLog(page).getByRole('link', { name: 'Growth', exact: true })).toHaveAttribute(
 		'href',
-		newUrl(LEO.id)
+		newUrl(kid)
 	);
 	await expectAccessible(page);
 
-	const cleo = await stubAs(CLEO);
-	expect((await cleo('PUT', `/v1/kids/${LEO.id}/modules/growth`, { enabled: false })).status).toBe(
-		204
-	);
-	await page.reload();
-	await expect(page.getByRole('heading', { name: LEO.name, level: 1 })).toBeVisible();
+	await setModules(page, kid.id, { Growth: false });
+	await page.goto(`/kids/${kid.id}`);
+	await expect(page.getByRole('heading', { name: kid.name, level: 1 })).toBeVisible();
 	await expect(quickLog(page).getByRole('listitem')).toHaveText([
 		/^\s*Sickness/,
 		/^\s*Medication/,
@@ -435,18 +496,17 @@ test.describe('without JavaScript', () => {
 	test('create works as a plain form post, the unit fields following the select', async ({
 		page
 	}) => {
-		const api = await stubAs(ANA);
-		await signIn(page, ANA);
-		await page.goto(newUrl(IVY.id));
+		const kid = await ivy(page);
+		await page.goto(newUrl(kid));
 		await expect(field(page, 'Pounds')).toBeHidden();
 		await field(page, 'Kilograms').fill('9,5');
 		await field(page, 'Length or height').fill('76');
 		await save(page);
-		await onGrowth(page, IVY.id, 'weight');
+		await onGrowth(page, kid, 'weight');
 		await expect(rows(page).first()).toContainText('Weight 9.5 kg');
-		expect((await stored(api))[0]).toMatchObject({ weight: { grams: 9500 }, length: { mm: 760 } });
+		await expect(rows(page).first()).toContainText('Length 76 cm');
 
-		await page.goto(newUrl(IVY.id));
+		await page.goto(newUrl(kid));
 		await field(page, 'Weight unit').selectOption('lb');
 		await expect(field(page, 'Pounds')).toBeVisible();
 		await expect(field(page, 'Kilograms')).toBeHidden();

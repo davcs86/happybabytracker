@@ -4,9 +4,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import NotificationDevice from '#lib/components/NotificationDevice.svelte';
 	import { keepValues } from '#lib/components/field.js';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
-	import { Card } from '#lib/components/ui/card/index.js';
+	import { Alert, Button, buttonVariants, Card } from '@hom3lab/tenant-kit-ui';
 	import { PUSH_OFF_MESSAGE } from '#lib/constants.js';
 	import { notificationsSubscribePath } from '#lib/paths.js';
 	import {
@@ -170,12 +168,12 @@
 		<h1>Notifications</h1>
 		<div aria-hidden="true" class="mt-0.5 border-t"></div>
 	</div>
-	{#if saved}<Alert role="status" class="xl:col-span-2">Saved</Alert>{/if}
-	{#if pageError}<Alert class="xl:col-span-2">{pageError}</Alert>{/if}
+	{#if saved}<Alert.Root role="status" class="xl:col-span-2">Saved</Alert.Root>{/if}
+	{#if pageError}<Alert.Root role="alert" class="xl:col-span-2">{pageError}</Alert.Root>{/if}
 
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 		{#if data.push.enabled}
-			<Card role="region" aria-labelledby="this-device-heading" class="gap-3 p-4">
+			<Card.Root role="region" aria-labelledby="this-device-heading" class="gap-3 p-4">
 				<h2 id="this-device-heading" class="text-[18px] font-semibold">This device</h2>
 				{#if support === 'ios'}<p class="text-[14.5px] leading-normal">{IOS_SENTENCE}.</p>{/if}
 				{#if current}
@@ -205,10 +203,10 @@
 				<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
 					{PUSH_SIGN_OUT_SENTENCE}
 				</p>
-				{#if problem}<Alert>{problem}</Alert>{/if}
-			</Card>
+				{#if problem}<Alert.Root role="alert">{problem}</Alert.Root>{/if}
+			</Card.Root>
 			{#if others.length}
-				<Card role="region" aria-labelledby="other-devices-heading" class="gap-3 p-4">
+				<Card.Root role="region" aria-labelledby="other-devices-heading" class="gap-3 p-4">
 					<h2 id="other-devices-heading" class="text-[18px] font-semibold">Your other devices</h2>
 					<ul aria-label="Your other devices" class="flex flex-col">
 						{#each others as device (device.id)}
@@ -223,10 +221,10 @@
 							</li>
 						{/each}
 					</ul>
-				</Card>
+				</Card.Root>
 			{/if}
 		{:else}
-			<Card role="region" aria-labelledby="push-heading" class="gap-3 p-4">
+			<Card.Root role="region" aria-labelledby="push-heading" class="gap-3 p-4">
 				<h2 id="push-heading" class="text-[18px] font-semibold">Web Push</h2>
 				<p class="text-[14.5px] leading-normal">{PUSH_OFF_MESSAGE}</p>
 				{#if data.devices.length}
@@ -245,13 +243,13 @@
 						{/each}
 					</ul>
 				{/if}
-			</Card>
+			</Card.Root>
 		{/if}
 	</div>
 
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 		{#if data.ntfy.enabled}
-			<Card role="region" aria-labelledby="ntfy-heading" class="gap-3 p-4">
+			<Card.Root role="region" aria-labelledby="ntfy-heading" class="gap-3 p-4">
 				<h2 id="ntfy-heading" class="text-[18px] font-semibold">ntfy</h2>
 				<p class="text-sm leading-normal">{NTFY_SENTENCE}.</p>
 				{#if data.ntfy.topic}
@@ -326,9 +324,9 @@
 				<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
 					{SIGN_OUT_SENTENCE}
 				</p>
-			</Card>
+			</Card.Root>
 		{:else if data.ntfy.hasTopic}
-			<Card role="region" aria-labelledby="ntfy-heading" class="gap-3 p-4">
+			<Card.Root role="region" aria-labelledby="ntfy-heading" class="gap-3 p-4">
 				<h2 id="ntfy-heading" class="text-[18px] font-semibold">ntfy</h2>
 				<p class="text-sm leading-normal">
 					A topic from earlier is still stored for your account. Remove it.
@@ -336,7 +334,7 @@
 				<form method="POST" action="?/ntfy_off" use:enhance>
 					<Button type="submit" variant="outline">Remove the stored topic</Button>
 				</form>
-			</Card>
+			</Card.Root>
 		{/if}
 		{#if !data.push.enabled && !data.ntfy.enabled}
 			<p class="text-[13.5px] leading-normal text-muted-foreground">

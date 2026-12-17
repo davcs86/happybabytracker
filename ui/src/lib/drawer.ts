@@ -1,111 +1,53 @@
-/* eslint-disable svelte/no-navigation-without-resolve -- hrefs are the ones the page's links already carry */
-import { getContext, setContext, type Component } from 'svelte';
-import { goto, invalidateAll, preloadData, pushState, replaceState } from '$app/navigation';
-import { page } from '$app/state';
 import { deserialize, type SubmitFunction } from '$app/forms';
-import { toast } from 'svelte-sonner';
+import { goto, invalidateAll, preloadData, replaceState } from '$app/navigation';
+import { page } from '$app/state';
+import {
+	closeDrawer,
+	drawerRoutes,
+	failedSave,
+	toast,
+	type DrawerRoutes,
+	type DrawerState
+} from '@hom3lab/tenant-kit-ui';
+import { match as tracker } from '../params/tracker';
 import { TOAST_FAILURE_MS, TOAST_MS, UNDO_FAILED } from './constants';
 
-export type DrawerState = { href: string; title: string; data: Record<string, unknown> };
-type Loader = () => Promise<{ default: Component<any> }>; // eslint-disable-line @typescript-eslint/no-explicit-any
+export { isEmbed } from '@hom3lab/tenant-kit-ui';
 
-const KID = '/kids/[^/]+';
-// Form pages that may open in a sheet; anything else navigates.
-const ROUTES: [RegExp, Loader][] = [
-	[new RegExp('^/kids/new$'), () => import('../routes/(app)/kids/new/+page.svelte')],
-	[
-		new RegExp(`^${KID}/settings$`),
-		() => import('../routes/(app)/kids/[kid]/settings/+page.svelte')
-	],
-	[new RegExp(`^${KID}/modules$`), () => import('../routes/(app)/kids/[kid]/modules/+page.svelte')],
-	[new RegExp(`^${KID}/access$`), () => import('../routes/(app)/kids/[kid]/access/+page.svelte')],
-	[
-		new RegExp(`^${KID}/growth/new$`),
-		() => import('../routes/(app)/kids/[kid]/growth/new/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/growth/[^/]+$`),
-		() => import('../routes/(app)/kids/[kid]/growth/[entry]/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/vaccines/new$`),
-		() => import('../routes/(app)/kids/[kid]/vaccines/new/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/vaccines/[^/]+$`),
-		() => import('../routes/(app)/kids/[kid]/vaccines/[administration]/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/medication/new$`),
-		() => import('../routes/(app)/kids/[kid]/medication/new/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/medication/doses/[^/]+$`),
-		() => import('../routes/(app)/kids/[kid]/medication/doses/[dose]/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/medication/[^/]+$`),
-		() => import('../routes/(app)/kids/[kid]/medication/[medication]/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/visits/new$`),
-		() => import('../routes/(app)/kids/[kid]/visits/new/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/visits/[^/]+/edit$`),
-		() => import('../routes/(app)/kids/[kid]/visits/[visit]/edit/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/visits/[^/]+/outcome$`),
-		() => import('../routes/(app)/kids/[kid]/visits/[visit]/outcome/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/milestones/new$`),
-		() => import('../routes/(app)/kids/[kid]/milestones/new/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/milestones/[^/]+$`),
-		() => import('../routes/(app)/kids/[kid]/milestones/[entry]/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/log/[^/]+/[^/]+$`),
-		() => import('../routes/(app)/kids/[kid]/log/[tracker=tracker]/[entry]/+page.svelte')
-	],
-	[
-		new RegExp(`^${KID}/log/[^/]+$`),
-		() => import('../routes/(app)/kids/[kid]/log/[tracker=tracker]/+page.svelte')
-	]
-];
+// happybabytracker's form pages that open in a sheet (AGENTS.md UI rule 1), the tracker forms' [tracker=tracker]
+// segment matched by src/params/tracker.ts. A glob reads [kid] as a character class: the route directories' brackets
+// are escaped (e2e/unit/sheet-routes.spec.ts).
+export const formRoutes: DrawerRoutes = drawerRoutes(
+	import.meta.glob([
+		'/src/routes/(app)/kids/new/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/{settings,modules,access}/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/{growth,vaccines,medication,visits,milestones}/new/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/growth/\\[entry\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/vaccines/\\[administration\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/medication/\\[medication\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/medication/doses/\\[dose\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/visits/\\[visit\\]/{edit,outcome}/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/milestones/\\[entry\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/log/\\[tracker=tracker\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/log/\\[tracker=tracker\\]/\\[entry\\]/+page.svelte'
+	]),
+	{ matchers: { tracker } }
+);
 
-const loaderFor = (pathname: string) => ROUTES.find(([re]) => re.test(pathname))?.[1];
-export const drawerComponent = (href: string) =>
-	loaderFor(new URL(href, 'http://x').pathname)?.().then((m) => m.default);
+/** The kit's sheet pages, then the app's. */
+export const withKit = (kit: DrawerRoutes | undefined): DrawerRoutes =>
+	kit ? { match: (pathname) => kit.match(pathname) ?? formRoutes.match(pathname) } : formRoutes;
 
-const EMBED = Symbol('embed');
-export const provideEmbed = () => setContext(EMBED, true);
-export const isEmbed = () => getContext<boolean>(EMBED) === true;
-
-export const closeDrawer = () => history.back();
-
-export const isDrawerLink = (a: HTMLAnchorElement) =>
-	!!loaderFor(a.pathname) && a.pathname + a.search !== page.url.pathname + page.url.search;
-
-export async function openDrawer(a: HTMLAnchorElement): Promise<void> {
-	const href = a.pathname + a.search + a.hash;
-	const [result] = await Promise.all([preloadData(href), drawerComponent(href)]);
-	if (result.type !== 'loaded' || result.status !== 200) {
-		await goto(href);
-		return;
-	}
-	const state = { drawer: { href, title: a.dataset.drawer ?? '', data: result.data } };
-	// A link inside an open sheet swaps its page: one Back still closes it.
-	if (page.state.drawer) replaceState(href, state);
-	else pushState(href, state);
-}
+// The app's own savedAs (PATTERNS P2): kit v1.4.2's takes after, inPlace and a fixed undo, but the app's Undo is worked
+// out from the form, when it is submitted or when Undo is tapped, says what was undone or that it could not be, and a
+// sheet that stays open reloads its data. A failure is the kit's failedSave; a 404 renders Not found, as the kit's does.
+const OFFLINE = "No connection, so this wasn't saved. Try again when you're back online.";
+const SERVER_ERROR = "Something went wrong on our side and this wasn't saved. Try again in a moment.";
+const drawerState = () => (page.state as { drawer?: DrawerState }).drawer;
 
 async function closeAndWait() {
 	closeDrawer();
-	for (let i = 0; i < 100 && page.state.drawer; i++) await new Promise((r) => setTimeout(r, 20));
+	for (let i = 0; i < 100 && drawerState(); i++) await new Promise((r) => setTimeout(r, 20));
 }
 
 // A sheet shows the data it was opened with: reload it after a change that leaves the sheet open.
@@ -113,7 +55,7 @@ async function refreshDrawer(d: DrawerState | undefined) {
 	if (!d) return;
 	const result = await preloadData(d.href);
 	if (result.type === 'loaded' && result.status === 200) {
-		replaceState(d.href, { drawer: { ...d, data: result.data } });
+		replaceState(d.href, { drawer: { ...d, data: result.data } } as App.PageState);
 	}
 }
 
@@ -149,7 +91,7 @@ async function takeBack(options: Options, form: FormData, eager: Undo | null) {
 			const result = deserialize(await res.text());
 			if (result.type === 'success' || result.type === 'redirect') {
 				// invalidateAll drops the sheet's state: it is put back with its data reloaded, as a save does.
-				const open = page.state.drawer;
+				const open = drawerState();
 				await invalidateAll();
 				await refreshDrawer(open);
 				toast.dismiss();
@@ -182,7 +124,14 @@ export const savedAs =
 		const eager = options.restore?.(formData) ?? null;
 		return async ({ result, update }) => {
 			const { follow = false, stay = false, inPlace = [] } = options;
-			const open = page.state.drawer;
+			if (result.type === 'error') {
+				// A record gone meanwhile is the Not found page, as eed1177's savedAs rendered every error result;
+				// any other failure is the kit's failedSave.
+				if (result.status === 404) return update({ reset: false });
+				failedSave(result.status === undefined && !navigator.onLine ? OFFLINE : SERVER_ERROR);
+				return;
+			}
+			const open = drawerState();
 			if (result.type === 'success' && inPlace.includes(action.search.replace(/^\?\//, ''))) {
 				return update({ reset: false, invalidateAll: false });
 			}

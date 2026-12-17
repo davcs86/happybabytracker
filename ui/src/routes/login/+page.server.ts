@@ -1,52 +1,73 @@
-import { fail, redirect } from '@sveltejs/kit';
-import { createApi } from '#lib/server/api.js';
-import { deviceLabel } from '#lib/server/device-label.js';
-import { setSessionCookie } from '#lib/server/cookie.js';
-import { getEnv } from '#lib/server/env.js';
-import { landing } from '#lib/server/landing.js';
-import { ssoOffered } from '#lib/server/oidc/start.js';
-import type { AuthMode } from '#lib/types.js';
+// tenantkit: generated, do not edit
+import { fail, isHttpError, redirect } from '@sveltejs/kit';
+import { auth, safeReturnTo, sessionCookie } from '@hom3lab/tenant-kit-server';
+import { appName } from '../../lib/app.js';
+import { server } from '../../lib/server/api.js';
 import type { Actions, PageServerLoad } from './$types';
 
-// A failed mode read keeps the password form: the action's own 503 alert must stay on this page.
-export const load: PageServerLoad = async ({ locals, url }) => {
-	if (locals.session) redirect(303, landing(locals.session.kind, url.searchParams.get('next')));
-	const r = await locals.api.authMode();
-	const mode: AuthMode = r.ok ? r.data : 'local';
-	return { mode, sso: r.ok && ssoOffered(mode, getEnv().oidc) };
+// Each reason the single sign-on callback sends back here, as the person reads it.
+const SSO_MESSAGES: Record<string, string> = {
+	no_access: 'This account may not sign in here: it holds no role here, or it is disabled.',
+	unavailable: 'Single sign-on is not available right now, try again later',
+	no_groups:
+		'Single sign-on did not say which groups you are in, so you cannot be signed in. Ask an administrator.',
+	session_ended: 'Your session ended, sign in again',
+	retry: 'That sign-in was interrupted or replaced by another one. Sign in again.',
+	failed: 'Single sign-on failed, try again'
+};
+
+// A colliding username can be linked only by its owner signing in with the password, or else by an operator.
+const linkRequired = (password: boolean) =>
+	password
+		? 'An account with this username already exists. Sign in with its password, then link single sign-on on your account page.'
+		: 'An account with this username already exists. Ask an administrator to link your single sign-on account to it.';
+
+export const load: PageServerLoad = ({ url }) => {
+	const { offer } = server();
+	const reason = url.searchParams.get('sso');
+	return {
+		offer,
+		message:
+			reason === null
+				? undefined
+				: reason === 'link_required'
+					? linkRequired(offer.password)
+					: (SSO_MESSAGES[reason] ?? SSO_MESSAGES.failed)
+	};
 };
 
 export const actions: Actions = {
-	default: async ({ request, cookies, url, getClientAddress }) => {
-		const form = await request.formData();
-		const username = String(form.get('username') ?? '');
-		const password = String(form.get('password') ?? '');
-		const usernameError = username.trim() ? null : 'Enter your username';
-		const passwordError = password ? null : 'Enter your password';
-		if (usernameError || passwordError)
-			return fail(400, { username, usernameError, passwordError });
-		const api = createApi(getEnv(), fetch, undefined, getClientAddress());
-		const r = await api.login(
-			username,
-			password,
-			deviceLabel(request.headers.get('user-agent') ?? '')
-		);
-		if (!r.ok) {
-			if (r.code === 'mode_refused') {
-				return fail(403, { username, message: 'Password sign-in is turned off' });
-			}
-			if (r.reason === 'rate_limited') {
-				return fail(429, { username, message: 'Too many attempts, try again in a minute' });
-			}
-			if (r.code === 'invalid_credentials' || r.reason === 'invalid') {
-				return fail(400, { username, message: 'Incorrect username or password' });
-			}
-			if (r.reason === 'unavailable') {
-				return fail(503, { username, message: 'The app cannot reach its server, try again soon' });
-			}
-			return fail(500, { username, message: 'Something went wrong, try again' });
+	default: async (event) => {
+		if (!server().offer.password) return fail(403, { message: 'Sign in with single sign-on', username: '' });
+		const form = await event.request.formData();
+		const username = form.get('username');
+		const password = form.get('password');
+		// Without JavaScript the page renders this answer: the username is kept, the password never sent back.
+		if (typeof username !== 'string' || !username || typeof password !== 'string' || !password) {
+			return fail(400, {
+				message: 'Enter your username and password',
+				username: typeof username === 'string' ? username : ''
+			});
 		}
-		setSessionCookie(cookies, r.data.token, r.data.kind);
-		redirect(303, landing(r.data.kind, url.searchParams.get('next')));
+		const previous = sessionCookie.read(event.cookies, appName);
+		try {
+			await auth.signIn(event, server().api, { username, password });
+		} catch (err) {
+			if (!isHttpError(err)) throw err;
+			const message =
+				err.status === 401
+					? 'The username or password is not right'
+					: err.body.message;
+			return fail(err.status, { message, username });
+		}
+		// Only a successful sign-in replaces the browser's session; ending the old one is best effort.
+		if (previous !== undefined) {
+			await server()
+				.api.forService(event)
+				.session.signOut({ sessionToken: previous })
+				.catch(() => {});
+		}
+		// Back to the page asked for (next, from hooks.server.ts), only if it is a path of this app outside /auth/.
+		redirect(303, safeReturnTo(event.url.searchParams.get('next'), server().env.origin));
 	}
 };

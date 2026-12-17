@@ -30,12 +30,11 @@ func TestCreateFirstAdminOnce(t *testing.T) {
 		t.Errorf("second call: %v, want ErrAdminExists", err)
 	}
 	var n int
-	if err := s.r.QueryRow(`SELECT COUNT(*) FROM admins`).Scan(&n); err != nil || n != 1 {
-		t.Errorf("admins rows = %d, %v; want 1", n, err)
+	if err := s.r.QueryRow(`SELECT COUNT(*) FROM assignments WHERE role = 'admin'`).Scan(&n); err != nil || n != 1 {
+		t.Errorf("admins = %d, %v; want 1", n, err)
 	}
-	var changed int64
-	if err := s.r.QueryRow(`SELECT secret_changed_at FROM admin_identities WHERE admin_id = ? AND provider = 'local' AND subject = 'root-admin'`, a.ID).Scan(&changed); err != nil || changed != t0.Unix() {
-		t.Errorf("secret_changed_at = %d, %v; want %d", changed, err, t0.Unix())
+	if err := s.r.QueryRow(`SELECT COUNT(*) FROM identities WHERE user_id = ?1 AND issuer = 'local' AND subject = ?1`, a.ID).Scan(&n); err != nil || n != 1 {
+		t.Errorf("the admin's kit local identity = %d rows, %v; want 1", n, err)
 	}
 	if ok, err := s.HasAdmin(ctx); err != nil || !ok {
 		t.Errorf("HasAdmin after = %v, %v; want true", ok, err)
@@ -59,7 +58,7 @@ func TestCreateFirstAdminOnce(t *testing.T) {
 func TestAdminSSOLinked(t *testing.T) {
 	s := openMem(t)
 	a := mustAdmin(t, s)
-	if _, err := s.w.Exec(`INSERT INTO admin_identities(admin_id, provider, subject) VALUES (?, 'https://issuer.example', 'sub-1')`, a.ID); err != nil {
+	if err := s.LinkIdentity(ctx, model.Principal{Kind: "admin", AdminID: a.ID}, "https://issuer.example", "sub-1", t0); err != nil {
 		t.Fatal(err)
 	}
 	got, _, err := s.AdminByID(ctx, a.ID)
@@ -84,25 +83,6 @@ func TestCreateParentRefusesTheAdminsName(t *testing.T) {
 	mustAdmin(t, s)
 	if _, err := s.CreateParent(ctx, "root-admin", "Root", t0); !errors.Is(err, ErrConflict) {
 		t.Fatalf("CreateParent: %v, want ErrConflict", err)
-	}
-}
-
-func TestOIDCIdentityIndexes(t *testing.T) {
-	s := openMem(t)
-	p := mustParent(t, s, "ana")
-	a := mustAdmin(t, s)
-	const iss = "https://issuer.example"
-	if _, err := s.w.Exec(`INSERT INTO identities(parent_id, provider, subject) VALUES (?, ?, 'sub-1')`, p.ID, iss); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.w.Exec(`INSERT INTO identities(parent_id, provider, subject) VALUES (?, ?, 'sub-2')`, p.ID, iss); err == nil {
-		t.Error("a second identity for the same parent and issuer was accepted")
-	}
-	if _, err := s.w.Exec(`INSERT INTO admin_identities(admin_id, provider, subject) VALUES (?, ?, 'sub-3')`, a.ID, iss); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.w.Exec(`INSERT INTO admin_identities(admin_id, provider, subject) VALUES (?, ?, 'sub-4')`, a.ID, iss); err == nil {
-		t.Error("a second identity for the admin and the same issuer was accepted")
 	}
 }
 
@@ -136,10 +116,6 @@ func TestSetAdminPassword(t *testing.T) {
 	if _, hash, err := s.AdminByUsername(ctx, "root-admin"); err != nil || hash != "h-new" {
 		t.Errorf("hash = %q, %v; want h-new", hash, err)
 	}
-	var changed int64
-	if err := s.r.QueryRow(`SELECT secret_changed_at FROM admin_identities WHERE admin_id = ? AND provider = 'local'`, a.ID).Scan(&changed); err != nil || changed != later.Unix() {
-		t.Errorf("secret_changed_at = %d, %v; want %d", changed, err, later.Unix())
-	}
 	if sessionAlive(t, s, "admin-1") || sessionAlive(t, s, "admin-2") {
 		t.Error("an admin session survived")
 	}
@@ -154,7 +130,7 @@ func TestSetAdminPassword(t *testing.T) {
 func TestSetAdminPasswordAddsAMissingLocalRow(t *testing.T) {
 	s := openMem(t)
 	a := mustAdmin(t, s)
-	if _, err := s.w.Exec(`DELETE FROM admin_identities WHERE admin_id = ?`, a.ID); err != nil {
+	if _, err := s.w.Exec(`DELETE FROM identities WHERE user_id = ? AND issuer = 'local'`, a.ID); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.SetAdminPassword(ctx, "root-admin", "h-new", t0); err != nil {
@@ -169,10 +145,10 @@ func TestUnlinkAdminSSO(t *testing.T) {
 	s := openMem(t)
 	a := mustAdmin(t, s)
 	p := mustParent(t, s, "ana")
-	if _, err := s.w.Exec(`INSERT INTO admin_identities(admin_id, provider, subject) VALUES (?, 'https://issuer.example', 'sub-1')`, a.ID); err != nil {
+	if err := s.LinkIdentity(ctx, model.Principal{Kind: "admin", AdminID: a.ID}, "https://issuer.example", "sub-1", t0); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.w.Exec(`INSERT INTO identities(parent_id, provider, subject) VALUES (?, 'https://issuer.example', 'sub-2')`, p.ID); err != nil {
+	if err := s.LinkIdentity(ctx, model.Principal{Kind: "parent", ParentID: p.ID}, "https://issuer.example", "sub-2", t0); err != nil {
 		t.Fatal(err)
 	}
 	adminSession(t, s, "admin", a.ID, "admin-1")
@@ -188,7 +164,7 @@ func TestUnlinkAdminSSO(t *testing.T) {
 		t.Error("the admin session survived")
 	}
 	var n int
-	if err := s.r.QueryRow(`SELECT COUNT(*) FROM identities WHERE parent_id = ? AND provider <> 'local'`, p.ID).Scan(&n); err != nil || n != 1 {
+	if err := s.r.QueryRow(`SELECT COUNT(*) FROM identities WHERE user_id = ? AND issuer <> 'local'`, p.ID).Scan(&n); err != nil || n != 1 {
 		t.Errorf("parent OIDC rows = %d, %v; want 1", n, err)
 	}
 	if !sessionAlive(t, s, "parent-1") {

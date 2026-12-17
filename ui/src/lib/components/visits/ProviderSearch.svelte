@@ -2,10 +2,7 @@
 	import Field from '#lib/components/entry/Field.svelte';
 	import RadioField from '#lib/components/entry/RadioField.svelte';
 	import { SELECT_CLASS } from '#lib/components/field.js';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Separator } from '#lib/components/ui/separator/index.js';
+	import { Alert, Button, Input, Separator } from '@hom3lab/tenant-kit-ui';
 	import { NPI_STATES, NPI_STATE_LABEL } from '#lib/constants.js';
 	import type { ProviderPanel } from '#lib/server/provider-form.js';
 	import type { ProviderResult } from '#lib/types.js';
@@ -135,7 +132,7 @@
 			class="self-start px-5">Search</Button
 		>
 		{#if panel?.error}
-			<Alert class="[overflow-wrap:anywhere]">{ERRORS[panel.error]}</Alert>
+			<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{ERRORS[panel.error]}</Alert.Root>
 		{:else if page}
 			<Separator />
 			{#if page.results.length === 0}

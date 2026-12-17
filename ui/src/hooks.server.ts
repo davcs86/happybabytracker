@@ -1,80 +1,65 @@
-import { error, redirect, text } from '@sveltejs/kit';
-import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
-import { createApi } from '#lib/server/api.js';
-import {
-	ADMIN_HOME,
-	SESSION_COOKIE,
-	THEME_COOKIE,
-	UNAVAILABLE_MESSAGE
-} from '#lib/server/constants.js';
-import { clearSessionCookie, setSessionCookie } from '#lib/server/cookie.js';
-import { getEnv } from '#lib/server/env.js';
-import { themeOrAuto } from '#lib/server/theme.js';
+// tenantkit: generated, do not edit
+import { redirect } from '@sveltejs/kit';
+import { sequence, type Handle, type ServerInit } from '@sveltejs/kit/hooks';
+import { originGuard, sessionHandle } from '@hom3lab/tenant-kit-server';
+import { readTheme, THEME_RESOLVE_SCRIPT } from '@hom3lab/tenant-kit-ui';
+import { server } from './lib/server/api.js';
+import { handle as tenantHandle } from './lib/slots/handle.js';
 
-const isHealth = (path: string) => path === '/healthz' || path.startsWith('/healthz/');
-const isAdminArea = (path: string) => path === '/admin' || path.startsWith('/admin/');
-const isAuth = (path: string) => path.startsWith('/auth/');
-// Pages whose URL can carry a one-time token or an authorization code.
-const sameOriginReferrer = (path: string) =>
-	isAuth(path) || path.startsWith('/invite/') || path.startsWith('/reset/');
-const isPublic = (path: string) =>
-	path === '/login' ||
-	isAuth(path) ||
-	path === '/logout' ||
-	path === '/theme' ||
-	path.startsWith('/invite/') ||
-	path.startsWith('/reset/') ||
-	isHealth(path);
+// Reachable without a session; every other path redirects an anonymous visitor to /login.
+// The app's own, tenantkit.yaml's ui.public_paths, follow the kit's; PUBLIC_UNDER admits every path below a pattern.
+const PUBLIC = new Set([
+	'/login',
+	'/logout',
+	'/healthz',
+	'/healthz/api',
+	'/auth/login',
+	'/auth/callback',
+	'/healthz/reminders',
+	'/theme'
+]);
+const PUBLIC_UNDER = ['/invite/', '/reset/'];
 
-export const init: ServerInit = () => {
-	getEnv();
+const signedIn: Handle = async ({ event, resolve }) => {
+	const path = event.url.pathname;
+	if (
+		!(PUBLIC.has(path) || PUBLIC_UNDER.some((under) => path.startsWith(under))) &&
+		(await event.locals.user) === null
+	) {
+		redirect(303, toLogin(event.request.method, event.url));
+	}
+	return resolve(event);
 };
 
-export const handle: Handle = async ({ event, resolve }) => {
-	const env = getEnv();
-	const path = event.url.pathname;
-	event.locals.session = null;
-	if (isHealth(path)) {
-		event.locals.api = createApi(env, fetch);
-		return resolve(event);
-	}
-	if (event.url.origin !== env.origin) return text('Bad origin', { status: 400 });
+// A page asked for with GET comes back after sign-in: /login's next, which the sign-in checks is a path of this app.
+function toLogin(method: string, url: URL): string {
+	const asked = url.pathname + url.search;
+	return method === 'GET' && asked !== '/' ? `/login?next=${encodeURIComponent(asked)}` : '/login';
+}
 
-	// The callback never reads the session (spec 5.5), so a down API cannot turn it into a 503.
-	const token = path === '/auth/callback' ? undefined : event.cookies.get(SESSION_COOKIE);
-	event.locals.api = createApi(env, fetch, token);
-	if (token) {
-		const r = await event.locals.api.session();
-		if (r.ok) {
-			event.locals.session = r.data;
-			// The API slides a parent session; the cookie follows it.
-			if (r.data.kind === 'parent') setSessionCookie(event.cookies, token, 'parent');
-		} else if (r.reason === 'unauthorized' && r.code === 'no_session') {
-			clearSessionCookie(event.cookies);
-		} else if (path !== '/logout') {
-			// Keeps the cookie: an unreachable API is not a signed-out user.
-			error(503, UNAVAILABLE_MESSAGE);
-		}
-	}
-
-	const session = event.locals.session;
-	if (!session) {
-		if (!isPublic(path)) {
-			redirect(303, `/login?next=${encodeURIComponent(path + event.url.search)}`);
-		}
-	} else if (session.kind === 'admin') {
-		if (!path.startsWith('/admin/') && path !== '/logout' && !isAuth(path)) {
-			redirect(303, ADMIN_HOME);
-		}
-	} else if (isAdminArea(path)) {
-		error(404, 'Not found');
-	}
-
-	const theme = themeOrAuto(event.cookies.get(THEME_COOKIE));
-	const response = await resolve(event, {
-		transformPageChunk: ({ html }) => html.replace('%hbt.theme%', theme)
+// The server renders the theme cookie into data-theme; the script first in <head> resolves auto before first paint.
+const theme: Handle = ({ event, resolve }) => {
+	const value = readTheme(event.request.headers.get('cookie') ?? '');
+	return resolve(event, {
+		transformPageChunk: ({ html }) =>
+			html
+				.replace('%theme%', value)
+				.replace('<head>', `<head><script>${THEME_RESOLVE_SCRIPT}</script>`)
 	});
-	if (!path.startsWith('/_app/')) response.headers.set('cache-control', 'no-store');
-	if (sameOriginReferrer(path)) response.headers.set('referrer-policy', 'same-origin');
-	return response;
+};
+
+let handler: Handle | undefined;
+
+export const init: ServerInit = () => {
+	server();
+};
+
+export const handle: Handle = (input) => {
+	if (!handler) {
+		const { env, api } = server();
+		// The app's own handle (lib/slots/handle.ts) sees the session the kit read, before an anonymous visitor is sent
+		// to /login.
+		handler = sequence(originGuard(env.origin), sessionHandle(api), tenantHandle, signedIn, theme);
+	}
+	return handler(input);
 };

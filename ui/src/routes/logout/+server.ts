@@ -1,10 +1,10 @@
+// tenantkit: generated, do not edit
 import { redirect } from '@sveltejs/kit';
-import { clearSessionCookie } from '#lib/server/cookie.js';
+import { auth } from '@hom3lab/tenant-kit-server';
+import { server } from '../../lib/server/api.js';
 import type { RequestHandler } from './$types';
 
-// Signs out locally even when the API cannot be reached.
-export const POST: RequestHandler = async ({ cookies, locals }) => {
-	if (locals.session) await locals.api.logout();
-	clearSessionCookie(cookies);
+export const POST: RequestHandler = async (event) => {
+	await auth.signOut(event, server().api);
 	redirect(303, '/login');
 };

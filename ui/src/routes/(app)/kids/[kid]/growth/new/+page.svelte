@@ -1,11 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
+	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import MeasurementFields from '#lib/components/growth/MeasurementFields.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import type { PageProps } from './$types';
 
@@ -34,9 +31,9 @@
 		use:enhance={savedAs('Measurement added')}
 	>
 		{#if form?.field}
-			<Alert class="xl:col-span-2">Check the fields with a message.</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
 		{:else if form?.message}
-			<Alert class="xl:col-span-2">{form.message}</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">{form.message}</Alert.Root>
 		{/if}
 		<MeasurementFields {values} {error} birthDate={data.kid.birthDate} today={data.today} />
 		<div class="flex gap-2">

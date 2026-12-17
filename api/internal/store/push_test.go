@@ -1,6 +1,7 @@
 package store
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
 	"slices"
@@ -37,9 +38,9 @@ func scalar(t *testing.T, s *Store, query string, args ...any) int {
 func targetIDs(t *testing.T, s *Store, kidID string) []string {
 	t.Helper()
 	var out []PushTarget
-	if err := s.inReadTx(ctx, func(q querier) error {
+	if err := s.inReadSQLTx(ctx, func(tx *sql.Tx) error {
 		var err error
-		out, err = PushTargets(ctx, q, kidID)
+		out, err = PushTargets(ctx, tx, s.roles, kidID, time.Now())
 		return err
 	}); err != nil {
 		t.Fatal(err)
@@ -240,10 +241,10 @@ func TestPushTargetsExcludeRevokedDisabledAndNotOptedIn(t *testing.T) {
 			}
 		}
 	}
-	if err := s.RemoveAccess(ctx, kid.ID, ana.ID, ben.ID); err != nil {
+	if err := s.RemoveAccess(ctx, kid.ID, ana.ID, ben.ID, t0); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.w.Exec(`UPDATE parents SET disabled = 1 WHERE id = ?`, cid.ID); err != nil {
+	if _, err := s.w.Exec(`UPDATE users SET disabled = 1 WHERE id = ?`, cid.ID); err != nil {
 		t.Fatal(err)
 	}
 	got := targetIDs(t, s, kid.ID)
@@ -252,9 +253,9 @@ func TestPushTargetsExcludeRevokedDisabledAndNotOptedIn(t *testing.T) {
 	}
 	all, err := func() ([]PushTarget, error) {
 		var out []PushTarget
-		err := s.inReadTx(ctx, func(q querier) error {
+		err := s.inReadSQLTx(ctx, func(tx *sql.Tx) error {
 			var err error
-			out, err = PushTargets(ctx, q, kid.ID)
+			out, err = PushTargets(ctx, tx, s.roles, kid.ID, time.Now())
 			return err
 		})
 		return out, err
@@ -276,7 +277,7 @@ func TestRevokeRemovesOptins(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := s.RemoveAccess(ctx, kid.ID, ana.ID, ben.ID); err != nil {
+	if err := s.RemoveAccess(ctx, kid.ID, ana.ID, ben.ID, t0); err != nil {
 		t.Fatal(err)
 	}
 	if n := scalar(t, s, `SELECT COUNT(*) FROM push_kid_optins WHERE subscription_id = ? AND kid_id = ?`, bd.ID, kid.ID); n != 0 {
@@ -299,7 +300,7 @@ func TestLeaveRemovesOptins(t *testing.T) {
 	if err := s.SetPushOptin(ctx, kid.ID, ben.ID, bd.ID); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.RemoveAccess(ctx, kid.ID, ben.ID, ben.ID); err != nil {
+	if err := s.RemoveAccess(ctx, kid.ID, ben.ID, ben.ID, t0); err != nil {
 		t.Fatal(err)
 	}
 	if n := scalar(t, s, `SELECT COUNT(*) FROM push_kid_optins WHERE subscription_id = ?`, bd.ID); n != 0 {

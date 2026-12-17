@@ -45,7 +45,7 @@ func TestLoadValid(t *testing.T) {
 		PublicOrigin:     "https://hbt.example.org",
 		DataDir:          "/var/lib/hbt",
 		Addr:             ":9210",
-		AuthMode:         AuthLocal,
+		AuthMode:         AuthBoth,
 	}
 	if cfg != want {
 		t.Fatalf("got %+v, want %+v", cfg, want)
@@ -98,6 +98,19 @@ func TestLoadRefuses(t *testing.T) {
 		{"npi search 2", "NPI_SEARCH", "2"},
 		{"npi search true", "NPI_SEARCH", "true"},
 		{"npi search 0", "NPI_SEARCH", "0"},
+		{"npi registry no scheme", "NPI_REGISTRY_URL", "127.0.0.1:13050/api/"},
+		{"npi registry bad scheme", "NPI_REGISTRY_URL", "ftp://127.0.0.1/api/"},
+		{"npi registry public host", "NPI_REGISTRY_URL", "https://npiregistry.example.org/api/"},
+		{"npi registry nppes", "NPI_REGISTRY_URL", "https://npiregistry.cms.hhs.gov/api/"},
+		{"npi registry private address", "NPI_REGISTRY_URL", "http://10.0.0.5:13050/api/"},
+		{"npi registry other loopback", "NPI_REGISTRY_URL", "http://127.0.0.2:13050/api/"},
+		{"npi registry loopback lookalike", "NPI_REGISTRY_URL", "http://127.0.0.1.zq.example.org/api/"},
+		{"npi registry localhost lookalike", "NPI_REGISTRY_URL", "http://localhost.zq.example.org/api/"},
+		{"npi registry no host", "NPI_REGISTRY_URL", "http:///api/"},
+		{"npi registry userinfo", "NPI_REGISTRY_URL", "http://zq:zq@127.0.0.1:13050/api/"},
+		{"npi registry query", "NPI_REGISTRY_URL", "http://127.0.0.1:13050/api/?zq=1"},
+		{"npi registry fragment", "NPI_REGISTRY_URL", "http://127.0.0.1:13050/api/#zq"},
+		{"npi registry opaque", "NPI_REGISTRY_URL", "http:127.0.0.1"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -139,8 +152,26 @@ func TestLoadNPISearch(t *testing.T) {
 	}
 }
 
+// NPI_REGISTRY_URL points the provider search at a test's stub registry: a loopback http(s) URL only.
+func TestLoadNPIRegistryURL(t *testing.T) {
+	for val, want := range map[string]string{
+		"\x00unset":                   "",
+		"":                            "",
+		"http://127.0.0.1:13050/api/": "http://127.0.0.1:13050/api/",
+		"https://localhost/api/":      "https://localhost/api/",
+		"http://LOCALHOST:13050/api/": "http://LOCALHOST:13050/api/",
+		"http://[::1]:13050/api/":     "http://[::1]:13050/api/",
+		"http://127.0.0.1:13050/":     "http://127.0.0.1:13050/",
+	} {
+		cfg, err := Load(env(map[string]string{"NPI_REGISTRY_URL": val}))
+		if err != nil || cfg.NPIRegistryURL != want {
+			t.Errorf("NPI_REGISTRY_URL %q: %q %v, want %q", val, cfg.NPIRegistryURL, err, want)
+		}
+	}
+}
+
 func TestLoadAuthMode(t *testing.T) {
-	for val, want := range map[string]AuthMode{"\x00unset": AuthLocal, "": AuthLocal, "local": AuthLocal, "oidc": AuthOIDC, "both": AuthBoth} {
+	for val, want := range map[string]AuthMode{"\x00unset": AuthBoth, "": AuthBoth, "local": AuthLocal, "oidc": AuthOIDC, "both": AuthBoth} {
 		cfg, err := Load(env(map[string]string{"AUTH_MODE": val}))
 		if err != nil || cfg.AuthMode != want {
 			t.Errorf("AUTH_MODE %q: %q %v, want %q", val, cfg.AuthMode, err, want)

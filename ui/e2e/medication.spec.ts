@@ -4,238 +4,272 @@ import {
 	MAX_EVERY_HOURS,
 	MAX_SCHEDULE_TIMES,
 	MEDICATION_TEXT_MAX_LEN
-} from '../src/lib/constants.js';
-import { whenLabel } from '../src/lib/medication.js';
-import { instantToLocalInput, todayInOrUtc } from '../src/lib/time-zone.js';
+} from '../src/lib/constants';
+import { whenLabel } from '../src/lib/medication';
+import { instantToLocalInput, todayInOrUtc } from '../src/lib/time-zone';
+import { expectAccessible } from './accessible';
 import {
-	expectAccessible,
+	asParent,
 	expectFieldError,
 	expectNotFoundPage,
-	navLink,
-	signIn,
+	newKid,
+	openSheet,
+	overflows,
+	parentSession,
+	PHONE,
+	postForm,
+	postRedirect,
+	setModules,
+	share,
 	submit,
 	untilHydrated,
-	openSheet
-} from './helpers.js';
-import {
-	ANA,
-	CLEO,
-	DAN,
-	LEO,
-	MIA,
-	moveStubClock,
-	receivedRequests,
-	resetStub,
-	stubAs
-} from './stub-api.js';
+	type ParentSession
+} from './hbt';
 
-// The medication page, the one-tap dose, the dose edit page and the course create, edit and delete pages. Courses are
-// mostly made through the stub API; every save waits for its response with submit().
+// The medication page, the one-tap dose, the dose edit page and the course create, edit and delete pages (legacy
+// medication.spec.ts) against the real API. Courses and doses are made through the app's own forms (postForm); the
+// stub's request log is gone, so what a save sent is read back through the pages, and the exact bodies are
+// ui/e2e/unit/server/medication-form.spec.ts's. The stub's clock is gone too: times are set relative to now.
 
-test.beforeEach(async () => {
-	await resetStub();
-});
-
-type Row = Record<string, unknown>;
-type Api = Awaited<ReturnType<typeof stubAs>>;
+type Kid = Awaited<ReturnType<typeof newKid>>;
 
 const MS_PER_MINUTE = 60_000;
-const H = 3600;
+const H = 3_600_000;
 const rfc = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 // An instant on a whole minute, so a datetime-local input shows it exactly.
 const minute = (offset: number) =>
 	rfc(Math.floor(Date.now() / MS_PER_MINUTE) * MS_PER_MINUTE + offset * MS_PER_MINUTE);
 // What the page shows for an instant: a bare time on the kid's today, else with the date.
-const shown = (instant: unknown, zone = 'UTC') =>
-	whenLabel(String(instant), zone, todayInOrUtc(zone));
-const ymd = (unixS: number) => new Date(unixS * 1000).toISOString().slice(0, 10);
-const realNow = () => Math.floor(Date.now() / 1000);
-// Noon UTC tomorrow: Mia and Ivy live in UTC, so it is never the UI's own today.
-const NOON = (() => {
-	const d = new Date();
-	return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 12) / 1000;
-})();
-// The stub clock only moves forward (resetStub puts it back); a moment a few seconds after unixS.
-const clockAt = (unixS: number) => moveStubClock(unixS - realNow());
+const shown = (instant: string, zone = 'UTC') => whenLabel(instant, zone, todayInOrUtc(zone));
+const ymd = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+const clock = (ms: number) => new Date(ms).toISOString().slice(11, 16);
 
-const pageUrl = (kid: string = MIA.id) => `/kids/${kid}/medication`;
-const doseUrl = (id: unknown, kid: string = MIA.id) => `${pageUrl(kid)}/doses/${id}`;
-const COURSES = (kid: string = MIA.id) => `/v1/kids/${kid}/medications`;
-const DOSES = (kid: string = MIA.id) => `/v1/kids/${kid}/medication-doses`;
+// Mia's birth date, as the legacy stub's: a start before it is refused.
+const MIA_BIRTH = '2026-07-08';
+const LEO = { birthDate: '2024-08-20', timeZone: 'Europe/Madrid' };
 
-async function seedCourse(api: Api, body: Row, kid: string = MIA.id) {
-	const r = await api('POST', COURSES(kid), {
-		dose: '2.5 ml',
-		schedule: { kind: 'none' },
-		...body
-	});
-	expect(r.status).toBe(201);
-	return r.body as Row;
+let ana: ParentSession;
+let cleo: ParentSession;
+let dan: ParentSession;
+test.beforeAll(async ({ browser }) => {
+	ana = await parentSession(browser, 'Ana');
+	cleo = await parentSession(browser, 'Cleo');
+	dan = await parentSession(browser, 'Dan');
+});
+
+/** Ana's own child, as Mia: Ana guards it alone. */
+async function mia(page: Page, name = 'Mia') {
+	await asParent(page, ana);
+	return newKid(page, { name, birthDate: MIA_BIRTH });
 }
-async function seedDose(api: Api, medication: unknown, body: Row = {}, kid: string = MIA.id) {
-	const r = await api('POST', DOSES(kid), { medication, ...body });
-	expect(r.status).toBe(201);
-	return r.body as Row;
+/** Cleo's child in Madrid, as Leo, with Ana its caregiver; page is left signed in as who. */
+async function leo(page: Page, who: ParentSession) {
+	await asParent(page, cleo);
+	const kid = await newKid(page, { name: 'Leo', ...LEO });
+	await share(page, kid.id, ana.username, 'Caregiver');
+	await asParent(page, who);
+	return kid;
 }
-const doses = async (api: Api, kid: string = MIA.id) =>
-	((await api('GET', DOSES(kid))).body.doses ?? []) as Row[];
-const written = async (method: string, path: string) => {
-	const writes = (await receivedRequests()).filter((r) => r.method === method && r.path === path);
-	return JSON.parse(writes.at(-1)?.body ?? 'null') as Row;
+
+const pageUrl = (kid: Kid) => `/kids/${kid.id}/medication`;
+const doseUrl = (kid: Kid, id: string) => `${pageUrl(kid)}/doses/${id}`;
+const newUrl = (kid: Kid) => `${pageUrl(kid)}/new`;
+const courseUrl = (kid: Kid, id: string) => `${pageUrl(kid)}/${id}`;
+
+type Course = {
+	name: string;
+	dose?: string;
+	times?: string[];
+	every?: number;
+	start?: string;
+	endOn?: string;
+	active?: boolean;
+	note?: string;
 };
-const writes = async (method: string, path: string) =>
-	(await receivedRequests()).filter((r) => r.method === method && r.path === path);
+
+// A course made through the add form; its id is its Edit link's.
+async function seedCourse(page: Page, kid: Kid, c: Course) {
+	await postRedirect(page, `${newUrl(kid)}?/save`, {
+		name: c.name,
+		dose: c.dose ?? '2.5 ml',
+		kind: c.times ? 'times' : c.every ? 'every' : 'none',
+		times: c.times,
+		hours: c.every ? String(c.every) : undefined,
+		start_at: c.start ? instantToLocalInput(c.start, kid.timeZone) : '',
+		end_on: c.endOn ?? '',
+		active: c.active === false ? undefined : 'on',
+		note: c.note ?? ''
+	});
+	const html = await (await page.request.get(pageUrl(kid))).text();
+	const name = c.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const id = new RegExp(
+		`href="/kids/${kid.id}/medication/([A-Za-z0-9-]+)"[^>]*aria-label="Edit ${name}"`
+	).exec(html)?.[1];
+	if (!id) throw new Error(`no Edit link for ${c.name}`);
+	return { ...c, id };
+}
+
+// A dose logged with the one-tap form, then given its time and note through its edit form.
+async function seedDose(
+	page: Page,
+	kid: Kid,
+	course: string,
+	d: { at?: string; amount?: string; note?: string } = {}
+) {
+	await postRedirect(page, `${pageUrl(kid)}?/log`, { medication: course, amount: d.amount ?? '' });
+	const html = await (await page.request.get(`${pageUrl(kid)}?medication=${course}`)).text();
+	const id = new RegExp(`href="/kids/${kid.id}/medication/doses/([A-Za-z0-9-]+)"`).exec(html)?.[1];
+	if (!id) throw new Error('no dose link');
+	if (d.at || d.note) {
+		await postRedirect(page, `${doseUrl(kid, id)}?/save`, {
+			given_at: d.at ? instantToLocalInput(d.at, kid.timeZone) : '',
+			given_at_original: '',
+			amount: d.amount ?? '',
+			amount_original: d.amount ?? '',
+			note: d.note ?? '',
+			note_original: ''
+		});
+	}
+	return { id, at: d.at };
+}
 
 const card = (page: Page, name: string) =>
 	page
 		.getByRole('listitem')
 		.filter({ has: page.getByRole('heading', { name, level: 3, exact: true }) });
-const logNow = (where: Page | Locator) => where.getByRole('button', { name: 'Log dose now' });
+const logNow = (where: Page | Locator) => where.getByRole('button', { name: /^Log dose now/ });
 const amountOf = (where: Page | Locator) => where.getByLabel('Amount (optional)');
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 const saveDose = (page: Page) => submit(page.getByRole('button', { name: 'Save', exact: true }));
-const overflows = (page: Page) =>
-	page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-async function onMedication(page: Page, kid: string = MIA.id) {
+const recent = (page: Page) => page.getByRole('region', { name: 'Recent doses' });
+const doseLinks = (page: Page) => recent(page).getByRole('listitem');
+async function onMedication(page: Page, kid: Kid) {
 	await page.waitForURL(new RegExp(`${pageUrl(kid)}$`));
 	await expect(
 		page.getByRole('heading', { level: 1, name: 'Medication', exact: true })
 	).toBeVisible();
 }
 
-test('lists the active courses with their schedule, last dose and next due, following the clock', async ({
-	page
-}) => {
-	const api = await stubAs(ANA);
-	await clockAt(NOON);
-	await seedCourse(api, {
-		name: 'Calpol',
-		dose: '2.5 ml',
-		schedule: { kind: 'times', times: ['20:00', '08:00'] }
-	});
-	await seedCourse(api, { name: 'Amoxil', dose: '5 ml', schedule: { kind: 'every', hours: 6 } });
-	await seedCourse(api, { name: 'Vitamin D', dose: '1 drop' });
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
+test('lists the active courses with their schedule, last dose and next due', async ({ page }) => {
+	const kid = await mia(page);
+	// Fixed times three and nine hours ahead, so the next due is the first of them whatever the hour.
+	const hour = Math.floor(Date.now() / H) * H;
+	const [soon, later] = [hour + 3 * H, hour + 9 * H];
+	await seedCourse(page, kid, { name: 'Calpol', times: [clock(later), clock(soon)] });
+	const start = minute(-60);
+	await seedCourse(page, kid, { name: 'Amoxil', dose: '5 ml', every: 6, start });
+	await seedCourse(page, kid, { name: 'Vitamin D', dose: '1 drop' });
+	await page.goto(pageUrl(kid));
 	await expect(
 		page.getByRole('heading', { name: 'Medication', exact: true, level: 1 })
 	).toBeVisible();
 
 	const calpol = card(page, 'Calpol');
 	await expect(calpol).toContainText('2.5 ml');
-	await expect(calpol).toContainText('08:00, 20:00');
+	await expect(calpol).toContainText([clock(soon), clock(later)].sort().join(', '));
 	await expect(calpol).toContainText('No dose logged yet');
-	// The clock is tomorrow noon, not the UI's today, so the next due carries its date.
-	await expect(calpol).toContainText(`Next due ${ymd(NOON)} 20:00`);
+	await expect(calpol).toContainText(`Next due ${shown(rfc(soon))}`);
 	const amoxil = card(page, 'Amoxil');
-	await expect(amoxil).toContainText('Every 6 hours from 12:00');
-	await expect(amoxil).toContainText(`Next due ${ymd(NOON)} 18:00`);
+	await expect(amoxil).toContainText(`Every 6 hours from ${clock(Date.parse(start))}`);
+	await expect(amoxil).toContainText(`Next due ${shown(rfc(Date.parse(start) + 6 * H))}`);
 	const vitamin = card(page, 'Vitamin D');
 	await expect(vitamin).toContainText('As needed');
 	await expect(vitamin).toContainText('No dose logged yet');
 	await expect(vitamin.getByText(/Next due/)).toHaveCount(0);
 	await expectAccessible(page);
-
-	await clockAt(NOON + 9 * H);
-	await page.reload();
-	await expect(card(page, 'Calpol')).toContainText(`Next due ${ymd(NOON + 24 * H)} 08:00`);
-	await expect(card(page, 'Vitamin D').getByText(/Next due/)).toHaveCount(0);
+	// The legacy second half moved the stub's clock nine hours on: there is no clock to move against the real API;
+	// the next occurrence after any instant is api/internal/schedule's TestNext.
 });
 
 test('the edit button of a course links to its edit page and the page offers a new course', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol' });
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
 	await expect(page.getByRole('link', { name: 'Edit Calpol', exact: true })).toHaveAttribute(
 		'href',
-		`${pageUrl()}/${calpol.id}`
+		courseUrl(kid, calpol.id)
 	);
 	await expect(page.getByRole('link', { name: 'Add a course' })).toHaveAttribute(
 		'href',
-		`${pageUrl()}/new`
+		newUrl(kid)
 	);
 });
 
 test('a course with no doses and none at all says so', async ({ page }) => {
-	await stubAs(ANA);
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
+	const kid = await mia(page);
+	await page.goto(pageUrl(kid));
 	await expect(page.getByText('No courses yet')).toBeVisible();
 	await expect(page.getByText('No doses logged yet')).toBeVisible();
 	await expectAccessible(page);
 });
 
 test('the one-tap form logs a dose now and the page shows when it was', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol' });
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
+	const before = Date.now();
 	await submit(logNow(card(page, 'Calpol')));
-	await onMedication(page);
-	const [first] = await doses(api);
-	expect(await written('POST', DOSES())).toEqual({ medication: calpol.id });
-	expect(first).toMatchObject({ medication: calpol.id, amount: null });
-	await expect(card(page, 'Calpol')).toContainText(`Last dose logged at ${shown(first.given_at)}`);
-	await expect(card(page, 'Calpol')).not.toContainText('No dose logged yet');
-	await expect(
-		page.getByRole('link', { name: new RegExp(`^Calpol, ${shown(first.given_at)}`) })
-	).toBeVisible();
+	await onMedication(page, kid);
+	// The dose is now: its label is this minute's or the next one's.
+	const labels = [shown(rfc(before)), shown(rfc(Date.now()))];
+	const last = card(page, 'Calpol');
+	await expect(last).toContainText(/Last dose logged at \d{2}:\d{2}/);
+	expect(labels).toContain(/Last dose logged at (\S+)/.exec(await last.innerText())?.[1]);
+	await expect(last).not.toContainText('No dose logged yet');
+	// No amount was sent: the dose's name is the course and the time alone.
+	await expect(page.getByRole('link', { name: /^Calpol, \d{2}:\d{2}$/ })).toBeVisible();
 	await expectAccessible(page);
 
 	await amountOf(card(page, 'Calpol')).fill('  2.5 ml ');
 	await submit(logNow(card(page, 'Calpol')));
-	await onMedication(page);
-	expect(await written('POST', DOSES())).toEqual({ medication: calpol.id, amount: '2.5 ml' });
-	expect(await doses(api)).toHaveLength(2);
+	await onMedication(page, kid);
+	await expect(doseLinks(page)).toHaveCount(2);
 	await expect(amountOf(card(page, 'Calpol'))).toHaveValue('');
-	await expect(
-		page.getByRole('region', { name: 'Recent doses' }).getByText('2.5 ml')
-	).toBeVisible();
+	// Trimmed.
+	await expect(page.getByRole('link', { name: /^Calpol, \d{2}:\d{2} 2\.5 ml$/ })).toBeVisible();
 });
 
 test('a double tap on Log dose now logs one dose', async ({ page }) => {
-	const api = await stubAs(ANA);
-	await seedCourse(api, { name: 'Calpol' });
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
 	await untilHydrated(amountOf(card(page, 'Calpol')));
 	const response = page.waitForResponse(
 		(r) => r.request().method() === 'POST' && new URL(r.url()).search.startsWith('?/')
 	);
 	await logNow(card(page, 'Calpol')).dblclick();
 	await (await response).finished();
-	await onMedication(page);
+	await onMedication(page, kid);
 	await expect(logNow(card(page, 'Calpol'))).toBeEnabled();
 	await page.waitForLoadState('networkidle');
-	expect(await writes('POST', DOSES())).toHaveLength(1);
-	expect(await doses(api)).toHaveLength(1);
+	await page.reload();
+	await expect(doseLinks(page)).toHaveCount(1);
 });
 
 test('a dose logged from the filtered list keeps the filter', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol' });
-	await seedCourse(api, { name: 'Amoxil' });
-	await signIn(page, ANA);
-	await page.goto(`${pageUrl()}?medication=${calpol.id}`);
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+	await seedCourse(page, kid, { name: 'Amoxil' });
+	await page.goto(`${pageUrl(kid)}?medication=${calpol.id}`);
 	await expect(page.getByRole('heading', { name: 'Doses of Calpol' })).toBeVisible();
 	await submit(logNow(card(page, 'Calpol')));
 	// The new dose shows once the redirect's page has loaded.
 	await expect(page.getByRole('link', { name: /^Calpol, / })).toBeVisible();
-	expect(page.url()).toMatch(new RegExp(`${pageUrl()}\\?medication=${calpol.id}$`));
+	expect(page.url()).toMatch(new RegExp(`${pageUrl(kid)}\\?medication=${calpol.id}$`));
 	await expect(page.getByRole('heading', { name: 'Doses of Calpol' })).toBeVisible();
-	expect(await doses(api)).toHaveLength(1);
+	await expect(
+		page.getByRole('region', { name: 'Doses of Calpol' }).getByRole('listitem')
+	).toHaveCount(1);
 });
 
 test('a dose logged a day ago shows its date, never a bare time', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol', start_at: minute(-3 * 24 * 60) });
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol', start: minute(-3 * 24 * 60) });
 	const yesterday = minute(-24 * 60);
-	await seedDose(api, calpol.id, { given_at: yesterday });
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
+	await seedDose(page, kid, calpol.id, { at: yesterday });
+	await page.goto(pageUrl(kid));
 	await expect(card(page, 'Calpol')).toContainText(
 		`Last dose logged at ${instantToLocalInput(yesterday, 'UTC').replace('T', ' ')}`
 	);
@@ -244,18 +278,17 @@ test('a dose logged a day ago shows its date, never a bare time', async ({ page 
 test('an inactive course shows no next due and an ended one waits behind the details', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const times = { kind: 'times', times: ['08:00', '20:00'] };
-	await seedCourse(api, { name: 'Current', schedule: times });
-	await seedCourse(api, { name: 'Paused', schedule: times, active: false });
-	await seedCourse(api, {
+	const kid = await mia(page);
+	const times = ['08:00', '20:00'];
+	await seedCourse(page, kid, { name: 'Current', times });
+	await seedCourse(page, kid, { name: 'Paused', times, active: false });
+	await seedCourse(page, kid, {
 		name: 'Finished',
-		schedule: times,
-		start_at: minute(-10 * 24 * 60),
-		end_on: ymd(realNow() - 5 * 24 * H)
+		times,
+		start: minute(-10 * 24 * 60),
+		endOn: ymd(Date.now() - 5 * 24 * H)
 	});
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
+	await page.goto(pageUrl(kid));
 	await expect(card(page, 'Current')).toContainText(/Next due/);
 	const summary = page.getByText('Ended and inactive courses (2)');
 	await expect(summary).toBeVisible();
@@ -273,68 +306,69 @@ test('an inactive course shows no next due and an ended one waits behind the det
 test('with the medication module off the page says so and the course is kept and still accepts a dose', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const course = await seedCourse(api, { name: 'Calpol' });
-	const off = await api('PUT', `/v1/kids/${MIA.id}/modules/medication`, { enabled: false });
-	expect(off.status).toBeLessThan(300);
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
+	const kid = await mia(page);
+	const course = await seedCourse(page, kid, { name: 'Calpol' });
+	await setModules(page, kid.id, { Medication: false });
+	await page.goto(pageUrl(kid));
 	await expect(
-		page.getByRole('heading', { name: `Medication is switched off for ${MIA.name}`, level: 2 })
+		page.getByRole('heading', { name: `Medication is switched off for ${kid.name}`, level: 2 })
 	).toBeVisible();
 	await expect(card(page, 'Calpol')).toHaveCount(0);
 	await expect(page.getByRole('link', { name: 'Add a course' })).toHaveCount(0);
 	await expectAccessible(page);
-	// The data is kept: the API still takes a dose for the course.
-	await seedDose(api, course.id);
-	expect(await doses(api)).toHaveLength(1);
+	// The data is kept: the API still takes a dose for the course, listed once the module is back on.
+	await postRedirect(page, `${pageUrl(kid)}?/log`, { medication: course.id, amount: '' });
+	await setModules(page, kid.id, { Medication: true });
+	await page.goto(pageUrl(kid));
+	await expect(card(page, 'Calpol')).toContainText('Last dose logged at');
+	await expect(doseLinks(page)).toHaveCount(1);
 });
 
 test('the recent doses name their course, link to the dose and filter by course', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const a = await seedCourse(api, { name: 'Calpol' });
-	const b = await seedCourse(api, { name: 'Amoxil' });
-	await seedDose(api, a.id, { given_at: minute(-30), amount: '2.5 ml', note: 'with food' });
-	const second = await seedDose(api, b.id, { given_at: minute(-10), amount: '5 ml' });
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
-	const recent = page.getByRole('region', { name: 'Recent doses' });
-	await expect(recent.getByRole('listitem')).toHaveCount(2);
-	await expect(recent.getByRole('listitem').first()).toContainText('Amoxil');
-	await expect(recent.getByRole('link', { name: /^Amoxil, / })).toHaveAttribute(
+	const kid = await mia(page);
+	const a = await seedCourse(page, kid, { name: 'Calpol' });
+	const b = await seedCourse(page, kid, { name: 'Amoxil' });
+	await seedDose(page, kid, a.id, { at: minute(-30), amount: '2.5 ml', note: 'with food' });
+	const second = await seedDose(page, kid, b.id, { at: minute(-10), amount: '5 ml' });
+	await page.goto(pageUrl(kid));
+	await expect(doseLinks(page)).toHaveCount(2);
+	await expect(doseLinks(page).first()).toContainText('Amoxil');
+	await expect(recent(page).getByRole('link', { name: /^Amoxil, / })).toHaveAttribute(
 		'href',
-		doseUrl(second.id)
+		doseUrl(kid, second.id)
 	);
-	await expect(recent).toContainText('with food');
+	await expect(recent(page)).toContainText('with food');
 
 	await card(page, 'Calpol')
 		.getByRole('link', { name: /Show doses/ })
 		.click();
-	await expect(page).toHaveURL(`${pageUrl()}?medication=${a.id}`);
+	await expect(page).toHaveURL(`${pageUrl(kid)}?medication=${a.id}`);
 	const filtered = page.getByRole('region', { name: 'Doses of Calpol' });
 	await expect(filtered.getByRole('listitem')).toHaveCount(1);
 	await expect(filtered).not.toContainText('Amoxil');
 	await expectAccessible(page);
 	await page.getByRole('link', { name: 'Show all doses' }).click();
-	await expect(page).toHaveURL(pageUrl());
-	await expect(recent.getByRole('listitem')).toHaveCount(2);
+	await expect(page).toHaveURL(pageUrl(kid));
+	await expect(doseLinks(page)).toHaveCount(2);
 });
 
-test('an edit of the note alone sends only the note, and the amount and time go the same way', async ({
+test('an edit of the note alone keeps the rest, and the amount and time go the same way', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol' });
-	// Off the minute on purpose: an untouched time must not be re-sent truncated.
-	const given = rfc(Math.floor(Date.now() / 1000) * 1000 - 3_600_000 - 7000);
-	const dose = await seedDose(api, calpol.id, { given_at: given, amount: '2.5 ml', note: 'first' });
-	const path = `${DOSES()}/${dose.id}`;
-	await signIn(page, ANA);
-	await openSheet(page, pageUrl(), (p) => p.getByRole('link', { name: /^Calpol, / }), 'Edit dose');
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+	const given = minute(-60);
+	const dose = await seedDose(page, kid, calpol.id, { at: given, amount: '2.5 ml', note: 'first' });
+	await openSheet(
+		page,
+		pageUrl(kid),
+		(p) => p.getByRole('link', { name: /^Calpol, / }),
+		'Edit dose'
+	);
 	await untilHydrated(field(page, 'Note'));
-	await expect(page).toHaveURL(doseUrl(dose.id));
+	await expect(page).toHaveURL(doseUrl(kid, dose.id));
 	await expect(page.getByText('Dose of Calpol')).toBeVisible();
 	await expect(field(page, 'Given at')).toHaveValue(instantToLocalInput(given, 'UTC'));
 	await expect(field(page, 'Amount')).toHaveValue('2.5 ml');
@@ -343,34 +377,35 @@ test('an edit of the note alone sends only the note, and the amount and time go 
 
 	await field(page, 'Note').fill('after lunch');
 	await saveDose(page);
-	await onMedication(page);
-	expect(await written('PATCH', path)).toEqual({ note: 'after lunch' });
-	expect((await doses(api))[0]).toMatchObject({
-		given_at: given,
-		amount: '2.5 ml',
-		note: 'after lunch'
-	});
-	await expect(page.getByRole('region', { name: 'Recent doses' })).toContainText('after lunch');
+	await onMedication(page, kid);
+	// Only the note changed (the body sent is medication-form.spec.ts's "sends only the note …").
+	await expect(
+		page.getByRole('link', { name: `Calpol, ${shown(given)} 2.5 ml after lunch` })
+	).toBeVisible();
 
 	const earlier = minute(-90);
-	await page.goto(doseUrl(dose.id));
+	await page.goto(doseUrl(kid, dose.id));
 	await untilHydrated(field(page, 'Given at'));
 	await field(page, 'Given at').fill(instantToLocalInput(earlier, 'UTC'));
 	await field(page, 'Amount').fill('');
 	await field(page, 'Note').fill('');
 	await saveDose(page);
-	await onMedication(page);
-	expect(await written('PATCH', path)).toEqual({ given_at: earlier, amount: null, note: null });
-	expect((await doses(api))[0]).toMatchObject({ given_at: earlier, amount: null, note: null });
+	await onMedication(page, kid);
+	await expect(
+		page.getByRole('link', { name: `Calpol, ${shown(earlier)}`, exact: true })
+	).toBeVisible();
+	await page.goto(doseUrl(kid, dose.id));
+	await expect(field(page, 'Given at')).toHaveValue(instantToLocalInput(earlier, 'UTC'));
+	await expect(field(page, 'Amount')).toHaveValue('');
+	await expect(field(page, 'Note')).toHaveValue('');
 });
 
 test('a refused edit keeps what was typed and marks the field', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol' });
-	const dose = await seedDose(api, calpol.id, { given_at: minute(-30), amount: '2.5 ml' });
-	const path = `${DOSES()}/${dose.id}`;
-	await signIn(page, ANA);
-	await page.goto(doseUrl(dose.id));
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+	const given = minute(-30);
+	const dose = await seedDose(page, kid, calpol.id, { at: given, amount: '2.5 ml' });
+	await page.goto(doseUrl(kid, dose.id));
 	await untilHydrated(field(page, 'Amount'));
 
 	await field(page, 'Amount').fill('x'.repeat(MEDICATION_TEXT_MAX_LEN + 1));
@@ -384,7 +419,6 @@ test('a refused edit keeps what was typed and marks the field', async ({ page })
 	await expect(field(page, 'Note')).toHaveValue('typed note');
 	await expect(page.getByRole('alert')).toHaveCount(1);
 	await expectAccessible(page);
-	expect(await writes('PATCH', path)).toEqual([]);
 
 	// The reader accepts it; the API refuses a time ahead of the clock.
 	await field(page, 'Amount').fill('2.5 ml');
@@ -393,23 +427,29 @@ test('a refused edit keeps what was typed and marks the field', async ({ page })
 	await expectFieldError(field(page, 'Given at'), 'Enter a time that is not in the future');
 	await expect(field(page, 'Note')).toHaveValue('typed note');
 	await expectAccessible(page);
-	expect((await doses(api))[0].note).toBeNull();
-	// The originals are the loaded ones: fixing only the time still sends only what differs from the load.
+	// Nothing was written by either refusal.
+	const stored = await page.context().newPage();
+	await stored.goto(doseUrl(kid, dose.id));
+	await expect(field(stored, 'Note')).toHaveValue('');
+	await expect(field(stored, 'Given at')).toHaveValue(instantToLocalInput(given, 'UTC'));
+	await stored.close();
+	// The originals are the loaded ones: fixing only the time saves the time and the note.
 	const fixed = minute(-20);
 	await field(page, 'Given at').fill(instantToLocalInput(fixed, 'UTC'));
 	await saveDose(page);
-	await onMedication(page);
-	expect(await written('PATCH', path)).toEqual({ given_at: fixed, note: 'typed note' });
+	await onMedication(page, kid);
+	await expect(
+		page.getByRole('link', { name: `Calpol, ${shown(fixed)} 2.5 ml typed note` })
+	).toBeVisible();
 });
 
 test('a refused amount on one course keeps its text and leaves the other courses alone', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	await seedCourse(api, { name: 'Calpol' });
-	await seedCourse(api, { name: 'Amoxil' });
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await seedCourse(page, kid, { name: 'Amoxil' });
+	await page.goto(pageUrl(kid));
 	await untilHydrated(amountOf(card(page, 'Amoxil')));
 	const long = 'x'.repeat(MEDICATION_TEXT_MAX_LEN + 1);
 	await amountOf(card(page, 'Amoxil')).fill(long);
@@ -422,203 +462,252 @@ test('a refused amount on one course keeps its text and leaves the other courses
 	await expect(amountOf(card(page, 'Calpol'))).not.toHaveAttribute('aria-invalid', 'true');
 	await expect(page.getByRole('alert')).toHaveCount(1);
 	await expectAccessible(page);
-	expect(await doses(api)).toEqual([]);
+	await expect(page.getByText('No doses logged yet')).toBeVisible();
 
 	await amountOf(card(page, 'Amoxil')).fill('5 ml');
 	await submit(logNow(card(page, 'Amoxil')));
 	await expect(card(page, 'Amoxil')).toContainText('Last dose logged at');
 	await expect(page.getByRole('alert')).toHaveCount(0);
-	expect(await doses(api)).toHaveLength(1);
+	await expect(doseLinks(page)).toHaveCount(1);
 });
 
 test('a course deleted since the page loaded is said so on the page', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol' });
-	await seedCourse(api, { name: 'Amoxil' });
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
-	expect((await api('DELETE', `${COURSES()}/${calpol.id}`)).status).toBe(204);
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+	await seedCourse(page, kid, { name: 'Amoxil' });
+	await page.goto(pageUrl(kid));
+	// Deleted on another phone.
+	await postRedirect(page, `${courseUrl(kid, calpol.id)}?/delete`, {});
 	await submit(logNow(card(page, 'Calpol')));
 	await expect(page.getByRole('alert')).toHaveText('This course is no longer in the list');
 	await expectAccessible(page);
-	expect(await doses(api)).toEqual([]);
+	await expect(page.getByText('No doses logged yet')).toBeVisible();
 });
 
-for (const [who, role] of [
-	[ANA, 'caregiver'],
-	[CLEO, 'guardian']
-] as const) {
+for (const role of ['caregiver', 'guardian'] as const) {
 	test(`a ${role} logs a dose and edits it on the kid clock`, async ({ page }) => {
-		const api = await stubAs(who);
-		await seedCourse(api, { name: 'Calpol' }, LEO.id);
-		await signIn(page, who);
-		await page.goto(pageUrl(LEO.id));
+		const kid = await leo(page, role === 'caregiver' ? ana : cleo);
+		await seedCourse(page, kid, { name: 'Calpol' });
+		await page.goto(pageUrl(kid));
 		await expect(page.getByText('Times are in Europe/Madrid')).toBeVisible();
+		const before = Date.now();
 		await submit(logNow(card(page, 'Calpol')));
-		await onMedication(page, LEO.id);
-		const [made] = await doses(api, LEO.id);
-		await expect(card(page, 'Calpol')).toContainText(
-			`Last dose logged at ${shown(made.given_at, 'Europe/Madrid')}`
+		await onMedication(page, kid);
+		await expect(card(page, 'Calpol')).toContainText('Last dose logged at');
+		const labels = [rfc(before), rfc(Date.now())].map((t) => shown(t, LEO.timeZone));
+		expect(labels).toContain(
+			/Last dose logged at (\S+)/.exec(await card(page, 'Calpol').innerText())?.[1]
 		);
 		await page.getByRole('link', { name: /^Calpol, / }).click();
 		await untilHydrated(field(page, 'Note'));
-		await expect(field(page, 'Given at')).toHaveValue(
-			instantToLocalInput(String(made.given_at), 'Europe/Madrid')
-		);
+		const local = [rfc(before), rfc(Date.now())].map((t) => instantToLocalInput(t, LEO.timeZone));
+		expect(local).toContain(await field(page, 'Given at').inputValue());
 		await field(page, 'Note').fill('by the book');
 		await saveDose(page);
-		await onMedication(page, LEO.id);
-		expect(await written('PATCH', `${DOSES(LEO.id)}/${made.id}`)).toEqual({ note: 'by the book' });
+		await onMedication(page, kid);
+		await expect(page.getByRole('link', { name: /^Calpol, .* by the book$/ })).toBeVisible();
 	});
 }
 
 test('a parent without a grant, an unknown kid, a dose or course that is not theirs get the same 404 page', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol' });
-	const mine = await seedDose(api, calpol.id);
-	const other = await seedCourse(await stubAs(CLEO), { name: 'Elsewhere' }, LEO.id);
-	const others = await seedDose(await stubAs(CLEO), other.id, {}, LEO.id);
-	await signIn(page, DAN);
-	const unknown = await expectNotFoundPage(page, pageUrl('k-unknown'));
-	expect(await expectNotFoundPage(page, pageUrl())).toBe(unknown);
-	expect(await expectNotFoundPage(page, doseUrl(mine.id))).toBe(unknown);
-	expect(await expectNotFoundPage(page, doseUrl(mine.id, 'k-unknown'))).toBe(unknown);
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+	const mine = await seedDose(page, kid, calpol.id);
+	const theirs = await leo(page, cleo);
+	const other = await seedCourse(page, theirs, { name: 'Elsewhere' });
+	const others = await seedDose(page, theirs, other.id);
+	const unknownKid = { ...kid, id: 'k-unknown' };
 
-	await page.context().clearCookies();
-	await signIn(page, ANA);
-	expect(await expectNotFoundPage(page, doseUrl('d-000000009999'))).toBe(unknown);
-	expect(await expectNotFoundPage(page, doseUrl(others.id))).toBe(unknown);
-	expect(await expectNotFoundPage(page, doseUrl(calpol.id))).toBe(unknown);
-	expect(await expectNotFoundPage(page, doseUrl('a b'))).toBe(unknown);
-	expect(await expectNotFoundPage(page, `${pageUrl()}?medication=m-000000009999`)).toBe(unknown);
-	expect(await expectNotFoundPage(page, `${pageUrl()}?medication=${other.id}`)).toBe(unknown);
-	expect(await expectNotFoundPage(page, `${pageUrl()}?medication=a%20b`)).toBe(unknown);
-	expect(await expectNotFoundPage(page, `${pageUrl()}?medication=`)).toBe(unknown);
+	await asParent(page, dan);
+	const unknown = await expectNotFoundPage(page, pageUrl(unknownKid));
+	expect(await expectNotFoundPage(page, pageUrl(kid))).toBe(unknown);
+	expect(await expectNotFoundPage(page, doseUrl(kid, mine.id))).toBe(unknown);
+	expect(await expectNotFoundPage(page, doseUrl(unknownKid, mine.id))).toBe(unknown);
+
+	await asParent(page, ana);
+	expect(await expectNotFoundPage(page, doseUrl(kid, 'd-000000009999'))).toBe(unknown);
+	expect(await expectNotFoundPage(page, doseUrl(kid, others.id))).toBe(unknown);
+	expect(await expectNotFoundPage(page, doseUrl(kid, calpol.id))).toBe(unknown);
+	expect(await expectNotFoundPage(page, doseUrl(kid, 'a b'))).toBe(unknown);
+	expect(await expectNotFoundPage(page, `${pageUrl(kid)}?medication=m-000000009999`)).toBe(unknown);
+	expect(await expectNotFoundPage(page, `${pageUrl(kid)}?medication=${other.id}`)).toBe(unknown);
+	expect(await expectNotFoundPage(page, `${pageUrl(kid)}?medication=a%20b`)).toBe(unknown);
+	expect(await expectNotFoundPage(page, `${pageUrl(kid)}?medication=`)).toBe(unknown);
 });
 
 test('a dose gone under an open edit form is the 404 page', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol' });
-	const dose = await seedDose(api, calpol.id);
-	await signIn(page, ANA);
-	await page.goto(doseUrl(dose.id));
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+	const dose = await seedDose(page, kid, calpol.id);
+	await page.goto(doseUrl(kid, dose.id));
 	await untilHydrated(field(page, 'Note'));
-	expect((await api('DELETE', `${DOSES()}/${dose.id}`)).status).toBe(204);
+	await postRedirect(page, `${doseUrl(kid, dose.id)}?/delete`, {});
 	await field(page, 'Note').fill('too late');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
 });
 
+// Hydration can close a confirm opened just before it: open it again until it stays open.
+const openDoseDelete = (page: Page) =>
+	expect(async () => {
+		const confirm = page.getByRole('button', { name: 'Yes, delete this dose' });
+		if (!(await confirm.isVisible())) {
+			await page.getByText('Delete this dose', { exact: true }).click();
+		}
+		await expect(confirm).toBeVisible({ timeout: 1000 });
+	}).toPass();
 const deleteDose = (page: Page) =>
 	submit(page.getByRole('button', { name: 'Yes, delete this dose' }));
 
 test('a dose is deleted from its edit page behind the confirm, and the last dose follows', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol' });
-	const older = await seedDose(api, calpol.id, { given_at: minute(-60) });
-	const newer = await seedDose(api, calpol.id, { given_at: minute(-10) });
-	await signIn(page, ANA);
-	await page.goto(doseUrl(newer.id));
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+	const older = await seedDose(page, kid, calpol.id, { at: minute(-60) });
+	const newer = await seedDose(page, kid, calpol.id, { at: minute(-10) });
+	await page.goto(doseUrl(kid, newer.id));
 	await expect(page.getByRole('button', { name: 'Yes, delete this dose' })).toBeHidden();
-	await page.getByText('Delete this dose', { exact: true }).click();
+	await openDoseDelete(page);
 	await expect(
-		page.getByText('This removes the dose for everyone with access to Mia.')
+		page.getByText(`This removes the dose for everyone with access to ${kid.name}.`)
 	).toBeVisible();
 	await expectAccessible(page);
 	await deleteDose(page);
-	await onMedication(page);
-	expect((await doses(api)).map((d) => d.id)).toEqual([older.id]);
-	await expect(card(page, 'Calpol')).toContainText(`Last dose logged at ${shown(older.given_at)}`);
-	await expect(
-		page.getByRole('region', { name: 'Recent doses' }).getByRole('listitem')
-	).toHaveCount(1);
-	await deleteDoseThenNone(page, api, older.id);
+	await onMedication(page, kid);
+	await expect(card(page, 'Calpol')).toContainText(`Last dose logged at ${shown(older.at!)}`);
+	await expect(doseLinks(page)).toHaveCount(1);
+	await expect(recent(page).getByRole('link')).toHaveAttribute('href', doseUrl(kid, older.id));
+
+	await page.goto(doseUrl(kid, older.id));
+	await openDoseDelete(page);
+	await deleteDose(page);
+	await onMedication(page, kid);
+	await expect(page.getByText('No doses logged yet')).toBeVisible();
+	await expect(card(page, 'Calpol')).toContainText('No dose logged yet');
 });
 
-async function deleteDoseThenNone(page: Page, api: Api, id: unknown) {
-	await page.goto(doseUrl(id));
-	await page.getByText('Delete this dose', { exact: true }).click();
-	await deleteDose(page);
-	await onMedication(page);
-	expect(await doses(api)).toEqual([]);
-	await expect(card(page, 'Calpol')).toContainText('No dose logged yet');
-}
-
-for (const [who, role] of [
-	[ANA, 'caregiver'],
-	[CLEO, 'guardian']
-] as const) {
+for (const role of ['caregiver', 'guardian'] as const) {
 	test(`a ${role} deletes a dose`, async ({ page }) => {
-		const api = await stubAs(who);
-		const course = await seedCourse(api, { name: 'Calpol' }, LEO.id);
-		const dose = await seedDose(api, course.id, {}, LEO.id);
-		await signIn(page, who);
-		await page.goto(doseUrl(dose.id, LEO.id));
-		await page.getByText('Delete this dose', { exact: true }).click();
+		const kid = await leo(page, role === 'caregiver' ? ana : cleo);
+		const course = await seedCourse(page, kid, { name: 'Calpol' });
+		const dose = await seedDose(page, kid, course.id);
+		await page.goto(doseUrl(kid, dose.id));
+		await openDoseDelete(page);
 		await deleteDose(page);
-		await onMedication(page, LEO.id);
-		expect(await doses(api, LEO.id)).toEqual([]);
-		expect(await writes('DELETE', `${DOSES(LEO.id)}/${dose.id}`)).toHaveLength(1);
+		await onMedication(page, kid);
+		await expect(page.getByText('No doses logged yet')).toBeVisible();
+		expect((await page.goto(doseUrl(kid, dose.id)))?.status()).toBe(404);
 	});
 }
 
 test('a dose deleted under an open delete confirm is the 404 page', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol' });
-	const dose = await seedDose(api, calpol.id);
-	await signIn(page, ANA);
-	await page.goto(doseUrl(dose.id));
-	await page.getByText('Delete this dose', { exact: true }).click();
-	expect((await api('DELETE', `${DOSES()}/${dose.id}`)).status).toBe(204);
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+	const dose = await seedDose(page, kid, calpol.id);
+	await page.goto(doseUrl(kid, dose.id));
+	await openDoseDelete(page);
+	await postRedirect(page, `${doseUrl(kid, dose.id)}?/delete`, {});
 	await page.getByRole('button', { name: 'Yes, delete this dose' }).click();
 	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
 });
 
 test('the kid page links to the medication page for every role', async ({ page }) => {
-	await stubAs(ANA);
-	await signIn(page, ANA);
-	for (const kid of [MIA, LEO]) {
-		await page.goto(`/kids/${kid.id}`);
-		await (await navLink(page, 'Medication')).click();
-		await expect(page).toHaveURL(pageUrl(kid.id));
+	const theirs = await leo(page, ana);
+	const kid = await mia(page);
+	for (const k of [kid, theirs]) {
+		await page.goto(`/kids/${k.id}`);
+		await page
+			.getByRole('navigation', { name: 'Primary' })
+			.getByRole('link', { name: /^\s*Medication/ })
+			.click();
+		await expect(page).toHaveURL(pageUrl(k));
 		await expect(
 			page.getByRole('heading', { name: 'Medication', exact: true, level: 1 })
 		).toBeVisible();
 	}
 });
 
-test('long unbroken texts do not overflow the page at phone width', async ({ page }, testInfo) => {
-	test.skip(testInfo.project.name !== 'phone', 'the overflow is a phone-width check');
-	const api = await stubAs(ANA);
-	const name = 'w'.repeat(MEDICATION_TEXT_MAX_LEN);
-	const text = 'd'.repeat(MEDICATION_TEXT_MAX_LEN);
-	const note = 'n'.repeat(200);
-	const course = await seedCourse(api, {
-		name,
-		dose: text,
-		schedule: { kind: 'times', times: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'] }
-	});
-	const dose = await seedDose(api, course.id, { amount: text, note });
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
-	await untilHydrated(amountOf(page));
-	await expect(page.getByRole('heading', { name, level: 3 })).toBeVisible();
-	expect(await overflows(page)).toBe(false);
-	await amountOf(page).fill(text);
-	expect(await overflows(page)).toBe(false);
-	await submit(logNow(page));
-	await onMedication(page);
-	expect(await overflows(page)).toBe(false);
-	await expectAccessible(page);
+test.describe('at phone width', () => {
+	test.use({ viewport: PHONE });
 
-	await page.goto(doseUrl(dose.id));
-	await expect(field(page, 'Note')).toHaveValue(note);
-	expect(await overflows(page)).toBe(false);
-	await expectAccessible(page);
+	test('long unbroken texts do not overflow the page at phone width', async ({ page }) => {
+		const kid = await mia(page);
+		const name = 'w'.repeat(MEDICATION_TEXT_MAX_LEN);
+		const text = 'd'.repeat(MEDICATION_TEXT_MAX_LEN);
+		const note = 'n'.repeat(200);
+		const course = await seedCourse(page, kid, {
+			name,
+			dose: text,
+			times: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00']
+		});
+		const dose = await seedDose(page, kid, course.id, { amount: text, note });
+		await page.goto(pageUrl(kid));
+		await untilHydrated(amountOf(page));
+		await expect(page.getByRole('heading', { name, level: 3 })).toBeVisible();
+		expect(await overflows(page)).toBe(false);
+		await amountOf(page).fill(text);
+		expect(await overflows(page)).toBe(false);
+		await submit(logNow(page));
+		await onMedication(page, kid);
+		expect(await overflows(page)).toBe(false);
+		await expectAccessible(page);
+
+		await page.goto(doseUrl(kid, dose.id));
+		await expect(field(page, 'Note')).toHaveValue(note);
+		expect(await overflows(page)).toBe(false);
+		await expectAccessible(page);
+	});
+
+	test('the switched-off card wraps a long kid name at phone width', async ({ page }) => {
+		const name = 'w'.repeat(KID_NAME_MAX_LEN);
+		const kid = await mia(page, name);
+		await setModules(page, kid.id, { Medication: false });
+		await page.goto(pageUrl(kid));
+		await expect(page.getByText(`Medication is switched off for ${name}`)).toBeVisible();
+		// Only the card's sentence is measured.
+		const box = await page.getByText(`Medication is switched off for ${name}`).boundingBox();
+		expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+	});
+
+	test('long unbroken texts and twelve time fields do not overflow the course pages at phone width', async ({
+		page
+	}) => {
+		const kid = await mia(page);
+		const name = 'w'.repeat(MEDICATION_TEXT_MAX_LEN);
+		const text = 'd'.repeat(MEDICATION_TEXT_MAX_LEN);
+		const note = 'n'.repeat(200);
+		await page.goto(newUrl(kid));
+		await untilHydrated(field(page, 'Name'));
+		await field(page, 'Name').fill(name);
+		await field(page, 'Dose').fill(text);
+		await field(page, 'Note').fill(note);
+		expect(await overflows(page)).toBe(false);
+		await kindRadio(page, FIXED).check();
+		await expect(time(page, MAX_SCHEDULE_TIMES)).toBeVisible();
+		expect(await overflows(page)).toBe(false);
+		await kindRadio(page, EVERY).check();
+		await hoursInput(page).fill('999');
+		await saveCourse(page);
+		await expect(field(page, 'Name')).toHaveValue(name);
+		expect(await overflows(page)).toBe(false);
+		await expectAccessible(page);
+
+		const course = await seedCourse(page, kid, {
+			name,
+			dose: text,
+			note,
+			times: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00']
+		});
+		await page.goto(courseUrl(kid, course.id));
+		await expect(field(page, 'Name')).toHaveValue(name);
+		expect(await overflows(page)).toBe(false);
+		await openDelete(page);
+		expect(await overflows(page)).toBe(false);
+		await expectAccessible(page);
+	});
 });
 
 test.describe('without JavaScript', () => {
@@ -627,15 +716,14 @@ test.describe('without JavaScript', () => {
 	test('log a dose with and without an amount, fail on a long amount and fix it', async ({
 		page
 	}) => {
-		const api = await stubAs(ANA);
-		const calpol = await seedCourse(api, { name: 'Calpol' });
-		await signIn(page, ANA);
-		await page.goto(pageUrl());
-		await expect(page.getByRole('button', { name: 'Log dose now' })).toBeVisible();
+		const kid = await mia(page);
+		await seedCourse(page, kid, { name: 'Calpol' });
+		await page.goto(pageUrl(kid));
+		await expect(logNow(page)).toBeVisible();
 		await submit(logNow(page));
-		await onMedication(page);
-		expect(await written('POST', DOSES())).toEqual({ medication: calpol.id });
+		await onMedication(page, kid);
 		await expect(card(page, 'Calpol')).toContainText('Last dose logged at');
+		await expect(page.getByRole('link', { name: /^Calpol, \d{2}:\d{2}$/ })).toBeVisible();
 
 		const long = 'x'.repeat(MEDICATION_TEXT_MAX_LEN + 1);
 		await amountOf(page).fill(long);
@@ -645,33 +733,34 @@ test.describe('without JavaScript', () => {
 			`Enter an amount of up to ${MEDICATION_TEXT_MAX_LEN} characters`
 		);
 		await expect(amountOf(page)).toHaveValue(long);
-		expect(await doses(api)).toHaveLength(1);
+		await expect(doseLinks(page)).toHaveCount(1);
 
 		await amountOf(page).fill('2.5 ml');
 		await submit(logNow(page));
-		await onMedication(page);
-		expect(await written('POST', DOSES())).toEqual({ medication: calpol.id, amount: '2.5 ml' });
+		await onMedication(page, kid);
 		await expect(amountOf(page)).toHaveValue('');
-		expect(await doses(api)).toHaveLength(2);
+		await expect(doseLinks(page)).toHaveCount(2);
+		await expect(page.getByRole('link', { name: /^Calpol, \d{2}:\d{2} 2\.5 ml$/ })).toBeVisible();
 	});
 
 	test('edit a dose: the note alone, then a refused amount that keeps its text', async ({
 		page
 	}) => {
-		const api = await stubAs(ANA);
-		const calpol = await seedCourse(api, { name: 'Calpol' });
-		const dose = await seedDose(api, calpol.id, { given_at: minute(-30), amount: '2.5 ml' });
-		const path = `${DOSES()}/${dose.id}`;
-		await signIn(page, ANA);
-		await page.goto(pageUrl());
+		const kid = await mia(page);
+		const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+		const at = minute(-30);
+		const dose = await seedDose(page, kid, calpol.id, { at, amount: '2.5 ml' });
+		await page.goto(pageUrl(kid));
 		await page.getByRole('link', { name: /^Calpol, / }).click();
-		await expect(page).toHaveURL(doseUrl(dose.id));
+		await expect(page).toHaveURL(doseUrl(kid, dose.id));
 		await field(page, 'Note').fill('no script');
 		await saveDose(page);
-		await onMedication(page);
-		expect(await written('PATCH', path)).toEqual({ note: 'no script' });
+		await onMedication(page, kid);
+		await expect(
+			page.getByRole('link', { name: `Calpol, ${shown(at)} 2.5 ml no script` })
+		).toBeVisible();
 
-		await page.goto(doseUrl(dose.id));
+		await page.goto(doseUrl(kid, dose.id));
 		await field(page, 'Amount').fill('x'.repeat(MEDICATION_TEXT_MAX_LEN + 1));
 		await saveDose(page);
 		await expectFieldError(
@@ -681,31 +770,31 @@ test.describe('without JavaScript', () => {
 		await expect(field(page, 'Note')).toHaveValue('no script');
 		await field(page, 'Amount').fill('5 ml');
 		await saveDose(page);
-		await onMedication(page);
-		expect(await written('PATCH', path)).toEqual({ amount: '5 ml' });
+		await onMedication(page, kid);
+		await expect(
+			page.getByRole('link', { name: `Calpol, ${shown(at)} 5 ml no script` })
+		).toBeVisible();
 	});
 
 	test('delete a dose in two steps: the button exists only inside the opened details', async ({
 		page
 	}) => {
-		const api = await stubAs(ANA);
-		const calpol = await seedCourse(api, { name: 'Calpol' });
-		const dose = await seedDose(api, calpol.id);
-		await signIn(page, ANA);
-		await page.goto(doseUrl(dose.id));
+		const kid = await mia(page);
+		const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+		const dose = await seedDose(page, kid, calpol.id);
+		await page.goto(doseUrl(kid, dose.id));
 		await expect(page.getByRole('button', { name: 'Yes, delete this dose' })).toBeHidden();
-		await page.getByText('Delete this dose', { exact: true }).click();
+		await openDoseDelete(page);
 		await deleteDose(page);
-		await onMedication(page);
-		expect(await doses(api)).toEqual([]);
+		await onMedication(page, kid);
+		await expect(page.getByText('No doses logged yet')).toBeVisible();
 		await expect(card(page, 'Calpol')).toContainText('No dose logged yet');
 	});
 
 	test('the ended and inactive courses open and close without a script', async ({ page }) => {
-		const api = await stubAs(ANA);
-		await seedCourse(api, { name: 'Paused', active: false });
-		await signIn(page, ANA);
-		await page.goto(pageUrl());
+		const kid = await mia(page);
+		await seedCourse(page, kid, { name: 'Paused', active: false });
+		await page.goto(pageUrl(kid));
 		await expect(card(page, 'Paused')).toBeHidden();
 		await page.getByText('Ended and inactive courses (1)').click();
 		await expect(card(page, 'Paused')).toBeVisible();
@@ -713,33 +802,62 @@ test.describe('without JavaScript', () => {
 });
 
 // Course create, edit and delete.
-const newUrl = (kid: string = MIA.id) => `${pageUrl(kid)}/new`;
-const courseUrl = (id: unknown, kid: string = MIA.id) => `${pageUrl(kid)}/${id}`;
-const courses = async (api: Api, kid: string = MIA.id) =>
-	((await api('GET', COURSES(kid))).body.medications ?? []) as Row[];
 const saveCourse = (page: Page) => submit(page.getByRole('button', { name: 'Save', exact: true }));
 const kindRadio = (page: Page, label: string) => page.getByRole('radio', { name: label });
 const deleteCourse = (page: Page) =>
 	submit(page.getByRole('button', { name: 'Yes, delete this course' }));
-const openDelete = (page: Page) => page.getByText('Delete this course', { exact: true }).click();
+// Hydration can close a confirm opened just before it: open it again until it stays open.
+const openDelete = (page: Page) =>
+	expect(async () => {
+		const confirm = page.getByRole('button', { name: 'Yes, delete this course' });
+		if (!(await confirm.isVisible())) {
+			await page.getByText('Delete this course', { exact: true }).click();
+		}
+		await expect(confirm).toBeVisible({ timeout: 1000 });
+	}).toPass();
 const hoursInput = (page: Page) => field(page, 'Hours between doses');
 const time = (page: Page, n: number) => field(page, `Time ${n}`);
 const AS_NEEDED = 'As needed';
 const FIXED = 'At fixed times';
 const EVERY = 'Every few hours';
 
+/** The course's edit page, as stored. */
+async function expectCourse(
+	page: Page,
+	kid: Kid,
+	id: string,
+	c: {
+		kind: string;
+		times?: string[];
+		hours?: string;
+		endOn?: string;
+		active?: boolean;
+		note?: string;
+	}
+) {
+	await page.goto(courseUrl(kid, id));
+	await expect(kindRadio(page, c.kind)).toBeChecked();
+	for (const [i, t] of (c.times ?? []).entries()) await expect(time(page, i + 1)).toHaveValue(t);
+	if (c.times) await expect(time(page, c.times.length + 1)).toHaveValue('');
+	if (c.hours !== undefined) await expect(hoursInput(page)).toHaveValue(c.hours);
+	if (c.endOn !== undefined) await expect(field(page, 'Last day (optional)')).toHaveValue(c.endOn);
+	if (c.active !== undefined) {
+		await expect(field(page, 'Active')).toBeChecked({ checked: c.active });
+	}
+	if (c.note !== undefined) await expect(field(page, 'Note')).toHaveValue(c.note);
+}
+
 test('a fixed-times course is created through the form and listed with its times in order', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	await signIn(page, ANA);
+	const kid = await mia(page);
 	const sheet = await openSheet(
 		page,
-		pageUrl(),
+		pageUrl(kid),
 		(p) => p.getByRole('link', { name: 'Add a course' }),
 		'Add a course'
 	);
-	await expect(page).toHaveURL(newUrl());
+	await expect(page).toHaveURL(newUrl(kid));
 	await expect(sheet.getByText('Times are in UTC')).toBeVisible();
 	await expect(kindRadio(page, AS_NEEDED)).toBeChecked();
 	await expect(field(page, 'Active')).toBeChecked();
@@ -756,13 +874,9 @@ test('a fixed-times course is created through the form and listed with its times
 	await time(page, 3).fill('12:30');
 	await expectAccessible(page);
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await written('POST', COURSES())).toEqual({
-		name: 'Calpol',
-		dose: '2.5 ml',
-		schedule: { kind: 'times', times: ['08:00', '12:30', '20:00'] }
-	});
-	expect(await courses(api)).toHaveLength(1);
+	await onMedication(page, kid);
+	await expect(card(page, 'Calpol')).toHaveCount(1);
+	await expect(card(page, 'Calpol')).toContainText('2.5 ml');
 	await expect(card(page, 'Calpol')).toContainText('08:00, 12:30, 20:00');
 	await expect(card(page, 'Calpol')).toContainText('No dose logged yet');
 	await expect(card(page, 'Calpol')).toContainText(/Next due/);
@@ -771,11 +885,11 @@ test('a fixed-times course is created through the form and listed with its times
 test('an every-N-hours course is created with a start on the kid clock, a last day, a note and unticked', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	await signIn(page, ANA);
-	await page.goto(newUrl());
+	const kid = await mia(page);
+	await page.goto(newUrl(kid));
+	await untilHydrated(field(page, 'Name'));
 	const start = minute(-90);
-	const last = ymd(realNow() + 3 * 24 * H);
+	const last = ymd(Date.now() + 3 * 24 * H);
 	await field(page, 'Name').fill('Amoxil');
 	await field(page, 'Dose').fill('5 ml');
 	await kindRadio(page, EVERY).check();
@@ -788,44 +902,42 @@ test('an every-N-hours course is created with a start on the kid clock, a last d
 	await field(page, 'Active').uncheck();
 	await expectAccessible(page);
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await written('POST', COURSES())).toEqual({
-		name: 'Amoxil',
-		dose: '5 ml',
-		schedule: { kind: 'every', hours: 6 },
-		start_at: start,
-		end_on: last,
-		active: false,
-		note: 'finish the bottle'
-	});
+	await onMedication(page, kid);
 	// Inactive: behind the details, with no next due.
 	await expect(card(page, 'Amoxil')).toBeHidden();
 	await page.getByText('Ended and inactive courses (1)').click();
 	await expect(card(page, 'Amoxil')).toContainText(
 		`Every 6 hours from ${instantToLocalInput(start, 'UTC').slice(-5)}`
 	);
+	await expect(card(page, 'Amoxil')).toContainText('5 ml');
 	await expect(card(page, 'Amoxil').getByText(/Next due/)).toHaveCount(0);
-	expect((await courses(api))[0]).toMatchObject({ active: false, end_on: last });
+	const id = (await page.getByRole('link', { name: 'Edit Amoxil' }).getAttribute('href'))!
+		.split('/')
+		.at(-1)!;
+	await expectCourse(page, kid, id, {
+		kind: EVERY,
+		hours: '6',
+		endOn: last,
+		active: false,
+		note: 'finish the bottle'
+	});
+	await expect(field(page, 'Start')).toHaveValue(instantToLocalInput(start, 'UTC'));
 
-	await page.goto(newUrl());
+	await page.goto(newUrl(kid));
+	await untilHydrated(field(page, 'Name'));
 	await field(page, 'Name').fill('Vitamin D');
 	await field(page, 'Dose').fill('1 drop');
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await written('POST', COURSES())).toEqual({
-		name: 'Vitamin D',
-		dose: '1 drop',
-		schedule: { kind: 'none' }
-	});
+	await onMedication(page, kid);
 	await expect(card(page, 'Vitamin D')).toContainText('As needed');
 });
 
 test('the schedule fields follow the chosen kind and keep what was typed in the other', async ({
 	page
 }) => {
-	await stubAs(ANA);
-	await signIn(page, ANA);
-	await page.goto(newUrl());
+	const kid = await mia(page);
+	await page.goto(newUrl(kid));
+	await untilHydrated(field(page, 'Name'));
 	await expect(time(page, 1)).toBeHidden();
 	await expect(hoursInput(page)).toBeHidden();
 	await kindRadio(page, FIXED).check();
@@ -841,9 +953,9 @@ test('the schedule fields follow the chosen kind and keep what was typed in the 
 });
 
 test('a refused new course keeps every typed value and marks the field', async ({ page }) => {
-	const api = await stubAs(ANA);
-	await signIn(page, ANA);
-	await page.goto(newUrl());
+	const kid = await mia(page);
+	await page.goto(newUrl(kid));
+	await untilHydrated(field(page, 'Name'));
 	await field(page, 'Name').fill('Calpol');
 	await field(page, 'Dose').fill('');
 	await kindRadio(page, FIXED).check();
@@ -860,7 +972,6 @@ test('a refused new course keeps every typed value and marks the field', async (
 	await expect(field(page, 'Note')).toHaveValue('typed note');
 	await expect(page.getByRole('alert')).toHaveCount(1);
 	await expectAccessible(page);
-	expect(await courses(api)).toEqual([]);
 
 	await field(page, 'Dose').fill('2.5 ml');
 	await time(page, 2).fill('08:00');
@@ -869,68 +980,77 @@ test('a refused new course keeps every typed value and marks the field', async (
 	await expect(page.getByRole('radiogroup')).toHaveAttribute('aria-invalid', 'true');
 	await expect(time(page, 2)).toHaveValue('08:00');
 	await expectAccessible(page);
-	expect(await courses(api)).toEqual([]);
 
 	await kindRadio(page, EVERY).check();
 	await hoursInput(page).fill(String(MAX_EVERY_HOURS + 1));
 	await saveCourse(page);
 	await expectFieldError(hoursInput(page), 'Choose as needed');
 	await expect(hoursInput(page)).toHaveValue(String(MAX_EVERY_HOURS + 1));
+	// None of the refusals made a course.
+	const other = await page.context().newPage();
+	await other.goto(pageUrl(kid));
+	await expect(other.getByText('No courses yet')).toBeVisible();
+	await other.close();
+
 	await hoursInput(page).fill('8');
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await written('POST', COURSES())).toEqual({
-		name: 'Calpol',
-		dose: '2.5 ml',
-		schedule: { kind: 'every', hours: 8 },
-		note: 'typed note'
-	});
+	await onMedication(page, kid);
+	await expect(card(page, 'Calpol')).toContainText('Every 8 hours from');
+	await expect(card(page, 'Calpol')).toContainText('2.5 ml');
+	const id = (await page.getByRole('link', { name: 'Edit Calpol' }).getAttribute('href'))!
+		.split('/')
+		.at(-1)!;
+	await expectCourse(page, kid, id, { kind: EVERY, hours: '8', note: 'typed note' });
 });
 
 test('the API refusals of the start and the last day land on their inputs, values kept', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	await signIn(page, ANA);
-	await page.goto(newUrl());
+	const kid = await mia(page);
+	await page.goto(newUrl(kid));
+	await untilHydrated(field(page, 'Name'));
 	await field(page, 'Name').fill('Calpol');
 	await field(page, 'Dose').fill('2.5 ml');
-	await field(page, 'Start').fill('2026-07-01T10:00');
+	// The day before the birth date.
+	await field(page, 'Start').fill('2026-07-07T10:00');
 	await saveCourse(page);
 	await expectFieldError(field(page, 'Start'), 'Enter a start that is not before the birth date');
-	await expect(field(page, 'Start')).toHaveValue('2026-07-01T10:00');
+	await expect(field(page, 'Start')).toHaveValue('2026-07-07T10:00');
 	await expect(field(page, 'Name')).toHaveValue('Calpol');
 
+	const past = ymd(Date.now() - 3 * 24 * H);
 	await field(page, 'Start').fill(instantToLocalInput(minute(-60), 'UTC'));
-	await field(page, 'Last day (optional)').fill(ymd(realNow() - 3 * 24 * H));
+	await field(page, 'Last day (optional)').fill(past);
 	await saveCourse(page);
 	await expectFieldError(
 		field(page, 'Last day (optional)'),
 		'Enter a last day that is a real date'
 	);
-	await expect(field(page, 'Last day (optional)')).toHaveValue(ymd(realNow() - 3 * 24 * H));
+	await expect(field(page, 'Last day (optional)')).toHaveValue(past);
 	await expectAccessible(page);
-	expect(await courses(api)).toEqual([]);
 
 	await field(page, 'Last day (optional)').fill('');
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await courses(api)).toHaveLength(1);
+	await onMedication(page, kid);
+	await expect(card(page, 'Calpol')).toHaveCount(1);
 });
 
 test('the course cap is said on the form, values kept', async ({ page }) => {
-	const api = await stubAs(ANA);
-	for (let i = 0; i < 200; i++) {
-		const r = await api('POST', COURSES(), {
+	const kid = await mia(page);
+	for (let i = 0; ; i++) {
+		const r = await postForm(page, `${newUrl(kid)}?/save`, {
 			name: `C${i}`,
 			dose: '1',
-			schedule: { kind: 'none' }
+			kind: 'none',
+			active: 'on'
 		});
-		if (r.status === 409) break;
-		expect(r.status).toBe(201);
+		if (r.status() !== 303) {
+			expect(i).toBeGreaterThan(0);
+			break;
+		}
 	}
-	await signIn(page, ANA);
-	await page.goto(newUrl());
+	await page.goto(newUrl(kid));
+	await untilHydrated(field(page, 'Name'));
 	await field(page, 'Name').fill('One too many');
 	await field(page, 'Dose').fill('1 ml');
 	await saveCourse(page);
@@ -941,31 +1061,28 @@ test('the course cap is said on the form, values kept', async ({ page }) => {
 	await expectAccessible(page);
 });
 
-test('the edit page shows the stored course and an edit of the note alone sends only the note', async ({
+test('the edit page shows the stored course and an edit of the note alone keeps the rest', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	// Off the minute on purpose: an untouched start must not be re-sent truncated.
-	const start = rfc(Math.floor(Date.now() / 1000) * 1000 - 3_600_000 - 7000);
-	const last = ymd(realNow() + 5 * 24 * H);
-	const calpol = await seedCourse(api, {
+	const kid = await mia(page);
+	const start = minute(-60);
+	const last = ymd(Date.now() + 5 * 24 * H);
+	const calpol = await seedCourse(page, kid, {
 		name: 'Calpol',
 		dose: '2.5 ml',
-		schedule: { kind: 'times', times: ['20:00', '08:00'] },
-		start_at: start,
-		end_on: last,
+		times: ['20:00', '08:00'],
+		start,
+		endOn: last,
 		note: 'first'
 	});
-	const path = `${COURSES()}/${calpol.id}`;
-	await signIn(page, ANA);
 	await openSheet(
 		page,
-		pageUrl(),
+		pageUrl(kid),
 		(p) => p.getByRole('link', { name: 'Edit Calpol', exact: true }),
 		'Edit course'
 	);
 	await untilHydrated(field(page, 'Note'));
-	await expect(page).toHaveURL(courseUrl(calpol.id));
+	await expect(page).toHaveURL(courseUrl(kid, calpol.id));
 	await expect(field(page, 'Name')).toHaveValue('Calpol');
 	await expect(field(page, 'Dose')).toHaveValue('2.5 ml');
 	await expect(kindRadio(page, FIXED)).toBeChecked();
@@ -980,91 +1097,74 @@ test('the edit page shows the stored course and an edit of the note alone sends 
 
 	await field(page, 'Note').fill('after lunch');
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await written('PATCH', path)).toEqual({ note: 'after lunch' });
-	expect((await courses(api))[0]).toMatchObject({
-		start_at: start,
-		end_on: last,
-		note: 'after lunch',
-		schedule: { kind: 'times', times: ['08:00', '20:00'] }
+	await onMedication(page, kid);
+	await expectCourse(page, kid, calpol.id, {
+		kind: FIXED,
+		times: ['08:00', '20:00'],
+		endOn: last,
+		note: 'after lunch'
 	});
+	await expect(field(page, 'Start')).toHaveValue(instantToLocalInput(start, 'UTC'));
 
-	// Saving the form untouched sends nothing but still succeeds.
-	await page.goto(courseUrl(calpol.id));
+	// Saving the form untouched still succeeds (it sends nothing: medication-form.spec.ts).
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await written('PATCH', path)).toEqual({});
+	await onMedication(page, kid);
+	await expectCourse(page, kid, calpol.id, { kind: FIXED, note: 'after lunch' });
 });
 
-test('an edit sends the whole schedule when it changed, null for a cleared last day and the flag when toggled', async ({
+test('an edit saves the whole schedule when it changed, a cleared last day and the flag when toggled', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, {
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, {
 		name: 'Calpol',
-		schedule: { kind: 'times', times: ['08:00', '20:00'] },
-		end_on: ymd(realNow() + 5 * 24 * H)
+		times: ['08:00', '20:00'],
+		endOn: ymd(Date.now() + 5 * 24 * H)
 	});
-	const path = `${COURSES()}/${calpol.id}`;
-	await signIn(page, ANA);
-	await page.goto(courseUrl(calpol.id));
+	await page.goto(courseUrl(kid, calpol.id));
 	await untilHydrated(field(page, 'Name'));
 
 	await time(page, 3).fill('13:00');
 	await field(page, 'Name').fill('Calpol Plus');
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await written('PATCH', path)).toEqual({
-		name: 'Calpol Plus',
-		schedule: { kind: 'times', times: ['08:00', '13:00', '20:00'] }
-	});
+	await onMedication(page, kid);
+	await expect(card(page, 'Calpol Plus')).toContainText('08:00, 13:00, 20:00');
 
-	await page.goto(courseUrl(calpol.id));
+	await page.goto(courseUrl(kid, calpol.id));
 	await untilHydrated(field(page, 'Name'));
 	await kindRadio(page, EVERY).check();
 	await hoursInput(page).fill('8');
 	await field(page, 'Last day (optional)').fill('');
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await written('PATCH', path)).toEqual({
-		schedule: { kind: 'every', hours: 8 },
-		end_on: null
-	});
-	expect((await courses(api))[0]).toMatchObject({
-		schedule: { kind: 'every', hours: 8 },
-		end_on: null
-	});
+	await onMedication(page, kid);
 	await expect(card(page, 'Calpol Plus')).toContainText('Every 8 hours from');
 
-	await page.goto(courseUrl(calpol.id));
+	await page.goto(courseUrl(kid, calpol.id));
 	await untilHydrated(field(page, 'Name'));
 	await expect(kindRadio(page, EVERY)).toBeChecked();
 	await expect(hoursInput(page)).toHaveValue('8');
+	await expect(field(page, 'Last day (optional)')).toHaveValue('');
 	await field(page, 'Active').uncheck();
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await written('PATCH', path)).toEqual({ active: false });
+	await onMedication(page, kid);
 	await expect(card(page, 'Calpol Plus')).toBeHidden();
 
-	await page.goto(courseUrl(calpol.id));
+	await page.goto(courseUrl(kid, calpol.id));
 	await untilHydrated(field(page, 'Name'));
 	await expect(field(page, 'Active')).not.toBeChecked();
 	await kindRadio(page, AS_NEEDED).check();
 	await field(page, 'Active').check();
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await written('PATCH', path)).toEqual({ schedule: { kind: 'none' }, active: true });
+	await onMedication(page, kid);
 	await expect(card(page, 'Calpol Plus')).toContainText('As needed');
 });
 
 test('a refused edit keeps what was typed and the originals stay the loaded ones', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol', note: 'first' });
-	const path = `${COURSES()}/${calpol.id}`;
-	await signIn(page, ANA);
-	await page.goto(courseUrl(calpol.id));
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol', note: 'first' });
+	await page.goto(courseUrl(kid, calpol.id));
 	await untilHydrated(field(page, 'Name'));
 
 	await field(page, 'Name').fill('');
@@ -1077,35 +1177,36 @@ test('a refused edit keeps what was typed and the originals stay the loaded ones
 	await expect(field(page, 'Note')).toHaveValue('typed note');
 	await expect(page.getByRole('alert')).toHaveCount(1);
 	await expectAccessible(page);
-	expect(await writes('PATCH', path)).toEqual([]);
 
 	// The reader accepts it; the API refuses a last day before the start.
 	await field(page, 'Name').fill('Calpol');
-	await field(page, 'Last day (optional)').fill('2026-07-10');
+	await field(page, 'Last day (optional)').fill(MIA_BIRTH);
 	await saveCourse(page);
 	await expectFieldError(
 		field(page, 'Last day (optional)'),
 		'Enter a last day that is a real date'
 	);
 	await expect(field(page, 'Note')).toHaveValue('typed note');
-	expect((await courses(api))[0].note).toBe('first');
-	// Fixing only the last day still sends only what differs from the load.
+	const stored = await page.context().newPage();
+	await expectCourse(stored, kid, calpol.id, { kind: AS_NEEDED, note: 'first' });
+	await stored.close();
+	// Fixing only the last day saves the note alone.
 	await field(page, 'Last day (optional)').fill('');
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await written('PATCH', path)).toEqual({ note: 'typed note' });
+	await onMedication(page, kid);
+	await expectCourse(page, kid, calpol.id, { kind: AS_NEEDED, endOn: '', note: 'typed note' });
+	await expect(field(page, 'Name')).toHaveValue('Calpol');
 });
 
 test('the delete confirm names how many doses go with the course, and they go', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const doomed = await seedCourse(api, { name: 'Doomed' });
-	const kept = await seedCourse(api, { name: 'Kept' });
-	for (let i = 0; i < 12; i++) await seedDose(api, doomed.id, { given_at: minute(-60 - i) });
-	await seedDose(api, kept.id);
-	await signIn(page, ANA);
-	await page.goto(courseUrl(doomed.id));
+	const kid = await mia(page);
+	const doomed = await seedCourse(page, kid, { name: 'Doomed' });
+	const kept = await seedCourse(page, kid, { name: 'Kept' });
+	for (let i = 0; i < 12; i++) await seedDose(page, kid, doomed.id, { at: minute(-60 - i) });
+	await seedDose(page, kid, kept.id);
+	await page.goto(courseUrl(kid, doomed.id));
 	await expect(page.getByRole('button', { name: 'Yes, delete this course' })).toBeHidden();
 	await openDelete(page);
 	await expect(
@@ -1113,44 +1214,38 @@ test('the delete confirm names how many doses go with the course, and they go', 
 	).toBeVisible();
 	await expectAccessible(page);
 	await deleteCourse(page);
-	await onMedication(page);
-	expect(await writes('DELETE', `${COURSES()}/${doomed.id}`)).toHaveLength(1);
-	expect((await courses(api)).map((c) => c.id)).toEqual([kept.id]);
-	expect((await doses(api)).map((d) => d.medication)).toEqual([kept.id]);
+	await onMedication(page, kid);
 	await expect(card(page, 'Doomed')).toHaveCount(0);
 	await expect(card(page, 'Kept')).toBeVisible();
-	await expect(
-		page.getByRole('region', { name: 'Recent doses' }).getByRole('listitem')
-	).toHaveCount(1);
+	await expect(doseLinks(page)).toHaveCount(1);
+	await expect(doseLinks(page)).toContainText('Kept');
+	expect((await page.goto(courseUrl(kid, doomed.id)))?.status()).toBe(404);
 });
 
 test('the delete confirm says one dose and no doses correctly', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const one = await seedCourse(api, { name: 'One' });
-	const none = await seedCourse(api, { name: 'None' });
-	await seedDose(api, one.id);
-	await signIn(page, ANA);
-	await page.goto(courseUrl(one.id));
+	const kid = await mia(page);
+	const one = await seedCourse(page, kid, { name: 'One' });
+	const none = await seedCourse(page, kid, { name: 'None' });
+	await seedDose(page, kid, one.id);
+	await page.goto(courseUrl(kid, one.id));
 	await openDelete(page);
 	await expect(page.getByText('This also deletes the 1 dose logged for this course')).toBeVisible();
-	await page.goto(courseUrl(none.id));
+	await page.goto(courseUrl(kid, none.id));
 	await openDelete(page);
 	await expect(
 		page.getByText('This also deletes the 0 doses logged for this course')
 	).toBeVisible();
 	await deleteCourse(page);
-	await onMedication(page);
-	expect((await courses(api)).map((c) => c.id)).toEqual([one.id]);
+	await onMedication(page, kid);
+	await expect(card(page, 'None')).toHaveCount(0);
+	await expect(card(page, 'One')).toHaveCount(1);
 });
 
-for (const [who, role] of [
-	[ANA, 'caregiver'],
-	[CLEO, 'guardian']
-] as const) {
+for (const role of ['caregiver', 'guardian'] as const) {
 	test(`a ${role} creates, edits and deletes a course on the kid clock`, async ({ page }) => {
-		const api = await stubAs(who);
-		await signIn(page, who);
-		await page.goto(newUrl(LEO.id));
+		const kid = await leo(page, role === 'caregiver' ? ana : cleo);
+		await page.goto(newUrl(kid));
+		await untilHydrated(field(page, 'Name'));
 		await expect(page.getByText('Times are in Europe/Madrid')).toBeVisible();
 		const start = minute(-120);
 		await field(page, 'Name').fill('Calpol');
@@ -1159,9 +1254,7 @@ for (const [who, role] of [
 		await hoursInput(page).fill('6');
 		await field(page, 'Start').fill(instantToLocalInput(start, 'Europe/Madrid'));
 		await saveCourse(page);
-		await onMedication(page, LEO.id);
-		expect(await written('POST', COURSES(LEO.id))).toMatchObject({ start_at: start });
-		const [made] = await courses(api, LEO.id);
+		await onMedication(page, kid);
 		await expect(card(page, 'Calpol')).toContainText(
 			`Every 6 hours from ${instantToLocalInput(start, 'Europe/Madrid').slice(-5)}`
 		);
@@ -1169,89 +1262,89 @@ for (const [who, role] of [
 		await page.getByRole('link', { name: 'Edit Calpol', exact: true }).click();
 		await untilHydrated(field(page, 'Note'));
 		await expect(field(page, 'Start')).toHaveValue(instantToLocalInput(start, 'Europe/Madrid'));
+		const path = new URL(page.url()).pathname;
 		await field(page, 'Note').fill('by the book');
 		await saveCourse(page);
-		await onMedication(page, LEO.id);
-		expect(await written('PATCH', `${COURSES(LEO.id)}/${made.id}`)).toEqual({
-			note: 'by the book'
-		});
+		await onMedication(page, kid);
+		await page.goto(path);
+		await expect(field(page, 'Note')).toHaveValue('by the book');
+		await expect(field(page, 'Start')).toHaveValue(instantToLocalInput(start, 'Europe/Madrid'));
 
-		await page.goto(courseUrl(made.id, LEO.id));
 		await openDelete(page);
 		await deleteCourse(page);
-		await onMedication(page, LEO.id);
-		expect(await courses(api, LEO.id)).toEqual([]);
+		await onMedication(page, kid);
+		await expect(page.getByText('No courses yet')).toBeVisible();
 	});
 }
 
 test('the course pages answer the same 404 page for no grant, an unknown kid and a course that is not theirs', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const mine = await seedCourse(api, { name: 'Calpol' });
-	const other = await seedCourse(await stubAs(CLEO), { name: 'Elsewhere' }, LEO.id);
-	await signIn(page, DAN);
-	const unknown = await expectNotFoundPage(page, pageUrl('k-unknown'));
-	expect(await expectNotFoundPage(page, newUrl())).toBe(unknown);
-	expect(await expectNotFoundPage(page, newUrl('k-unknown'))).toBe(unknown);
-	expect(await expectNotFoundPage(page, courseUrl(mine.id))).toBe(unknown);
-	expect(await expectNotFoundPage(page, courseUrl(mine.id, 'k-unknown'))).toBe(unknown);
+	const kid = await mia(page);
+	const mine = await seedCourse(page, kid, { name: 'Calpol' });
+	const theirs = await leo(page, cleo);
+	const other = await seedCourse(page, theirs, { name: 'Elsewhere' });
+	const unknownKid = { ...kid, id: 'k-unknown' };
+	await asParent(page, dan);
+	const unknown = await expectNotFoundPage(page, pageUrl(unknownKid));
+	expect(await expectNotFoundPage(page, newUrl(kid))).toBe(unknown);
+	expect(await expectNotFoundPage(page, newUrl(unknownKid))).toBe(unknown);
+	expect(await expectNotFoundPage(page, courseUrl(kid, mine.id))).toBe(unknown);
+	expect(await expectNotFoundPage(page, courseUrl(unknownKid, mine.id))).toBe(unknown);
 
-	await page.context().clearCookies();
-	await signIn(page, ANA);
-	expect(await expectNotFoundPage(page, courseUrl('m-000000009999'))).toBe(unknown);
-	expect(await expectNotFoundPage(page, courseUrl(other.id))).toBe(unknown);
-	expect(await expectNotFoundPage(page, courseUrl('a b'))).toBe(unknown);
-	expect(await expectNotFoundPage(page, newUrl('k-unknown'))).toBe(unknown);
+	await asParent(page, ana);
+	expect(await expectNotFoundPage(page, courseUrl(kid, 'm-000000009999'))).toBe(unknown);
+	expect(await expectNotFoundPage(page, courseUrl(kid, other.id))).toBe(unknown);
+	expect(await expectNotFoundPage(page, courseUrl(kid, 'a b'))).toBe(unknown);
+	expect(await expectNotFoundPage(page, newUrl(unknownKid))).toBe(unknown);
 });
 
 test('a course gone under an open edit form or an open delete confirm is the 404 page', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	const first = await seedCourse(api, { name: 'First' });
-	const second = await seedCourse(api, { name: 'Second' });
-	await signIn(page, ANA);
-	await page.goto(courseUrl(first.id));
+	const kid = await mia(page);
+	const first = await seedCourse(page, kid, { name: 'First' });
+	const second = await seedCourse(page, kid, { name: 'Second' });
+	await page.goto(courseUrl(kid, first.id));
 	await untilHydrated(field(page, 'Note'));
-	expect((await api('DELETE', `${COURSES()}/${first.id}`)).status).toBe(204);
+	await postRedirect(page, `${courseUrl(kid, first.id)}?/delete`, {});
 	await field(page, 'Note').fill('too late');
 	await saveCourse(page);
 	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
 
-	await page.goto(courseUrl(second.id));
+	await page.goto(courseUrl(kid, second.id));
 	await openDelete(page);
-	expect((await api('DELETE', `${COURSES()}/${second.id}`)).status).toBe(204);
+	await postRedirect(page, `${courseUrl(kid, second.id)}?/delete`, {});
 	await deleteCourse(page);
 	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
 });
 
 test('the course pages work with the medication module off', async ({ page }) => {
-	const api = await stubAs(ANA);
-	const calpol = await seedCourse(api, { name: 'Calpol' });
-	const off = await api('PUT', `/v1/kids/${MIA.id}/modules/medication`, { enabled: false });
-	expect(off.status).toBeLessThan(300);
-	await signIn(page, ANA);
-	await page.goto(newUrl());
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+	await setModules(page, kid.id, { Medication: false });
+	await page.goto(newUrl(kid));
+	await untilHydrated(field(page, 'Name'));
 	await field(page, 'Name').fill('Amoxil');
 	await field(page, 'Dose').fill('5 ml');
 	await saveCourse(page);
-	await onMedication(page);
-	expect(await courses(api)).toHaveLength(2);
-	await page.goto(courseUrl(calpol.id));
+	await onMedication(page, kid);
+	await page.goto(courseUrl(kid, calpol.id));
 	await expect(field(page, 'Name')).toHaveValue('Calpol');
+	// Both courses are kept: they list again once the module is back on.
+	await setModules(page, kid.id, { Medication: true });
+	await page.goto(pageUrl(kid));
+	await expect(card(page, 'Amoxil')).toHaveCount(1);
+	await expect(card(page, 'Calpol')).toHaveCount(1);
 });
 
 const pausedNote = (name: string) => `Medication is switched off for ${name}`;
 const turnOnLink = (page: Page) => page.getByRole('link', { name: 'Open modules' });
-const setMedication = (api: Api, kid: string, enabled: boolean) =>
-	api('PUT', `/v1/kids/${kid}/modules/medication`, { enabled });
 
 test('the medication page has no switched-off card while the module is on', async ({ page }) => {
-	await stubAs(ANA);
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
-	await onMedication(page);
+	const kid = await mia(page);
+	await page.goto(pageUrl(kid));
+	await onMedication(page, kid);
 	await expect(page.getByText('is switched off for')).toHaveCount(0);
 	await expect(turnOnLink(page)).toHaveCount(0);
 	await expectAccessible(page);
@@ -1260,33 +1353,32 @@ test('the medication page has no switched-off card while the module is on', asyn
 test('a guardian sees the switched-off card with a link to the modules page, and no courses or add link', async ({
 	page
 }) => {
-	const api = await stubAs(ANA);
-	await seedCourse(api, { name: 'Calpol' });
-	expect((await setMedication(api, MIA.id, false)).status).toBeLessThan(300);
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
-	await onMedication(page);
-	await expect(page.getByText(pausedNote('Mia'))).toBeVisible();
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await setModules(page, kid.id, { Medication: false });
+	await page.goto(pageUrl(kid));
+	await onMedication(page, kid);
+	await expect(page.getByText(pausedNote(kid.name))).toBeVisible();
 	await expect(page.getByRole('alert')).toHaveCount(0);
 	await expect(card(page, 'Calpol')).toHaveCount(0);
 	await expect(page.getByRole('link', { name: 'Add a course' })).toHaveCount(0);
 	await expectAccessible(page);
 	await turnOnLink(page).click();
-	await expect(page).toHaveURL(`/kids/${MIA.id}/modules`);
+	await expect(page).toHaveURL(`/kids/${kid.id}/modules`);
 });
 
-for (const [who, role, expected] of [
-	[ANA, 'caregiver', false],
-	[CLEO, 'guardian', true]
+for (const [role, expected] of [
+	['caregiver', false],
+	['guardian', true]
 ] as const) {
 	test(`a ${role} of Leo sees the switched-off card ${expected ? 'with' : 'without'} the modules link`, async ({
 		page
 	}) => {
-		expect((await setMedication(await stubAs(CLEO), LEO.id, false)).status).toBeLessThan(300);
-		await stubAs(who);
-		await signIn(page, who);
-		await page.goto(pageUrl(LEO.id));
-		await onMedication(page, LEO.id);
+		const kid = await leo(page, cleo);
+		await setModules(page, kid.id, { Medication: false });
+		await asParent(page, expected ? cleo : ana);
+		await page.goto(pageUrl(kid));
+		await onMedication(page, kid);
 		await expect(page.getByText(pausedNote('Leo'))).toBeVisible();
 		await expect(turnOnLink(page)).toHaveCount(expected ? 1 : 0);
 		await expect(page.getByText('A guardian can switch it on.')).toHaveCount(expected ? 0 : 1);
@@ -1294,70 +1386,17 @@ for (const [who, role, expected] of [
 	});
 }
 
-test('the switched-off card wraps a long kid name at phone width', async ({ page }, testInfo) => {
-	test.skip(testInfo.project.name !== 'phone', 'the overflow is a phone-width check');
-	const api = await stubAs(ANA);
-	const name = 'w'.repeat(KID_NAME_MAX_LEN);
-	expect((await api('PATCH', `/v1/kids/${MIA.id}`, { name })).status).toBeLessThan(300);
-	expect((await setMedication(api, MIA.id, false)).status).toBeLessThan(300);
-	await signIn(page, ANA);
-	await page.goto(pageUrl());
-	await expect(page.getByText(pausedNote(name))).toBeVisible();
-	// Only the card's sentence is measured.
-	const box = await page.getByText(pausedNote(name)).boundingBox();
-	expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
-});
-
 test.describe('the switched-off card without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
 	test('the server renders the card and the link', async ({ page }) => {
-		const api = await stubAs(ANA);
-		expect((await setMedication(api, MIA.id, false)).status).toBeLessThan(300);
-		await signIn(page, ANA);
-		await page.goto(pageUrl());
-		await expect(page.getByText(pausedNote('Mia'))).toBeVisible();
+		const kid = await mia(page);
+		await setModules(page, kid.id, { Medication: false });
+		await page.goto(pageUrl(kid));
+		await expect(page.getByText(pausedNote(kid.name))).toBeVisible();
 		await turnOnLink(page).click();
-		await expect(page).toHaveURL(`/kids/${MIA.id}/modules`);
+		await expect(page).toHaveURL(`/kids/${kid.id}/modules`);
 	});
-});
-
-test('long unbroken texts and twelve time fields do not overflow the course pages at phone width', async ({
-	page
-}, testInfo) => {
-	test.skip(testInfo.project.name !== 'phone', 'the overflow is a phone-width check');
-	const api = await stubAs(ANA);
-	const name = 'w'.repeat(MEDICATION_TEXT_MAX_LEN);
-	const text = 'd'.repeat(MEDICATION_TEXT_MAX_LEN);
-	const note = 'n'.repeat(200);
-	await signIn(page, ANA);
-	await page.goto(newUrl());
-	await field(page, 'Name').fill(name);
-	await field(page, 'Dose').fill(text);
-	await field(page, 'Note').fill(note);
-	expect(await overflows(page)).toBe(false);
-	await kindRadio(page, FIXED).check();
-	await expect(time(page, MAX_SCHEDULE_TIMES)).toBeVisible();
-	expect(await overflows(page)).toBe(false);
-	await kindRadio(page, EVERY).check();
-	await hoursInput(page).fill('999');
-	await saveCourse(page);
-	await expect(field(page, 'Name')).toHaveValue(name);
-	expect(await overflows(page)).toBe(false);
-	await expectAccessible(page);
-
-	const course = await seedCourse(api, {
-		name,
-		dose: text,
-		note,
-		schedule: { kind: 'times', times: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'] }
-	});
-	await page.goto(courseUrl(course.id));
-	await expect(field(page, 'Name')).toHaveValue(name);
-	expect(await overflows(page)).toBe(false);
-	await openDelete(page);
-	expect(await overflows(page)).toBe(false);
-	await expectAccessible(page);
 });
 
 test.describe('the course pages without JavaScript', () => {
@@ -1366,9 +1405,8 @@ test.describe('the course pages without JavaScript', () => {
 	test('create a fixed-times course: the radio shows its fields, a refusal keeps them', async ({
 		page
 	}) => {
-		const api = await stubAs(ANA);
-		await signIn(page, ANA);
-		await page.goto(newUrl());
+		const kid = await mia(page);
+		await page.goto(newUrl(kid));
 		await expect(time(page, 1)).toBeHidden();
 		await kindRadio(page, FIXED).check();
 		await expect(time(page, 1)).toBeVisible();
@@ -1385,80 +1423,73 @@ test.describe('the course pages without JavaScript', () => {
 		await expect(time(page, 1)).toHaveValue('20:00');
 		await field(page, 'Dose').fill('2.5 ml');
 		await saveCourse(page);
-		await onMedication(page);
-		expect(await written('POST', COURSES())).toEqual({
-			name: 'Calpol',
-			dose: '2.5 ml',
-			schedule: { kind: 'times', times: ['08:00', '20:00'] }
-		});
-		expect(await courses(api)).toHaveLength(1);
+		await onMedication(page, kid);
+		await expect(card(page, 'Calpol')).toHaveCount(1);
+		await expect(card(page, 'Calpol')).toContainText('08:00, 20:00');
+		await expect(card(page, 'Calpol')).toContainText('2.5 ml');
 	});
 
 	test('create an every-N-hours course and leave the box unticked', async ({ page }) => {
-		const api = await stubAs(ANA);
-		await signIn(page, ANA);
-		await page.goto(newUrl());
+		const kid = await mia(page);
+		await page.goto(newUrl(kid));
 		await field(page, 'Name').fill('Amoxil');
 		await field(page, 'Dose').fill('5 ml');
 		await kindRadio(page, EVERY).check();
 		await hoursInput(page).fill('12');
 		await field(page, 'Active').uncheck();
 		await saveCourse(page);
-		await onMedication(page);
-		expect(await written('POST', COURSES())).toEqual({
-			name: 'Amoxil',
-			dose: '5 ml',
-			schedule: { kind: 'every', hours: 12 },
-			active: false
-		});
-		expect((await courses(api))[0]).toMatchObject({ active: false });
+		await onMedication(page, kid);
+		await page.getByText('Ended and inactive courses (1)').click();
+		await expect(card(page, 'Amoxil')).toContainText('Every 12 hours from');
+		const id = (await page.getByRole('link', { name: 'Edit Amoxil' }).getAttribute('href'))!
+			.split('/')
+			.at(-1)!;
+		await expectCourse(page, kid, id, { kind: EVERY, hours: '12', active: false });
 	});
 
 	test('edit the note alone, then change the schedule and clear the last day', async ({ page }) => {
-		const api = await stubAs(ANA);
-		const calpol = await seedCourse(api, {
+		const kid = await mia(page);
+		const calpol = await seedCourse(page, kid, {
 			name: 'Calpol',
-			schedule: { kind: 'times', times: ['08:00'] },
-			end_on: ymd(realNow() + 4 * 24 * H)
+			times: ['08:00'],
+			endOn: ymd(Date.now() + 4 * 24 * H)
 		});
-		const path = `${COURSES()}/${calpol.id}`;
-		await signIn(page, ANA);
-		await page.goto(pageUrl());
+		await page.goto(pageUrl(kid));
 		await page.getByRole('link', { name: 'Edit Calpol', exact: true }).click();
-		await expect(page).toHaveURL(courseUrl(calpol.id));
+		await expect(page).toHaveURL(courseUrl(kid, calpol.id));
 		await field(page, 'Note').fill('no script');
 		await saveCourse(page);
-		await onMedication(page);
-		expect(await written('PATCH', path)).toEqual({ note: 'no script' });
+		await onMedication(page, kid);
+		await expectCourse(page, kid, calpol.id, { kind: FIXED, times: ['08:00'], note: 'no script' });
 
-		await page.goto(courseUrl(calpol.id));
 		await time(page, 2).fill('20:00');
 		await field(page, 'Last day (optional)').fill('');
 		await saveCourse(page);
-		await onMedication(page);
-		expect(await written('PATCH', path)).toEqual({
-			schedule: { kind: 'times', times: ['08:00', '20:00'] },
-			end_on: null
+		await onMedication(page, kid);
+		await expectCourse(page, kid, calpol.id, {
+			kind: FIXED,
+			times: ['08:00', '20:00'],
+			endOn: '',
+			note: 'no script'
 		});
 	});
 
 	test('delete a course in two steps: the button exists only inside the opened details', async ({
 		page
 	}) => {
-		const api = await stubAs(ANA);
-		const calpol = await seedCourse(api, { name: 'Calpol' });
-		await seedDose(api, calpol.id);
-		await seedDose(api, calpol.id);
-		await signIn(page, ANA);
-		await page.goto(courseUrl(calpol.id));
+		const kid = await mia(page);
+		const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+		await seedDose(page, kid, calpol.id);
+		await seedDose(page, kid, calpol.id);
+		await page.goto(courseUrl(kid, calpol.id));
 		await expect(page.getByRole('button', { name: 'Yes, delete this course' })).toBeHidden();
 		await openDelete(page);
 		await expect(
 			page.getByText('This also deletes the 2 doses logged for this course')
 		).toBeVisible();
 		await deleteCourse(page);
-		await onMedication(page);
-		expect(await courses(api)).toEqual([]);
-		expect(await doses(api)).toEqual([]);
+		await onMedication(page, kid);
+		await expect(page.getByText('No courses yet')).toBeVisible();
+		await expect(page.getByText('No doses logged yet')).toBeVisible();
 	});
 });

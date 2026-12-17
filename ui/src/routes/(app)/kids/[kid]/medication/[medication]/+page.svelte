@@ -2,11 +2,8 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import CourseFields from '#lib/components/medication/CourseFields.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
+	import { Alert, Button, buttonVariants, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import RecordedAtVisit from '#lib/components/visits/RecordedAtVisit.svelte';
-	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import { doseCountLabel } from '#lib/medication.js';
 	import type { PageProps } from './$types';
@@ -47,7 +44,7 @@
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
 	{#if save && !save.field && save.message}
-		<Alert class="[overflow-wrap:anywhere]">{save.message}</Alert>
+		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{save.message}</Alert.Root>
 	{/if}
 	<form
 		method="POST"
@@ -85,7 +82,7 @@
 			use:enhance={savedAs('Course deleted')}
 		>
 			{#if del?.message}
-				<Alert class="[overflow-wrap:anywhere]">{del.message}</Alert>
+				<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{del.message}</Alert.Root>
 			{/if}
 			<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">
 				This removes the course for everyone with access to {data.kid.name}.

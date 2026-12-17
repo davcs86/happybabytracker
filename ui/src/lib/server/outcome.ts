@@ -1,5 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import type { ApiResult } from './api';
+import type { ApiResult } from './hbt-api';
 import {
 	FAILURE_MESSAGE,
 	NOT_FOUND_MESSAGE,

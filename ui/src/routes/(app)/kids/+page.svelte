@@ -1,8 +1,6 @@
 <script lang="ts">
 	import ChildRow from '#lib/components/ChildRow.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import { Button, Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { FIND_CHILD_MIN } from '#lib/constants.js';
 	import type { PageProps } from './$types';
 

@@ -5,7 +5,7 @@
 	import ZoomOutIcon from '@lucide/svelte/icons/zoom-out';
 	import { Chart, ChartClipPath, Svg, Tooltip, type ChartState } from 'layerchart';
 	import { onMount, tick } from 'svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@hom3lab/tenant-kit-ui';
 	import { CHART_VALUE_DECIMALS, GROWTH_ZOOM_MAX } from '#lib/constants.js';
 	import {
 		buildChart,

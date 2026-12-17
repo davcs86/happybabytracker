@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import type { ApiResult } from './api';
+import type { ApiResult } from './hbt-api';
 import { failAction } from './outcome';
 import {
 	DEFAULT_GROWTH_SOURCE,

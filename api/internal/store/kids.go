@@ -6,6 +6,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/davcs86/homelab-tenant-kit/go/acl"
+
 	"github.com/davcs86/happybabytracker/api/internal/model"
 )
 
@@ -37,12 +39,12 @@ func nullableInt(n sql.NullInt64) *int {
 }
 
 // CreateKid stores the kid and makes the creator its guardian in one transaction; the caller validates k.
-// An unknown or disabled creator is ErrNotFound and stores nothing.
+// An unknown, disabled or non-parent creator is ErrNotFound and stores nothing.
 func (s *Store) CreateKid(ctx context.Context, k model.Kid, creator string, now time.Time) (model.Kid, error) {
 	k.ID = model.NewID()
 	err := s.inTx(ctx, func(tx *sql.Tx) error {
 		var one int
-		err := tx.QueryRowContext(ctx, `SELECT 1 FROM parents WHERE id = ? AND disabled = 0`, creator).Scan(&one)
+		err := tx.QueryRowContext(ctx, `SELECT 1 FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = ? AND u.disabled = 0`, creator).Scan(&one)
 		if errors.Is(err, sql.ErrNoRows) {
 			return ErrNotFound
 		}
@@ -55,12 +57,14 @@ func (s *Store) CreateKid(ctx context.Context, k model.Kid, creator string, now 
 			k.ID, k.Name, k.BirthDate, k.Sex, k.GestationWeeks, k.GestationDays, k.TimeZone, k.GrowthSource, k.VaccineSchema, k.ReminderOverdueMinutes, k.TummyGoalMinutes, creator, creator, now.Unix(), now.Unix()); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO kid_access(kid_id, parent_id, role, created_at) VALUES (?, ?, ?, ?)`,
-			k.ID, creator, model.RoleGuardian, now.Unix()); err != nil {
+		err = acl.GrantTx(ctx, tx, s.roles, creator, resourceKid, k.ID, string(model.RoleGuardian))
+		if errors.Is(err, acl.ErrNoTarget) {
+			return ErrNotFound
+		}
+		if err != nil {
 			return err
 		}
-		return keepsActiveGuardian(ctx, tx, k.ID)
+		return keepsActiveGuardian(ctx, tx, s.roles, k.ID, now)
 	})
 	if err != nil {
 		return model.Kid{}, err
@@ -71,8 +75,8 @@ func (s *Store) CreateKid(ctx context.Context, k model.Kid, creator string, now 
 // KidsFor returns the kids the parent holds any grant on, oldest first; never nil.
 func (s *Store) KidsFor(ctx context.Context, parentID string) ([]model.KidWithRole, error) {
 	rows, err := s.r.QueryContext(ctx,
-		`SELECT `+kidColumns+`, a.role FROM kids k JOIN kid_access a ON a.kid_id = k.id
-		 WHERE a.parent_id = ? ORDER BY k.created_at, k.id`, parentID)
+		`SELECT `+kidColumns+`, a.role FROM kids k JOIN grants a ON a.resource_type = ? AND a.resource_id = k.id
+		 WHERE a.user_id = ? ORDER BY k.created_at, k.id`, resourceKid, parentID)
 	if err != nil {
 		return nil, err
 	}
@@ -117,10 +121,14 @@ func (s *Store) UpdateKid(ctx context.Context, k model.Kid, by string, now time.
 	})
 }
 
-// DeleteKid removes the kid; its grants go with it through ON DELETE CASCADE. actorID must be a guardian.
+// DeleteKid removes the kid and, in the same transaction, its grants; its rows go through ON DELETE CASCADE. actorID
+// must be a guardian.
 func (s *Store) DeleteKid(ctx context.Context, kidID, actorID string) error {
 	return s.inTx(ctx, func(tx *sql.Tx) error {
 		if err := actorIsGuardian(ctx, tx, kidID, actorID); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM grants WHERE resource_type = ? AND resource_id = ?`, resourceKid, kidID); err != nil {
 			return err
 		}
 		res, err := tx.ExecContext(ctx, `DELETE FROM kids WHERE id = ?`, kidID)

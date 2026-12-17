@@ -1,17 +1,14 @@
 <script lang="ts">
-	import { RESET_VALIDITY } from '#lib/constants.js';
-	import SetPasswordForm from '#lib/components/SetPasswordForm.svelte';
-	import type { PageProps } from './$types';
+	import SetPasswordPage from '../../../lib/components/SetPasswordPage.svelte';
+	import { RESET_VALIDITY } from '../../../lib/constants.js';
 
-	let { data, form }: PageProps = $props();
+	let { data, form } = $props();
 </script>
 
-<SetPasswordForm
+<SetPasswordPage
 	heading="Set a new password"
 	description="Choose a new password. Your other devices will be signed out."
-	valid={data.valid}
 	lifetime={RESET_VALIDITY}
-	username={data.valid ? data.username : undefined}
+	page={data}
 	{form}
-	mode={data.mode === 'oidc' ? 'off' : 'password'}
 />

@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+// AdminParent is what the admin sees of a parent: facts about the account, never a kid.
+message AdminParent {
+  string id = 1;
+  string username = 2;
+  string display_name = 3;
+  bool disabled = 4;
+  bool has_password = 5;
+  bool sso_linked = 6;
+  google.protobuf.Timestamp created_at = 7;
+  // Only in ListParents: the newest last use of the parent's sessions, unset without one.
+  google.protobuf.Timestamp last_active_at = 8;
+  // Only in ListParents: the unused link that expires last, unset without one.
+  PendingLink link = 9;
+}
+
+// PendingLink is an unused invite or reset link; an expired one is still listed.
+message PendingLink {
+  // "invite" or "reset".
+  string kind = 1;
+  google.protobuf.Timestamp issued_at = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message ListParentsRequest {}
+
+message ListParentsResponse {
+  // By username.
+  repeated AdminParent parents = 1;
+}
+
+message CreateParentRequest {
+  // Trimmed and lowercased before the username rule applies.
+  string username = 1 [(buf.validate.field).string.max_len = 256];
+  // Trimmed, then 1 to 64 characters.
+  string display_name = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message CreateParentResponse {
+  AdminParent parent = 1;
+  string invite_url = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message IssueResetLinkRequest {
+  string parent_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+// IssueResetLinkResponse sets reset_url, or invite_url for a parent who never set a password.
+message IssueResetLinkResponse {
+  string invite_url = 1;
+  string reset_url = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message SetParentDisabledRequest {
+  string parent_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  bool disabled = 2;
+}
+
+message SetParentDisabledResponse {}
+
+message UnlinkParentRequest {
+  string parent_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message UnlinkParentResponse {}
+
+message CountKidsWithoutActiveGuardianRequest {}
+
+// CountKidsWithoutActiveGuardianResponse carries the count alone.
+message CountKidsWithoutActiveGuardianResponse {
+  uint32 count = 1;
+}

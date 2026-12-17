@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Field from '#lib/components/entry/Field.svelte';
 	import { SELECT_CLASS } from '#lib/components/field.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Input } from '@hom3lab/tenant-kit-ui';
 	import { VOLUME_UNITS } from '#lib/constants.js';
 	import type { EntryValues } from '#lib/entry-edit.js';
 

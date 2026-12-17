@@ -2,12 +2,8 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import Field from '#lib/components/entry/Field.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
-	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+	import { Alert, Button, buttonVariants, FormCancel, FormFrame, Input } from '@hom3lab/tenant-kit-ui';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -47,7 +43,7 @@
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
 	{#if save && !save.field && save.message}
-		<Alert class="[overflow-wrap:anywhere]">{save.message}</Alert>
+		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{save.message}</Alert.Root>
 	{/if}
 	<form
 		method="POST"
@@ -103,7 +99,7 @@
 			use:enhance={savedAs('Dose deleted')}
 		>
 			{#if del?.message}
-				<Alert class="[overflow-wrap:anywhere]">{del.message}</Alert>
+				<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{del.message}</Alert.Root>
 			{/if}
 			<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">
 				This removes the dose for everyone with access to {data.kid.name}.

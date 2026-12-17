@@ -4,7 +4,7 @@
 	import RadioField from '#lib/components/entry/RadioField.svelte';
 	import TemperatureField from '#lib/components/entry/TemperatureField.svelte';
 	import { SELECT_CLASS } from '#lib/components/field.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Input } from '@hom3lab/tenant-kit-ui';
 	import {
 		SEVERITIES,
 		SYMPTOM_LABEL,

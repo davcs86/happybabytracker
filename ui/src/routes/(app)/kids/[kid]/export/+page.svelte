@@ -2,9 +2,7 @@
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import Field from '#lib/components/entry/Field.svelte';
 	import { ERROR_CLASS } from '#lib/components/field.js';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Alert, Button, Input } from '@hom3lab/tenant-kit-ui';
 	import { MODULE_LABEL } from '#lib/constants.js';
 	import { exportPdfPath } from '#lib/paths.js';
 	import type { ModuleId } from '#lib/types.js';
@@ -49,7 +47,7 @@
 		</p>
 	</div>
 
-	{#if error('busy')}<Alert class="[overflow-wrap:anywhere]">{error('busy')}</Alert>{/if}
+	{#if error('busy')}<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{error('busy')}</Alert.Root>{/if}
 
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a POST endpoint, not a page -->
 	<form

@@ -9,11 +9,9 @@
 	import MinusIcon from '@lucide/svelte/icons/minus';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import { SELECT_CLASS } from '#lib/components/field.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge, Button, cn } from '@hom3lab/tenant-kit-ui';
 	import { vaccineNewPath } from '#lib/paths.js';
 	import type { VaccineCatalogue, VaccineGroup, VaccineLine, VaccineStatus } from '#lib/types.js';
-	import { cn } from '#lib/utils.js';
 	import { antigenName, groupTitle, statusLabel, windowLabel } from '#lib/vaccines.js';
 
 	let {

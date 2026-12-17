@@ -1,0 +1,706 @@
+syntax = "proto3";
+
+package happybabytracker.v1;
+
+import "buf/validate/validate.proto";
+import "tenantkit/auth/v1/options.proto";
+
+option go_package = "github.com/davcs86/happybabytracker/gen/happybabytracker/v1;happybabytrackerv1";
+
+// The trackers: bottles, diapers, meals, pumping, sleep, tummy time and nursing.
+
+// StringList is a list whose absence differs from an empty one: an absent field keeps the stored list.
+message StringList {
+  repeated string values = 1 [(buf.validate.field).repeated = {max_items: 64, items: {string: {max_len: 256}}}];
+}
+
+// VolumeInput is a volume as typed: amount in the unit's smallest step (ml, or fl oz hundredths).
+message VolumeInput {
+  string unit = 1 [(buf.validate.field).string.max_len = 16];
+  int64 amount = 2 [jstype = JS_NUMBER];
+}
+
+// MeasureInput is a weight, length or temperature as typed, in the unit's smallest step.
+message MeasureInput {
+  string unit = 1 [(buf.validate.field).string.max_len = 16];
+  int64 amount = 2 [jstype = JS_NUMBER];
+}
+
+// AmountsInput types several named amounts in one unit (a bottle's sources, a pumping session's sides).
+message AmountsInput {
+  string unit = 1 [(buf.validate.field).string.max_len = 16];
+  map<string, int64> amounts = 2 [(buf.validate.field).map = {max_pairs: 16, keys: {string: {max_len: 64}}}];
+}
+
+message Volume {
+  int32 ml = 1;
+  int32 floz_hundredths = 2;
+  string typed_unit = 3;
+}
+
+message Weight {
+  int32 grams = 1;
+  int32 oz_hundredths = 2;
+  string typed_unit = 3;
+}
+
+message BottleSource {
+  string source = 1;
+  Volume volume = 2;
+}
+
+message Bottle {
+  string id = 1;
+  string at = 2;
+  repeated string contents = 3;
+  Volume volume = 4;
+  repeated BottleSource sources = 5;
+  optional string note = 6;
+}
+
+message Diaper {
+  string id = 1;
+  string at = 2;
+  string kind = 3;
+  optional string note = 4;
+}
+
+message Meal {
+  string id = 1;
+  string at = 2;
+  string what = 3;
+  optional string reaction = 4;
+  optional string note = 5;
+}
+
+message PumpingSide {
+  string side = 1;
+  Volume volume = 2;
+}
+
+message Pumping {
+  string id = 1;
+  string started_at = 2;
+  int32 duration_seconds = 3;
+  Volume volume = 4;
+  string side = 5;
+  repeated PumpingSide sides = 6;
+  optional string note = 7;
+}
+
+// Timer is a sleep or tummy-time session; ended_at is absent while it runs.
+message Timer {
+  string id = 1;
+  string started_at = 2;
+  optional string ended_at = 3;
+  optional string note = 4;
+}
+
+message MilkGain {
+  int32 grams = 1;
+  int32 oz_hundredths = 2;
+}
+
+message MilkVolume {
+  int32 ml = 1;
+  int32 floz_hundredths = 2;
+}
+
+// Milk is the estimate from a weigh-in pair: the gain and its volume at the assumed density.
+message Milk {
+  MilkGain gain = 1;
+  MilkVolume volume = 2;
+}
+
+message Nursing {
+  string id = 1;
+  string started_at = 2;
+  optional string ended_at = 3;
+  int32 left_seconds = 4;
+  int32 right_seconds = 5;
+  optional string side = 6;
+  optional string side_since = 7;
+  optional string note = 8;
+  Weight weight_before = 9;
+  Weight weight_after = 10;
+  Milk milk = 11;
+}
+
+message ListBottlesRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 limit = 4 [jstype = JS_NUMBER];
+  optional string cursor = 5 [(buf.validate.field).string.max_len = 256];
+}
+
+message ListBottlesResponse {
+  repeated Bottle bottles = 1;
+  // Absent on the last page.
+  optional string next_cursor = 2;
+}
+
+message CreateBottleRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string at = 2 [(buf.validate.field).string.max_len = 64];
+  StringList contents = 3;
+  VolumeInput volume = 4;
+  AmountsInput sources = 5;
+  optional string note = 6 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 7 [(buf.validate.field).repeated = {max_items: 1, items: {string: {in: ["note"]}}}];
+}
+
+message CreateBottleResponse {
+  Bottle bottle = 1;
+}
+
+message GetBottleRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetBottleResponse {
+  Bottle bottle = 1;
+}
+
+message UpdateBottleRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string at = 3 [(buf.validate.field).string.max_len = 64];
+  StringList contents = 4;
+  VolumeInput volume = 5;
+  AmountsInput sources = 6;
+  optional string note = 7 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 8 [(buf.validate.field).repeated = {max_items: 1, items: {string: {in: ["note"]}}}];
+}
+
+message UpdateBottleResponse {
+  Bottle bottle = 1;
+}
+
+message DeleteBottleRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteBottleResponse {}
+
+message ListDiapersRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 limit = 4 [jstype = JS_NUMBER];
+  optional string cursor = 5 [(buf.validate.field).string.max_len = 256];
+}
+
+message ListDiapersResponse {
+  repeated Diaper diapers = 1;
+  // Absent on the last page.
+  optional string next_cursor = 2;
+}
+
+message CreateDiaperRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string at = 2 [(buf.validate.field).string.max_len = 64];
+  optional string kind = 3 [(buf.validate.field).string.max_len = 32];
+  optional string note = 4 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 5 [(buf.validate.field).repeated = {max_items: 1, items: {string: {in: ["note"]}}}];
+}
+
+message CreateDiaperResponse {
+  Diaper diaper = 1;
+}
+
+message GetDiaperRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetDiaperResponse {
+  Diaper diaper = 1;
+}
+
+message UpdateDiaperRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string at = 3 [(buf.validate.field).string.max_len = 64];
+  optional string kind = 4 [(buf.validate.field).string.max_len = 32];
+  optional string note = 5 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 6 [(buf.validate.field).repeated = {max_items: 1, items: {string: {in: ["note"]}}}];
+}
+
+message UpdateDiaperResponse {
+  Diaper diaper = 1;
+}
+
+message DeleteDiaperRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteDiaperResponse {}
+
+message ListMealsRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 limit = 4 [jstype = JS_NUMBER];
+  optional string cursor = 5 [(buf.validate.field).string.max_len = 256];
+}
+
+message ListMealsResponse {
+  repeated Meal meals = 1;
+  // Absent on the last page.
+  optional string next_cursor = 2;
+}
+
+message CreateMealRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string at = 2 [(buf.validate.field).string.max_len = 64];
+  optional string what = 3 [(buf.validate.field).string.max_len = 16384];
+  optional string reaction = 4 [(buf.validate.field).string.max_len = 16384];
+  optional string note = 5 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 6 [(buf.validate.field).repeated = {max_items: 2, items: {string: {in: ["reaction", "note"]}}}];
+}
+
+message CreateMealResponse {
+  Meal meal = 1;
+}
+
+message GetMealRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetMealResponse {
+  Meal meal = 1;
+}
+
+message UpdateMealRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string at = 3 [(buf.validate.field).string.max_len = 64];
+  optional string what = 4 [(buf.validate.field).string.max_len = 16384];
+  optional string reaction = 5 [(buf.validate.field).string.max_len = 16384];
+  optional string note = 6 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 7 [(buf.validate.field).repeated = {max_items: 2, items: {string: {in: ["reaction", "note"]}}}];
+}
+
+message UpdateMealResponse {
+  Meal meal = 1;
+}
+
+message DeleteMealRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteMealResponse {}
+
+message ListPumpingRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 limit = 4 [jstype = JS_NUMBER];
+  optional string cursor = 5 [(buf.validate.field).string.max_len = 256];
+}
+
+message ListPumpingResponse {
+  repeated Pumping pumping = 1;
+  // Absent on the last page.
+  optional string next_cursor = 2;
+}
+
+message CreatePumpingRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string started_at = 2 [(buf.validate.field).string.max_len = 64];
+  optional int64 duration_seconds = 3 [jstype = JS_NUMBER];
+  VolumeInput volume = 4;
+  AmountsInput sides = 5;
+  optional string side = 6 [(buf.validate.field).string.max_len = 32];
+  optional string note = 7 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 8 [(buf.validate.field).repeated = {max_items: 1, items: {string: {in: ["note"]}}}];
+}
+
+message CreatePumpingResponse {
+  Pumping pumping = 1;
+}
+
+message GetPumpingRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetPumpingResponse {
+  Pumping pumping = 1;
+}
+
+message UpdatePumpingRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string started_at = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 duration_seconds = 4 [jstype = JS_NUMBER];
+  VolumeInput volume = 5;
+  AmountsInput sides = 6;
+  optional string side = 7 [(buf.validate.field).string.max_len = 32];
+  optional string note = 8 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 9 [(buf.validate.field).repeated = {max_items: 1, items: {string: {in: ["note"]}}}];
+}
+
+message UpdatePumpingResponse {
+  Pumping pumping = 1;
+}
+
+message DeletePumpingRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeletePumpingResponse {}
+
+message ListSleepRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 limit = 4 [jstype = JS_NUMBER];
+  optional string cursor = 5 [(buf.validate.field).string.max_len = 256];
+}
+
+message ListSleepResponse {
+  repeated Timer sleep = 1;
+  // Absent on the last page.
+  optional string next_cursor = 2;
+}
+
+message CreateSleepRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string started_at = 2 [(buf.validate.field).string.max_len = 64];
+  optional string ended_at = 3 [(buf.validate.field).string.max_len = 64];
+  optional string note = 4 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 5 [(buf.validate.field).repeated = {max_items: 2, items: {string: {in: ["ended_at", "note"]}}}];
+}
+
+message CreateSleepResponse {
+  Timer sleep = 1;
+}
+
+message GetSleepRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetSleepResponse {
+  Timer sleep = 1;
+}
+
+message UpdateSleepRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string started_at = 3 [(buf.validate.field).string.max_len = 64];
+  optional string ended_at = 4 [(buf.validate.field).string.max_len = 64];
+  optional string note = 5 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 6 [(buf.validate.field).repeated = {max_items: 2, items: {string: {in: ["ended_at", "note"]}}}];
+}
+
+message UpdateSleepResponse {
+  Timer sleep = 1;
+}
+
+message DeleteSleepRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteSleepResponse {}
+
+message EndSleepRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string at = 3 [(buf.validate.field).string.max_len = 64];
+}
+
+message EndSleepResponse {
+  Timer sleep = 1;
+}
+
+message ListTummyRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 limit = 4 [jstype = JS_NUMBER];
+  optional string cursor = 5 [(buf.validate.field).string.max_len = 256];
+}
+
+message ListTummyResponse {
+  repeated Timer tummy = 1;
+  // Absent on the last page.
+  optional string next_cursor = 2;
+}
+
+message CreateTummyRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string started_at = 2 [(buf.validate.field).string.max_len = 64];
+  optional string ended_at = 3 [(buf.validate.field).string.max_len = 64];
+  optional string note = 4 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 5 [(buf.validate.field).repeated = {max_items: 2, items: {string: {in: ["ended_at", "note"]}}}];
+}
+
+message CreateTummyResponse {
+  Timer tummy = 1;
+}
+
+message GetTummyRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetTummyResponse {
+  Timer tummy = 1;
+}
+
+message UpdateTummyRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string started_at = 3 [(buf.validate.field).string.max_len = 64];
+  optional string ended_at = 4 [(buf.validate.field).string.max_len = 64];
+  optional string note = 5 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 6 [(buf.validate.field).repeated = {max_items: 2, items: {string: {in: ["ended_at", "note"]}}}];
+}
+
+message UpdateTummyResponse {
+  Timer tummy = 1;
+}
+
+message DeleteTummyRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteTummyResponse {}
+
+message EndTummyRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string at = 3 [(buf.validate.field).string.max_len = 64];
+}
+
+message EndTummyResponse {
+  Timer tummy = 1;
+}
+
+message ListNursingRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string from = 2 [(buf.validate.field).string.max_len = 64];
+  optional string to = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 limit = 4 [jstype = JS_NUMBER];
+  optional string cursor = 5 [(buf.validate.field).string.max_len = 256];
+}
+
+message ListNursingResponse {
+  repeated Nursing nursing = 1;
+  // Absent on the last page.
+  optional string next_cursor = 2;
+}
+
+message CreateNursingRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  optional string started_at = 2 [(buf.validate.field).string.max_len = 64];
+  optional string ended_at = 3 [(buf.validate.field).string.max_len = 64];
+  optional int64 left_seconds = 4 [jstype = JS_NUMBER];
+  optional int64 right_seconds = 5 [jstype = JS_NUMBER];
+  optional string side = 6 [(buf.validate.field).string.max_len = 32];
+  MeasureInput weight_before = 7;
+  MeasureInput weight_after = 8;
+  optional string note = 9 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 10 [(buf.validate.field).repeated = {max_items: 4, items: {string: {in: ["ended_at", "weight_before", "weight_after", "note"]}}}];
+}
+
+message CreateNursingResponse {
+  Nursing nursing = 1;
+}
+
+message GetNursingRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message GetNursingResponse {
+  Nursing nursing = 1;
+}
+
+message UpdateNursingRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string started_at = 3 [(buf.validate.field).string.max_len = 64];
+  optional string ended_at = 4 [(buf.validate.field).string.max_len = 64];
+  optional int64 left_seconds = 5 [jstype = JS_NUMBER];
+  optional int64 right_seconds = 6 [jstype = JS_NUMBER];
+  optional string side = 7 [(buf.validate.field).string.max_len = 32];
+  MeasureInput weight_before = 8;
+  MeasureInput weight_after = 9;
+  optional string note = 10 [(buf.validate.field).string.max_len = 16384];
+  // The fields set to null.
+  repeated string clear = 11 [(buf.validate.field).repeated = {max_items: 4, items: {string: {in: ["ended_at", "weight_before", "weight_after", "note"]}}}];
+}
+
+message UpdateNursingResponse {
+  Nursing nursing = 1;
+}
+
+message DeleteNursingRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message DeleteNursingResponse {}
+
+message EndNursingRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string at = 3 [(buf.validate.field).string.max_len = 64];
+}
+
+message EndNursingResponse {
+  Nursing nursing = 1;
+}
+
+message SwitchNursingSideRequest {
+  string kid_id = 1 [
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9-]{1,64}$",
+    (tenantkit.auth.v1.resource) = {type: "kid"}
+  ];
+  string entry_id = 2 [(buf.validate.field).string.max_len = 256];
+  optional string side = 3 [(buf.validate.field).string.max_len = 32];
+  optional string at = 4 [(buf.validate.field).string.max_len = 64];
+}
+
+message SwitchNursingSideResponse {
+  Nursing nursing = 1;
+}

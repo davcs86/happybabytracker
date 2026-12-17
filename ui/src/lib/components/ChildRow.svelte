@@ -5,11 +5,10 @@
 		$props();
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- the caller builds it from a child id -->
 <a
 	{href}
 	aria-current={current ? 'true' : undefined}
-	class="flex min-h-16 items-center gap-3 rounded-xl border bg-card px-3 py-2 {current
+	class="flex min-h-16 items-center gap-3 rounded-(--radius-card-summary) border bg-card px-3 py-2 {current
 		? 'border-primary bg-accent'
 		: ''}"
 >
@@ -19,8 +18,8 @@
 		>{[...name][0]?.toUpperCase()}</span
 	>
 	<span class="min-w-0 flex-1">
-		<span class="block font-semibold [overflow-wrap:anywhere]">{name}</span>
-		<span class="block text-[13px] text-muted-foreground">{age}</span>
+		<span class="block font-semibold wrap-anywhere">{name}</span>
+		<span class="block text-(length:--font-size-secondary-sm) text-muted-foreground">{age}</span>
 	</span>
 	{#if current}<CheckIcon aria-hidden="true" class="size-5 text-primary" />{/if}
 </a>

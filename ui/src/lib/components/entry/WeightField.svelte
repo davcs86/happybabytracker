@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { ERROR_CLASS, SELECT_CLASS } from '#lib/components/field.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import { Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { WEIGHT_UNITS } from '#lib/constants.js';
 	import type { EntryValues } from '#lib/entry-edit.js';
 

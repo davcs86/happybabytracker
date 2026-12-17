@@ -9,7 +9,7 @@ import {
 	VISIT_PROVIDER_MAX_LEN
 } from '../constants';
 import type { ProviderPage, ProviderQuery, ProviderResult } from '../types';
-import type { Api } from './api';
+import type { Api } from './hbt-api';
 import { failPage } from './outcome';
 import type { VisitFormValues } from './visit-form';
 

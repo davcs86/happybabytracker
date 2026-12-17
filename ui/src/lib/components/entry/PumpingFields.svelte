@@ -4,7 +4,7 @@
 	import RadioField from '#lib/components/entry/RadioField.svelte';
 	import SideVolumes from '#lib/components/entry/SideVolumes.svelte';
 	import VolumeField from '#lib/components/entry/VolumeField.svelte';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Input } from '@hom3lab/tenant-kit-ui';
 	import { PUMPING_SIDES } from '#lib/constants.js';
 	import type { EntryValues } from '#lib/entry-edit.js';
 

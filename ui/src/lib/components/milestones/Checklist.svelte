@@ -5,7 +5,7 @@
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import { ERROR_CLASS } from '#lib/components/field.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@hom3lab/tenant-kit-ui';
 	import { MILESTONE_DOMAINS } from '#lib/constants.js';
 	import { checklistTitle, domainLabel, reachedLabel } from '#lib/milestones.js';
 	import { milestoneEntryPath, milestoneNewPath } from '#lib/paths.js';

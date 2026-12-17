@@ -1,21 +1,18 @@
+<!-- tenantkit: generated, do not edit -->
 <script lang="ts">
-	import { page } from '$app/state';
-	import AppShell from '#lib/components/AppShell.svelte';
-	import type { LayoutProps } from './$types';
+	import { appName } from '../../lib/app.js';
+	import { nav } from '../../lib/nav.js';
+	import Layout from '../../lib/slots/Layout.svelte';
 
-	let { data, children }: LayoutProps = $props();
+	let { data, children } = $props();
+
+	const entries = $derived([
+		{ href: '/account', label: 'Account' },
+		...nav
+	]);
 </script>
 
-<!-- An error page stands alone: it never shows a child, so a refused page reads as an unknown one. -->
-{#if page.error}
+<!-- The app's shell (lib/slots/Layout.svelte): the kit's AppShell unless the app draws its own. -->
+<Layout {appName} {entries} user={data.user}>
 	{@render children()}
-{:else}
-	<AppShell
-		kids={data.kids}
-		kid={data.kid}
-		modules={data.modules}
-		ages={data.ages}
-		kidAge={data.kidAge}
-		theme={data.theme}>{@render children()}</AppShell
-	>
-{/if}
+</Layout>

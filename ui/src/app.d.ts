@@ -1,15 +1,13 @@
-import type { Api } from '#lib/server/api.js';
-import type { DrawerState } from '#lib/drawer.js';
+import type { Api } from '#lib/server/hbt-api.js';
 import type { Session } from '#lib/types.js';
 
 declare global {
 	namespace App {
 		interface Locals {
-			session: Session | null;
+			/** happybabytracker's API for this request, as the person who made it (lib/slots/handle.ts). */
 			api: Api;
-		}
-		interface PageState {
-			drawer?: DrawerState;
+			/** The signed-in parent's profile or the admin; null when signed out or the session is the kit's alone. */
+			session: Session | null;
 		}
 	}
 }

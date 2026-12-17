@@ -5,7 +5,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { ERROR_CLASS } from '#lib/components/field.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import { Label } from '@hom3lab/tenant-kit-ui';
 
 	let {
 		id,

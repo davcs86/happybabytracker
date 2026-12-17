@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import StethoscopeIcon from '@lucide/svelte/icons/stethoscope';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Alert, Badge, Button } from '@hom3lab/tenant-kit-ui';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
 	import { visitNewPath, visitPath } from '#lib/paths.js';
 	import type { VisitRow } from '#lib/types.js';
@@ -111,7 +109,7 @@
 			{#if data.past.length > 0 || data.paged || data.cursorError}
 				<section aria-labelledby="past-heading" class="flex flex-col gap-2.5">
 					<h2 id="past-heading" class="text-lg font-semibold">{VISIT_STATUS_LABEL.past}</h2>
-					{#if data.cursorError}<Alert>{data.cursorError}</Alert>{/if}
+					{#if data.cursorError}<Alert.Root role="alert">{data.cursorError}</Alert.Root>{/if}
 					{#if data.past.length > 0}{@render rows(data.past, VISIT_STATUS_LABEL.past)}{/if}
 					<div class="flex flex-wrap items-center gap-3">
 						{#if data.older}

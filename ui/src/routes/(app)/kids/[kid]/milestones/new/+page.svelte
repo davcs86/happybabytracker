@@ -3,10 +3,7 @@
 	import { preloadData } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import MilestoneFields from '#lib/components/milestones/MilestoneFields.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import { reachedId } from '#lib/milestones.js';
 	import { milestonesPath } from '#lib/paths.js';
@@ -66,9 +63,9 @@
 		})}
 	>
 		{#if top}
-			<Alert class="xl:col-span-2">{top}</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">{top}</Alert.Root>
 		{:else if refused}
-			<Alert class="xl:col-span-2">Check the fields with a message.</Alert>
+			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
 		{/if}
 		{#if data.item}
 			<input type="hidden" name="item" value={data.item.id} />

@@ -100,7 +100,12 @@ export const actions: Actions = {
 	leave: async ({ locals, params, cookies }) => {
 		const me = locals.session?.parent?.id;
 		if (!me) failPage({ ok: false, status: 401, reason: 'unauthorized', code: 'no_session' });
-		const r = await locals.api.removeAccess(params.kid, me);
+		// A caregiver ends their own grant through LeaveKid; a guardian's sharing right covers their own.
+		const kid = await locals.api.getKid(params.kid);
+		const r =
+			kid.ok && kid.data.role === 'guardian'
+				? await locals.api.removeAccess(params.kid, me)
+				: await locals.api.leaveKid(params.kid);
 		// not_found: already left, or the grant was revoked meanwhile.
 		if (r.ok || r.reason === 'not_found') {
 			if (cookies.get(KID_COOKIE) === params.kid) clearKidCookie(cookies);

@@ -1,12 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import FormCancel from '#lib/components/FormCancel.svelte';
-	import FormFrame from '#lib/components/FormFrame.svelte';
+	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import ProviderSearch from '#lib/components/visits/ProviderSearch.svelte';
 	import VisitFields from '#lib/components/visits/VisitFields.svelte';
-	import { Alert } from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import type { PageProps } from './$types';
 
@@ -54,9 +51,9 @@
 			>
 		{/if}
 		{#if form?.field}
-			<Alert class={embed ? '' : 'xl:col-span-2'}>Check the fields with a message.</Alert>
+			<Alert.Root role="alert" class={embed ? '' : 'xl:col-span-2'}>Check the fields with a message.</Alert.Root>
 		{:else if form?.message}
-			<Alert class="[overflow-wrap:anywhere] {embed ? '' : 'xl:col-span-2'}">{form.message}</Alert>
+			<Alert.Root role="alert" class="[overflow-wrap:anywhere] {embed ? '' : 'xl:col-span-2'}">{form.message}</Alert.Root>
 		{/if}
 		<VisitFields {values} {error}>
 			{#snippet search()}

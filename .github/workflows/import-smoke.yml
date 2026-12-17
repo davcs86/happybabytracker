@@ -1,0 +1,59 @@
+# Tenant-owned, beside the kit-owned ci.yml (as commsgun's contract.yml): the rehearsal's import smoke on the API image
+# built from this commit (scripts/import-smoke.sh). The soak joins it with Task B12b. .github/workflows/tenant.yml calls
+# it, so it runs under ci.yml's CI Gate.
+name: import-smoke
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # The runbook's rehearsal commands on volumes made from testdata/legacy, the full fixture grown with synthetic rows
+  # (testdata/import-smoke/grow.sql); migrate --import and the serve import must peak under ImportPeakMaxBytes, 75% of
+  # the manifest's 128m (decision 25). Its "source schema_version 12" line is the one the runbook quotes.
+  import-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The smoke reads the memory limit and the service classes with go tool tenantkit.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - run: shellcheck scripts/import-smoke.sh scripts/mem-sampler.sh scripts/smoke-contract.sh
+      # The source is grown, and changed for the refusals, with the host's sqlite3.
+      - name: The host's sqlite3
+        run: |
+          command -v sqlite3 >/dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends sqlite3; }
+          sqlite3 --version
+      - run: docker build -f api/Dockerfile -t happybabytracker-api:import .
+      - run: scripts/import-smoke.sh happybabytracker-api:import
+
+  # The CI soak (plan 6 OQ-10 (b)): the grown fixtures imported under ImportPeakMaxBytes, served by both images at the
+  # manifest's limits with --network none and dummy secrets, the committed mix played for 3 minutes as two synthetic
+  # parents and the admin; 0 errors, a reminder tick, and each soak peak under 75% of its limit (scripts/soak.sh).
+  soak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The soak reads the memory limits and the service classes with go tool tenantkit, and builds tools/soak.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - run: shellcheck scripts/soak.sh scripts/mem-sampler.sh scripts/smoke-contract.sh
+      - name: The host's sqlite3
+        run: |
+          command -v sqlite3 >/dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends sqlite3; }
+          sqlite3 --version
+      - run: docker build -f api/Dockerfile -t happybabytracker-api:soak .
+      - run: docker build -t happybabytracker-ui:soak ui
+      - run: scripts/soak.sh happybabytracker-api:soak happybabytracker-ui:soak 3m

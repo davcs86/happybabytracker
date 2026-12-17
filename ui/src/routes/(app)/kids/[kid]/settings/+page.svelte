@@ -2,13 +2,9 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
-	import FormFrame from '#lib/components/FormFrame.svelte';
+	import { Alert, Button, FormFrame, Input, Label } from '@hom3lab/tenant-kit-ui';
 	import KidForm from '#lib/components/KidForm.svelte';
 	import { ERROR_CLASS } from '#lib/components/field.js';
-	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
 	import { deleteConsequences } from '#lib/delete-kid.js';
 	import { savedAs } from '#lib/drawer.js';
 	import type { PageProps } from './$types';
@@ -80,7 +76,7 @@
 				use:enhance={savedAs('Child deleted', { follow: true })}
 			>
 				{#if del && 'message' in del && del.message}
-					<Alert.Root>{del.message}</Alert.Root>
+					<Alert.Root role="alert">{del.message}</Alert.Root>
 				{/if}
 				<div class="grid gap-1.5">
 					<Label for="confirm_name" class="[overflow-wrap:anywhere]"

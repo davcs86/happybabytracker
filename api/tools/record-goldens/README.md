@@ -1,5 +1,10 @@
 # record-goldens
 
+**Since Phase 6 Task B10 only the replay is here** (`golden/`): the recorder (`main.go`, `legacy.go`, `fixtures.go`,
+`corpus.go`, `ui.go`) is gone with the legacy REST API it wrote the fixtures through. It could no longer record since
+Task B5 (see below). The goldens and fixtures stay as the commit `testdata/goldens/SOURCE` names recorded them; record
+from that commit if they must change. What follows describes that recorder.
+
 Records the legacy SQLite fixtures (`testdata/legacy`) and the goldens of what spec §4.1 and §8.3 keep for
 happybabytracker (`testdata/goldens`): the `.ics` download of each visit shape, the PDF export, and the built UI's
 `/service-worker.js` and `/manifest.webmanifest`. The kit port (Phase 6 Tasks B4–B12) is held to them. The REST API is
@@ -17,6 +22,10 @@ go run ./tools/record-goldens --self-test   # records twice into a temp dir and 
 It needs `pnpm` and `node` on the PATH and `ui/node_modules` installed. It refuses to run when non-test code under
 `api/internal`, `api/cmd` or `ui`, or `go.mod`/`go.sum`, differs from `HEAD`; `testdata/goldens/SOURCE` then names
 `HEAD`.
+
+**Since Phase 6 Task B5** the store is the kit's: the replay loads each fixture copy into the kit's store
+(`golden.LoadLegacy`, until the importer of Task B11) and serves it through today's `httpapi`. The recorder now writes
+the kit's schema, which `checkVersion` refuses, so only the commit `testdata/goldens/SOURCE` names can record.
 
 **Why `api/tools/`, not the plan's `tools/record-goldens/`.** Go lets only code under `api/` import `api/internal/...`.
 `go.mod` is at `api/`, so a program at the repository root cannot build from those packages.
@@ -71,7 +80,7 @@ The recordings are deterministic but for these:
 
 ## Replay
 
-- `goldens_test.go` (`go test ./tools/...`, in CI's `api` job): `TestEveryGoldenReproduced` serves every API golden
+- `golden/replay_test.go` (`go test ./api/tools/...`, in CI's `api` job): `TestEveryGoldenReproduced` serves every API golden
   again and requires the `.json` and the body byte for byte; `TestLegacyFixturesMatchLogicalSums` and
   `TestLegacyFixturesCoverTheSchema` hold the fixtures.
 - `ui/e2e/pwa.spec.ts` (CI's `ui` job, against the built UI the e2e stacks serve): the served `/service-worker.js` and
