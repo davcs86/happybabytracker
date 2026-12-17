@@ -1,4 +1,4 @@
-kit: v1.4.2
+kit: v1.5.0
 name: happybabytracker
 repository: github.com/davcs86/happybabytracker
 image: {registry: ghcr.io/davcs86}

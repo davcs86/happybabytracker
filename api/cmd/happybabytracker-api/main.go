@@ -430,7 +430,8 @@ func newAPIMux(db *store.DB, roles acl.RoleSet, svc *service.Service, internalTo
 		}
 		methods[procedure] = rule
 	}
-	chain := rpc.NewHandler(methods, []rpc.Authenticator{internal, sessions}, acl.NewAuthorizer(db, roles), rpc.WithLogger(log))
+	chain := rpc.NewHandler(methods, []rpc.Authenticator{internal, sessions}, acl.NewAuthorizer(db, roles), rpc.WithLogger(log),
+		rpc.WithReplay(db))
 	mux := http.NewServeMux()
 	mux.Handle(apiv1connect.NewHappybabytrackerServiceHandler(svc, chain))
 	mux.Handle(identityv1connect.NewSessionServiceHandler(sessionService, chain))

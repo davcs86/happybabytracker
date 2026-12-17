@@ -18,3 +18,4 @@ export const PermParentRead = "parent:read";
 export const PermProfileRead = "profile:read";
 export const PermProfileUpdate = "profile:update";
 export const PermPushManage = "push:manage";
+export const replayProcedures: readonly string[] = [];
