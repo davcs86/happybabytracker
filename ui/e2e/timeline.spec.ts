@@ -564,13 +564,18 @@ test.describe('as Ana', () => {
 	test('Since last, the week strip, the age line and the day filter', async ({ page }) => {
 		test.skip(new Date().getUTCHours() < 2, 'entries would fall on yesterday');
 		const kid = await addKid(page);
-		await logEntry(page, kid.id, 'diapers', { kind: 'wet', at: minutesAgo(90) });
+		// One whole minute for both entries and the browser's clock, so "30 min ago" cannot tick to 31 mid-test.
+		const base = Math.floor(Date.now() / MS_PER_MINUTE) * MS_PER_MINUTE;
+		const at = (m: number) =>
+			instantToLocalInput(new Date(base - m * MS_PER_MINUTE).toISOString(), 'UTC');
+		await logEntry(page, kid.id, 'diapers', { kind: 'wet', at: at(90) });
 		await logEntry(page, kid.id, 'bottles', {
 			contents: ['formula'],
 			volume: '120',
 			volume_unit: 'ml',
-			at: minutesAgo(30)
+			at: at(30)
 		});
+		await page.clock.setFixedTime(base + 20_000);
 		await page.goto(`/kids/${kid.id}/timeline`);
 
 		await expect(page.getByRole('heading', { name: 'Timeline', level: 1 })).toBeVisible();
