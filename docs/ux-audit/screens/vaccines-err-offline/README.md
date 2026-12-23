@@ -1,0 +1,46 @@
+# Record a vaccination, no connection, seen from Save
+
+`/kids/{kid}/vaccines/new` · guardian
+
+[All findings of happybabytracker](../../README.md)
+
+**What works:** Every tick and value is kept, and Save stays under the finger.
+
+**Verdict:** From Save nothing seems to happen: the message is 1,257 px above the screen on a phone.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| major | [HB-82](../../README.md#hb-82) A failed save in a long sheet is told out of sight | open |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
+| minor | [HB-65](../../README.md#hb-65) Recording a vaccine starts with a list of 27 | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **major:** [HB-82](../../README.md#hb-82) A failed save in a long sheet is told out of sight
+- **minor:** [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line; [HB-65](../../README.md#hb-65) Recording a vaccine starts with a list of 27
+
+<img src="before/phone-390-light.webp" width="260" alt="Record a vaccination, no connection, seen from Save, phone-390-light">
+
+### phone-390-light+scrolled
+
+No finding in this capture.
+
+<img src="before/phone-390-light+scrolled.webp" width="260" alt="Record a vaccination, no connection, seen from Save, phone-390-light+scrolled">
+
+### landscape-844-light
+
+- **major:** [HB-82](../../README.md#hb-82) A failed save in a long sheet is told out of sight
+- **minor:** [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line; [HB-65](../../README.md#hb-65) Recording a vaccine starts with a list of 27
+
+<img src="before/landscape-844-light.webp" width="720" alt="Record a vaccination, no connection, seen from Save, landscape-844-light">
+
+### desktop-1280-light
+
+- **major:** [HB-82](../../README.md#hb-82) A failed save in a long sheet is told out of sight
+- **minor:** [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line; [HB-65](../../README.md#hb-65) Recording a vaccine starts with a list of 27
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Record a vaccination, no connection, seen from Save, desktop-1280-light">

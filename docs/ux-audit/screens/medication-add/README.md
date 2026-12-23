@@ -1,0 +1,47 @@
+# Add a course sheet
+
+`/kids/{kid}/medication/new` · guardian
+
+[All findings of happybabytracker](../../README.md)
+
+**What works:** The schedule fields change with the kind of schedule.
+
+**Verdict:** Clear.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **minor:** [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line
+
+<img src="before/phone-390-light.webp" width="260" alt="Add a course sheet, phone-390-light">
+
+### phone-390-light+scrolled
+
+No finding in this capture.
+
+<img src="before/phone-390-light+scrolled.webp" width="260" alt="Add a course sheet, phone-390-light+scrolled">
+
+### phone-390-dark
+
+- **minor:** [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line
+
+<img src="before/phone-390-dark.webp" width="260" alt="Add a course sheet, phone-390-dark">
+
+### tablet-768-light
+
+- **minor:** [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line
+
+<img src="before/tablet-768-light.webp" width="720" alt="Add a course sheet, tablet-768-light">
+
+### desktop-1280-light
+
+- **minor:** [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Add a course sheet, desktop-1280-light">

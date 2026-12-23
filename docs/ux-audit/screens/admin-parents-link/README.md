@@ -1,0 +1,53 @@
+# One-time link shown once
+
+`/admin/parents` · admin
+
+[All findings of happybabytracker](../../README.md)
+
+**What works:** The link says that it is shown once and when it ends, and has a copy button.
+
+**Verdict:** Good for the first row only: the card is always at the top of the page, and nothing leads to it.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| critical | [HB-03](../../README.md#hb-03) The admin's Disable, Enable, New reset link and New invite link answer out of sight, or not at all | open |
+| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | open |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
+| minor | [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms | open |
+| minor | [HB-42](../../README.md#hb-42) The admin's phone has a tab bar with one tab | open |
+| minor | [HB-71](../../README.md#hb-71) A blank 48 px row sits above every title from 768 px up | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **critical:** [HB-03](../../README.md#hb-03) The admin's Disable, Enable, New reset link and New invite link answer out of sight, or not at all
+- **minor:** [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms; [HB-42](../../README.md#hb-42) The admin's phone has a tab bar with one tab
+
+<img src="before/phone-390-light.webp" width="260" alt="One-time link shown once, phone-390-light">
+
+### phone-390-dark
+
+- **critical:** [HB-03](../../README.md#hb-03) The admin's Disable, Enable, New reset link and New invite link answer out of sight, or not at all
+- **minor:** [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms; [HB-42](../../README.md#hb-42) The admin's phone has a tab bar with one tab
+
+<img src="before/phone-390-dark.webp" width="260" alt="One-time link shown once, phone-390-dark">
+
+### tablet-768-light
+
+- **critical:** [HB-03](../../README.md#hb-03) The admin's Disable, Enable, New reset link and New invite link answer out of sight, or not at all
+- **major:** [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation; [HB-70](../../README.md#hb-70) The current page is not marked in the navigation
+- **minor:** [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms; [HB-71](../../README.md#hb-71) A blank 48 px row sits above every title from 768 px up
+
+<img src="before/tablet-768-light.webp" width="720" alt="One-time link shown once, tablet-768-light">
+
+### desktop-1280-light
+
+- **critical:** [HB-03](../../README.md#hb-03) The admin's Disable, Enable, New reset link and New invite link answer out of sight, or not at all
+- **major:** [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block; [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation; [HB-70](../../README.md#hb-70) The current page is not marked in the navigation
+- **minor:** [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms; [HB-71](../../README.md#hb-71) A blank 48 px row sits above every title from 768 px up
+
+<img src="before/desktop-1280-light.webp" width="720" alt="One-time link shown once, desktop-1280-light">

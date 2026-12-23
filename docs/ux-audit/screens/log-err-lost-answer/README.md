@@ -1,0 +1,33 @@
+# Log a bottle, stored, the answer lost on the way
+
+`/kids/{kid}/log/bottles` · guardian
+
+[All findings of happybabytracker](../../README.md)
+
+**What works:** The sheet stays open and every value is kept.
+
+**Verdict:** The sentence is false: the bottle is stored, and a second Save stores it twice.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | open |
+| major | [HB-85](../../README.md#hb-85) A bottle whose answer was lost is told as not saved | open |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **major:** [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high; [HB-85](../../README.md#hb-85) A bottle whose answer was lost is told as not saved
+- **minor:** [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line
+
+<img src="before/phone-390-light.webp" width="260" alt="Log a bottle, stored, the answer lost on the way, phone-390-light">
+
+### desktop-1280-light
+
+- **major:** [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high; [HB-85](../../README.md#hb-85) A bottle whose answer was lost is told as not saved
+- **minor:** [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Log a bottle, stored, the answer lost on the way, desktop-1280-light">

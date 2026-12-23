@@ -1,0 +1,41 @@
+# Open the app while the API answers 500
+
+`/` · guardian
+
+[All findings of happybabytracker](../../README.md)
+
+**What works:** Says that something went wrong and offers Try again.
+
+**Verdict:** The same bare page as Home.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| major | [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
+
+<img src="before/phone-390-light.webp" width="260" alt="Open the app while the API answers 500, phone-390-light">
+
+### phone-390-dark
+
+- **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
+
+<img src="before/phone-390-dark.webp" width="260" alt="Open the app while the API answers 500, phone-390-dark">
+
+### tablet-768-light
+
+- **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
+
+<img src="before/tablet-768-light.webp" width="720" alt="Open the app while the API answers 500, tablet-768-light">
+
+### desktop-1280-light
+
+- **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Open the app while the API answers 500, desktop-1280-light">
