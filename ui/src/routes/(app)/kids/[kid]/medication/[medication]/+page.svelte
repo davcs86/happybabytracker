@@ -54,7 +54,7 @@
 			!embed && 'xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6'
 		]}
 		novalidate
-		use:enhance={savedAs('Course saved')}
+		use:enhance={savedAs('Course saved', { edits: true })}
 	>
 		<CourseFields {values} {error} startHint="Leave blank to keep the current start" />
 		{#each ['name', 'dose', 'schedule', 'start_at', 'end_on', 'active', 'note'] as const as k (k)}

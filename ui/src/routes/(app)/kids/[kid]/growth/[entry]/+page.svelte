@@ -38,7 +38,7 @@
 			? ''
 			: 'mt-[18px] xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6'}"
 		novalidate
-		use:enhance={savedAs('Measurement saved')}
+		use:enhance={savedAs('Measurement saved', { edits: true })}
 	>
 		{#if save?.field}
 			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>

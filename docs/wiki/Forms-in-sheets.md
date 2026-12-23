@@ -75,6 +75,7 @@ The rules the sheets show:
 
 - Title, **Close**, **Save** and **Cancel** are in every sheet. The sheet's name is the title of the page it also is (for example "Add a measurement").
 - A refused save shows "Check the fields with a message." and the field messages, and keeps the values.
+- Saving a record that another person has deleted closes the sheet, reloads the list and says for nine seconds: "Someone deleted this entry, so it can't be saved. It's been removed from your list." If the child or the access is gone too, the Not found page opens.
 - A save that works shows one of these messages for about six seconds: Measurement added, saved or deleted; Vaccination recorded, saved or deleted; Course added, saved or deleted; Dose saved or deleted; Visit added, saved or recorded; Entry added, saved or deleted; Milestone saved or removed; Details saved; Modules saved; Access added; Role changed; Access removed; Child added; Child deleted; You left.
 - Not every message is captured: the screenshots show Measurement added, Access added and the refused save.
 - The Edit details sheet carries the delete-all-data section at its foot, as the page does. Deleting a child from the sheet has not been captured in a screenshot.

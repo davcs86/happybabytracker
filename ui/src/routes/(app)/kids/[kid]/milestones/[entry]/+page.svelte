@@ -53,7 +53,7 @@
 				'mt-[18px] xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6 xl:gap-y-[18px]'
 		]}
 		novalidate
-		use:enhance={savedAs('Milestone saved')}
+		use:enhance={savedAs('Milestone saved', { edits: true })}
 	>
 		{#if top}
 			<Alert.Root role="alert" class="xl:col-span-2">{top}</Alert.Root>

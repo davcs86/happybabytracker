@@ -50,7 +50,7 @@
 			!embed && 'xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6'
 		]}
 		novalidate
-		use:enhance={savedAs('Visit saved', { inPlace: ['find', 'pick'] })}
+		use:enhance={savedAs('Visit saved', { inPlace: ['find', 'pick'], edits: true })}
 	>
 		{#if data.providerSearch}
 			<!-- The first submit button: Enter in a visit field saves, as without the panel. -->

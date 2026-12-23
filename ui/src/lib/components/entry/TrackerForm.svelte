@@ -71,7 +71,7 @@
 		action="?/save"
 		class="group/entry mt-4 flex flex-col gap-3.5"
 		novalidate
-		use:enhance={savedAs(stage === 'new' ? 'Entry added' : 'Entry saved')}
+		use:enhance={savedAs(stage === 'new' ? 'Entry added' : 'Entry saved', { edits: stage !== 'new' })}
 	>
 		{#if toggle}
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- a query on this same page -->

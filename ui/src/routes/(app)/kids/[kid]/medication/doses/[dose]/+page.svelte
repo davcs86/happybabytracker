@@ -53,7 +53,7 @@
 			!embed && 'xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6'
 		]}
 		novalidate
-		use:enhance={savedAs('Dose saved')}
+		use:enhance={savedAs('Dose saved', { edits: true })}
 	>
 		<div class="flex flex-col gap-3.5">
 			<Field id="dose-given_at" label="Given at" error={error('given_at')}>

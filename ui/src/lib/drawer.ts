@@ -11,6 +11,7 @@ import {
 	type DrawerState
 } from '@hom3lab/tenant-kit-ui';
 import { match as tracker } from '../params/tracker';
+import AlertToast from './components/AlertToast.svelte';
 import { TOAST_FAILURE_MS, TOAST_MS, UNDO_FAILED } from './constants';
 
 export { isEmbed } from '@hom3lab/tenant-kit-ui';
@@ -44,6 +45,7 @@ export const withKit = (kit: DrawerRoutes | undefined): DrawerRoutes =>
 // sheet that stays open reloads its data. A failure is the kit's failedSave; a 404 renders Not found, as the kit's does.
 const OFFLINE = "No connection, so this wasn't saved. Try again when you're back online.";
 const SERVER_ERROR = "Something went wrong on our side and this wasn't saved. Try again in a moment.";
+const GONE = "Someone deleted this entry, so it can't be saved. It's been removed from your list.";
 const drawerState = () => (page.state as { drawer?: DrawerState }).drawer;
 
 async function closeAndWait() {
@@ -73,6 +75,8 @@ type Options = {
 	restore?: (form: FormData) => Undo | null;
 	// What the toast says once the change is taken back.
 	undone?: string;
+	// The form edits a stored record: in a sheet, one that is gone is said over the list it left.
+	edits?: boolean;
 };
 
 // A change the toast can take back: the inverse is one more form action, posted as the page's own forms are.
@@ -127,16 +131,27 @@ export const savedHere = (message: string, undo: Undo) => say(message, {}, new F
 /** Whether a sheet is open over the page. */
 export const sheetOpen = () => drawerState() !== undefined;
 
+// The record of sheet was deleted meanwhile. A list that is gone too (the child, the access) is the Not found page.
+async function recordGone(sheet: DrawerState) {
+	if (drawerState()?.href === sheet.href) await closeAndWait();
+	await refreshAll();
+	if (page.status === 404) return;
+	toast.dismiss();
+	toast.custom(AlertToast, { duration: TOAST_FAILURE_MS, componentProps: { message: GONE } });
+}
+
 // The form's submit handler: in a sheet a saved result closes it, refreshes the page and says so.
 export const savedAs =
 	(message: string, options: Options = {}): SubmitFunction =>
 	({ action, formData }) => {
 		const eager = options.restore?.(formData) ?? null;
+		const sheet = drawerState();
 		return async ({ result, update }) => {
-			const { follow = false, stay = false, inPlace = [] } = options;
+			const { follow = false, stay = false, inPlace = [], edits = false } = options;
 			if (result.type === 'error') {
-				// A record gone meanwhile is the Not found page, as eed1177's savedAs rendered every error result;
-				// any other failure is the kit's failedSave.
+				// Elsewhere a 404 is the Not found page, as eed1177's savedAs rendered every error result; any other
+				// failure is the kit's failedSave.
+				if (result.status === 404 && edits && sheet) return recordGone(sheet);
 				if (result.status === 404) return update({ reset: false });
 				failedSave(result.status === undefined && !navigator.onLine ? OFFLINE : SERVER_ERROR);
 				return;

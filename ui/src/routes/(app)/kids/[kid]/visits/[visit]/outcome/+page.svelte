@@ -92,7 +92,7 @@
 			action="?/save"
 			class="flex flex-col gap-[18px]"
 			novalidate
-			use:enhance={savedAs('Visit recorded')}
+			use:enhance={savedAs('Visit recorded', { edits: true })}
 		>
 			{#if form?.field}
 				<Alert.Root role="alert">Check the fields with a message.</Alert.Root>
