@@ -11,6 +11,7 @@
 	import { vaccineNewPath } from '#lib/paths.js';
 	import type { VaccineGroup as Group } from '#lib/types.js';
 	import { antigenName, vaccineDate, windowLabel } from '#lib/vaccines.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -45,7 +46,7 @@
 </script>
 
 <svelte:head>
-	<title>Vaccines · {data.kid.name} · happybabytracker</title>
+	<title>Vaccines · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
 {#snippet note(title: string, body: Snippet)}

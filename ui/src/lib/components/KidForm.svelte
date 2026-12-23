@@ -100,9 +100,9 @@
 </script>
 
 {#if field}
-	<Alert.Root role="alert">Check the fields with a message.</Alert.Root>
+	<Alert.Root variant="destructive" role="alert">Check the fields with a message.</Alert.Root>
 {:else if message}
-	<Alert.Root role="alert">{message}</Alert.Root>
+	<Alert.Root variant="destructive" role="alert">{message}</Alert.Root>
 {/if}
 <form
 	method="POST"

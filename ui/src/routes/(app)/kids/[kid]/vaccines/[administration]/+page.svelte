@@ -2,9 +2,11 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
+	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import RecordedAtVisit from '#lib/components/visits/RecordedAtVisit.svelte';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import DoseFields from '#lib/components/vaccines/DoseFields.svelte';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -23,7 +25,7 @@
 	const vaccines = $derived(resolve('/(app)/kids/[kid]/vaccines', { kid: data.kid.id }));
 </script>
 
-<FormFrame documentTitle="Edit vaccination · {data.kid.name} · happybabytracker">
+<FormFrame documentTitle="Edit vaccination · {data.kid.name} · {PRODUCT}">
 	{#snippet chrome()}
 		<a href={vaccines} class="inline-flex min-h-11 items-center gap-1.5 text-sm underline"
 			><span aria-hidden="true">‹</span>Vaccines for {data.kid.name}</a
@@ -43,9 +45,13 @@
 		use:enhance={savedAs('Vaccination saved', { edits: true })}
 	>
 		{#if save && !save.field && save.message}
-			<Alert.Root role="alert" class="xl:col-span-2">{save.message}</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
+				{save.message}
+			</Alert.Root>
 		{:else if save?.field}
-			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
+				Check the fields with a message.
+			</Alert.Root>
 		{/if}
 		<DoseFields
 			{values}
@@ -60,30 +66,14 @@
 		</div>
 	</form>
 
-	<!-- Two steps without JavaScript: the button exists only inside the opened details.
-     A failure reopens it, so its message shows after a full-page POST too. -->
-	<details
-		class="mt-[18px] overflow-hidden rounded-2xl border bg-card px-3.5"
-		open={!!del?.message}
+	<DeleteReveal
+		look="grey"
+		class="mt-[18px]"
+		trigger="Delete this vaccination"
+		confirm="Yes, delete this vaccination"
+		message={del?.message}
+		submit={savedAs('Vaccination deleted')}
 	>
-		<summary class="flex min-h-14 cursor-pointer items-center text-[15px] font-semibold"
-			>Delete this vaccination</summary
-		>
-		<form
-			method="POST"
-			action="?/delete"
-			class="flex flex-col gap-3 pb-3.5"
-			use:enhance={savedAs('Vaccination deleted')}
-		>
-			{#if del?.message}
-				<Alert.Root role="alert">{del.message}</Alert.Root>
-			{/if}
-			<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere]">
-				This removes the dose for everyone with access to {data.kid.name}.
-			</p>
-			<Button type="submit" variant="destructive" class="self-start"
-				>Yes, delete this vaccination</Button
-			>
-		</form>
-	</details>
+		<p>This removes the dose for everyone with access to {data.kid.name}.</p>
+	</DeleteReveal>
 </FormFrame>

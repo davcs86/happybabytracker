@@ -6,6 +6,7 @@
 	import TrackerFields from '#lib/components/entry/TrackerFields.svelte';
 	import { Alert, Button, FormCancel, FormFrame, Input } from '@hom3lab/tenant-kit-ui';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { EntryStage, EntryValues } from '#lib/entry-edit.js';
 	import type { TrackerKind } from '#lib/types.js';
 
@@ -56,7 +57,7 @@
 	</p>
 {/snippet}
 
-<FormFrame documentTitle="{title} · {kid.name} · happybabytracker">
+<FormFrame documentTitle="{title} · {kid.name} · {PRODUCT}">
 	{#snippet chrome()}
 		<h1 class="mt-[26px]">{title}</h1>
 		{@render zoneNote()}
@@ -86,14 +87,16 @@
 			<input type="hidden" name="advanced" value="1" />
 		{/if}
 		{#if message}
-			<Alert.Root role="alert">
+			<Alert.Root variant="destructive" role="alert">
 				<p class="[overflow-wrap:anywhere]">
 					{message}{#if running}.
 						<a href={home} class="underline">See {kid.name}'s timer</a>{/if}
 				</p>
 			</Alert.Root>
 		{:else if refused}
-			<Alert.Root role="alert"><p>Check the fields with a message.</p></Alert.Root>
+			<Alert.Root variant="destructive" role="alert">
+				<p>Check the fields with a message.</p>
+			</Alert.Root>
 		{/if}
 		<div
 			class={[

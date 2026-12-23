@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import { Badge, Button } from '@hom3lab/tenant-kit-ui';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -64,7 +65,7 @@
 </script>
 
 <svelte:head>
-	<title>Child profile · happybabytracker</title>
+	<title>Child profile · {PRODUCT}</title>
 </svelte:head>
 
 <div

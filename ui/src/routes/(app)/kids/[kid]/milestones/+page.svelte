@@ -5,6 +5,7 @@
 	import { Alert, Button } from '@hom3lab/tenant-kit-ui';
 	import { checklistTitle, domainLabel, reachedLabel } from '#lib/milestones.js';
 	import { milestoneEntryPath, milestoneNewPath } from '#lib/paths.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -15,13 +16,15 @@
 	const shown = $derived(current ?? m.checklists.find((c) => c.position === 'next') ?? null);
 	const marker = (age: number) =>
 		age !== shown?.ageMonths ? null : current ? 'Current list for this age' : 'Next list';
+	// This page's own answer: a sheet over it answers in the same form.
+	const mark = $derived(form?.form === 'reach' ? form : null);
 	// A refused mark of a listed item is told in its row; any other message stays at the top.
 	const failed = $derived(
-		form?.message &&
-			form.values?.item &&
+		mark?.message &&
+			mark.values?.item &&
 			m.catalogShown &&
-			m.checklists.some((c) => c.items.some((i) => i.id === form.values?.item))
-			? { item: form.values.item, message: form.message }
+			m.checklists.some((c) => c.items.some((i) => i.id === mark.values?.item))
+			? { item: mark.values.item, message: mark.message }
 			: null
 	);
 
@@ -30,7 +33,7 @@
 </script>
 
 <svelte:head>
-	<title>Milestones · {data.kid.name} · happybabytracker</title>
+	<title>Milestones · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
 {#snippet row(text: string, id: string, reachedOn: string, detail: string | null = null)}
@@ -64,21 +67,21 @@
 	</div>
 
 	{#if data.milestonesOff}
-		<p
+		<div
 			class="rounded-xl border bg-card px-3 py-2.5 text-[13.5px] leading-[1.5] [overflow-wrap:anywhere] xl:col-span-2"
 		>
-			Milestones are off for {data.kid.name}.
+			<p>Milestones are off for {data.kid.name}.</p>
 			{#if data.kid.role === 'guardian'}
 				<a
 					href={resolve('/(app)/kids/[kid]/modules', { kid: data.kid.id })}
 					class="inline-flex min-h-11 items-center underline">Turn it on in Modules</a
 				>
 			{/if}
-		</p>
+		</div>
 	{/if}
 
-	{#if form?.message && !failed}
-		<Alert.Root role="alert" class="xl:col-span-2">{form.message}</Alert.Root>
+	{#if mark?.message && !failed}
+		<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">{mark.message}</Alert.Root>
 	{/if}
 
 	<div class={COLUMN}>

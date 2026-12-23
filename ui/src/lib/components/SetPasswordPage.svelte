@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Alert, Button, Field, Input, SetPasswordForm } from '@hom3lab/tenant-kit-ui';
 	import { MIN_PASSWORD_LEN } from '../constants.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { SetPasswordPage } from '../set-password.js';
 
 	// An invite or a reset link's page: a new password, single sign-on, or why the link cannot be used.
@@ -28,7 +29,7 @@
 </script>
 
 <svelte:head>
-	<title>{heading} · happybabytracker</title>
+	<title>{heading} · {PRODUCT}</title>
 </svelte:head>
 
 {#snippet usernameField()}
@@ -41,14 +42,16 @@
 
 <main class="flex min-h-dvh flex-col justify-center bg-background px-5 py-6 text-foreground">
 	<div class="mx-auto flex w-full max-w-100 flex-col gap-4">
-		<p class="text-base font-bold">Happy baby</p>
-		<h1 class="text-(length:--font-size-title) leading-tight font-heading wrap-anywhere">{heading}</h1>
+		<p class="text-base font-bold">{PRODUCT}</p>
+		<h1 class="text-(length:--font-size-title) leading-tight font-heading wrap-anywhere">
+			{heading}
+		</h1>
 		{#if !invalid && page.finishBy !== 'off'}
 			<p class="text-muted-foreground">{description}</p>
 		{/if}
 		<div class="flex flex-col gap-3.5 rounded-(--radius-card-section) border bg-card p-4">
 			{#if invalid}
-				<Alert.Root role="alert">
+				<Alert.Root variant="destructive" role="alert">
 					<Alert.Description>
 						<b>This link is no longer valid.</b> Ask the person who sent it for a new one. This kind of link
 						lasts {lifetime}.
@@ -56,7 +59,7 @@
 				</Alert.Root>
 				<Button href="/login" variant="outline" size="xl">Go to sign in</Button>
 			{:else if page.finishBy === 'off'}
-				<Alert.Root role="alert">
+				<Alert.Root variant="destructive" role="alert">
 					<Alert.Description>
 						{form?.message ?? 'This link works only while password sign-in is on. Ask the person who sent it.'}
 					</Alert.Description>

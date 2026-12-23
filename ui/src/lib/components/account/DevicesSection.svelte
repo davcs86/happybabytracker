@@ -11,5 +11,7 @@
 {#if data.sessions}
 	<DevicesPanel sessions={data.sessions} {form} />
 {:else}
-	<Alert.Root role="alert">The signed-in devices cannot be listed right now. Try again soon.</Alert.Root>
+	<Alert.Root variant="destructive" role="alert">
+		The signed-in devices cannot be listed right now. Try again soon.
+	</Alert.Root>
 {/if}

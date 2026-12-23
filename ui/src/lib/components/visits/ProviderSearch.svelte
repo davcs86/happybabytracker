@@ -132,7 +132,9 @@
 			class="self-start px-5">Search</Button
 		>
 		{#if panel?.error}
-			<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{ERRORS[panel.error]}</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
+				{ERRORS[panel.error]}
+			</Alert.Root>
 		{:else if page}
 			<Separator />
 			{#if page.results.length === 0}

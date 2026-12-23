@@ -363,6 +363,8 @@ export const parentSession = (browser: Browser, displayName = 'Parent') =>
 
 /** Signs page in as a parent made by parentSession or sharedParent, in place of whoever was signed in. */
 export async function asParent(page: Page, parent: SharedParent) {
+	// Leaves the page: an answer still under way would set the last parent's cookie again.
+	await page.goto('about:blank');
 	await page.context().clearCookies();
 	await page.context().addCookies(parent.state.cookies);
 }

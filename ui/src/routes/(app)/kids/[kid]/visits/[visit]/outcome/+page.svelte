@@ -15,6 +15,7 @@
 	} from '#lib/constants.js';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import { visitWhen } from '#lib/visits.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -72,7 +73,7 @@
 
 <FormFrame
 	class="flex flex-col gap-[18px]"
-	documentTitle="After the visit · {data.kid.name} · happybabytracker"
+	documentTitle="After the visit · {data.kid.name} · {PRODUCT}"
 >
 	{#snippet chrome()}
 		<div class="mt-5 flex flex-col gap-1.5">
@@ -84,7 +85,9 @@
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
 	{#if data.notPast}
-		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{data.notPast}</Alert.Root>
+		<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
+			{data.notPast}
+		</Alert.Root>
 		<div class="flex gap-2"><FormCancel href={back} size="default" class="" /></div>
 	{:else}
 		<form
@@ -95,9 +98,11 @@
 			use:enhance={savedAs('Visit recorded', { edits: true })}
 		>
 			{#if form?.field}
-				<Alert.Root role="alert">Check the fields with a message.</Alert.Root>
+				<Alert.Root variant="destructive" role="alert">Check the fields with a message.</Alert.Root>
 			{:else if form?.message}
-				<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{form.message}</Alert.Root>
+				<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
+					{form.message}
+				</Alert.Root>
 			{/if}
 			<input type="hidden" name="revision" value={current.revision} />
 			<input type="hidden" name="outcome_notes_original" value={current.notes} />

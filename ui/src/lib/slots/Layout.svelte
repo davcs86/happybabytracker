@@ -5,6 +5,7 @@
 	import KidSwitcher from '../components/KidSwitcher.svelte';
 	import { withKit } from '../drawer.js';
 	import { adminNav, parentNav } from '../nav.js';
+	import { PRODUCT } from '../product.js';
 	import { withIcons } from '../nav-icons.js';
 	import { shellOf } from '../shell.js';
 	import type { ModuleState } from '../types.js';
@@ -12,12 +13,12 @@
 	// happybabytracker's shell on the kit's AppShell: the current child's switcher and role in the header, and the
 	// app's form pages in sheets. The child comes from the page's data (lib/shell.ts); without it the header is the kit's.
 	let {
-		appName,
 		entries,
 		drawer,
 		user,
 		children
 	}: {
+		// The kit's name of the app, which stays unread: the navigation shows PRODUCT.
 		appName: string;
 		entries: NavEntry[];
 		drawer?: DrawerRoutes;
@@ -57,7 +58,7 @@
 {/snippet}
 
 <AppShell
-	{appName}
+	appName={PRODUCT}
 	entries={all}
 	drawer={routes}
 	header={kid ? kidHeader : undefined}

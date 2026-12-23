@@ -2,12 +2,13 @@
 	import { resolve } from '$app/paths';
 	import { FormFrame } from '@hom3lab/tenant-kit-ui';
 	import KidForm from '#lib/components/KidForm.svelte';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 </script>
 
-<FormFrame class="mt-5 flex flex-col gap-[18px]" documentTitle="Add a child · happybabytracker">
+<FormFrame class="mt-5 flex flex-col gap-[18px]" documentTitle="Add a child · {PRODUCT}">
 	{#snippet chrome()}
 		<h1>Add a child</h1>
 	{/snippet}

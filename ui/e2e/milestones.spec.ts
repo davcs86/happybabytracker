@@ -480,6 +480,11 @@ for (const [role, guardian] of [
 		await expect(page.getByText(NOTE_OFF(sami.name))).toBeVisible();
 		const link = page.getByRole('link', { name: 'Turn it on in Modules' });
 		await expect(link).toHaveCount(guardian ? 1 : 0);
+		if (guardian) {
+			// A line of its own under the sentence, which it does not stretch.
+			const note = (await page.getByText(NOTE_OFF(sami.name)).boundingBox())!;
+			expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual(note.y + note.height);
+		}
 		await expect(page.locator('main')).not.toContainText(/remind/i);
 		await expectAccessible(page);
 		if (guardian) {

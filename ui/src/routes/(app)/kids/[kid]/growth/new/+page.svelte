@@ -4,6 +4,7 @@
 	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import MeasurementFields from '#lib/components/growth/MeasurementFields.svelte';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -14,7 +15,7 @@
 	const growth = $derived(resolve('/(app)/kids/[kid]/growth', { kid: data.kid.id }));
 </script>
 
-<FormFrame documentTitle="Add a measurement · {data.kid.name} · happybabytracker">
+<FormFrame documentTitle="Add a measurement · {data.kid.name} · {PRODUCT}">
 	{#snippet chrome()}
 		<a href={growth} class="inline-flex min-h-11 items-center gap-1 text-sm underline"
 			><span aria-hidden="true">‹</span>Growth for {data.kid.name}</a
@@ -31,9 +32,13 @@
 		use:enhance={savedAs('Measurement added')}
 	>
 		{#if form?.field}
-			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
+				Check the fields with a message.
+			</Alert.Root>
 		{:else if form?.message}
-			<Alert.Root role="alert" class="xl:col-span-2">{form.message}</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
+				{form.message}
+			</Alert.Root>
 		{/if}
 		<MeasurementFields {values} {error} birthDate={data.kid.birthDate} today={data.today} />
 		<div class="flex gap-2">

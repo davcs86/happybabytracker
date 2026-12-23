@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import Field from '#lib/components/entry/Field.svelte';
-	import { Alert, Button, buttonVariants, FormCancel, FormFrame, Input } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Button, FormCancel, FormFrame, Input } from '@hom3lab/tenant-kit-ui';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -29,10 +31,7 @@
 	<p class="text-[13.5px] text-muted-foreground">Times are in {data.kid.timeZone}</p>
 {/snippet}
 
-<FormFrame
-	class="flex flex-col gap-[18px]"
-	documentTitle="Edit dose · {data.kid.name} · happybabytracker"
->
+<FormFrame class="flex flex-col gap-[18px]" documentTitle="Edit dose · {data.kid.name} · {PRODUCT}">
 	{#snippet chrome()}
 		<div class="mt-5 flex flex-col gap-1.5">
 			<h1>Edit dose</h1>
@@ -43,7 +42,9 @@
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
 	{#if save && !save.field && save.message}
-		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{save.message}</Alert.Root>
+		<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
+			{save.message}
+		</Alert.Root>
 	{/if}
 	<form
 		method="POST"
@@ -83,28 +84,15 @@
 		</div>
 	</form>
 
-	<!-- Two steps without JavaScript: the button exists only inside the opened details.
-     A failure reopens it, so its message shows after a full-page POST too. -->
-	<details class="max-w-[448px] border-t pt-4" open={!!del?.message}>
-		<summary
-			class="{buttonVariants({
-				variant: 'destructive'
-			})} w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden"
-			>Delete this dose</summary
-		>
-		<form
-			method="POST"
-			action="?/delete"
-			class="flex flex-col gap-2.5 pt-3"
-			use:enhance={savedAs('Dose deleted')}
-		>
-			{#if del?.message}
-				<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{del.message}</Alert.Root>
-			{/if}
-			<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">
-				This removes the dose for everyone with access to {data.kid.name}.
-			</p>
-			<Button type="submit" variant="destructive">Yes, delete this dose</Button>
-		</form>
-	</details>
+	<DeleteReveal
+		look="red"
+		trigger="Delete this dose"
+		confirm="Yes, delete this dose"
+		message={del?.message}
+		submit={savedAs('Dose deleted')}
+	>
+		<p class="text-muted-foreground">
+			This removes the dose for everyone with access to {data.kid.name}.
+		</p>
+	</DeleteReveal>
 </FormFrame>

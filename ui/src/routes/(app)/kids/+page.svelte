@@ -2,6 +2,7 @@
 	import ChildRow from '#lib/components/ChildRow.svelte';
 	import { Button, Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { FIND_CHILD_MIN } from '#lib/constants.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -13,7 +14,7 @@
 </script>
 
 <svelte:head>
-	<title>Choose a child · happybabytracker</title>
+	<title>Choose a child · {PRODUCT}</title>
 </svelte:head>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- ids come from the child list -->

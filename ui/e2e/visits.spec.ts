@@ -702,6 +702,65 @@ async function expectRecords(page: Page, kid: Kid, kept: boolean) {
 	}
 }
 
+test('a visit’s notes and records come before its buttons on a phone, beside them on a wide screen', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	const v = await seedVisit(page, kid, { starts_at: days(-2), kind: 'sick' });
+	await seedOutcome(page, kid, v, { notes: 'Ears are clear.', kg: '6.4' });
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(visitUrl(kid, v.id));
+	const boxes = () =>
+		Promise.all(
+			[
+				page.getByRole('heading', { level: 1 }),
+				page.getByRole('heading', { name: 'After the visit' }),
+				page.getByRole('heading', { name: 'Recorded at this visit' }),
+				editLink(page),
+				confirmOf(page).locator('summary')
+			].map(async (l) => (await l.boundingBox())!)
+		);
+	const phone = await boxes();
+	expect(phone.map((b) => b.y)).toEqual(phone.map((b) => b.y).sort((a, b) => a - b));
+	await expectAccessible(page);
+
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const [title, notes, records, edit, remove] = await boxes();
+	expect(edit.x).toBe(title.x);
+	expect(remove.x).toBe(title.x);
+	expect(notes.x).toBeGreaterThan(edit.x + edit.width);
+	expect(records.x).toBe(notes.x);
+	expect(Math.abs(notes.y - edit.y)).toBeLessThan(24);
+});
+
+test('restoring a visit right after cancelling it shows one toast', async ({ page }) => {
+	const kid = await mia(page);
+	const v = await seedVisit(page, kid, { starts_at: days(3) });
+	await page.goto(visitUrl(kid, v.id));
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('button', { name: 'Cancel visit' }).click();
+	await expect(toast(page, 'Visit cancelled')).toBeVisible();
+	await page.getByRole('button', { name: 'Restore visit' }).click();
+	await expect(toast(page, 'Visit restored')).toBeVisible();
+	await expect(page.locator('[data-sonner-toast]')).toHaveCount(1);
+});
+
+test('Save and Cancel share the row of the visit sheets on a wide screen', async ({ page }) => {
+	const kid = await mia(page);
+	const v = await seedVisit(page, kid, { starts_at: days(3) });
+	await page.setViewportSize({ width: 1280, height: 800 });
+	for (const [from, link, title] of [
+		[listUrl(kid), addLink, 'Add a visit'],
+		[visitUrl(kid, v.id), editLink, 'Edit visit']
+	] as const) {
+		const sheet = await openSheet(page, from, link, title);
+		const button = async (name: string) =>
+			(await sheet.getByRole('button', { name, exact: true }).last().boundingBox())!.width;
+		expect(Math.abs((await button('Save')) - (await button('Cancel')))).toBeLessThan(2);
+		expect(await button('Save')).toBeGreaterThan(180);
+	}
+});
+
 test('delete a visit with its records: the confirm names them and they go with it', async ({
 	page
 }) => {

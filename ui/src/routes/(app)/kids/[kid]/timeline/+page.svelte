@@ -8,6 +8,7 @@
 	import RunningTimer, { type Timer } from '#lib/components/RunningTimer.svelte';
 	import { SECTION_HEADING } from '#lib/components/home.js';
 	import { formatDayHeading, sinceLast } from '#lib/timeline.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { TimelineType } from '#lib/types.js';
 	import type { PageProps } from './$types';
 
@@ -43,7 +44,7 @@
 </script>
 
 <svelte:head>
-	<title>Timeline · {data.kid.name} · happybabytracker</title>
+	<title>Timeline · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
 <div
@@ -172,10 +173,10 @@
 			</section>
 		{/if}
 		{#if data.error?.field === 'cursor'}
-			<Alert.Root role="alert">{data.error.message}</Alert.Root>
-			<a href="{path}?{data.newest}" class="inline-flex min-h-12 items-center self-start underline"
-				>Back to newest</a
-			>
+			<Alert.Root variant="destructive" role="alert">{data.error.message}</Alert.Root>
+			<a href="{path}?{data.newest}" class="inline-flex min-h-12 items-center self-start underline">
+				Back to newest
+			</a>
 		{:else if !data.error}
 			{#if data.days.length === 0}
 				<Card.Root class="items-start gap-2 border-dashed px-[22px] py-[22px]">

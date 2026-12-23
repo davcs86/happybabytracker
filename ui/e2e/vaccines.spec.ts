@@ -71,8 +71,6 @@ async function leo(page: Page, who: ParentSession, vaccineSchema = '') {
 		vaccineSchema
 	});
 	await share(page, kid.id, ana.username, 'Caregiver');
-	// Leaves the page: an answer still under way would set Cleo's cookie again.
-	await page.goto('about:blank');
 	await asParent(page, who);
 	return kid;
 }

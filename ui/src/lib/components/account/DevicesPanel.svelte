@@ -21,7 +21,7 @@
 <p class="text-[13px] leading-normal text-muted-foreground">
 	Each row is a device or browser where you’re signed in. Signing one out ends that session only.
 </p>
-{#if pageError}<Alert.Root role="alert">{pageError}</Alert.Root>{/if}
+{#if pageError}<Alert.Root variant="destructive" role="alert">{pageError}</Alert.Root>{/if}
 <ul aria-label="Sessions" class="flex flex-col">
 	{#each sessions as s (s.id)}
 		<li class="flex min-h-[52px] items-center gap-2.5 border-t py-1.5">

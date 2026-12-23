@@ -12,6 +12,7 @@
 	import TodaySummary from '#lib/components/TodaySummary.svelte';
 	import { HOME_DUE_MAX } from '#lib/constants.js';
 	import { dueLines } from '#lib/due.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -38,7 +39,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.kid.name} · happybabytracker</title>
+	<title>{data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
 <!-- The header's child selector shows the name and the age; the page keeps its h1 for screen readers. -->

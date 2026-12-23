@@ -6,6 +6,7 @@
 	import { visitNewPath, visitPath } from '#lib/paths.js';
 	import type { VisitRow } from '#lib/types.js';
 	import { visitWhen } from '#lib/visits.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -18,7 +19,7 @@
 </script>
 
 <svelte:head>
-	<title>Medical visits · {data.kid.name} · happybabytracker</title>
+	<title>Medical visits · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
 {#snippet addLink(className: string)}
@@ -109,7 +110,9 @@
 			{#if data.past.length > 0 || data.paged || data.cursorError}
 				<section aria-labelledby="past-heading" class="flex flex-col gap-2.5">
 					<h2 id="past-heading" class="text-lg font-semibold">{VISIT_STATUS_LABEL.past}</h2>
-					{#if data.cursorError}<Alert.Root role="alert">{data.cursorError}</Alert.Root>{/if}
+					{#if data.cursorError}<Alert.Root variant="destructive" role="alert">
+							{data.cursorError}
+						</Alert.Root>{/if}
 					{#if data.past.length > 0}{@render rows(data.past, VISIT_STATUS_LABEL.past)}{/if}
 					<div class="flex flex-wrap items-center gap-3">
 						{#if data.older}

@@ -144,6 +144,23 @@ test('unticking every module shows the modules message and keeps the typed dates
 	await expectAccessible(page);
 });
 
+test('a start date before the birth date gets the page’s own message, not the browser’s', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	await page.goto(pageUrl(kid));
+	await untilHydrated(from(page));
+	await from(page).fill(addDays(IVY_BIRTH, -1));
+	await page.getByLabel('To', { exact: true }).fill(addDays(IVY_BIRTH, 5));
+	await page.getByRole('button', { name: 'Download PDF' }).click();
+	await page.waitForURL((u) => u.searchParams.get('error') === 'from');
+	await expect(from(page)).toHaveAccessibleDescription(
+		'Enter a start date that is not before the birth date'
+	);
+	await expect(from(page)).toHaveValue(addDays(IVY_BIRTH, -1));
+	await expectAccessible(page);
+});
+
 test('ticking the switched-off module still downloads', async ({ page }) => {
 	// Which modules the form sends is export-form.spec.ts's; a switched-off module's section is the API's
 	// TestExportSwitchedOffModule.

@@ -5,6 +5,7 @@
 	import { CHOICE_CLASS } from '#lib/components/field.js';
 	import { savedAs } from '#lib/drawer.js';
 	import { vaccinesPath } from '#lib/paths.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -16,7 +17,7 @@
 	] as const;
 </script>
 
-<FormFrame documentTitle="Dismiss vaccine · {data.kid.name} · happybabytracker">
+<FormFrame documentTitle="Dismiss vaccine · {data.kid.name} · {PRODUCT}">
 	{#snippet chrome()}
 		<a href={vaccines} class="inline-flex min-h-11 items-center gap-1.5 text-sm underline"
 			><span aria-hidden="true">‹</span>Vaccines for {data.kid.name}</a

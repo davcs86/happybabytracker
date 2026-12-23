@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { Button, PageHeader } from '@hom3lab/tenant-kit-ui';
-	import { appName } from '../../lib/app.js';
+	import { PRODUCT } from '#lib/product.js';
 
 	let { data } = $props();
 	const parent = $derived(data.session?.kind === 'parent' ? data.session.parent : null);
 </script>
 
-<svelte:head><title>{parent ? `Home · ${appName}` : appName}</title></svelte:head>
+<svelte:head><title>Home · {PRODUCT}</title></svelte:head>
 
 {#if parent}
 	<div class="flex max-w-[448px] flex-col gap-3.5 pt-10">
@@ -21,6 +21,9 @@
 		>
 	</div>
 {:else}
-	<!-- The web manifest's name: the one-word appName cannot wrap at 390 px and 200 % text. -->
-	<PageHeader title="Happy Baby Tracker" description="Signed in as {data.user.username}" />
+	<!-- The kit's own sign-in tests read the line under the title on this page. -->
+	<PageHeader title="Home" description="Signed in as {data.user.username}" />
+	{#if data.user?.roles.includes('admin')}
+		<Button href={resolve('/(app)/admin/parents')} size="lg" class="self-start">Parents</Button>
+	{/if}
 {/if}

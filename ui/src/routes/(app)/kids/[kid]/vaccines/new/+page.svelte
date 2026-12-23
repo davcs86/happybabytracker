@@ -4,6 +4,7 @@
 	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import DoseFields from '#lib/components/vaccines/DoseFields.svelte';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -14,7 +15,7 @@
 	const vaccines = $derived(resolve('/(app)/kids/[kid]/vaccines', { kid: data.kid.id }));
 </script>
 
-<FormFrame documentTitle="Record a vaccination · {data.kid.name} · happybabytracker">
+<FormFrame documentTitle="Record a vaccination · {data.kid.name} · {PRODUCT}">
 	{#snippet chrome()}
 		<a href={vaccines} class="inline-flex min-h-11 items-center gap-1.5 text-sm underline"
 			><span aria-hidden="true">‹</span>Vaccines for {data.kid.name}</a
@@ -33,9 +34,13 @@
 		use:enhance={savedAs('Vaccination recorded')}
 	>
 		{#if form && !form.field && form.message}
-			<Alert.Root role="alert" class="xl:col-span-2">{form.message}</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
+				{form.message}
+			</Alert.Root>
 		{:else if form?.field}
-			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
+				Check the fields with a message.
+			</Alert.Root>
 		{/if}
 		<DoseFields
 			{values}

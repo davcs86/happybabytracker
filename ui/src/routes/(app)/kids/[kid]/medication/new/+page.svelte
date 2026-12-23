@@ -4,6 +4,7 @@
 	import CourseFields from '#lib/components/medication/CourseFields.svelte';
 	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -20,7 +21,7 @@
 
 <FormFrame
 	class="flex flex-col gap-[18px]"
-	documentTitle="Add a course · {data.kid.name} · happybabytracker"
+	documentTitle="Add a course · {data.kid.name} · {PRODUCT}"
 >
 	{#snippet chrome()}
 		<div class="mt-5 flex flex-col gap-1.5">
@@ -32,7 +33,9 @@
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
 	{#if form && !form.field && form.message}
-		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{form.message}</Alert.Root>
+		<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
+			{form.message}
+		</Alert.Root>
 	{/if}
 	<form
 		method="POST"

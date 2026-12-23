@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import CourseFields from '#lib/components/medication/CourseFields.svelte';
-	import { Alert, Button, buttonVariants, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import RecordedAtVisit from '#lib/components/visits/RecordedAtVisit.svelte';
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import { doseCountLabel } from '#lib/medication.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -32,7 +34,7 @@
 
 <FormFrame
 	class="flex flex-col gap-[18px]"
-	documentTitle="Edit course · {data.kid.name} · happybabytracker"
+	documentTitle="Edit course · {data.kid.name} · {PRODUCT}"
 >
 	{#snippet chrome()}
 		<div class="mt-5 flex flex-col gap-1.5">
@@ -44,7 +46,9 @@
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
 	{#if save && !save.field && save.message}
-		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{save.message}</Alert.Root>
+		<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
+			{save.message}
+		</Alert.Root>
 	{/if}
 	<form
 		method="POST"
@@ -66,31 +70,18 @@
 		</div>
 	</form>
 
-	<!-- Two steps without JavaScript: the button exists only inside the opened details.
-     A failure reopens it, so its message shows after a full-page POST too. -->
-	<details class="max-w-[448px] border-t pt-4" open={!!del?.message}>
-		<summary
-			class="{buttonVariants({
-				variant: 'destructive'
-			})} w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden"
-			>Delete this course</summary
-		>
-		<form
-			method="POST"
-			action="?/delete"
-			class="flex flex-col gap-2.5 pt-3"
-			use:enhance={savedAs('Course deleted')}
-		>
-			{#if del?.message}
-				<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{del.message}</Alert.Root>
-			{/if}
-			<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">
-				This removes the course for everyone with access to {data.kid.name}.
-			</p>
-			<p class="text-[13.5px] text-muted-foreground">
-				This also deletes the {doseCountLabel(data.course.doseCount)} logged for this course.
-			</p>
-			<Button type="submit" variant="destructive">Yes, delete this course</Button>
-		</form>
-	</details>
+	<DeleteReveal
+		look="red"
+		trigger="Delete this course"
+		confirm="Yes, delete this course"
+		message={del?.message}
+		submit={savedAs('Course deleted')}
+	>
+		<p class="text-muted-foreground">
+			This removes the course for everyone with access to {data.kid.name}.
+		</p>
+		<p class="text-muted-foreground">
+			This also deletes the {doseCountLabel(data.course.doseCount)} logged for this course.
+		</p>
+	</DeleteReveal>
 </FormFrame>

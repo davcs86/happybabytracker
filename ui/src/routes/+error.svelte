@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { Button } from '@hom3lab/tenant-kit-ui';
+	import { PRODUCT } from '#lib/product.js';
 
 	const unreachable = $derived(page.status === 503);
 	const missing = $derived(page.status === 404);
@@ -19,12 +20,12 @@
 </script>
 
 <svelte:head>
-	<title>{heading} · happybabytracker</title>
+	<title>{heading} · {PRODUCT}</title>
 </svelte:head>
 
 <main class="flex min-h-screen flex-col justify-center px-5 py-6">
 	<div class="mx-auto flex w-full max-w-[400px] flex-col gap-4">
-		<p class="text-base font-bold">Happy baby</p>
+		<p class="text-base font-bold">{PRODUCT}</p>
 		<h1>{heading}</h1>
 		<p class="text-[14.5px] leading-normal text-muted-foreground">{lead}</p>
 		<p class="text-[12.5px] text-muted-foreground">Error {page.status}</p>

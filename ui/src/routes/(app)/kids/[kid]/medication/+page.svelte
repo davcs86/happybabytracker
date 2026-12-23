@@ -6,6 +6,7 @@
 	import { Alert, Button, UndoAlert } from '@hom3lab/tenant-kit-ui';
 	import { courseEnded, whenLabel } from '#lib/medication.js';
 	import { doseEntryPath, medicationNewPath } from '#lib/paths.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -28,7 +29,7 @@
 </script>
 
 <svelte:head>
-	<title>Medication · {data.kid.name} · happybabytracker</title>
+	<title>Medication · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
 <div
@@ -52,7 +53,9 @@
 	</div>
 
 	{#if topMessage}
-		<Alert.Root role="alert" class="[overflow-wrap:anywhere] xl:col-span-2">{topMessage}</Alert.Root>
+		<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere] xl:col-span-2">
+			{topMessage}
+		</Alert.Root>
 	{/if}
 
 	{#if data.logged}

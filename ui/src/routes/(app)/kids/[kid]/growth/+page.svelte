@@ -12,6 +12,7 @@
 	import { lacksTable, MEASURE_LABEL } from '#lib/growth-chart.js';
 	import { systemOf } from '#lib/growth-units.js';
 	import { growthMeasurePath, growthNewPath } from '#lib/paths.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -30,7 +31,7 @@
 </script>
 
 <svelte:head>
-	<title>Growth · {data.kid.name} · happybabytracker</title>
+	<title>Growth · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
 <div
@@ -77,7 +78,7 @@
 				{/each}
 			</div>
 		</form>
-		{#if form && 'message' in form && form.message}
+		{#if form?.form === 'units' && form.message}
 			<p role="alert" class="text-[13.5px] text-destructive">{form.message}</p>
 		{/if}
 

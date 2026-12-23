@@ -6,6 +6,7 @@ import {
 	expectFieldError,
 	expectNotFoundPage,
 	newKid,
+	openSheet,
 	parentSession,
 	postForm,
 	postRedirect,
@@ -271,6 +272,28 @@ test('a future date, a date before birth and an empty form show field messages, 
 	await expectFieldError(field(page, 'Kilograms'), 'Enter a weight');
 	await expect(field(page, 'Kilograms')).toHaveValue('9.1234');
 	expect(await entries(page, kid)).toEqual(new Set());
+});
+
+test('a refused sheet leaves no message on the page behind it', async ({ page }) => {
+	await asParent(page, ana);
+	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
+	for (const [path, link, message] of [
+		['growth', 'Add measurement', 'Enter'],
+		['milestones', 'Add a milestone', 'Enter a milestone of up to 200 characters']
+	]) {
+		const sheet = await openSheet(
+			page,
+			`/kids/${kid.id}/${path}`,
+			(p) => p.getByRole('link', { name: link }).first(),
+			/^Add a/
+		);
+		await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(sheet.getByRole('alert').filter({ hasText: message }).first()).toBeVisible();
+		await expect(page.locator('main [role="alert"]')).toHaveCount(0);
+		await sheet.getByRole('button', { name: 'Cancel' }).click();
+		await expect(sheet).toHaveCount(0);
+		await expect(page.locator('main [role="alert"]')).toHaveCount(0);
+	}
 });
 
 test('delete asks first, then the row is gone', async ({ page }) => {

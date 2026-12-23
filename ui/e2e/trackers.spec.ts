@@ -2245,6 +2245,12 @@ test.describe('the sickness tracker', () => {
 		await page.goto(logUrl('symptoms', kid.id));
 		await saveAndWait(page);
 		await expectFieldError(field(page, 'Symptom'), 'Choose a symptom');
+		// The refused select has the border of a refused field.
+		const [select, message] = await Promise.all([
+			field(page, 'Symptom').evaluate((e) => getComputedStyle(e).borderTopColor),
+			page.getByText('Choose a symptom', { exact: true }).evaluate((e) => getComputedStyle(e).color)
+		]);
+		expect(select).toBe(message);
 		await expectAccessible(page);
 	});
 

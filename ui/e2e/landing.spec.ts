@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectAccessible } from './accessible';
 import { person, signIn } from './env';
 import { addKid, signedInParent } from './hbt';
 
@@ -13,6 +14,17 @@ test('the admin is sent from a parent’s page to the parents list', async ({ pa
 	}
 	await page.goto('/account');
 	await expect(page).toHaveURL('/account');
+});
+
+test('the admin’s Home leads to the parents list', async ({ page }) => {
+	await signIn(page, person);
+	await page.goto('/');
+	const main = page.getByRole('main');
+	await expect(main.getByRole('heading', { level: 1 })).toHaveText('Home');
+	await expect(page).toHaveTitle('Home · Happy baby');
+	await expectAccessible(page);
+	await main.getByRole('link', { name: 'Parents', exact: true }).click();
+	await expect(page).toHaveURL('/admin/parents');
 });
 
 test('a page asked for while signed out opens after sign-in', async ({ page }) => {

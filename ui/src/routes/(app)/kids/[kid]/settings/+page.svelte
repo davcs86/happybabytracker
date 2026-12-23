@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { enhance } from '$app/forms';
-	import { Alert, Button, FormFrame, Input, Label } from '@hom3lab/tenant-kit-ui';
+	import { Alert, FormFrame, Input, Label } from '@hom3lab/tenant-kit-ui';
+	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import KidForm from '#lib/components/KidForm.svelte';
 	import { ERROR_CLASS } from '#lib/components/field.js';
 	import { deleteConsequences } from '#lib/delete-kid.js';
 	import { savedAs } from '#lib/drawer.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -21,7 +22,7 @@
 	onMount(() => (hydrated = true));
 </script>
 
-<FormFrame class="mt-5 flex flex-col gap-[18px]" documentTitle="Edit details · happybabytracker">
+<FormFrame class="mt-5 flex flex-col gap-[18px]" documentTitle="Edit details · {PRODUCT}">
 	{#snippet chrome()}
 		<div class="flex flex-col gap-1.5">
 			<h1>Edit details</h1>
@@ -45,66 +46,49 @@
 		saved="Details saved"
 	/>
 
-	<details
+	<DeleteReveal
+		look="all"
 		id="delete"
 		open={!!del}
-		class="max-w-[448px] rounded-2xl border-[1.5px] border-destructive bg-card px-4"
+		trigger="Delete all data for {data.kid.name}…"
+		confirm="Delete all data for {data.kid.name}"
+		message={del && 'message' in del ? del.message : null}
+		disabled={hydrated && !sure}
+		submit={savedAs('Child deleted', { follow: true })}
 	>
-		<summary class="flex min-h-12 cursor-pointer items-center font-semibold text-destructive">
-			Delete all data for {data.kid.name}…
-		</summary>
-		<div class="flex flex-col gap-3.5 pt-1 pb-4">
-			<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere]">
-				This is permanent and immediate. All data for {data.kid.name} is deleted for everyone who has
-				access. Nothing is kept.
-			</p>
-			<ul class="list-disc pl-5 text-[13.5px] leading-relaxed">
-				{#each deleteConsequences(data.counts) as line (line)}
-					<li>{line}</li>
-				{/each}
-			</ul>
-			<p class="text-[13.5px]">
-				<a href={resolve('/(app)/kids/[kid]/export', { kid: data.kid.id })} class="underline"
-					>Export a PDF first</a
-				>
-			</p>
-			<form
-				method="POST"
-				action="?/delete"
-				class="flex flex-col gap-3.5"
-				novalidate
-				use:enhance={savedAs('Child deleted', { follow: true })}
-			>
-				{#if del && 'message' in del && del.message}
-					<Alert.Root role="alert">{del.message}</Alert.Root>
-				{/if}
-				<div class="grid gap-1.5">
-					<Label for="confirm_name" class="[overflow-wrap:anywhere]"
-						>Type {data.kid.name} to confirm</Label
-					>
-					<Input
-						id="confirm_name"
-						name="confirm_name"
-						autocomplete="off"
-						value={del && 'confirmName' in del ? del.confirmName : ''}
-						aria-invalid={mismatch ? 'true' : undefined}
-						aria-describedby={mismatch ? 'confirm_name-error' : undefined}
-					/>
-					{#if mismatch}
-						<p id="confirm_name-error" class={ERROR_CLASS}>The name does not match</p>
-					{/if}
-				</div>
-				<label class="flex min-h-11 items-center gap-3 text-[15px]">
-					<input type="checkbox" bind:checked={sure} class="size-5 shrink-0 accent-primary" />
-					I understand this is permanent and immediate
-				</label>
-				<Button
-					type="submit"
-					variant="destructive"
-					class="self-start [overflow-wrap:anywhere] whitespace-normal"
-					disabled={hydrated && !sure}>Delete all data for {data.kid.name}</Button
-				>
-			</form>
+		<p>
+			This is permanent and immediate. All data for {data.kid.name} is deleted for everyone who has access.
+			Nothing is kept.
+		</p>
+		<ul class="list-disc pl-5 leading-relaxed">
+			{#each deleteConsequences(data.counts) as line (line)}
+				<li>{line}</li>
+			{/each}
+		</ul>
+		<p>
+			<a href={resolve('/(app)/kids/[kid]/export', { kid: data.kid.id })} class="underline">
+				Export a PDF first
+			</a>
+		</p>
+		<div class="grid gap-1.5">
+			<Label for="confirm_name" class="[overflow-wrap:anywhere]">
+				Type {data.kid.name} to confirm
+			</Label>
+			<Input
+				id="confirm_name"
+				name="confirm_name"
+				autocomplete="off"
+				value={del && 'confirmName' in del ? del.confirmName : ''}
+				aria-invalid={mismatch ? 'true' : undefined}
+				aria-describedby={mismatch ? 'confirm_name-error' : undefined}
+			/>
+			{#if mismatch}
+				<p id="confirm_name-error" class={ERROR_CLASS}>The name does not match</p>
+			{/if}
 		</div>
-	</details>
+		<label class="flex min-h-11 items-center gap-3 text-[15px]">
+			<input type="checkbox" bind:checked={sure} class="size-5 shrink-0 accent-primary" />
+			I understand this is permanent and immediate
+		</label>
+	</DeleteReveal>
 </FormFrame>

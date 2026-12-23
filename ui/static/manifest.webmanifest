@@ -1,6 +1,6 @@
 {
-	"name": "Happy Baby Tracker",
-	"short_name": "HappyBaby",
+	"name": "Happy baby",
+	"short_name": "Happy baby",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",

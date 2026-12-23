@@ -13,6 +13,7 @@
 		USERNAME_MIN_LEN
 	} from '#lib/constants.js';
 	import { lastActiveLine, linkLine } from '#lib/admin-lines.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { AdminParent } from '#lib/types.js';
 	import type { PageProps } from './$types';
 
@@ -77,7 +78,7 @@
 </script>
 
 <svelte:head>
-	<title>Parents · happybabytracker</title>
+	<title>Parents · {PRODUCT}</title>
 </svelte:head>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- the filter is a query on this page -->
@@ -100,7 +101,7 @@
 			use:enhance
 		>
 			{#if fieldError('username') || fieldError('display_name')}
-				<Alert.Root role="alert">Check the fields with a message.</Alert.Root>
+				<Alert.Root variant="destructive" role="alert">Check the fields with a message.</Alert.Root>
 			{/if}
 			<div class="flex flex-col gap-1.5">
 				<Label for="username" class="text-xs">Username</Label>
@@ -165,7 +166,9 @@
 		</p>
 	</Alert.Root>
 
-	{#if pageError}<Alert.Root role="alert" class="xl:col-span-2">{pageError}</Alert.Root>{/if}
+	{#if pageError}<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
+			{pageError}
+		</Alert.Root>{/if}
 	{#if done}<Alert.Root role="status" class="xl:col-span-2">{done}</Alert.Root>{/if}
 
 	{#if link}

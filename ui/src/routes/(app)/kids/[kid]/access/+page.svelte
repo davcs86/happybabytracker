@@ -3,6 +3,7 @@
 	import { ERROR_CLASS } from '#lib/components/field.js';
 	import { Alert, Badge, Button, FormFrame, Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { savedAs } from '#lib/drawer.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { Role } from '#lib/types.js';
 	import type { PageProps } from './$types';
 
@@ -26,7 +27,7 @@
 
 <FormFrame
 	class="mt-5 flex flex-col gap-[18px] xl:grid xl:grid-cols-[448px_448px] xl:items-start xl:gap-x-6"
-	documentTitle="Access · happybabytracker"
+	documentTitle="Access · {PRODUCT}"
 >
 	{#snippet chrome()}
 		<div class="flex flex-col gap-1.5 xl:col-span-2">
@@ -37,7 +38,7 @@
 		</div>
 	{/snippet}
 	{#if pageError}
-		<Alert.Root role="alert" class="xl:col-span-2">{pageError}</Alert.Root>
+		<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">{pageError}</Alert.Root>
 	{/if}
 
 	<div class="contents xl:block">

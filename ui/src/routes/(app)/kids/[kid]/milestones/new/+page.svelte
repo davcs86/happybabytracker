@@ -7,6 +7,7 @@
 	import { isEmbed, savedAs } from '#lib/drawer.js';
 	import { reachedId } from '#lib/milestones.js';
 	import { milestonesPath } from '#lib/paths.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { Milestones } from '#lib/types.js';
 	import type { PageProps } from './$types';
 
@@ -28,8 +29,7 @@
 </script>
 
 <FormFrame
-	documentTitle="{data.item ? 'Mark as reached' : 'Add a milestone'} · {data.kid
-		.name} · happybabytracker"
+	documentTitle="{data.item ? 'Mark as reached' : 'Add a milestone'} · {data.kid.name} · {PRODUCT}"
 >
 	{#snippet chrome()}
 		<a href={milestones} class="inline-flex min-h-11 items-center gap-1.5 text-sm underline"
@@ -63,9 +63,11 @@
 		})}
 	>
 		{#if top}
-			<Alert.Root role="alert" class="xl:col-span-2">{top}</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">{top}</Alert.Root>
 		{:else if refused}
-			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
+				Check the fields with a message.
+			</Alert.Root>
 		{/if}
 		{#if data.item}
 			<input type="hidden" name="item" value={data.item.id} />
