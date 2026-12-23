@@ -66,7 +66,10 @@
 			{/each}
 		</ul>
 		<p>
-			<a href={resolve('/(app)/kids/[kid]/export', { kid: data.kid.id })} class="underline">
+			<a
+				href={resolve('/(app)/kids/[kid]/export', { kid: data.kid.id })}
+				class="inline-flex min-h-11 items-center underline"
+			>
 				Export a PDF first
 			</a>
 		</p>

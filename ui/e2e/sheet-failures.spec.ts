@@ -48,8 +48,7 @@ async function openDose(page: Page) {
 	return dose;
 }
 
-const GONE =
-	"Someone deleted this entry, so it can't be saved. It's been removed from your list.";
+const GONE = 'Someone deleted this entry, so it can’t be saved. It’s been removed from your list.';
 const gone = (page: Page) => page.getByRole('alert').filter({ hasText: GONE });
 const doseLink = (page: Page) => page.getByRole('link', { name: /^Calpol, / });
 const openDoseSheet = async (page: Page, medication: string) => {
@@ -154,7 +153,7 @@ test('a server error answers the save with the failed-save message, the typed va
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(
 		page.getByText(
-			"Couldn't save. Something went wrong on our side and this wasn't saved. Try again in a moment."
+			"Couldn't save. Something went wrong on our side and this wasn’t saved. Try again in a moment."
 		)
 	).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Edit dose', level: 1 })).toBeVisible();

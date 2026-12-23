@@ -43,9 +43,10 @@ export const withKit = (kit: DrawerRoutes | undefined): DrawerRoutes =>
 // The app's own savedAs (PATTERNS P2): kit v1.4.2's takes after, inPlace and a fixed undo, but the app's Undo is worked
 // out from the form, when it is submitted or when Undo is tapped, says what was undone or that it could not be, and a
 // sheet that stays open reloads its data. A failure is the kit's failedSave; a 404 renders Not found, as the kit's does.
-const OFFLINE = "No connection, so this wasn't saved. Try again when you're back online.";
-const SERVER_ERROR = "Something went wrong on our side and this wasn't saved. Try again in a moment.";
-const GONE = "Someone deleted this entry, so it can't be saved. It's been removed from your list.";
+const OFFLINE = 'No connection, so this wasn’t saved. Try again when you’re back online.';
+const SERVER_ERROR =
+	'Something went wrong on our side and this wasn’t saved. Try again in a moment.';
+const GONE = 'Someone deleted this entry, so it can’t be saved. It’s been removed from your list.';
 const drawerState = () => (page.state as { drawer?: DrawerState }).drawer;
 
 async function closeAndWait() {
@@ -140,10 +141,13 @@ async function recordGone(sheet: DrawerState) {
 	toast.custom(AlertToast, { duration: TOAST_FAILURE_MS, componentProps: { message: GONE } });
 }
 
-// The form's submit handler: in a sheet a saved result closes it, refreshes the page and says so.
+// The form's submit handler: in a sheet a saved result closes it, refreshes the page and says so. A message that
+// names what was saved is read from the form as it was sent.
 export const savedAs =
-	(message: string, options: Options = {}): SubmitFunction =>
+	(said: string | ((form: FormData) => string), options: Options = {}): SubmitFunction =>
 	({ action, formData }) => {
+		// Read only once it is saved: a refused form may miss what the message names.
+		const message = () => (typeof said === 'string' ? said : said(formData));
 		const eager = options.restore?.(formData) ?? null;
 		const sheet = drawerState();
 		return async ({ result, update }) => {
@@ -168,12 +172,12 @@ export const savedAs =
 				await update({ reset: false });
 				if (stay) await refreshDrawer(open);
 				else await closeAndWait();
-				say(message, options, formData, eager);
+				say(message(), options, formData, eager);
 				return;
 			}
 			await closeAndWait();
 			if (follow) await goto(result.location, { invalidateAll: true });
 			else await invalidateAll();
-			say(message, options, formData, eager);
+			say(message(), options, formData, eager);
 		};
 	};

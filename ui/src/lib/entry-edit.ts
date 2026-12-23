@@ -38,6 +38,17 @@ const MS_PER_SECOND = 1000;
 // The minutes a finished session's seconds pre-fill; never rounded up, so an unchanged edit fits its span.
 export const floorMinutes = (seconds: number) => Math.floor(seconds / SECONDS_PER_MINUTE);
 
+// Whole millilitres, or fluid ounces with up to two decimals (point or comma) as hundredths of an ounce.
+export function volumeAmount(unit: VolumeUnit, text: string): number | null {
+	const m = (unit === 'ml' ? /^(\d+)$/ : /^(\d+)(?:[.,](\d{1,2}))?$/).exec(text.trim());
+	if (!m) return null;
+	const n =
+		unit === 'ml'
+			? Number(m[1])
+			: Number(m[1]) * HUNDREDTHS_PER_FLOZ + Number((m[2] ?? '').padEnd(2, '0'));
+	return Number.isSafeInteger(n) ? n : null;
+}
+
 // The route matcher admits only the eight tracker names, so a path parameter that got here is one.
 export const trackerOf = (param: string) => param as TrackerKind;
 

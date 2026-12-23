@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { todayIn } from '../src/lib/format';
 import { instantToLocalInput } from '../src/lib/time-zone';
 import { expectAccessible } from './accessible';
@@ -13,6 +13,7 @@ import {
 	pathOf,
 	pageAs,
 	parentsTest as test,
+	PHONE,
 	setUnits,
 	share,
 	signedInParent,
@@ -90,7 +91,7 @@ const CASES: Case[] = [
 	},
 	{
 		kind: 'meals',
-		heading: 'Log a meal',
+		heading: 'Log solids',
 		create: async (page) => {
 			await field(page, 'What').fill('Rice');
 			await field(page, 'Reaction').fill('liked it');
@@ -866,6 +867,69 @@ test('editing only the note sends no volume and no time; an edited amount sends 
 // ---- The advanced bottle: a volume per source. Every save waits for its response ----
 
 const ADVANCED = '?advanced=1';
+/** Opens a tile's sheet from the child's Home, at a phone's width. */
+async function openTile(page: Page, kid: string, tile: string, title: string) {
+	await page.setViewportSize(PHONE);
+	await page.goto(`/kids/${kid}`);
+	await page.waitForLoadState('networkidle');
+	const link = page.getByRole('region', { name: 'Quick log' }).getByRole('link', { name: tile });
+	await link.click();
+	const sheet = page.getByRole('dialog', { name: title });
+	await expect(sheet).toBeVisible();
+	return sheet;
+}
+
+test.describe('the head of a log sheet', () => {
+	const top = async (l: Locator) => (await l.boundingBox())!.y;
+
+	for (const [tile, title, link] of [
+		['Bottle', 'Log a bottle', 'Advanced: volume per source'],
+		['Diaper', 'Log a diaper', null]
+	] as const) {
+		test(`${title}: the first field starts ${link ? 112 : 82} px under the title`, async ({
+			page
+		}) => {
+			await signedInParent(page);
+			const kid = await addKid(page);
+			const sheet = await openTile(page, kid.id, tile, title);
+			const head = await top(sheet.locator('[data-slot="sheet-header"]'));
+			const first = sheet.locator('label').filter({ hasText: /^\s*Time\s*$/ });
+			expect(Math.abs((await top(first)) - head - (link ? 112 : 82))).toBeLessThanOrEqual(2);
+			if (link) {
+				expect((await sheet.getByRole('link', { name: link }).boundingBox())!.height).toBe(44);
+				await sheet.getByRole('link', { name: link }).click();
+				await expect(sheet.getByRole('link', { name: 'Use one total' })).toBeVisible();
+				expect(
+					(await sheet.getByRole('link', { name: 'Use one total' }).boundingBox())!.height
+				).toBe(44);
+			}
+			await expectAccessible(page);
+		});
+	}
+});
+
+test('the message after a log says what was logged', async ({ page }) => {
+	await signedInParent(page);
+	const kid = await addKid(page);
+	const said = async (sheet: Locator, message: string) => {
+		await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(
+			page.locator('[data-sonner-toast]').getByText(message, { exact: true })
+		).toBeVisible();
+		await expect(sheet).toHaveCount(0);
+	};
+	const bottle = await openTile(page, kid.id, 'Bottle', 'Log a bottle');
+	await bottle.getByRole('checkbox', { name: 'Formula' }).check();
+	await bottle.getByLabel('Volume', { exact: true }).fill('120');
+	await said(bottle, 'Bottle logged · 120 ml');
+	const diaper = await openTile(page, kid.id, 'Diaper', 'Log a diaper');
+	await diaper.getByRole('radio', { name: 'Wet' }).check();
+	await said(diaper, 'Diaper logged · wet');
+	const solids = await openTile(page, kid.id, 'Solids', 'Log solids');
+	await solids.getByLabel('What', { exact: true }).fill('banana');
+	await said(solids, 'Solids logged · banana');
+});
+
 const SIMPLE_LINK = 'Advanced: volume per source';
 const ONE_TOTAL = 'Use one total';
 const SOURCES_HINT = 'Saving one total replaces the volumes per source';
@@ -2248,7 +2312,10 @@ test.describe('the sickness tracker', () => {
 		// The refused select has the border of a refused field.
 		const [select, message] = await Promise.all([
 			field(page, 'Symptom').evaluate((e) => getComputedStyle(e).borderTopColor),
-			page.getByText('Choose a symptom', { exact: true }).evaluate((e) => getComputedStyle(e).color)
+			page
+				.getByRole('alert')
+				.getByText('Choose a symptom')
+				.evaluate((e) => getComputedStyle(e).color)
 		]);
 		expect(select).toBe(message);
 		await expectAccessible(page);

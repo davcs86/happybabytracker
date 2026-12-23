@@ -9,8 +9,8 @@ The log and edit forms of every tracker open in a sheet over the page you were o
 ### How do I open a log form?
 
 1. Open the child's home ([Kid home](Kid-home.md)).
-2. Press a tile in **Quick log**: **Bottle**, **Nursing**, **Pumping**, **Diaper**, **Feeding** (the meal form) or **Sickness** (the symptom form). **Sleep** and **Tummy time** are different: they start a timer at once and open no form (see [Sleep](#sleep) and [Tummy time](#tummy-time)).
-3. Fill in the form and press **Save**. The sheet closes, you stay on the child's home and the message "Entry added" appears. Without JavaScript you land on the [Timeline](Timeline.md) for the day of the entry, where the new entry is the newest. **Cancel** closes the sheet (on the page, it returns to the child's home).
+2. Press a tile in **Quick log**: **Bottle**, **Nursing**, **Pumping**, **Diaper**, **Solids** (what the child ate) or **Sickness** (the symptom form). **Sleep** and **Tummy time** are different: they start a timer at once and open no form (see [Sleep](#sleep) and [Tummy time](#tummy-time)).
+3. Fill in the form and press **Save**. The sheet closes, you stay on the child's home and a message says what was logged, for example "Bottle logged · 120 ml" or "Diaper logged · wet". Without JavaScript you land on the [Timeline](Timeline.md) for the day of the entry, where the new entry is the newest. **Cancel** closes the sheet (on the page, it returns to the child's home).
 
 | Phone | Desktop |
 |---|---|
@@ -140,7 +140,7 @@ The **Tummy time** tile works like Sleep: one press starts a timer, and **End tu
 
 ### Meal
 
-1. Open the **Feeding** tile. The form is **Log a meal**.
+1. Open the **Solids** tile. The form is **Log solids**.
 2. Type **What** was eaten (required, up to 200 characters), and optionally the **Reaction** and a **Note**.
 3. Press **Save**.
 

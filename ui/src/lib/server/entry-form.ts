@@ -2,7 +2,6 @@ import {
 	BOTTLE_CONTENTS,
 	DIAPER_KINDS,
 	HUNDREDTHS_PER_DEGREE,
-	HUNDREDTHS_PER_FLOZ,
 	MEAL_TEXT_MAX_LEN,
 	NURSING_SIDES,
 	PUMPING_SIDES,
@@ -16,7 +15,7 @@ import {
 	VOLUME_UNITS,
 	WEIGHT_UNITS
 } from '../constants';
-import { floorMinutes, WEIGHT_NAMES } from '../entry-edit';
+import { floorMinutes, volumeAmount, WEIGHT_NAMES } from '../entry-edit';
 import { formatVolume } from '../format';
 import { zonedLocalToInstant } from '../time-zone';
 import type { EntryBody, TrackerKind, VolumeUnit } from '../types';
@@ -108,20 +107,9 @@ function putTime(input: EntryBody, key: string, text: string, zone: string): boo
 	return true;
 }
 
-// Whole millilitres, or fluid ounces with up to two decimals (point or comma) as hundredths of an ounce.
-function amount(unit: VolumeUnit, text: string): number | null {
-	const m = (unit === 'ml' ? /^(\d+)$/ : /^(\d+)(?:[.,](\d{1,2}))?$/).exec(text.trim());
-	if (!m) return null;
-	const n =
-		unit === 'ml'
-			? Number(m[1])
-			: Number(m[1]) * HUNDREDTHS_PER_FLOZ + Number((m[2] ?? '').padEnd(2, '0'));
-	return Number.isSafeInteger(n) ? n : null;
-}
-
 function volume(unit: string, text: string): { unit: VolumeUnit; amount: number } | null {
 	if (!includes(VOLUME_UNITS, unit)) return null;
-	const n = amount(unit, text);
+	const n = volumeAmount(unit, text);
 	return n === null ? null : { unit, amount: n };
 }
 
@@ -180,7 +168,7 @@ function readSources(
 	const amounts: Record<string, number> = {};
 	let sum = 0;
 	for (const name of BOTTLE_CONTENTS.filter((c) => ticked.includes(c))) {
-		const n = amount(unit, text(`sources_${name}`) ?? '');
+		const n = volumeAmount(unit, text(`sources_${name}`) ?? '');
 		if (n === null || n < 1) return refuse();
 		amounts[name] = n;
 		sum += n;
@@ -230,7 +218,7 @@ function readSides(v: EntryFormValues, edit: boolean): { send: Sides | null } | 
 	let sum = 0;
 	for (const name of NURSING_SIDES) {
 		if ((text(`sides_${name}`) ?? '').trim() === '') continue;
-		const n = amount(unit, text(`sides_${name}`) ?? '');
+		const n = volumeAmount(unit, text(`sides_${name}`) ?? '');
 		if (n === null || n < 1) return refuse();
 		amounts[name] = n;
 		sum += n;
@@ -270,7 +258,7 @@ function readSides(v: EntryFormValues, edit: boolean): { send: Sides | null } | 
 function typedTotal(v: EntryFormValues, keys: readonly string[]): string {
 	const unit = v.volume_unit as string;
 	if (!includes(VOLUME_UNITS, unit)) return '';
-	const sum = keys.reduce((total, k) => total + (amount(unit, v[k] as string) ?? 0), 0);
+	const sum = keys.reduce((total, k) => total + (volumeAmount(unit, v[k] as string) ?? 0), 0);
 	return formatVolume(
 		unit === 'ml' ? { ml: sum, floz_hundredths: 0 } : { ml: 0, floz_hundredths: sum },
 		unit
