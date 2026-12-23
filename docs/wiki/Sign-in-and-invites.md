@@ -1,6 +1,6 @@
 # Sign in and invites
 
-How you get into happybabytracker: the sign-in page, the one-time invite link that sets your first password, and the reset link that sets a new one. All screenshots show fake data (for example the parents Ana and Bo) on a frozen day, 24 November 2026. The full list of captured screens is in the [screenshot catalogue](../screenshots/README.md).
+How you get into Happy baby: the sign-in page, the one-time invite link that sets your first password, and the reset link that sets a new one. All screenshots show fake data (for example the parents Ana and Bo) on a frozen day, 24 November 2026. The full list of captured screens is in the [screenshot catalogue](../screenshots/README.md).
 
 ## Guide
 

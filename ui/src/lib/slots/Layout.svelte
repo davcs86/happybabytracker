@@ -71,7 +71,7 @@
 		aria-current={page.url.pathname === NOTIFICATIONS ? 'page' : undefined}
 		class="aria-[current=page]:bg-accent aria-[current=page]:text-primary-ink"
 	>
-		<BellIcon aria-hidden="true" class="size-5" />
+		<BellIcon data-chrome aria-hidden="true" class="size-5" />
 	</Button>
 	{#if kid}<Badge>{kid.role === 'guardian' ? 'Guardian' : 'Caregiver'}</Badge>{/if}
 {/snippet}

@@ -1,4 +1,4 @@
-# happybabytracker wiki
+# Happy baby wiki
 
 A self-hosted tracker for a baby's feeds, sleep, tummy time, diapers, growth, vaccines, medication, medical visits and milestones. This wiki shows every screen of the redesigned app, as captured by the project's own end-to-end screenshot flow, and explains it twice: as a short guide for a parent and as a reference for owners and reviewers.
 
