@@ -106,7 +106,7 @@ test('three measurements are listed newest first with scores over the source’s
 	await expect(curveLines(page)).toHaveCount(5);
 	await expect(kidPoints(page)).toHaveCount(3);
 	await expect(chart(page)).toHaveAccessibleName(/Weight/);
-	await expect(chart(page).getByText('Age (months)', { exact: true })).toHaveCount(1);
+	await expect(chart(page).getByText('Age, months', { exact: true })).toHaveCount(1);
 	await expectAccessible(page);
 });
 
@@ -128,7 +128,7 @@ test('the measure links switch the chart and keep the list', async ({ page }) =>
 	await expect(measureLink(page, 'Length')).toHaveAttribute('aria-current', 'page');
 	await expect(measureLink(page, 'Weight')).not.toHaveAttribute('aria-current', 'page');
 	await expect(chart(page)).toHaveAccessibleName(/Length/);
-	await expect(chart(page).getByText('Length (cm)', { exact: true })).toHaveCount(1);
+	await expect(chart(page)).toHaveAccessibleDescription(/Length \(cm\) on the vertical axis/);
 	await expect(kidPoints(page)).toHaveCount(3);
 	await expect(rows(page)).toHaveCount(3);
 
@@ -140,7 +140,7 @@ test('the measure links switch the chart and keep the list', async ({ page }) =>
 
 	await measureLink(page, 'BMI').click();
 	await expect(page).toHaveURL(growthUrl(kid, 'bmi'));
-	await expect(chart(page).getByText('BMI (kg/m²)', { exact: true })).toHaveCount(1);
+	await expect(chart(page)).toHaveAccessibleDescription(/BMI \(kg\/m²\) on the vertical axis/);
 	await expect(kidPoints(page)).toHaveCount(3);
 });
 
@@ -179,7 +179,7 @@ test('a preterm kid shows both ages and is plotted at corrected age', async ({ p
 	await expect(rows(page).nth(2)).toContainText('Weight 2.5 kg: before expected term');
 	await expect(kidPoints(page)).toHaveCount(2);
 	await expect(
-		chart(page).getByText('Age (months; corrected before the second birthday)', { exact: true })
+		chart(page).getByText('Age, months; corrected before the second birthday', { exact: true })
 	).toHaveCount(1);
 
 	const born = addDays(TODAY, -60);
@@ -190,7 +190,7 @@ test('a preterm kid shows both ages and is plotted at corrected age', async ({ p
 	});
 	await measure(page, noa, { on: born, kg: '1.4' });
 	await page.goto(growthUrl(noa));
-	await expect(chart(page).getByText('Corrected age (months)', { exact: true })).toHaveCount(1);
+	await expect(chart(page).getByText('Corrected age, months', { exact: true })).toHaveCount(1);
 	await expect(rows(page)).toHaveCount(1);
 	await expect(rows(page).first()).toContainText('(before expected term)');
 	await expect(kidPoints(page)).toHaveCount(0);
@@ -250,9 +250,9 @@ test('an imperial parent sees pounds and ounces and inches', async ({ page, brow
 	await page.goto(growthUrl(kid));
 	await expect(rows(page).first()).toContainText(/Weight 20 lb 15\.1 oz/);
 	await expect(rows(page).first()).toContainText(/Length 29\.92 in/);
-	await expect(chart(page).getByText('Weight (lb)', { exact: true })).toHaveCount(1);
+	await expect(chart(page)).toHaveAccessibleDescription(/Weight \(lb\) on the vertical axis/);
 	await page.goto(growthUrl(kid, 'length'));
-	await expect(chart(page).getByText('Length (in)', { exact: true })).toHaveCount(1);
+	await expect(chart(page)).toHaveAccessibleDescription(/Length \(in\) on the vertical axis/);
 });
 
 test('the attribution block names the source and its licence; guardians get a settings link', async ({
@@ -459,6 +459,37 @@ test('the zoom controls narrow the age axis and reset it; the wheel scrolls the 
 	await page.mouse.wheel(0, 300);
 	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled);
 	expect(await xTicks()).toEqual(ticksBefore);
+});
+
+test('a young baby’s chart opens on six months; zooming out reaches two years and Reset comes back', async ({
+	page
+}) => {
+	await asParent(page, ana);
+	const born = addDays(TODAY, -92);
+	const kid = await newKid(page, { name: 'Mila', birthDate: born });
+	await measure(page, kid, { on: born, kg: '3.3' });
+	await measure(page, kid, { on: TODAY, kg: '6.1' });
+	await page.goto(growthUrl(kid));
+	await expect(chart(page)).not.toHaveAttribute('viewBox');
+	// The title of the axis is drawn: an HTML element in the chart would have no box.
+	const title = chart(page).getByText('Age, months', { exact: true });
+	await expect.poll(async () => (await title.boundingBox())?.width ?? 0).toBeGreaterThan(40);
+	expect((await title.boundingBox())!.height).toBeGreaterThan(8);
+	const xTicks = () => chart(page).locator('g > text[text-anchor="middle"]').allTextContents();
+	const SIX = ['0', '1', '2', '3', '4', '5', '6', 'Age, months'];
+	await expect.poll(xTicks).toEqual(SIX);
+	const [first, last] = [
+		await kidPoints(page).first().boundingBox(),
+		await kidPoints(page).last().boundingBox()
+	];
+	const width = (await chart(page).boundingBox())?.width ?? 0;
+	expect((last?.x ?? 0) - (first?.x ?? 0)).toBeGreaterThan(width / 4);
+
+	const out = page.getByRole('button', { name: 'Zoom out', exact: true });
+	for (let i = 0; i < 8; i++) await out.click();
+	await expect.poll(xTicks).toEqual(['0', '5', '10', '15', '20', 'Age, months']);
+	await page.getByRole('button', { name: 'Reset zoom', exact: true }).click();
+	await expect.poll(xTicks).toEqual(SIX);
 });
 
 test('a chart with one measurement draws it and the controls still work', async ({ page }) => {

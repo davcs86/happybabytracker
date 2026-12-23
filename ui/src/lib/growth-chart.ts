@@ -160,6 +160,8 @@ export type ChartInput = {
 	units: Pick<Units, 'weight' | 'length'>;
 };
 
+const BABY_CHART_MONTHS = 24;
+
 export function buildChart({ curves, rows, measure, units }: ChartInput) {
 	// A one-point line draws nothing: shown as points without curves.
 	const curveLines = curves.lines.filter((l) => l.points.length >= 2);
@@ -181,6 +183,11 @@ export function buildChart({ curves, rows, measure, units }: ChartInput) {
 
 	const xs = [curves.fromMonths, curves.toMonths, ...points.map((p) => p.x)];
 	const xDomain = { min: Math.min(...xs), max: Math.max(...xs) };
+	// The first range of a baby's chart, whose few points would sit on top of each other in two years.
+	const oldest = Math.max(0, ...points.map((p) => p.x));
+	const months = oldest <= 5 ? 6 : oldest <= 11 ? 12 : BABY_CHART_MONTHS;
+	const firstDomain =
+		xDomain.min === 0 && xDomain.max === BABY_CHART_MONTHS ? { min: 0, max: months } : xDomain;
 	const yDomain = niceDomain(
 		[...curveLines.flatMap((l) => l.points.map(curveValue)), ...points.map((p) => p.y)],
 		Y_TICKS
@@ -190,16 +197,17 @@ export function buildChart({ curves, rows, measure, units }: ChartInput) {
 	// Past the second birthday the axis is chronological, but earlier rows still plot at corrected age.
 	const mixedAxis = !curves.correctedAgeAxis && points.some((p) => p.corrected);
 	const xLabel = curves.correctedAgeAxis
-		? 'Corrected age (months)'
+		? 'Corrected age, months'
 		: mixedAxis
-			? 'Age (months; corrected before the second birthday)'
-			: 'Age (months)';
+			? 'Age, months; corrected before the second birthday'
+			: 'Age, months';
 
 	const median = curveLines.findIndex((l) => l.percentile === 50);
 	const centre = median >= 0 ? median : Math.floor(curveLines.length / 2);
 
 	return {
 		xDomain,
+		firstDomain,
 		yDomain,
 		// The curves in measure units; the chart draws them through its own scales.
 		series: curveLines.map((l, i) => ({
@@ -210,7 +218,7 @@ export function buildChart({ curves, rows, measure, units }: ChartInput) {
 		})),
 		points,
 		xLabel,
-		pointAgeLabel: mixedAxis ? 'Plotted age (months)' : xLabel,
+		pointAgeLabel: mixedAxis ? 'Plotted age, months' : xLabel,
 		yLabel: `${MEASURE_LABEL[measure]} (${unitLabel(measure, units)})`,
 		table: {
 			ticks: xTicks,

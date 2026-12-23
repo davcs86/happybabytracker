@@ -228,7 +228,7 @@ describe('buildChart', () => {
 		expect(c.series[0].dash).toBe(c.series[2].dash);
 		expect(c.points).toHaveLength(1);
 		expect(c.points[0].y).toBe(7);
-		expect(c.xLabel).toBe('Age (months)');
+		expect(c.xLabel).toBe('Age, months');
 		expect(c.yLabel).toBe('Weight (kg)');
 	});
 
@@ -268,7 +268,7 @@ describe('buildChart', () => {
 			measure: 'weight',
 			units: METRIC
 		});
-		expect(c.xLabel).toBe('Corrected age (months)');
+		expect(c.xLabel).toBe('Corrected age, months');
 		expect(c.points.map((p) => p.id)).toEqual(['a']);
 		expect(c.points[0].x).toBe(150 / 30.4375);
 	});
@@ -280,8 +280,8 @@ describe('buildChart', () => {
 			measure: 'weight',
 			units: METRIC
 		});
-		expect(c.xLabel).toBe('Age (months)');
-		expect(c.pointAgeLabel).toBe('Age (months)');
+		expect(c.xLabel).toBe('Age, months');
+		expect(c.pointAgeLabel).toBe('Age, months');
 	});
 
 	it('says which points are corrected on a chronological axis with corrected rows', () => {
@@ -291,8 +291,8 @@ describe('buildChart', () => {
 			measure: 'weight',
 			units: METRIC
 		});
-		expect(c.xLabel).toBe('Age (months; corrected before the second birthday)');
-		expect(c.pointAgeLabel).toBe('Plotted age (months)');
+		expect(c.xLabel).toBe('Age, months; corrected before the second birthday');
+		expect(c.pointAgeLabel).toBe('Plotted age, months');
 	});
 
 	it('keeps the corrected axis label when the whole axis is corrected', () => {
@@ -302,8 +302,25 @@ describe('buildChart', () => {
 			measure: 'weight',
 			units: METRIC
 		});
-		expect(c.xLabel).toBe('Corrected age (months)');
-		expect(c.pointAgeLabel).toBe('Corrected age (months)');
+		expect(c.xLabel).toBe('Corrected age, months');
+		expect(c.pointAgeLabel).toBe('Corrected age, months');
+	});
+
+	it('opens on 6 or 12 months while every point is that young, and on the whole chart after', () => {
+		const first = (days: number[], over: Partial<Curves> = {}) =>
+			buildChart({
+				curves: curves(over),
+				rows: days.map((ageDays, i) => row({ id: `g${i}`, ageDays })),
+				measure: 'weight',
+				units: METRIC
+			}).firstDomain;
+		expect(first([])).toEqual({ min: 0, max: 6 });
+		expect(first([0, 92])).toEqual({ min: 0, max: 6 });
+		expect(first([0, 5.1 * 30.4375])).toEqual({ min: 0, max: 12 });
+		expect(first([11.1 * 30.4375, 10])).toEqual({ min: 0, max: 24 });
+		// A child past the baby chart keeps the ages of the curves.
+		expect(first([92], { toMonths: 60 })).toEqual({ min: 0, max: 60 });
+		expect(first([92, 800])).toEqual({ min: 0, max: 800 / 30.4375 });
 	});
 
 	it('joins the points in age order', () => {
