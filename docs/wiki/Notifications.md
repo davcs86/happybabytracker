@@ -8,7 +8,7 @@ Both channels need the server to be set up for them; the page says so when one i
 
 ### How do I open it?
 
-Choose the bell in the header ("Notification settings"). Every signed-in parent has it. The admin has no bell.
+Choose the bell in the header ("Notifications"). Every signed-in parent has it. The admin has no bell.
 
 ### What do I see?
 
@@ -18,7 +18,7 @@ Two cards: **This device** (Web Push) and **ntfy**. With nothing turned on, each
 |---|---|
 | <img src="../screenshots/notifications/01-nothing-on-mobile.png" alt="Notifications on a phone with nothing turned on: a This device card with the button Turn on notifications on this device and a note that it needs JavaScript and the browser's permission, and an ntfy card with the 72-hour sentence and a Turn on ntfy button" width="260"> | <img src="../screenshots/notifications/01-nothing-on-desktop.png" alt="The same page on a desktop with the two cards side by side, the bell in the header outlined" width="460"> |
 
-Both cards end with the same warning: "Signing out of this app does not stop notifications on this phone or browser: turn them off first with Turn off ntfy or Turn off on this device." Turn them off before you sign out of a phone you hand on.
+Under the cards is one warning: "Signing out of this app does not stop notifications on this phone or browser: turn them off first with Turn off ntfy or Turn off on this device." Turn them off before you sign out of a phone you hand on.
 
 ### How do I turn on notifications on this device?
 

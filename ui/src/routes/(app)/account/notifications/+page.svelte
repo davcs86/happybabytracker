@@ -203,9 +203,6 @@
 						Turning on notifications needs JavaScript, and the browser asks for your permission.
 					</p>
 				{/if}
-				<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
-					{PUSH_SIGN_OUT_SENTENCE}
-				</p>
 				{#if problem}<Alert.Root variant="destructive" role="alert">{problem}</Alert.Root>{/if}
 			</Card.Root>
 			{#if others.length}
@@ -313,7 +310,6 @@
 							>
 								<p class="text-sm leading-normal">
 									The current topic stops working. Subscribe to the new topic in the ntfy app again.
-									{SIGN_OUT_SENTENCE}
 								</p>
 								<Button type="submit" variant="destructive">Yes, create a new topic</Button>
 							</form>
@@ -324,9 +320,6 @@
 						<Button type="submit" class="w-full">Turn on ntfy</Button>
 					</form>
 				{/if}
-				<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
-					{SIGN_OUT_SENTENCE}
-				</p>
 			</Card.Root>
 		{:else if data.ntfy.hasTopic}
 			<Card.Root role="region" aria-labelledby="ntfy-heading" class="gap-3 p-4">
@@ -346,4 +339,11 @@
 			</p>
 		{/if}
 	</div>
+	{#if data.push.enabled || data.ntfy.enabled}
+		<p
+			class="text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground xl:col-span-2"
+		>
+			{data.ntfy.enabled ? SIGN_OUT_SENTENCE : PUSH_SIGN_OUT_SENTENCE}
+		</p>
+	{/if}
 </div>
