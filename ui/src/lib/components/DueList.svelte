@@ -4,6 +4,7 @@
 	import StethoscopeIcon from '@lucide/svelte/icons/stethoscope';
 	import SyringeIcon from '@lucide/svelte/icons/syringe';
 	import { SECTION_HEADING } from '#lib/components/home.js';
+	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import type { DueLine } from '#lib/due.js';
 
 	let { lines }: { lines: DueLine[] } = $props();
@@ -40,9 +41,13 @@
 							<span class="tracker-chip size-9 {VISUAL[line.kind].chip}">
 								<Icon aria-hidden="true" class="size-[18px]" />
 							</span>
-							<span class="min-w-0 flex-1 text-sm font-semibold [overflow-wrap:anywhere]"
-								>{line.text}</span
-							>
+							<span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
+								<span class="block text-sm font-semibold">{line.text}</span>
+								{#if line.detail}
+									<span class="block text-[12.5px] text-muted-foreground">{line.detail}</span>
+								{/if}
+							</span>
+							{#if line.status}<StatusBadge status={line.status} />{/if}
 						</a>
 					{/if}
 				</li>

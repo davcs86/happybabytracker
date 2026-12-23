@@ -308,7 +308,7 @@ test.describe('as Ana', () => {
 		await editKid(page, kid.id, { schedule: 'us' });
 		await page.goto(`/kids/${kid.id}`);
 		await expect(due(page).getByRole('listitem')).toHaveText(MANY_DUE);
-		const more = due(page).getByRole('link', { name: MANY_DUE.at(-1) });
+		const more = due(page).getByRole('link', { name: MANY_MORE });
 		await expect(more).toHaveAttribute('href', `/kids/${kid.id}/vaccines`);
 		await expectAccessible(page);
 	});
@@ -1010,24 +1010,15 @@ test('Today follows the parent’s volume unit', async ({ page }) => {
 });
 
 // What the API's US schedule (api/internal/vaccines/data/us.csv) has due on the home of a child who has had no vaccine:
-// at 13 months six visit groups, every one overdue, and past two eight. Due shows three lines in all (HOME_DUE_MAX).
-const IVY_DUE = [
-	'Birth · Overdue',
-	'1-month vaccines · Overdue',
-	'2-month vaccines · Overdue',
-	'3 more on the Vaccines page'
-];
+// at 13 months 22 doses, 14 of them overdue, and past two 23, all overdue. Overdue comes first, and Due shows three
+// lines in all (HOME_DUE_MAX).
+const overdue = (dose: string) =>
+	new RegExp(`^\\s*${dose}\\s*Opens the Vaccines page\\s*Overdue\\s*$`);
+const FIRST_DUE = ['Hepatitis B, dose 1', 'Hepatitis B, dose 2', 'DTaP, dose 1'].map(overdue);
+const IVY_DUE = [...FIRST_DUE, '19 more on the Vaccines page'];
 // Below one medication entry.
-const IVY_DUE_AFTER_ONE = [
-	'Birth · Overdue',
-	'1-month vaccines · Overdue',
-	'4 more on the Vaccines page'
-];
+const IVY_DUE_AFTER_ONE = [...FIRST_DUE.slice(0, 2), '20 more on the Vaccines page'];
 // Below three medication entries.
-const IVY_MORE_VACCINES = '6 more on the Vaccines page';
-const MANY_DUE = [
-	'Birth · Overdue',
-	'1-month vaccines · Overdue',
-	'2-month vaccines · Overdue',
-	'5 more on the Vaccines page'
-];
+const IVY_MORE_VACCINES = '22 more on the Vaccines page';
+const MANY_MORE = '20 more on the Vaccines page';
+const MANY_DUE = [...FIRST_DUE, MANY_MORE];

@@ -42,10 +42,17 @@ type dueVisitView struct {
 }
 
 type dueVaccineView struct {
-	Kind   string  `json:"kind"`
-	From   ageJSON `json:"from"`
-	Status string  `json:"status"`
-	Count  int     `json:"count"`
+	Kind   string               `json:"kind"`
+	From   ageJSON              `json:"from"`
+	Status string               `json:"status"`
+	Count  int                  `json:"count"`
+	Doses  []dueVaccineDoseView `json:"doses"`
+}
+
+type dueVaccineDoseView struct {
+	Group  string `json:"group"`
+	Series int    `json:"series"`
+	Status string `json:"status"`
 }
 
 type dueMedicationRef struct {
@@ -93,7 +100,12 @@ func (d Deps) vaccineDue(w http.ResponseWriter, r *http.Request, kid model.Kid, 
 		return nil, false
 	}
 	for _, g := range e.Due() {
-		out = append(out, dueVaccineView{Kind: dueKindVaccine, From: newAgeJSON(g.From), Status: string(g.Status), Count: g.Count})
+		doses := make([]dueVaccineDoseView, len(g.Doses))
+		for i, dose := range g.Doses {
+			doses[i] = dueVaccineDoseView{Group: dose.Group, Series: dose.Series, Status: string(dose.Status)}
+		}
+		out = append(out, dueVaccineView{Kind: dueKindVaccine, From: newAgeJSON(g.From), Status: string(g.Status), Count: g.Count,
+			Doses: doses})
 	}
 	return out, true
 }

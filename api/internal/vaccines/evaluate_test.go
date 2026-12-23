@@ -337,9 +337,12 @@ func TestDueGroups(t *testing.T) {
 	}}
 	e := mustEval(t, s, nil, nil, usBorn, "2025-06-01")
 	want := []DueGroup{
-		{From: age(8, UnitWeek), FromDate: "2025-03-07", Status: StatusDue, Count: 1},
-		{From: age(2, UnitMonth), FromDate: "2025-03-10", Status: StatusOverdue, Count: 2},
-		{From: age(4, UnitMonth), FromDate: "2025-05-10", Status: StatusDue, Count: 2},
+		{From: age(8, UnitWeek), FromDate: "2025-03-07", Status: StatusDue, Count: 1,
+			Doses: []DueDose{{Group: "RV", Series: 1, Status: StatusDue}}},
+		{From: age(2, UnitMonth), FromDate: "2025-03-10", Status: StatusOverdue, Count: 2,
+			Doses: []DueDose{{Group: "DTaP", Series: 1, Status: StatusOverdue}}},
+		{From: age(4, UnitMonth), FromDate: "2025-05-10", Status: StatusDue, Count: 2,
+			Doses: []DueDose{{Group: "DTaP", Series: 2, Status: StatusDue}, {Group: "RV", Series: 2, Status: StatusDue}}},
 	}
 	if got := e.Due(); !reflect.DeepEqual(got, want) {
 		t.Errorf("Due() = %+v; want %+v", got, want)

@@ -1,6 +1,5 @@
 import { describe, expect, it } from './vitest';
 import { dueLines } from '../../src/lib/due';
-import { dueLabel } from '../../src/lib/vaccines';
 import type { HomeDue, HomeDueMedication, HomeDueVaccine, HomeDueVisit } from '../../src/lib/types';
 
 const KID = 'k-1';
@@ -14,7 +13,15 @@ const vax = (n: number, status: 'due' | 'overdue' = 'due'): HomeDueVaccine => ({
 	kind: 'vaccine',
 	from: { n, unit: 'y' },
 	status,
-	count: 1
+	count: 1,
+	doses: [{ group: 'DTaP', series: n, status }]
+});
+const vaxLine = (n: number, status: 'due' | 'overdue' = 'due') => ({
+	kind: 'vaccine',
+	text: `DTaP, dose ${n}`,
+	detail: 'Opens the Vaccines page',
+	status,
+	href: `/kids/${KID}/vaccines`
 });
 const visit = (n: number, startsAt = '2026-11-26T09:30:00Z'): HomeDueVisit => ({
 	kind: 'visit',
@@ -53,35 +60,43 @@ describe('dueLines', () => {
 		);
 	});
 
-	it('keeps a vaccine entry as dueLabel linked to the Vaccines page', () => {
-		const entry = vax(2, 'overdue');
-		expect(lines([entry])).toEqual([
-			{ kind: 'vaccine', text: dueLabel(entry), href: `/kids/${KID}/vaccines` }
-		]);
+	it('reads a vaccine dose as its name, where it leads and its status', () => {
+		expect(lines([vax(2, 'overdue')])).toEqual([vaxLine(2, 'overdue')]);
 	});
 
-	it('lists vaccine-only entries as the home always did: three, then one more line', () => {
-		expect(lines(vaxes(3))).toEqual(
-			vaxes(3).map((e) => ({ kind: 'vaccine', text: dueLabel(e), href: `/kids/${KID}/vaccines` }))
-		);
-		expect(lines(vaxes(5)).map((l) => l.text)).toEqual([
-			'1-year vaccines · Due',
-			'2-year vaccines · Due',
-			'3-year vaccines · Due',
+	it('has a line for each open dose, overdue before due, three at most, then one more line', () => {
+		const visit4: HomeDueVaccine = {
+			...vax(1),
+			count: 5,
+			doses: [
+				{ group: 'DTaP', series: 2, status: 'due' },
+				{ group: 'Rotavirus', series: 2, status: 'overdue' }
+			]
+		};
+		const all = [visit4, vax(1, 'overdue'), vax(3), vax(4)];
+		expect(lines(all).map((l) => l.text)).toEqual([
+			'Rotavirus, dose 2',
+			'DTaP, dose 1',
+			'DTaP, dose 2',
 			'2 more on the Vaccines page'
 		]);
-		expect(lines(vaxes(5)).at(-1)?.href).toBe(`/kids/${KID}/vaccines`);
+		expect(lines(all).at(-1)?.href).toBe(`/kids/${KID}/vaccines`);
+	});
+
+	it('names the visit when an API that predates the dose names answers', () => {
+		const old: HomeDueVaccine = { ...vax(2, 'overdue'), count: 4, doses: [] };
+		expect(lines([old])).toEqual([{ ...vaxLine(2, 'overdue'), text: '2 years vaccines' }]);
 	});
 
 	it('keeps the API order, medication first, whatever the entries are', () => {
 		expect(lines([...meds(2), ...vaxes(3)]).map((l) => l.text)).toEqual([
 			'Med 1 · 14:00',
 			'Med 2 · 14:00',
-			'1-year vaccines · Due',
+			'DTaP, dose 1',
 			'2 more on the Vaccines page'
 		]);
 		expect(lines([vax(1), med(1)]).map((l) => l.text)).toEqual([
-			'1-year vaccines · Due',
+			'DTaP, dose 1',
 			'Med 1 · 14:00'
 		]);
 	});

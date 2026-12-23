@@ -1,11 +1,18 @@
 import { VISIT_KIND_LABEL } from './constants';
 import { medicationPath, vaccinesPath, visitPath, visitsPath } from './paths';
 import { whenLabel } from './medication';
-import type { HomeDue } from './types';
-import { dueLabel } from './vaccines';
+import type { HomeDue, HomeDueVaccine } from './types';
+import { groupTitle } from './vaccines';
 import { visitDueWhen } from './visits';
 
-export type DueLine = { kind: HomeDue['kind']; text: string; href: string };
+export type DueLine = {
+	kind: HomeDue['kind'];
+	text: string;
+	href: string;
+	// A vaccine's second line and badge.
+	detail?: string;
+	status?: 'due' | 'overdue';
+};
 
 const MORE_PAGE: Record<HomeDue['kind'], string> = {
 	medication: 'Medication',
@@ -17,7 +24,21 @@ const MORE_ORDER = ['medication', 'vaccine', 'visit'] as const satisfies HomeDue
 // A missed dose, in the words of Home and of its course's card.
 export const overdueDose = (when: string) => `${when} · overdue`;
 
-// The first max entries in API order, then one line per kind hidden; the API alone decides what is listed.
+// Each open dose on its own, overdue before due; an API that predates the doses names only the visit.
+function vaccineLines(visits: HomeDueVaccine[], href: string): DueLine[] {
+	const doses = visits.flatMap((v) =>
+		v.doses.length > 0
+			? v.doses.map((d) => ({ text: `${d.group}, dose ${d.series}`, status: d.status }))
+			: [{ text: groupTitle(v), status: v.status }]
+	);
+	return [
+		...doses.filter((d) => d.status === 'overdue'),
+		...doses.filter((d) => d.status === 'due')
+	].map((d) => ({ kind: 'vaccine', detail: 'Opens the Vaccines page', href, ...d }));
+}
+
+// The first max lines in API order, a vaccine visit as its doses, then one line per kind hidden; the API alone
+// decides what is listed.
 export function dueLines(
 	due: HomeDue[],
 	max: number,
@@ -30,24 +51,28 @@ export function dueLines(
 		vaccine: vaccinesPath(kidId),
 		visit: visitsPath(kidId)
 	};
-	const lines = due.slice(0, max).map((entry): DueLine => {
+	const vaccines = due.filter((e) => e.kind === 'vaccine');
+	const all = due.flatMap((entry): DueLine[] => {
 		switch (entry.kind) {
 			case 'vaccine':
-				return { kind: entry.kind, text: dueLabel(entry), href: pages.vaccine };
+				return entry === vaccines[0] ? vaccineLines(vaccines, pages.vaccine) : [];
 			case 'visit':
-				return {
-					kind: entry.kind,
-					text: `${VISIT_KIND_LABEL[entry.visitKind]}, ${visitDueWhen(entry.startsAt, zone)}`,
-					href: visitPath(kidId, entry.id)
-				};
+				return [
+					{
+						kind: entry.kind,
+						text: `${VISIT_KIND_LABEL[entry.visitKind]}, ${visitDueWhen(entry.startsAt, zone)}`,
+						href: visitPath(kidId, entry.id)
+					}
+				];
 			case 'medication': {
 				const when = `${entry.medication.name} · ${whenLabel(entry.dueAt, zone, today)}`;
 				const text = entry.state === 'overdue' ? overdueDose(when) : when;
-				return { kind: entry.kind, text, href: pages.medication };
+				return [{ kind: entry.kind, text, href: pages.medication }];
 			}
 		}
 	});
-	const hidden = due.slice(max);
+	const lines = all.slice(0, max);
+	const hidden = all.slice(max);
 	for (const kind of MORE_ORDER) {
 		const n = hidden.filter((e) => e.kind === kind).length;
 		if (n > 0)

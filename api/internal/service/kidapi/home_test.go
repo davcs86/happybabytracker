@@ -204,7 +204,7 @@ func dueLines(t *testing.T, h map[string]any) []string {
 			out = append(out, fmt.Sprintf("visit %v %v", e["visit_kind"], e["starts_at"]))
 			continue
 		}
-		sameKeys(t, e, "kind", "from", "status", "count")
+		sameKeys(t, e, "kind", "from", "status", "count", "doses")
 		sameKeys(t, e["from"].(map[string]any), "n", "unit")
 		if e["kind"] != "vaccine" {
 			t.Errorf("kind = %v, want vaccine", e["kind"])
@@ -261,6 +261,27 @@ func TestHomeDue(t *testing.T) {
 	k.wantDue(ana, kid, "rotavirus-2 dismissed", "4m due 6")
 	k.recordDose(ana, kid, map[string]any{"given_on": "2025-05-11", "antigens": []string{"diphtheria", "tetanus", "pertussis", "hib", "pneumococcus", "polio"}})
 	k.wantDue(ana, kid, "the rest of the 4-month visit given")
+}
+
+func TestHomeDueNamesTheOpenDoses(t *testing.T) {
+	k := newKit(t)
+	kid, ana := k.dueKid("us")
+	k.recordDose(ana, kid, map[string]any{"given_on": "2025-03-12",
+		"antigens": []string{"hepatitis_b", "rsv", "rotavirus", "diphtheria", "hib", "pneumococcus"}})
+	var got []string
+	for _, item := range k.home(ana, kid)["due"].([]any) {
+		for _, d := range item.(map[string]any)["doses"].([]any) {
+			dose := d.(map[string]any)
+			sameKeys(t, dose, "group", "series", "status")
+			got = append(got, fmt.Sprintf("%v, dose %v: %v", dose["group"], dose["series"], dose["status"]))
+		}
+	}
+	// DTaP dose 1 is one line for its two open antigens.
+	want := []string{"Hepatitis B, dose 2: overdue", "DTaP, dose 1: overdue", "IPV, dose 1: overdue", "DTaP, dose 2: due",
+		"Hib, dose 2: due", "IPV, dose 2: due", "PCV, dose 2: due", "Rotavirus, dose 2: due"}
+	if !slices.Equal(got, want) {
+		t.Errorf("due doses = %q, want %q", got, want)
+	}
 }
 
 func TestHomeDueIsEmptyWithoutAWorkingSchedule(t *testing.T) {

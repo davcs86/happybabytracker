@@ -61,12 +61,20 @@ type Evaluation struct {
 	Other     []Dose
 }
 
-// DueGroup is the due or overdue lines sharing one from date.
+// DueDose is one dose of a schedule group with an antigen that is due or overdue; overdue if any of them is.
+type DueDose struct {
+	Group  string
+	Series int
+	Status Status
+}
+
+// DueGroup is the due or overdue lines sharing one from date; Count counts the lines, Doses the doses they make.
 type DueGroup struct {
 	From     Age
 	FromDate string
 	Status   Status
 	Count    int
+	Doses    []DueDose
 }
 
 // ErrEmptyWindow is a schedule-data defect: a line whose until date is not after its from date; it names only the line id.
@@ -194,6 +202,14 @@ func (e Evaluation) Due() []DueGroup {
 		g.Count++
 		if l.Status == StatusOverdue {
 			g.Status = StatusOverdue
+		}
+		i := slices.IndexFunc(g.Doses, func(d DueDose) bool { return d.Group == l.Line.Group && d.Series == l.Line.Series })
+		if i < 0 {
+			i = len(g.Doses)
+			g.Doses = append(g.Doses, DueDose{Group: l.Line.Group, Series: l.Line.Series, Status: StatusDue})
+		}
+		if l.Status == StatusOverdue {
+			g.Doses[i].Status = StatusOverdue
 		}
 	}
 	return groups

@@ -53,11 +53,7 @@
 		{/snippet}
 	</Field>
 
-	<Field
-		id="{prefix}vaccine-product_shortcut"
-		label="Product shortcut"
-		hint="With JavaScript on, choosing a product ticks the vaccines it covers; you can always tick them yourself."
-	>
+	<Field id="{prefix}vaccine-product_shortcut" label="Product shortcut">
 		{#snippet children(control)}
 			<select {...control} name="{prefix}product_shortcut" class={SELECT_CLASS} onchange={tick}>
 				<option value="">Choose a product</option>

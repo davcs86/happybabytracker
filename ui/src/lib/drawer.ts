@@ -25,7 +25,7 @@ export const formRoutes: DrawerRoutes = drawerRoutes(
 		'/src/routes/(app)/kids/\\[kid\\]/{settings,modules,access}/+page.svelte',
 		'/src/routes/(app)/kids/\\[kid\\]/{growth,vaccines,medication,visits,milestones}/new/+page.svelte',
 		'/src/routes/(app)/kids/\\[kid\\]/growth/\\[entry\\]/+page.svelte',
-		'/src/routes/(app)/kids/\\[kid\\]/vaccines/\\[administration\\]/+page.svelte',
+		'/src/routes/(app)/kids/\\[kid\\]/vaccines/{dismiss,\\[administration\\]}/+page.svelte',
 		'/src/routes/(app)/kids/\\[kid\\]/medication/\\[medication\\]/+page.svelte',
 		'/src/routes/(app)/kids/\\[kid\\]/medication/doses/\\[dose\\]/+page.svelte',
 		'/src/routes/(app)/kids/\\[kid\\]/visits/\\[visit\\]/{edit,outcome}/+page.svelte',

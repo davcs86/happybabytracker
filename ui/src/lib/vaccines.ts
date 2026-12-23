@@ -1,6 +1,6 @@
 import { VACCINE_STATUS_LABEL, VACCINE_UNIT_LABEL } from './constants';
 import type {
-	HomeDueVaccine,
+	VaccineAge,
 	VaccineCatalogue,
 	VaccineGroup,
 	VaccineLine,
@@ -10,30 +10,78 @@ import type {
 
 // Dates come from the API as kid-local YYYY-MM-DD; nothing here does date arithmetic.
 
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+// A schedule counts weeks or months in the first year; from there an age is in years and months.
+function visitAge({ n, unit }: VaccineAge): string {
+	if (unit !== 'm' || n < 12) return count(n, VACCINE_UNIT_LABEL[unit].one);
+	const months = n % 12;
+	return [count((n - months) / 12, 'year'), months && count(months, 'month')]
+		.filter(Boolean)
+		.join(' ');
+}
+
 export const groupTitle = ({ from }: Pick<VaccineGroup, 'from'>) =>
-	from.n === 0 ? 'Birth' : `${from.n}-${VACCINE_UNIT_LABEL[from.unit].one} vaccines`;
+	`${from.n === 0 ? 'Birth' : visitAge(from)} vaccines`;
+
+export const recordTitle = (group: Pick<VaccineGroup, 'from'>) =>
+	`Record ${group.from.n === 0 ? 'birth vaccines' : groupTitle(group)}`;
 
 export const statusLabel = (status: VaccineStatus) => VACCINE_STATUS_LABEL[status];
 
-export const dueLabel = (entry: HomeDueVaccine) =>
-	`${groupTitle(entry)} · ${statusLabel(entry.status)}`;
+export const vaccineDate = (date: string) =>
+	new Intl.DateTimeFormat('en-US', {
+		timeZone: 'UTC',
+		month: 'short',
+		day: 'numeric',
+		year: 'numeric'
+	}).format(new Date(`${date}T00:00:00Z`));
 
 // untilDate is the first day the window is over; recurring lines have no window to show.
 export function windowLabel(line: Pick<VaccineLine, 'kind' | 'fromDate' | 'untilDate'>): string {
+	const usual = `Usual window ${vaccineDate(line.fromDate)} – ${vaccineDate(line.untilDate)}`;
 	switch (line.kind) {
 		case 'routine':
-			return `Due from ${line.fromDate} · overdue from ${line.untilDate}`;
+			return usual;
 		case 'may_not_be_needed':
-			return `Due from ${line.fromDate} · no longer due from ${line.untilDate}`;
+			return `May not be needed, depending on the product. ${usual}`;
 		case 'supplementary':
-			return `Available from ${line.fromDate}`;
+			return `Available from ${vaccineDate(line.fromDate)}`;
 		case 'recurring':
 			return '';
 	}
 }
 
+const OPEN: readonly VaccineStatus[] = ['due', 'overdue', 'upcoming', 'available'];
+export const isOpen = (status: VaccineStatus) => OPEN.includes(status);
+
+export type VaccineCard = { title: string; status: VaccineStatus; lines: VaccineLine[] };
+
+/** One card for each group, dose and state of a visit, in the visit's order: one injection is one card. */
+export function vaccineCards(lines: VaccineLine[]): VaccineCard[] {
+	const cards = new Map<string, VaccineCard>();
+	for (const l of lines) {
+		const title = `${l.group} · dose ${l.series}`;
+		const key = JSON.stringify([title, l.status, l.administration, l.dismissal?.reason]);
+		const card = cards.get(key);
+		if (card) card.lines.push(l);
+		else cards.set(key, { title, status: l.status, lines: [l] });
+	}
+	return [...cards.values()];
+}
+
 export const antigenName = (id: string, catalogue: VaccineCatalogue) =>
 	catalogue.antigens.find((a) => a.id === id)?.name ?? id;
+
+/** A card's antigens by name, in the catalogue's order. */
+export function cardAntigens(card: VaccineCard, catalogue: VaccineCatalogue): string {
+	const rank = (id: string) => catalogue.antigens.findIndex((a) => a.id === id);
+	return card.lines
+		.map((l) => l.antigen)
+		.sort((a, b) => rank(a) - rank(b))
+		.map((id) => antigenName(id, catalogue))
+		.join(', ');
+}
 
 // A stored schedule the API no longer ships is no schedule: the API answers schema null for it.
 export const schemaChosen = (kidSchemaId: string | null, schemas: VaccineSchemaInfo[]) =>

@@ -80,10 +80,19 @@ message DueVisit {
   string visit_kind = 3;
 }
 
+// DueVaccineDose is one open dose of a schedule group: "Rotavirus", 2.
+message DueVaccineDose {
+  string group = 1;
+  int32 series = 2;
+  string status = 3;
+}
+
 message DueVaccine {
   VaccineAge from = 1;
   string status = 2;
   int32 count = 3;
+  // The visit's due and overdue doses, in the schedule's order.
+  repeated DueVaccineDose doses = 4;
 }
 
 message DueMedicationRef {

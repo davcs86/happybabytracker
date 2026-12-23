@@ -150,6 +150,9 @@ export function readVaccineForm(
 const isReason = (v: string): v is VaccineDismissReason =>
 	(VACCINE_DISMISS_REASONS as readonly string[]).includes(v);
 
+/** The card's schedule lines, from a form's or an address's line field. */
+export const cardLines = (value: unknown) => String(value ?? '').split(',');
+
 export function readDismissForm(form: FormData): {
 	input: { reason: VaccineDismissReason } | null;
 	field: 'reason' | null;

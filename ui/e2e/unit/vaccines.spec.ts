@@ -1,21 +1,37 @@
 import { describe, expect, it } from './vitest';
 import {
 	antigenName,
-	dueLabel,
 	groupTitle,
+	recordTitle,
 	schemaChosen,
 	statusLabel,
+	vaccineCards,
+	vaccineDate,
 	windowLabel
 } from '../../src/lib/vaccines';
-import type { VaccineSchemaInfo } from '../../src/lib/types';
+import type { VaccineLine, VaccineSchemaInfo } from '../../src/lib/types';
 
 describe('groupTitle', () => {
-	it('titles a visit by its from age', () => {
-		expect(groupTitle({ from: { n: 0, unit: 'd' } })).toBe('Birth');
-		expect(groupTitle({ from: { n: 8, unit: 'w' } })).toBe('8-week vaccines');
-		expect(groupTitle({ from: { n: 4, unit: 'm' } })).toBe('4-month vaccines');
-		expect(groupTitle({ from: { n: 1, unit: 'y' } })).toBe('1-year vaccines');
-		expect(groupTitle({ from: { n: 11, unit: 'y' } })).toBe('11-year vaccines');
+	it.each([
+		[0, 'd', 'Birth vaccines'],
+		[1, 'w', '1 week vaccines'],
+		[8, 'w', '8 weeks vaccines'],
+		[1, 'm', '1 month vaccines'],
+		[4, 'm', '4 months vaccines'],
+		[12, 'm', '1 year vaccines'],
+		[18, 'm', '1 year 6 months vaccines'],
+		[24, 'm', '2 years vaccines'],
+		[40, 'm', '3 years 4 months vaccines'],
+		[138, 'm', '11 years 6 months vaccines'],
+		[1, 'y', '1 year vaccines'],
+		[11, 'y', '11 years vaccines']
+	] as const)('titles a visit from %i%s by its age', (n, unit, title) => {
+		expect(groupTitle({ from: { n, unit } })).toBe(title);
+	});
+
+	it('names the visit to record, birth in lower case', () => {
+		expect(recordTitle({ from: { n: 0, unit: 'd' } })).toBe('Record birth vaccines');
+		expect(recordTitle({ from: { n: 12, unit: 'w' } })).toBe('Record 12 weeks vaccines');
 	});
 });
 
@@ -25,29 +41,78 @@ describe('status and due labels', () => {
 			(['given', 'due', 'upcoming', 'overdue', 'dismissed', 'available'] as const).map(statusLabel)
 		).toEqual(['Given', 'Due', 'Upcoming', 'Overdue', 'Dismissed', 'Available']);
 	});
+});
 
-	it('labels a home due entry by its visit and its status label, without the line count', () => {
-		const entry = { kind: 'vaccine' } as const;
-		expect(dueLabel({ ...entry, from: { n: 4, unit: 'm' }, status: 'overdue', count: 7 })).toBe(
-			'4-month vaccines · Overdue'
-		);
-		expect(dueLabel({ ...entry, from: { n: 0, unit: 'd' }, status: 'due', count: 1 })).toBe(
-			'Birth · Due'
-		);
+describe('vaccineDate', () => {
+	it('is the short date, whatever the zone', () => {
+		expect(vaccineDate('2026-10-07')).toBe('Oct 7, 2026');
 	});
 });
 
 describe('windowLabel', () => {
 	const dates = { fromDate: '2025-03-10', untilDate: '2025-04-10' };
-	it('names when a line falls due and when it stops being due, by kind', () => {
+	it('says the usual window, by kind', () => {
 		expect(windowLabel({ ...dates, kind: 'routine' })).toBe(
-			'Due from 2025-03-10 · overdue from 2025-04-10'
+			'Usual window Mar 10, 2025 – Apr 10, 2025'
 		);
 		expect(windowLabel({ ...dates, kind: 'may_not_be_needed' })).toBe(
-			'Due from 2025-03-10 · no longer due from 2025-04-10'
+			'May not be needed, depending on the product. Usual window Mar 10, 2025 – Apr 10, 2025'
 		);
-		expect(windowLabel({ ...dates, kind: 'supplementary' })).toBe('Available from 2025-03-10');
+		expect(windowLabel({ ...dates, kind: 'supplementary' })).toBe('Available from Mar 10, 2025');
 		expect(windowLabel({ ...dates, kind: 'recurring' })).toBe('');
+	});
+});
+
+describe('vaccineCards', () => {
+	const line = (antigen: string, series: number, over: Partial<VaccineLine> = {}): VaccineLine => ({
+		id: `${antigen}-${series}`,
+		group: '6-in-1',
+		antigen,
+		series,
+		kind: 'routine',
+		status: 'due',
+		fromDate: '2025-03-10',
+		untilDate: '2025-04-10',
+		givenOn: null,
+		administration: null,
+		dismissal: null,
+		note: '',
+		...over
+	});
+	const given = (administration: string): Partial<VaccineLine> => ({
+		status: 'given',
+		givenOn: '2025-03-12',
+		administration
+	});
+	const shown = (lines: VaccineLine[]) =>
+		vaccineCards(lines).map((c) => [c.title, c.status, c.lines.map((l) => l.antigen).join(' ')]);
+
+	it('is one card for one injection, with its antigens', () => {
+		expect(shown([line('diphtheria', 2), line('hib', 2), line('polio', 2)])).toEqual([
+			['6-in-1 · dose 2', 'due', 'diphtheria hib polio']
+		]);
+	});
+
+	it('is two cards when some antigens are given and some are open, each with its own', () => {
+		expect(
+			shown([line('diphtheria', 1, given('a1')), line('hib', 1), line('polio', 1, given('a1'))])
+		).toEqual([
+			['6-in-1 · dose 1', 'given', 'diphtheria polio'],
+			['6-in-1 · dose 1', 'due', 'hib']
+		]);
+	});
+
+	it('keeps apart two doses, two administrations, two reasons and two groups', () => {
+		const dismissed = (reason: 'not_needed' | 'given_unknown'): Partial<VaccineLine> => ({
+			status: 'dismissed',
+			dismissal: { reason }
+		});
+		expect(shown([line('measles', 2), line('varicella', 1)])).toHaveLength(2);
+		expect(shown([line('polio', 1, given('a1')), line('hib', 1, given('a2'))])).toHaveLength(2);
+		expect(
+			shown([line('polio', 1, dismissed('not_needed')), line('hib', 1, dismissed('given_unknown'))])
+		).toHaveLength(2);
+		expect(shown([line('polio', 1), line('rotavirus', 1, { group: 'Rotavirus' })])).toHaveLength(2);
 	});
 });
 

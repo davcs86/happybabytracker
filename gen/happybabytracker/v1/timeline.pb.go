@@ -731,18 +731,81 @@ func (x *DueVisit) GetVisitKind() string {
 	return ""
 }
 
-type DueVaccine struct {
+// DueVaccineDose is one open dose of a schedule group: "Rotavirus", 2.
+type DueVaccineDose struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	From          *VaccineAge            `protobuf:"bytes,1,opt,name=from,proto3" json:"from,omitempty"`
-	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
-	Count         int32                  `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
+	Group         string                 `protobuf:"bytes,1,opt,name=group,proto3" json:"group,omitempty"`
+	Series        int32                  `protobuf:"varint,2,opt,name=series,proto3" json:"series,omitempty"`
+	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DueVaccineDose) Reset() {
+	*x = DueVaccineDose{}
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DueVaccineDose) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DueVaccineDose) ProtoMessage() {}
+
+func (x *DueVaccineDose) ProtoReflect() protoreflect.Message {
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DueVaccineDose.ProtoReflect.Descriptor instead.
+func (*DueVaccineDose) Descriptor() ([]byte, []int) {
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *DueVaccineDose) GetGroup() string {
+	if x != nil {
+		return x.Group
+	}
+	return ""
+}
+
+func (x *DueVaccineDose) GetSeries() int32 {
+	if x != nil {
+		return x.Series
+	}
+	return 0
+}
+
+func (x *DueVaccineDose) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+type DueVaccine struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	From   *VaccineAge            `protobuf:"bytes,1,opt,name=from,proto3" json:"from,omitempty"`
+	Status string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	Count  int32                  `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
+	// The visit's due and overdue doses, in the schedule's order.
+	Doses         []*DueVaccineDose `protobuf:"bytes,4,rep,name=doses,proto3" json:"doses,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DueVaccine) Reset() {
 	*x = DueVaccine{}
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[9]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -754,7 +817,7 @@ func (x *DueVaccine) String() string {
 func (*DueVaccine) ProtoMessage() {}
 
 func (x *DueVaccine) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[9]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -767,7 +830,7 @@ func (x *DueVaccine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DueVaccine.ProtoReflect.Descriptor instead.
 func (*DueVaccine) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{9}
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DueVaccine) GetFrom() *VaccineAge {
@@ -791,6 +854,13 @@ func (x *DueVaccine) GetCount() int32 {
 	return 0
 }
 
+func (x *DueVaccine) GetDoses() []*DueVaccineDose {
+	if x != nil {
+		return x.Doses
+	}
+	return nil
+}
+
 type DueMedicationRef struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -801,7 +871,7 @@ type DueMedicationRef struct {
 
 func (x *DueMedicationRef) Reset() {
 	*x = DueMedicationRef{}
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[10]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -813,7 +883,7 @@ func (x *DueMedicationRef) String() string {
 func (*DueMedicationRef) ProtoMessage() {}
 
 func (x *DueMedicationRef) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[10]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -826,7 +896,7 @@ func (x *DueMedicationRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DueMedicationRef.ProtoReflect.Descriptor instead.
 func (*DueMedicationRef) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{10}
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *DueMedicationRef) GetId() string {
@@ -854,7 +924,7 @@ type DueMedication struct {
 
 func (x *DueMedication) Reset() {
 	*x = DueMedication{}
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[11]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -866,7 +936,7 @@ func (x *DueMedication) String() string {
 func (*DueMedication) ProtoMessage() {}
 
 func (x *DueMedication) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[11]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -879,7 +949,7 @@ func (x *DueMedication) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DueMedication.ProtoReflect.Descriptor instead.
 func (*DueMedication) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{11}
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *DueMedication) GetMedication() *DueMedicationRef {
@@ -919,7 +989,7 @@ type DueItem struct {
 
 func (x *DueItem) Reset() {
 	*x = DueItem{}
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[12]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -931,7 +1001,7 @@ func (x *DueItem) String() string {
 func (*DueItem) ProtoMessage() {}
 
 func (x *DueItem) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[12]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -944,7 +1014,7 @@ func (x *DueItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DueItem.ProtoReflect.Descriptor instead.
 func (*DueItem) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{12}
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DueItem) GetKind() string {
@@ -1020,7 +1090,7 @@ type LatestEntry struct {
 
 func (x *LatestEntry) Reset() {
 	*x = LatestEntry{}
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[13]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1032,7 +1102,7 @@ func (x *LatestEntry) String() string {
 func (*LatestEntry) ProtoMessage() {}
 
 func (x *LatestEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[13]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1045,7 +1115,7 @@ func (x *LatestEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LatestEntry.ProtoReflect.Descriptor instead.
 func (*LatestEntry) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{13}
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *LatestEntry) GetItem() *TimelineItem {
@@ -1069,7 +1139,7 @@ type ListTimelineRequest struct {
 
 func (x *ListTimelineRequest) Reset() {
 	*x = ListTimelineRequest{}
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[14]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1081,7 +1151,7 @@ func (x *ListTimelineRequest) String() string {
 func (*ListTimelineRequest) ProtoMessage() {}
 
 func (x *ListTimelineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[14]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1094,7 +1164,7 @@ func (x *ListTimelineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTimelineRequest.ProtoReflect.Descriptor instead.
 func (*ListTimelineRequest) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{14}
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListTimelineRequest) GetKidId() string {
@@ -1150,7 +1220,7 @@ type ListTimelineResponse struct {
 
 func (x *ListTimelineResponse) Reset() {
 	*x = ListTimelineResponse{}
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[15]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1162,7 +1232,7 @@ func (x *ListTimelineResponse) String() string {
 func (*ListTimelineResponse) ProtoMessage() {}
 
 func (x *ListTimelineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[15]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1175,7 +1245,7 @@ func (x *ListTimelineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTimelineResponse.ProtoReflect.Descriptor instead.
 func (*ListTimelineResponse) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{15}
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListTimelineResponse) GetItems() []*TimelineItem {
@@ -1203,7 +1273,7 @@ type GetSummaryRequest struct {
 
 func (x *GetSummaryRequest) Reset() {
 	*x = GetSummaryRequest{}
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[16]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1215,7 +1285,7 @@ func (x *GetSummaryRequest) String() string {
 func (*GetSummaryRequest) ProtoMessage() {}
 
 func (x *GetSummaryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[16]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1228,7 +1298,7 @@ func (x *GetSummaryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSummaryRequest.ProtoReflect.Descriptor instead.
 func (*GetSummaryRequest) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{16}
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetSummaryRequest) GetKidId() string {
@@ -1261,7 +1331,7 @@ type GetSummaryResponse struct {
 
 func (x *GetSummaryResponse) Reset() {
 	*x = GetSummaryResponse{}
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[17]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1273,7 +1343,7 @@ func (x *GetSummaryResponse) String() string {
 func (*GetSummaryResponse) ProtoMessage() {}
 
 func (x *GetSummaryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[17]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1286,7 +1356,7 @@ func (x *GetSummaryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSummaryResponse.ProtoReflect.Descriptor instead.
 func (*GetSummaryResponse) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{17}
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetSummaryResponse) GetDays() []*DaySummary {
@@ -1305,7 +1375,7 @@ type GetHomeRequest struct {
 
 func (x *GetHomeRequest) Reset() {
 	*x = GetHomeRequest{}
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[18]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1317,7 +1387,7 @@ func (x *GetHomeRequest) String() string {
 func (*GetHomeRequest) ProtoMessage() {}
 
 func (x *GetHomeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[18]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1330,7 +1400,7 @@ func (x *GetHomeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetHomeRequest.ProtoReflect.Descriptor instead.
 func (*GetHomeRequest) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{18}
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetHomeRequest) GetKidId() string {
@@ -1356,7 +1426,7 @@ type GetHomeResponse struct {
 
 func (x *GetHomeResponse) Reset() {
 	*x = GetHomeResponse{}
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[19]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1368,7 +1438,7 @@ func (x *GetHomeResponse) String() string {
 func (*GetHomeResponse) ProtoMessage() {}
 
 func (x *GetHomeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[19]
+	mi := &file_happybabytracker_v1_timeline_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1381,7 +1451,7 @@ func (x *GetHomeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetHomeResponse.ProtoReflect.Descriptor instead.
 func (*GetHomeResponse) Descriptor() ([]byte, []int) {
-	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{19}
+	return file_happybabytracker_v1_timeline_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetHomeResponse) GetAgeMonths() int32 {
@@ -1495,12 +1565,17 @@ const file_happybabytracker_v1_timeline_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tstarts_at\x18\x02 \x01(\tR\bstartsAt\x12\x1d\n" +
 	"\n" +
-	"visit_kind\x18\x03 \x01(\tR\tvisitKind\"o\n" +
+	"visit_kind\x18\x03 \x01(\tR\tvisitKind\"V\n" +
+	"\x0eDueVaccineDose\x12\x14\n" +
+	"\x05group\x18\x01 \x01(\tR\x05group\x12\x16\n" +
+	"\x06series\x18\x02 \x01(\x05R\x06series\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\"\xaa\x01\n" +
 	"\n" +
 	"DueVaccine\x123\n" +
 	"\x04from\x18\x01 \x01(\v2\x1f.happybabytracker.v1.VaccineAgeR\x04from\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x14\n" +
-	"\x05count\x18\x03 \x01(\x05R\x05count\"6\n" +
+	"\x05count\x18\x03 \x01(\x05R\x05count\x129\n" +
+	"\x05doses\x18\x04 \x03(\v2#.happybabytracker.v1.DueVaccineDoseR\x05doses\"6\n" +
 	"\x10DueMedicationRef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\"\x83\x01\n" +
@@ -1577,7 +1652,7 @@ func file_happybabytracker_v1_timeline_proto_rawDescGZIP() []byte {
 	return file_happybabytracker_v1_timeline_proto_rawDescData
 }
 
-var file_happybabytracker_v1_timeline_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_happybabytracker_v1_timeline_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_happybabytracker_v1_timeline_proto_goTypes = []any{
 	(*TimelineItem)(nil),         // 0: happybabytracker.v1.TimelineItem
 	(*VolumeTotals)(nil),         // 1: happybabytracker.v1.VolumeTotals
@@ -1588,39 +1663,40 @@ var file_happybabytracker_v1_timeline_proto_goTypes = []any{
 	(*DaySummary)(nil),           // 6: happybabytracker.v1.DaySummary
 	(*RunningTimers)(nil),        // 7: happybabytracker.v1.RunningTimers
 	(*DueVisit)(nil),             // 8: happybabytracker.v1.DueVisit
-	(*DueVaccine)(nil),           // 9: happybabytracker.v1.DueVaccine
-	(*DueMedicationRef)(nil),     // 10: happybabytracker.v1.DueMedicationRef
-	(*DueMedication)(nil),        // 11: happybabytracker.v1.DueMedication
-	(*DueItem)(nil),              // 12: happybabytracker.v1.DueItem
-	(*LatestEntry)(nil),          // 13: happybabytracker.v1.LatestEntry
-	(*ListTimelineRequest)(nil),  // 14: happybabytracker.v1.ListTimelineRequest
-	(*ListTimelineResponse)(nil), // 15: happybabytracker.v1.ListTimelineResponse
-	(*GetSummaryRequest)(nil),    // 16: happybabytracker.v1.GetSummaryRequest
-	(*GetSummaryResponse)(nil),   // 17: happybabytracker.v1.GetSummaryResponse
-	(*GetHomeRequest)(nil),       // 18: happybabytracker.v1.GetHomeRequest
-	(*GetHomeResponse)(nil),      // 19: happybabytracker.v1.GetHomeResponse
-	nil,                          // 20: happybabytracker.v1.GetHomeResponse.LastEntry
-	(*Bottle)(nil),               // 21: happybabytracker.v1.Bottle
-	(*Nursing)(nil),              // 22: happybabytracker.v1.Nursing
-	(*Pumping)(nil),              // 23: happybabytracker.v1.Pumping
-	(*Timer)(nil),                // 24: happybabytracker.v1.Timer
-	(*Diaper)(nil),               // 25: happybabytracker.v1.Diaper
-	(*Meal)(nil),                 // 26: happybabytracker.v1.Meal
-	(*Symptom)(nil),              // 27: happybabytracker.v1.Symptom
-	(*VisitRow)(nil),             // 28: happybabytracker.v1.VisitRow
-	(*VaccineAge)(nil),           // 29: happybabytracker.v1.VaccineAge
-	(*KidModule)(nil),            // 30: happybabytracker.v1.KidModule
+	(*DueVaccineDose)(nil),       // 9: happybabytracker.v1.DueVaccineDose
+	(*DueVaccine)(nil),           // 10: happybabytracker.v1.DueVaccine
+	(*DueMedicationRef)(nil),     // 11: happybabytracker.v1.DueMedicationRef
+	(*DueMedication)(nil),        // 12: happybabytracker.v1.DueMedication
+	(*DueItem)(nil),              // 13: happybabytracker.v1.DueItem
+	(*LatestEntry)(nil),          // 14: happybabytracker.v1.LatestEntry
+	(*ListTimelineRequest)(nil),  // 15: happybabytracker.v1.ListTimelineRequest
+	(*ListTimelineResponse)(nil), // 16: happybabytracker.v1.ListTimelineResponse
+	(*GetSummaryRequest)(nil),    // 17: happybabytracker.v1.GetSummaryRequest
+	(*GetSummaryResponse)(nil),   // 18: happybabytracker.v1.GetSummaryResponse
+	(*GetHomeRequest)(nil),       // 19: happybabytracker.v1.GetHomeRequest
+	(*GetHomeResponse)(nil),      // 20: happybabytracker.v1.GetHomeResponse
+	nil,                          // 21: happybabytracker.v1.GetHomeResponse.LastEntry
+	(*Bottle)(nil),               // 22: happybabytracker.v1.Bottle
+	(*Nursing)(nil),              // 23: happybabytracker.v1.Nursing
+	(*Pumping)(nil),              // 24: happybabytracker.v1.Pumping
+	(*Timer)(nil),                // 25: happybabytracker.v1.Timer
+	(*Diaper)(nil),               // 26: happybabytracker.v1.Diaper
+	(*Meal)(nil),                 // 27: happybabytracker.v1.Meal
+	(*Symptom)(nil),              // 28: happybabytracker.v1.Symptom
+	(*VisitRow)(nil),             // 29: happybabytracker.v1.VisitRow
+	(*VaccineAge)(nil),           // 30: happybabytracker.v1.VaccineAge
+	(*KidModule)(nil),            // 31: happybabytracker.v1.KidModule
 }
 var file_happybabytracker_v1_timeline_proto_depIdxs = []int32{
-	21, // 0: happybabytracker.v1.TimelineItem.bottle:type_name -> happybabytracker.v1.Bottle
-	22, // 1: happybabytracker.v1.TimelineItem.nursing:type_name -> happybabytracker.v1.Nursing
-	23, // 2: happybabytracker.v1.TimelineItem.pumping:type_name -> happybabytracker.v1.Pumping
-	24, // 3: happybabytracker.v1.TimelineItem.sleep:type_name -> happybabytracker.v1.Timer
-	24, // 4: happybabytracker.v1.TimelineItem.tummy:type_name -> happybabytracker.v1.Timer
-	25, // 5: happybabytracker.v1.TimelineItem.diaper:type_name -> happybabytracker.v1.Diaper
-	26, // 6: happybabytracker.v1.TimelineItem.meal:type_name -> happybabytracker.v1.Meal
-	27, // 7: happybabytracker.v1.TimelineItem.symptom:type_name -> happybabytracker.v1.Symptom
-	28, // 8: happybabytracker.v1.TimelineItem.visit:type_name -> happybabytracker.v1.VisitRow
+	22, // 0: happybabytracker.v1.TimelineItem.bottle:type_name -> happybabytracker.v1.Bottle
+	23, // 1: happybabytracker.v1.TimelineItem.nursing:type_name -> happybabytracker.v1.Nursing
+	24, // 2: happybabytracker.v1.TimelineItem.pumping:type_name -> happybabytracker.v1.Pumping
+	25, // 3: happybabytracker.v1.TimelineItem.sleep:type_name -> happybabytracker.v1.Timer
+	25, // 4: happybabytracker.v1.TimelineItem.tummy:type_name -> happybabytracker.v1.Timer
+	26, // 5: happybabytracker.v1.TimelineItem.diaper:type_name -> happybabytracker.v1.Diaper
+	27, // 6: happybabytracker.v1.TimelineItem.meal:type_name -> happybabytracker.v1.Meal
+	28, // 7: happybabytracker.v1.TimelineItem.symptom:type_name -> happybabytracker.v1.Symptom
+	29, // 8: happybabytracker.v1.TimelineItem.visit:type_name -> happybabytracker.v1.VisitRow
 	1,  // 9: happybabytracker.v1.DaySummary.bottles:type_name -> happybabytracker.v1.VolumeTotals
 	2,  // 10: happybabytracker.v1.DaySummary.nursing:type_name -> happybabytracker.v1.DurationTotals
 	1,  // 11: happybabytracker.v1.DaySummary.pumping:type_name -> happybabytracker.v1.VolumeTotals
@@ -1628,28 +1704,29 @@ var file_happybabytracker_v1_timeline_proto_depIdxs = []int32{
 	4,  // 13: happybabytracker.v1.DaySummary.sleep:type_name -> happybabytracker.v1.SleepTotals
 	2,  // 14: happybabytracker.v1.DaySummary.tummy:type_name -> happybabytracker.v1.DurationTotals
 	5,  // 15: happybabytracker.v1.DaySummary.meals:type_name -> happybabytracker.v1.MealTotals
-	24, // 16: happybabytracker.v1.RunningTimers.sleep:type_name -> happybabytracker.v1.Timer
-	22, // 17: happybabytracker.v1.RunningTimers.nursing:type_name -> happybabytracker.v1.Nursing
-	24, // 18: happybabytracker.v1.RunningTimers.tummy:type_name -> happybabytracker.v1.Timer
-	29, // 19: happybabytracker.v1.DueVaccine.from:type_name -> happybabytracker.v1.VaccineAge
-	10, // 20: happybabytracker.v1.DueMedication.medication:type_name -> happybabytracker.v1.DueMedicationRef
-	9,  // 21: happybabytracker.v1.DueItem.vaccine:type_name -> happybabytracker.v1.DueVaccine
-	11, // 22: happybabytracker.v1.DueItem.medication:type_name -> happybabytracker.v1.DueMedication
-	8,  // 23: happybabytracker.v1.DueItem.visit:type_name -> happybabytracker.v1.DueVisit
-	0,  // 24: happybabytracker.v1.LatestEntry.item:type_name -> happybabytracker.v1.TimelineItem
-	0,  // 25: happybabytracker.v1.ListTimelineResponse.items:type_name -> happybabytracker.v1.TimelineItem
-	6,  // 26: happybabytracker.v1.GetSummaryResponse.days:type_name -> happybabytracker.v1.DaySummary
-	30, // 27: happybabytracker.v1.GetHomeResponse.modules:type_name -> happybabytracker.v1.KidModule
-	7,  // 28: happybabytracker.v1.GetHomeResponse.running:type_name -> happybabytracker.v1.RunningTimers
-	6,  // 29: happybabytracker.v1.GetHomeResponse.today:type_name -> happybabytracker.v1.DaySummary
-	12, // 30: happybabytracker.v1.GetHomeResponse.due:type_name -> happybabytracker.v1.DueItem
-	20, // 31: happybabytracker.v1.GetHomeResponse.last:type_name -> happybabytracker.v1.GetHomeResponse.LastEntry
-	13, // 32: happybabytracker.v1.GetHomeResponse.LastEntry.value:type_name -> happybabytracker.v1.LatestEntry
-	33, // [33:33] is the sub-list for method output_type
-	33, // [33:33] is the sub-list for method input_type
-	33, // [33:33] is the sub-list for extension type_name
-	33, // [33:33] is the sub-list for extension extendee
-	0,  // [0:33] is the sub-list for field type_name
+	25, // 16: happybabytracker.v1.RunningTimers.sleep:type_name -> happybabytracker.v1.Timer
+	23, // 17: happybabytracker.v1.RunningTimers.nursing:type_name -> happybabytracker.v1.Nursing
+	25, // 18: happybabytracker.v1.RunningTimers.tummy:type_name -> happybabytracker.v1.Timer
+	30, // 19: happybabytracker.v1.DueVaccine.from:type_name -> happybabytracker.v1.VaccineAge
+	9,  // 20: happybabytracker.v1.DueVaccine.doses:type_name -> happybabytracker.v1.DueVaccineDose
+	11, // 21: happybabytracker.v1.DueMedication.medication:type_name -> happybabytracker.v1.DueMedicationRef
+	10, // 22: happybabytracker.v1.DueItem.vaccine:type_name -> happybabytracker.v1.DueVaccine
+	12, // 23: happybabytracker.v1.DueItem.medication:type_name -> happybabytracker.v1.DueMedication
+	8,  // 24: happybabytracker.v1.DueItem.visit:type_name -> happybabytracker.v1.DueVisit
+	0,  // 25: happybabytracker.v1.LatestEntry.item:type_name -> happybabytracker.v1.TimelineItem
+	0,  // 26: happybabytracker.v1.ListTimelineResponse.items:type_name -> happybabytracker.v1.TimelineItem
+	6,  // 27: happybabytracker.v1.GetSummaryResponse.days:type_name -> happybabytracker.v1.DaySummary
+	31, // 28: happybabytracker.v1.GetHomeResponse.modules:type_name -> happybabytracker.v1.KidModule
+	7,  // 29: happybabytracker.v1.GetHomeResponse.running:type_name -> happybabytracker.v1.RunningTimers
+	6,  // 30: happybabytracker.v1.GetHomeResponse.today:type_name -> happybabytracker.v1.DaySummary
+	13, // 31: happybabytracker.v1.GetHomeResponse.due:type_name -> happybabytracker.v1.DueItem
+	21, // 32: happybabytracker.v1.GetHomeResponse.last:type_name -> happybabytracker.v1.GetHomeResponse.LastEntry
+	14, // 33: happybabytracker.v1.GetHomeResponse.LastEntry.value:type_name -> happybabytracker.v1.LatestEntry
+	34, // [34:34] is the sub-list for method output_type
+	34, // [34:34] is the sub-list for method input_type
+	34, // [34:34] is the sub-list for extension type_name
+	34, // [34:34] is the sub-list for extension extendee
+	0,  // [0:34] is the sub-list for field type_name
 }
 
 func init() { file_happybabytracker_v1_timeline_proto_init() }
@@ -1671,22 +1748,22 @@ func file_happybabytracker_v1_timeline_proto_init() {
 		(*TimelineItem_Symptom)(nil),
 		(*TimelineItem_Visit)(nil),
 	}
-	file_happybabytracker_v1_timeline_proto_msgTypes[12].OneofWrappers = []any{
+	file_happybabytracker_v1_timeline_proto_msgTypes[13].OneofWrappers = []any{
 		(*DueItem_Vaccine)(nil),
 		(*DueItem_Medication)(nil),
 		(*DueItem_Visit)(nil),
 	}
-	file_happybabytracker_v1_timeline_proto_msgTypes[14].OneofWrappers = []any{}
 	file_happybabytracker_v1_timeline_proto_msgTypes[15].OneofWrappers = []any{}
 	file_happybabytracker_v1_timeline_proto_msgTypes[16].OneofWrappers = []any{}
-	file_happybabytracker_v1_timeline_proto_msgTypes[19].OneofWrappers = []any{}
+	file_happybabytracker_v1_timeline_proto_msgTypes[17].OneofWrappers = []any{}
+	file_happybabytracker_v1_timeline_proto_msgTypes[20].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_happybabytracker_v1_timeline_proto_rawDesc), len(file_happybabytracker_v1_timeline_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   21,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

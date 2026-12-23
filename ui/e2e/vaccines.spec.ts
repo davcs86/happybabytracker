@@ -36,6 +36,15 @@ const IVY_BIRTH = (() => {
 	d.setUTCMonth(d.getUTCMonth() - 13);
 	return d.toISOString().slice(0, 10);
 })();
+const shortDate = (date: string) =>
+	new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', {
+		timeZone: 'UTC',
+		month: 'short',
+		day: 'numeric',
+		year: 'numeric'
+	});
+const SHORT_DATE = '[A-Z][a-z]{2} \\d{1,2}, \\d{4}';
+const WINDOW = new RegExp(`Usual window ${SHORT_DATE} – ${SHORT_DATE}`);
 const AT_TWO_MONTHS = addDays(IVY_BIRTH, 60);
 
 let ana: ParentSession;
@@ -62,6 +71,8 @@ async function leo(page: Page, who: ParentSession, vaccineSchema = '') {
 		vaccineSchema
 	});
 	await share(page, kid.id, ana.username, 'Caregiver');
+	// An answer still under way sets Cleo's cookie again.
+	await page.waitForLoadState('networkidle');
 	await asParent(page, who);
 	return kid;
 }
@@ -71,7 +82,7 @@ const newUrl = (kid: Kid) => `${pageUrl(kid)}/new`;
 const editUrl = (kid: Kid, id: string) => `${pageUrl(kid)}/${id}`;
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 const save = (page: Page) => submit(page.getByRole('button', { name: 'Save', exact: true }));
-const groups = (page: Page) => page.getByRole('region', { name: /^(Birth|\d+-\w+ vaccines)/ });
+const groups = (page: Page) => page.getByRole('region', { name: /^(Birth|\d+ (week|month|year)).* vaccines/ });
 // Every RegExp special character escaped, backslash included, so a name always matches literally.
 const literal = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
 const group = (page: Page | Locator, title: string) =>
@@ -158,40 +169,38 @@ test('a kid on a schedule sees the visits in age order with status texts', async
 
 	await expect(groups(page)).toHaveCount(12);
 	await expect(groups(page).getByRole('heading', { level: 2 })).toHaveText([
-		/Birth.*Overdue/,
-		/1-month vaccines.*Overdue/,
-		/2-month vaccines.*Overdue/,
-		/4-month vaccines.*Overdue/,
-		/6-month vaccines.*Overdue/,
-		/12-month vaccines.*Due/,
-		/15-month vaccines.*Upcoming/,
-		/18-month vaccines.*Upcoming/,
-		/4-year vaccines.*Upcoming/,
-		/11-year vaccines.*Upcoming/,
-		/138-month vaccines.*Upcoming/,
-		/16-year vaccines.*Upcoming/
+		/Birth vaccines.*Overdue/,
+		/1 month vaccines.*Overdue/,
+		/2 months vaccines.*Overdue/,
+		/4 months vaccines.*Overdue/,
+		/6 months vaccines.*Overdue/,
+		/1 year vaccines.*Due/,
+		/1 year 3 months vaccines.*Upcoming/,
+		/1 year 6 months vaccines.*Upcoming/,
+		/4 years vaccines.*Upcoming/,
+		/11 years vaccines.*Upcoming/,
+		/11 years 6 months vaccines.*Upcoming/,
+		/16 years vaccines.*Upcoming/
 	]);
-	const two = group(page, '2-month vaccines');
-	await expect(line(two, 'Diphtheria, dose 1')).toHaveAccessibleName(/Overdue/);
-	await expect(line(two, 'Diphtheria, dose 1')).toContainText(
-		/Due from \d{4}-\d{2}-\d{2} · overdue from/
-	);
-	await expect(line(two, `${HIB}, dose 1`)).toHaveAccessibleName(/Overdue/);
-	const rsv = line(group(page, 'Birth'), 'Respiratory syncytial virus (RSV), dose 1');
+	const two = group(page, '2 months vaccines');
+	await expect(line(two, 'DTaP · dose 1')).toHaveAccessibleName(/Overdue/);
+	await expect(line(two, 'DTaP · dose 1')).toContainText(WINDOW);
+	await expect(line(two, 'Hib · dose 1')).toHaveAccessibleName(/Overdue/);
+	const rsv = line(group(page, 'Birth'), 'RSV · dose 1');
 	await expect(rsv).toHaveAccessibleName(/Available/);
-	await expect(rsv).not.toContainText('Due from');
-	await expect(line(group(page, '12-month vaccines'), 'Measles, dose 1')).toHaveAccessibleName(
-		/Due/
-	);
-	await expect(line(group(page, '15-month vaccines'), 'Diphtheria, dose 4')).toHaveAccessibleName(
-		/Upcoming/
-	);
+	await expect(rsv).toContainText('May not be needed, depending on the product. Usual window');
+	await expect(line(group(page, '1 year vaccines'), 'MMR · dose 1')).toHaveAccessibleName(/Due/);
+	await expect(
+		line(group(page, '1 year 3 months vaccines'), 'DTaP · dose 4')
+	).toHaveAccessibleName(/Upcoming/);
+	// Dates are the short ones; the code form is nowhere on the page.
+	await expect(groups(page).filter({ hasText: /\d{4}-\d{2}-\d{2}/ })).toHaveCount(0);
 
 	const also = page.getByRole('region', { name: 'Also available' });
 	await expect(line(also, 'Respiratory syncytial virus (RSV), dose 2')).toContainText(
-		/Available from \d{4}-\d{2}-\d{2}/
+		new RegExp(`Available from ${SHORT_DATE}`)
 	);
-	await expect(also.getByRole('button', { name: /Dismiss/ })).toHaveCount(0);
+	await expect(also.getByRole('link', { name: /Dismiss/ })).toHaveCount(0);
 	await expect(page.getByRole('region', { name: 'Every season' })).toContainText('Influenza');
 	await expect(page.getByRole('region', { name: 'Other recorded vaccinations' })).toBeVisible();
 	await expect(page.getByText(/^Completed/)).toHaveCount(0);
@@ -204,12 +213,12 @@ test('a Record link opens the form with its visit’s outstanding antigens ticke
 	const kid = await ivy(page);
 	await page.goto(pageUrl(kid));
 	const twelve = 'hepatitis_a,hib,measles,mumps,rubella,pneumococcus,varicella';
-	const record = group(page, '12-month vaccines').getByRole('link', { name: /^Record/ });
+	const record = group(page, '1 year vaccines').getByRole('link', { name: /^Record/ });
 	expect(await href(record)).toBe(`${origin}${newUrl(kid)}?antigens=${twelve}`);
 	await openSheet(
 		page,
 		pageUrl(kid),
-		(p) => group(p, '12-month vaccines').getByRole('link', { name: /^Record/ }),
+		(p) => group(p, '1 year vaccines').getByRole('link', { name: /^Record/ }),
 		'Record a vaccination'
 	);
 	await expect(page).toHaveURL(`${newUrl(kid)}?antigens=${twelve}`);
@@ -222,29 +231,108 @@ test('a Record link opens the form with its visit’s outstanding antigens ticke
 	await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(1);
 });
 
-test('a visit shows its schedule groups as sub-headings in API order', async ({ page }) => {
+test('a visit has one card for each group and dose, with its antigens and its window', async ({
+	page
+}) => {
 	const kid = await ivy(page);
 	await page.goto(pageUrl(kid));
-	const two = group(page, '2-month vaccines');
-	await expect(two.getByRole('heading', { level: 3 })).toHaveText([
-		'DTaP',
-		'Hib',
-		'IPV',
-		'PCV',
-		'Rotavirus'
-	]);
-	const dtap = two.getByRole('heading', { name: 'DTaP', level: 3 }).locator('..');
-	await expect(dtap.getByRole('listitem')).toHaveCount(3);
-	await expect(line(dtap, 'Diphtheria, dose 1')).toHaveAccessibleName(/Overdue/);
-	await expect(line(dtap, 'Tetanus, dose 1')).toBeVisible();
-	await expect(group(page, '12-month vaccines').getByRole('heading', { level: 3 })).toHaveText([
-		'Hepatitis A',
-		'Hib',
-		'MMR',
-		'PCV',
-		'Varicella'
-	]);
+	const two = group(page, '2 months vaccines');
+	await expect(two.getByRole('listitem')).toHaveCount(5);
+	await expect(two.getByRole('listitem').locator('span:first-child').first()).toHaveText(
+		'DTaP · dose 1'
+	);
+	const dtap = line(two, 'DTaP · dose 1');
+	await expect(dtap).toContainText('Diphtheria, Tetanus, Pertussis (whooping cough)');
+	await expect(dtap.getByRole('link', { name: 'Dismiss DTaP · dose 1' })).toBeVisible();
+	// The reason is asked after the tap.
+	await expect(two.getByRole('combobox')).toHaveCount(0);
+	await expect(two.getByRole('radio')).toHaveCount(0);
+	await expect(group(page, '1 year vaccines').getByRole('listitem')).toHaveCount(5);
 	await expectAccessible(page);
+});
+
+test('a dose with some antigens given and some open is two cards, each with its own', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	await seed(page, kid, { given_on: AT_TWO_MONTHS, antigens: ['diphtheria', 'pertussis'] });
+	await page.goto(pageUrl(kid));
+	const cards = line(group(page, '2 months vaccines'), 'DTaP · dose 1');
+	await expect(cards).toHaveCount(2);
+	const given = cards.filter({ hasText: `Given ${shortDate(AT_TWO_MONTHS)}` });
+	await expect(given).toHaveAccessibleName('DTaP · dose 1 Given');
+	await expect(given).not.toContainText('Tetanus');
+	await expect(
+		given.getByRole('link', { name: `Edit DTaP · dose 1, Given ${shortDate(AT_TWO_MONTHS)}` })
+	).toBeVisible();
+	const open = cards.filter({ hasText: 'Tetanus' });
+	await expect(open).toHaveAccessibleName('DTaP · dose 1 Overdue');
+	await expect(open).not.toContainText('Diphtheria');
+});
+
+test('Dismiss asks the reason in a sheet and takes the whole card; Undo brings it all back', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	await page.goto(pageUrl(kid));
+	const dtap = line(group(page, '2 months vaccines'), 'DTaP · dose 1');
+	const open = () =>
+		openSheet(
+			page,
+			pageUrl(kid),
+			(p) => p.getByRole('link', { name: 'Dismiss DTaP · dose 1' }),
+			'Dismiss vaccine'
+		);
+	await open();
+	const sheet = page.getByRole('dialog');
+	await expect(sheet).toContainText(
+		'DTaP · dose 1 stays on the page as Dismissed and can be restored.'
+	);
+	await expect(sheet.getByRole('radio', { name: 'Not needed' })).toBeChecked();
+	await sheet.getByRole('radio', { name: 'Given, date unknown' }).check();
+	await expectAccessible(page);
+	await sheet.getByRole('button', { name: 'Dismiss', exact: true }).click();
+	await expect(sheet).toHaveCount(0);
+	await expect(dtap).toHaveCount(1);
+	await expect(dtap).toHaveAccessibleName('DTaP · dose 1 Dismissed');
+	await expect(dtap).toContainText('Diphtheria, Tetanus, Pertussis (whooping cough)');
+	await expect(dtap).toContainText('Dismissed: given, date unknown');
+
+	// The toast's Undo, then the card's own.
+	await expect(page.getByText('Dismissed', { exact: true }).last()).toBeVisible();
+	await page.getByRole('button', { name: 'Undo', exact: true }).click();
+	await expect(dtap).toHaveAccessibleName('DTaP · dose 1 Overdue');
+	await expect(dtap).toContainText('Diphtheria, Tetanus, Pertussis (whooping cough)');
+	await open();
+	await sheet.getByRole('button', { name: 'Dismiss', exact: true }).click();
+	await expect(dtap).toContainText('Dismissed: not needed');
+	await dtap.getByRole('button', { name: 'Undo dismissal of DTaP · dose 1' }).click();
+	await expect(page.getByText('Dismissal undone')).toBeVisible();
+	await expect(dtap).toHaveAccessibleName('DTaP · dose 1 Overdue');
+	await expect(dtap).toContainText('Diphtheria, Tetanus, Pertussis (whooping cough)');
+});
+
+test('the Dismiss page of a line that is not open, or of no line, is the Not found page', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	await seed(page, kid, { given_on: AT_TWO_MONTHS, antigens: ['hib'] });
+	for (const query of ['?line=hib-1', '?line=nope-1', '?line=../x', '']) {
+		await expectNotFoundPage(page, `${pageUrl(kid)}/dismiss${query}`);
+	}
+});
+
+test('"Note" on a card opens with the chevron that turns', async ({ page }) => {
+	const kid = await ivy(page);
+	await page.goto(pageUrl(kid));
+	const dtap = line(group(page, '2 months vaccines'), 'DTaP · dose 1');
+	const summary = dtap.locator('summary');
+	await expect(summary).toContainText('Note');
+	await expect(summary.locator('svg')).toBeVisible();
+	await expect(summary).toHaveCSS('list-style-type', 'none');
+	await summary.click();
+	await expect(dtap.locator('details')).toHaveAttribute('open', '');
+	await expect(summary.locator('svg')).toHaveCSS('rotate', '180deg');
 });
 
 test('a visit whose remaining lines are all available folds under Completed', async ({ page }) => {
@@ -259,14 +347,13 @@ test('a visit whose remaining lines are all available folds under Completed', as
 	const birth = group(completed, 'Birth');
 	await expect(birth.getByRole('heading', { level: 2 })).toHaveText(/Available/);
 	await openGroup(birth);
-	await expect(line(birth, 'Hepatitis B, dose 1')).toContainText(`Given ${IVY_BIRTH}`);
-	await expect(line(birth, 'Hepatitis B, dose 1')).not.toContainText('Due from');
-	await expect(line(birth, 'Hepatitis B, dose 1').getByRole('button')).toHaveCount(0);
-	const rsv = line(birth, 'Respiratory syncytial virus (RSV), dose 1');
+	const hepB = line(birth, 'Hepatitis B · dose 1');
+	await expect(hepB).toContainText(`Given ${shortDate(IVY_BIRTH)}`);
+	await expect(hepB).not.toContainText('Usual window');
+	await expect(hepB.getByRole('link', { name: /Dismiss/ })).toHaveCount(0);
+	const rsv = line(birth, 'RSV · dose 1');
 	await expect(rsv).toHaveAccessibleName(/Available/);
-	await expect(
-		rsv.getByRole('button', { name: 'Dismiss Respiratory syncytial virus (RSV), dose 1' })
-	).toBeVisible();
+	await expect(rsv.getByRole('link', { name: 'Dismiss RSV · dose 1' })).toBeVisible();
 	await expectAccessible(page);
 });
 
@@ -277,26 +364,27 @@ test('dismissing a visit’s last open line folds it under Completed; undo unfol
 	await page.goto(pageUrl(kid));
 	await untilHydrated(page.getByLabel('Due before'));
 	// The 1-month visit has one line, hepatitis B dose 2.
-	const one = group(page, '1-month vaccines');
+	const one = group(page, '1 month vaccines');
 	await expect(one.getByRole('heading', { level: 2 })).toHaveText(/Overdue/);
-	const hepB = line(one, 'Hepatitis B, dose 2');
-	await hepB.getByLabel('Reason for Hepatitis B, dose 2').selectOption('not_needed');
-	await hepB.getByRole('button', { name: 'Dismiss Hepatitis B, dose 2' }).click();
+	await line(one, 'Hepatitis B · dose 2')
+		.getByRole('link', { name: 'Dismiss Hepatitis B · dose 2' })
+		.click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Dismiss', exact: true }).click();
 	const completed = completedGroups(page);
 	await expect(completed).toHaveCount(1);
 	await expect(groups(page)).toHaveCount(12);
 	await expect(completed.getByRole('region')).toHaveCount(1);
-	const folded = group(completed, '1-month vaccines');
+	const folded = group(completed, '1 month vaccines');
 	await expect(folded.getByRole('heading', { level: 2 })).toHaveText(/Dismissed/);
 	await openGroup(folded);
-	await expect(line(folded, 'Hepatitis B, dose 2')).toContainText('Dismissed: not needed');
+	await expect(line(folded, 'Hepatitis B · dose 2')).toContainText('Dismissed: not needed');
 	await expectAccessible(page);
 
-	await line(folded, 'Hepatitis B, dose 2')
-		.getByRole('button', { name: 'Undo dismissal of Hepatitis B, dose 2' })
+	await line(folded, 'Hepatitis B · dose 2')
+		.getByRole('button', { name: 'Undo dismissal of Hepatitis B · dose 2' })
 		.click();
 	await expect(completedGroups(page)).toHaveCount(0);
-	await expect(group(page, '1-month vaccines').getByRole('heading', { level: 2 })).toHaveText(
+	await expect(group(page, '1 month vaccines').getByRole('heading', { level: 2 })).toHaveText(
 		/Overdue/
 	);
 });
@@ -305,18 +393,18 @@ test('dismiss-before dismisses the older lines and says how many', async ({ page
 	const kid = await ivy(page);
 	await page.goto(pageUrl(kid));
 	await untilHydrated(page.getByLabel('Due before'));
-	const form = page.getByRole('region', { name: 'Dismiss older lines' });
-	await form.getByRole('button', { name: 'Dismiss lines' }).click();
+	const form = page.getByRole('region', { name: 'Dismiss older vaccines' });
+	await form.getByRole('button', { name: 'Dismiss older vaccines' }).click();
 	await expectFieldError(form.getByLabel('Due before'), 'Enter a date');
 
 	await form.getByLabel('Due before').fill(TODAY);
 	await form.getByLabel('Reason', { exact: true }).selectOption('given_unknown');
-	await form.getByRole('button', { name: 'Dismiss lines' }).click();
+	await form.getByRole('button', { name: 'Dismiss older vaccines' }).click();
 	const status = page.getByRole('status');
-	await expect(status).toHaveText(/^Dismissed \d+ lines?\.$/);
+	await expect(status).toHaveText(/^Dismissed \d+ vaccines?\.$/);
 	const dismissed = Number(/\d+/.exec((await status.textContent())!)![0]);
 	expect(dismissed).toBeGreaterThan(1);
-	// The page shows as many lines dismissed, folded or not.
+	// The page shows as many cards dismissed, folded or not.
 	await page.reload();
 	await expect(page.getByText('Dismissed: given, date unknown')).toHaveCount(dismissed);
 	await expectAccessible(page);
@@ -333,7 +421,7 @@ test('no schedule: a guardian gets a settings link, a caregiver a sentence; dose
 	const settings = page.getByRole('link', { name: /Choose a schedule/ });
 	expect(await href(settings)).toBe(`${origin}/kids/${kid.id}/settings`);
 	await expect(groups(page)).toHaveCount(0);
-	await expect(page.getByRole('region', { name: 'Dismiss older lines' })).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Dismiss older vaccines' })).toHaveCount(0);
 	await expectAccessible(page);
 
 	await page.goto(pageUrl(theirs));
@@ -343,7 +431,7 @@ test('no schedule: a guardian gets a settings link, a caregiver a sentence; dose
 	const other = page.getByRole('region', { name: 'Other recorded vaccinations' });
 	await expect(other.getByRole('listitem')).toHaveCount(1);
 	await expect(other.getByRole('listitem')).toContainText('Typhoid');
-	await expect(other.getByRole('listitem')).toContainText('2025-01-10');
+	await expect(other.getByRole('listitem')).toContainText('Jan 10, 2025');
 	await expectAccessible(page);
 });
 
@@ -368,12 +456,12 @@ test('a 6-in-1 recorded through the product shortcut fills its lines', async ({ 
 	await field(page, 'Date given').fill(AT_TWO_MONTHS);
 	await save(page);
 	await onPage(page, kid);
-	const two = group(page, '2-month vaccines');
+	const two = group(page, '2 months vaccines');
 	await openGroup(two);
-	await expect(line(two, 'Diphtheria, dose 1')).toHaveAccessibleName(/Given/);
-	await expect(line(two, `${HIB}, dose 1`)).toContainText(`Given ${AT_TWO_MONTHS}`);
-	await expect(line(two, 'Polio, dose 1')).toContainText(`Given ${AT_TWO_MONTHS}`);
-	await expect(line(two, 'Pneumococcal, dose 1')).toHaveAccessibleName(/Overdue/);
+	await expect(line(two, 'DTaP · dose 1')).toHaveAccessibleName(/Given/);
+	await expect(line(two, 'Hib · dose 1')).toContainText(`Given ${shortDate(AT_TWO_MONTHS)}`);
+	await expect(line(two, 'IPV · dose 1')).toContainText(`Given ${shortDate(AT_TWO_MONTHS)}`);
+	await expect(line(two, 'PCV · dose 1')).toHaveAccessibleName(/Overdue/);
 });
 
 test('lot and product are stored and read back on the edit page', async ({ page }) => {
@@ -512,8 +600,8 @@ test('a caregiver records a dose but gets no dismiss controls, and a posted dism
 	const kid = await leo(page, ana, 'us');
 	await page.goto(pageUrl(kid));
 	await expect(groups(page).first()).toBeVisible();
-	await expect(page.getByRole('button', { name: /Dismiss|Undo/ })).toHaveCount(0);
-	await expect(page.getByRole('region', { name: 'Dismiss older lines' })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: /^Dismiss/ })).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Dismiss older vaccines' })).toHaveCount(0);
 	await expectAccessible(page);
 
 	await page.getByRole('link', { name: 'Record a vaccination' }).click();
@@ -522,14 +610,16 @@ test('a caregiver records a dose but gets no dismiss controls, and a posted dism
 	await field(page, 'Diphtheria').check();
 	await save(page);
 	await onPage(page, kid);
-	await expect(line(page, 'Diphtheria, dose 1')).toHaveAccessibleName(/Given/);
+	await expect(line(page, 'DTaP · dose 1').first()).toHaveAccessibleName(/Given/);
 
-	const response = await postForm(page, `${pageUrl(kid)}?/dismiss`, {
+	const response = await postForm(page, `${pageUrl(kid)}/dismiss?/dismiss&line=hib-1`, {
 		line: 'hib-1',
 		reason: 'not_needed'
 	});
 	expect(response.status()).toBe(403);
-	expect(await response.text()).toMatch(SHOWN_REFUSAL);
+	expect(await response.text()).toMatch(
+		/role="alert"(?:(?!<\/form>)[^])*Only a guardian can dismiss vaccines</
+	);
 	const before = await postForm(page, `${pageUrl(kid)}?/dismissBefore`, {
 		before: TODAY,
 		reason: 'not_needed'
@@ -607,13 +697,13 @@ test('an Also available line carries its status in its name and links a given do
 	await page.goto(pageUrl(kid));
 	const also = page.getByRole('region', { name: 'Also available' });
 	const covid = 'COVID-19, dose 1';
-	await expect(line(also, covid)).toHaveAccessibleName(/Available from \d{4}-\d{2}-\d{2}/);
+	await expect(line(also, covid)).toHaveAccessibleName(new RegExp(`Available from ${SHORT_DATE}`));
 
 	const given = addDays(IVY_BIRTH, 200);
 	const dose = await seed(page, kid, { given_on: given, antigens: ['covid19'] });
 	await page.reload();
-	await expect(line(also, covid)).toHaveAccessibleName(new RegExp(`Given ${given}`));
-	const link = line(also, covid).getByRole('link', { name: `Given ${given}` });
+	await expect(line(also, covid)).toHaveAccessibleName(new RegExp(`Given ${shortDate(given)}`));
+	const link = line(also, covid).getByRole('link', { name: `Given ${shortDate(given)}` });
 	expect(await href(link)).toBe(`${origin}${editUrl(kid, dose.id)}`);
 	await expectAccessible(page);
 });
@@ -653,26 +743,28 @@ test.describe('without JavaScript', () => {
 		await field(page, 'Date given').fill(AT_TWO_MONTHS);
 		await save(page);
 		await onPage(page, kid);
-		await openGroup(group(page, '2-month vaccines'));
-		await expect(line(page, 'Diphtheria, dose 1')).toHaveAccessibleName(/Given/);
+		await openGroup(group(page, '2 months vaccines'));
+		await expect(line(page, 'DTaP · dose 1').first()).toHaveAccessibleName(/Given/);
 		const [id] = await administrations(page, kid);
 		await page.goto(editUrl(kid, id));
 		await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(2);
 		await expect(field(page, HIB)).toBeChecked();
 
 		await page.goto(pageUrl(kid));
-		await openGroup(group(page, '2-month vaccines'));
-		const rota = line(page, 'Rotavirus, dose 1');
-		await rota.getByRole('button', { name: 'Dismiss Rotavirus, dose 1' }).click();
+		await openGroup(group(page, '2 months vaccines'));
+		const rota = line(page, 'Rotavirus · dose 1');
+		await rota.getByRole('link', { name: 'Dismiss Rotavirus · dose 1' }).click();
+		await expect(page.getByRole('heading', { name: 'Dismiss vaccine', level: 1 })).toBeVisible();
+		await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
 		await onPage(page, kid);
-		await expect(line(page, 'Rotavirus, dose 1')).toContainText('Dismissed: not needed');
-		await page.getByRole('button', { name: 'Undo dismissal of Rotavirus, dose 1' }).click();
+		await expect(line(page, 'Rotavirus · dose 1')).toContainText('Dismissed: not needed');
+		await page.getByRole('button', { name: 'Undo dismissal of Rotavirus · dose 1' }).click();
 		await onPage(page, kid);
-		await expect(line(page, 'Rotavirus, dose 1')).toHaveAccessibleName(/Overdue/);
+		await expect(line(page, 'Rotavirus · dose 1')).toHaveAccessibleName(/Overdue/);
 
-		const form = page.getByRole('region', { name: 'Dismiss older lines' });
+		const form = page.getByRole('region', { name: 'Dismiss older vaccines' });
 		await form.getByLabel('Due before').fill(TODAY);
-		await form.getByRole('button', { name: 'Dismiss lines' }).click();
-		await expect(page.getByRole('status')).toHaveText(/^Dismissed \d+ lines?\.$/);
+		await form.getByRole('button', { name: 'Dismiss older vaccines' }).click();
+		await expect(page.getByRole('status')).toHaveText(/^Dismissed \d+ vaccines?\.$/);
 	});
 });

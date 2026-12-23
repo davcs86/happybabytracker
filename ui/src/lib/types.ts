@@ -477,6 +477,8 @@ export type HomeDueVaccine = {
 	from: VaccineAge;
 	status: 'due' | 'overdue';
 	count: number;
+	// Empty from an API that predates it.
+	doses: { group: string; series: number; status: 'due' | 'overdue' }[];
 };
 // dueAt is an instant; the API decides which entries are listed, the UI applies no window.
 export type HomeDueMedication = {

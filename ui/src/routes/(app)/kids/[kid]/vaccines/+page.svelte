@@ -10,7 +10,7 @@
 	import VaccineGroup from '#lib/components/vaccines/VaccineGroup.svelte';
 	import { vaccineNewPath } from '#lib/paths.js';
 	import type { VaccineGroup as Group } from '#lib/types.js';
-	import { antigenName, windowLabel } from '#lib/vaccines.js';
+	import { antigenName, vaccineDate, windowLabel } from '#lib/vaccines.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -31,7 +31,7 @@
 	const beforeFailure = $derived(before && 'message' in before ? before : null);
 	// A dismiss-before failure without a field shows here, as a caregiver has no form to show it in.
 	const lineFailure = $derived(
-		form?.form === 'dismiss' || form?.form === 'undoDismiss'
+		form?.form === 'undoDismiss'
 			? form.message
 			: beforeFailure && !beforeFailure.field
 				? beforeFailure.message
@@ -105,7 +105,7 @@
 	{/if}
 	{#if dismissed !== null}
 		<p class="rounded-xl border bg-background px-3 py-2.5 text-[13px] xl:col-span-2" role="status">
-			{`Dismissed ${dismissed} ${dismissed === 1 ? 'line' : 'lines'}.`}
+			{`Dismissed ${dismissed} ${dismissed === 1 ? 'vaccine' : 'vaccines'}.`}
 		</p>
 	{/if}
 
@@ -204,10 +204,10 @@
 										<a
 											href={edit(line.administration)}
 											data-drawer="Edit vaccination"
-											class="inline-flex min-h-11 items-center underline">Given {line.givenOn}</a
+											class="inline-flex min-h-11 items-center underline">Given {vaccineDate(line.givenOn)}</a
 										>
 									{:else if line.status === 'given' && line.givenOn}
-										Given {line.givenOn}
+										Given {vaccineDate(line.givenOn)}
 									{:else}
 										{windowLabel(line)}
 									{/if}
@@ -235,7 +235,7 @@
 													href={edit(dose.administration)}
 													data-drawer="Edit vaccination"
 													class="inline-flex min-h-11 items-center underline"
-													>Given {dose.givenOn}</a
+													>Given {vaccineDate(dose.givenOn)}</a
 												>
 											</li>
 										{/each}
@@ -260,7 +260,7 @@
 								href={edit(dose.administration)}
 								data-drawer="Edit vaccination"
 								class="inline-flex min-h-11 items-center font-medium underline"
-								>{name(dose.antigen)}, given {dose.givenOn}</a
+								>{name(dose.antigen)}, given {vaccineDate(dose.givenOn)}</a
 							>
 							{#if dose.product}<p class="text-[12.5px] text-muted-foreground">
 									{dose.product}
@@ -273,10 +273,10 @@
 
 		{#if schema && guardian}
 			<section aria-labelledby="before-heading" class="rounded-2xl border bg-card p-3.5">
-				<h2 id="before-heading" class="mb-1 text-base font-semibold">Dismiss older lines</h2>
+				<h2 id="before-heading" class="mb-1 text-base font-semibold">Dismiss older vaccines</h2>
 				<p class="mb-3 text-[13.5px] leading-normal text-muted-foreground">
-					Dismisses every line due before the date that is not given or dismissed yet. Each one can
-					be undone on its own.
+					Dismisses every open vaccine that was due before the date you pick. Doses you have recorded
+					are never touched.
 				</p>
 				<form
 					method="POST"
@@ -308,7 +308,8 @@
 							</select>
 						{/snippet}
 					</Field>
-					<Button type="submit" variant="outline" class="self-start">Dismiss lines</Button>
+					<Button type="submit" variant="outline" class="self-start"
+						>Dismiss older vaccines</Button>
 				</form>
 			</section>
 		{/if}
