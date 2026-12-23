@@ -116,7 +116,7 @@ To delete it, choose **Delete this course**. This opens a second step that says 
 
 1. In **Recent doses**, choose the dose.
 2. In the **Edit dose** sheet, change **Given at**, **Amount** or **Note**, then choose **Save**. The sheet closes and the message "Dose saved" appears.
-3. To delete it, choose **Delete this dose**, then **Yes, delete this dose** ("This removes the dose for everyone with access to Mia."). The dose is removed and the course's "Last dose" follows.
+3. To delete it, choose **Delete this dose**, then **Yes, delete this dose** ("This removes the dose for everyone with access to Mia."). The dose is removed and the course's "Last dose" follows. If no other dose was logged for that time, the time is due again, on Home and for the reminders. Moving a dose to another time does the same for the time it leaves.
 
 A refused edit keeps the sheet open with what you typed and shows the message under the field: "Enter an amount of up to 80 characters" for the amount.
 

@@ -1018,8 +1018,8 @@ Counts: kept 685, moved 370, replaced (§4.2) 46, dropped 24. Names repeat acros
 | `doses_test.go` `TestTwoDosesMarkOneOccurrence` | kept | `api/internal/store/doses_test.go` `TestTwoDosesMarkOneOccurrence` |
 | `doses_test.go` `TestDoseForAnUnscheduledCourseMarksNothing` | kept | `api/internal/store/doses_test.go` `TestDoseForAnUnscheduledCourseMarksNothing` |
 | `doses_test.go` `TestInactiveCourseStillTakesDoses` | kept | `api/internal/store/doses_test.go` `TestInactiveCourseStillTakesDoses` |
-| `doses_test.go` `TestEditingADoseMarksTheNewOccurrenceAndKeepsTheOld` | kept | `api/internal/store/doses_test.go` `TestEditingADoseMarksTheNewOccurrenceAndKeepsTheOld` |
-| `doses_test.go` `TestDeleteDoseKeepsDone` | kept | `api/internal/store/doses_test.go` `TestDeleteDoseKeepsDone` |
+| `doses_test.go` `TestEditingADoseMarksTheNewOccurrenceAndKeepsTheOld` | kept | `api/internal/store/doses_test.go` `TestEditingADoseMarksTheNewOccurrenceAndReopensTheOld` |
+| `doses_test.go` `TestDeleteDoseKeepsDone` | kept | `api/internal/store/doses_test.go` `TestDeleteDoseReopensDone` |
 | `doses_test.go` `TestDoseDoesNotTouchOtherRowsOrDeliveries` | kept | `api/internal/store/doses_test.go` `TestDoseDoesNotTouchOtherRowsOrDeliveries` |
 | `doses_test.go` `TestDoseOnADSTDay` | kept | `api/internal/store/doses_test.go` `TestDoseOnADSTDay` |
 | `doses_test.go` `TestDoseRowsAreAtomicWithTheDose` | kept | `api/internal/store/doses_test.go` `TestDoseRowsAreAtomicWithTheDose` |
