@@ -71,16 +71,34 @@ test(`an unknown or disabled username reads "${PARENT_NOT_FOUND}"`, async ({ pag
 	await expectAccessible(page);
 });
 
-test(`the only guardian cannot leave: "${LAST_GUARDIAN}"`, async ({ page }) => {
+test('the only active guardian is told so and has no Leave; a disabled one does not count', async ({
+	page,
+	browser
+}) => {
 	await signedInParent(page, 'Ana');
 	const kid = await addKid(page);
+	const dee = await otherParent(browser, 'Dee');
+	await dee.page.context().close();
+	const only = page.getByText(
+		`You are ${kid.name}’s only active guardian. Give another person guardian access`
+	);
+	const leave = grant(page, 'Ana').getByRole('button', { name: 'Leave' });
 	await page.goto(`/kids/${kid.id}/access`);
-	await expect(
-		page.getByText(`You are ${kid.name}’s only active guardian. Give another person guardian access`)
-	).toBeVisible();
-	await grant(page, 'Ana').getByRole('button', { name: 'Leave' }).click();
-	await expect(page.getByRole('alert')).toHaveText(LAST_GUARDIAN);
-	await expect(grant(page, 'Ana')).toContainText('Guardian');
+	await expect(only).toBeVisible();
+	await expect(leave).toHaveCount(0);
+	await expectAccessible(page);
+
+	await add(page, dee.username, 'Guardian');
+	await expect(leave).toBeVisible();
+	await expect(only).toHaveCount(0);
+
+	const admin = await adminPage(browser);
+	await disableParent(admin, dee.username);
+	await admin.context().close();
+	await page.reload();
+	await expect(grant(page, 'Dee')).toContainText('Account disabled');
+	await expect(only).toBeVisible();
+	await expect(leave).toHaveCount(0);
 	await expectAccessible(page);
 });
 
@@ -141,13 +159,13 @@ test('a guardian sees the grants with their roles', async ({ page, browser }) =>
 	await expect(grant(p, 'Cleo')).toContainText('Guardian');
 	await expect(grant(p, 'Cleo')).toContainText('You');
 	await expect(grant(p, 'Ana')).toContainText('Caregiver');
-	await expect(grant(p, 'Cleo').getByRole('button', { name: 'Leave' })).toBeVisible();
-	await expect(grant(p, 'Ana').getByRole('button', { name: 'Leave' })).toHaveCount(0);
+	// Cleo is the only guardian, and Ana is another person.
+	await expect(p.getByRole('button', { name: 'Leave' })).toHaveCount(0);
 	await expectAccessible(p);
 	await p.context().close();
 });
 
-test(`once the other guardian left, the remaining one cannot leave: "${LAST_GUARDIAN}"`, async ({
+test(`once the other guardian left, a page opened before cannot leave: "${LAST_GUARDIAN}"`, async ({
 	page,
 	browser
 }) => {
@@ -157,13 +175,17 @@ test(`once the other guardian left, the remaining one cannot leave: "${LAST_GUAR
 	await page.goto(`/kids/${mia.id}/access`);
 	await add(page, cleo.username, 'Guardian');
 	await expect(grant(page, 'Cleo')).toContainText('Guardian');
+	await cleo.page.goto(`/kids/${mia.id}/access`);
+	const leave = grant(cleo.page, 'Cleo').getByRole('button', { name: 'Leave' });
+	await expect(leave).toBeVisible();
 	await grant(page, 'Ana').getByRole('button', { name: 'Leave' }).click();
 	await expectLanding(page, { welcome: 'Ana' });
 
+	await leave.click();
+	await expect(cleo.page.getByRole('alert')).toHaveText(LAST_GUARDIAN);
 	await cleo.page.goto(`/kids/${mia.id}/access`);
 	await expect(grant(cleo.page, 'Ana')).toHaveCount(0);
-	await grant(cleo.page, 'Cleo').getByRole('button', { name: 'Leave' }).click();
-	await expect(cleo.page.getByRole('alert')).toHaveText(LAST_GUARDIAN);
+	await expect(leave).toHaveCount(0);
 	await cleo.page.context().close();
 });
 

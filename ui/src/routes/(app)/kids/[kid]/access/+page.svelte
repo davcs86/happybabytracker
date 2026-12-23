@@ -19,7 +19,10 @@
 	const pageError = $derived(
 		form && 'message' in form && (form.action !== 'add' || !form.field) ? form.message : null
 	);
-	const onlyGuardian = $derived(data.grants.filter((g) => g.role === 'guardian').length === 1);
+	// A disabled guardian does not count, as on the server.
+	const onlyGuardian = $derived(
+		data.grants.filter((g) => g.role === 'guardian' && !g.disabled).length === 1
+	);
 	// An undo posts to this page's own actions, whichever page the sheet opened over.
 	const action = (name: string) => `/kids/${data.kid.id}/access?/${name}`;
 	const CARD = 'flex flex-col gap-3 rounded-2xl border bg-card p-4';
@@ -71,15 +74,16 @@
 									You are {data.kid.name}’s only active guardian. Give another person guardian
 									access before you leave or change your role.
 								</p>
+							{:else}
+								<form
+									method="POST"
+									action="?/remove"
+									use:enhance={savedAs('You left', { follow: true, stay: true })}
+								>
+									<input type="hidden" name="parent_id" value={g.parentId} />
+									<Button type="submit" variant="outline">Leave</Button>
+								</form>
 							{/if}
-							<form
-								method="POST"
-								action="?/remove"
-								use:enhance={savedAs('You left', { follow: true, stay: true })}
-							>
-								<input type="hidden" name="parent_id" value={g.parentId} />
-								<Button type="submit" variant="outline">Leave</Button>
-							</form>
 						{:else}
 							<div class="flex flex-wrap gap-2">
 								<form
