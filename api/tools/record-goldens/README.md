@@ -47,7 +47,8 @@ the kit's schema, which `checkVersion` refuses, so only the commit `testdata/gol
   body_file}`. `headers` is every response header, names lower-cased (the recorder has no `Date`, and refuses one).
   `body_file` is the sibling file holding the body byte for byte: `<case>.ics` (CRLF line ends, as served) or
   `<case>.pdf`.
-- `ui/service-worker.js` and `ui/manifest.webmanifest`: the built files, the worker normalised as below.
+- `ui/service-worker.js` and `ui/manifest.webmanifest`: the built files, the worker normalised as below. The manifest's
+  `name` and `short_name` were changed by hand after the recording (UX audit, 2026-12-23, HB-46).
 - `SOURCE`: the commit, how it was recorded, and `T0`.
 
 `.gitattributes` marks `testdata/**` `-text`, so git never converts a line end.
