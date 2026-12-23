@@ -6,11 +6,13 @@ import {
 	DEFAULT_TIME_ZONE,
 	GESTATION_DAYS,
 	GESTATION_WEEKS,
+	GROWTH_SOURCE_LABEL,
 	KID_MIN_BIRTH_DATE,
 	KID_NAME_MAX_LEN,
 	MAX_REMINDER_OVERDUE_MINUTES,
 	MIN_REMINDER_OVERDUE_MINUTES,
-	TUMMY_GOAL
+	TUMMY_GOAL,
+	VACCINE_SCHEMA_LABEL
 } from '../constants';
 import { coverageHint } from '../growth';
 import type { GrowthSourceInfo, Kid, KidInput, VaccineSchemaInfo } from '../types';
@@ -169,8 +171,16 @@ export function kidApiFailure<T extends object>(
 
 // The source select offers exactly the API's list, each with its coverage on one line.
 export const sourceOptions = (sources: GrowthSourceInfo[]) =>
-	sources.map((s) => ({ id: s.id, name: s.name, hint: coverageHint(s.coverage) }));
+	sources.map((s) => ({
+		id: s.id,
+		label: GROWTH_SOURCE_LABEL[s.id] ?? s.name,
+		name: s.name,
+		hint: coverageHint(s.coverage)
+	}));
 
 // The schedule select offers exactly the API's list after "None yet".
 export const scheduleOptions = (schemas: VaccineSchemaInfo[]) =>
-	schemas.map((s) => ({ id: s.id, label: `${s.name} — ${s.authority}, ${s.edition}` }));
+	schemas.map((s) => {
+		const name = `${s.name} — ${s.authority}`;
+		return { id: s.id, label: VACCINE_SCHEMA_LABEL[s.id] ?? name, name };
+	});

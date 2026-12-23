@@ -22,13 +22,13 @@ A module is a tracker or record type, such as Bottle, Pumping or Medication.
 2. Tick the modules you want and untick the ones you do not. Under each name the page says whether it is "On by default for this age" or "Off by default for this age".
 3. Choose **Save**. A box says "Saved".
 
-A module you turn off leaves the home screen and the menu. Its entries stay and come back when you turn it on. For Mia (4 months) every module is on to begin with. For Leo (2 years 3 months) the baby trackers (Bottle, Nursing, Pumping, Diaper, Sleep, Feeding) and Milestones are off by default (Tummy time is off from 12 months), and Growth, Vaccination, Sickness, Medication and Medical visits are on.
+A module you turn off leaves the home screen and the menu. Its entries stay and come back when you turn it on. For Mia (4 months) every module is on to begin with. For Leo (2 years 3 months) the baby trackers (Bottle, Nursing, Pumping, Diaper, Sleep, Solids) and Milestones are off by default (Tummy time is off from 12 months), and Growth, Vaccination, Sickness, Medication and Medical visits are on.
 
 | Phone | Desktop |
 |---|---|
 | <img src="../screenshots/kid-admin/01-modules-under-12-months-mobile.png" alt="Modules for Mia on a phone: twelve ticked modules from Bottle to Medical visits, each with the line On by default for this age, and a Save button" width="260"> | <img src="../screenshots/kid-admin/01-modules-under-12-months-desktop.png" alt="The same Modules for Mia page on a desktop, with the Modules entry highlighted in the left menu" width="460"> |
 
-After Pumping and Feeding were unticked and saved (shot `02-modules-saved-two-off`), Mia's home no longer shows those two tiles (shot `03-home-with-modules-off`). Pages of a module that is off say so: see [Medication](Medication.md) and [Export PDF](Export-PDF.md), where a switched-off module can still be ticked.
+After Pumping and Solids were unticked and saved (shot `02-modules-saved-two-off`), Mia's home no longer shows those two tiles (shot `03-home-with-modules-off`). Pages of a module that is off say so: see [Medication](Medication.md) and [Export PDF](Export-PDF.md), where a switched-off module can still be ticked.
 
 ### How do I see a child's details?
 
@@ -54,7 +54,7 @@ Notes on the fields:
 - The page says "Corrected age on Home uses the birth date and weeks at birth."
 - **Time zone**: "Times are shown in this time zone. Changing it moves how past entries are grouped by day; it does not change when they happened."
 - **Born early?**: ticking it shows **Weeks at birth** (22 to 44) and **Extra days (0 to 6)**. For Leo they read 35 and 2 (shot `10-settings-born-early`).
-- **Growth chart source** lists each source with the months it covers.
+- **Growth chart source** and **Vaccination schedule** have short names in the list, for example "WHO (2006, 2007)" and "United States (CDC)". The line under each field gives the full names, and for the growth sources the months they cover.
 - **Show a missed dose as overdue for (minutes)**: from 5 to 1440 (24 hours). "A missed dose leaves the home list after this time, or when the next dose of that course is due, whichever comes first."
 - **Daily tummy time goal (minutes)**: from 5 to 120 in steps of 5, 30 to begin with. "WHO recommends at least 30 minutes a day for babies who aren't crawling yet." The Today card on the home page measures tummy time against it.
 
@@ -111,10 +111,10 @@ Both work at once, with no confirmation step.
 
 ### How do I leave a child?
 
-- A **guardian** chooses **Leave** on their own row in **People with access**. You land on your home page and the child is no longer in your list.
+- A **guardian** chooses **Leave** on their own row in **People with access**. The button is there only while another active guardian remains. You land on your home page and the child is no longer in your list.
 - A **caregiver** has no Access page. A caregiver leaves from the child's home with "Leave this child" and then "Yes, leave" and the child's name; see [Kid home](Kid-home.md).
 
-A child always keeps at least one guardian. If you are the only guardian the page says "You are Mia's only active guardian. Give another person guardian access before you leave or change your role.", and **Leave** is refused with "A child needs at least one guardian." The same refusal applies to removing the last guardian or making them a caregiver. Give another person guardian access first.
+A child always keeps at least one guardian. If you are the only guardian the page says "You are Mia's only active guardian. Give another person guardian access before you leave or change your role." and there is no **Leave** button. A guardian whose account is disabled does not count. If the other guardian left after you opened the page, **Leave** is refused with "A child needs at least one guardian." The same refusal applies to removing the last guardian or making them a caregiver. Give another person guardian access first.
 
 | Phone |
 |---|
@@ -161,7 +161,7 @@ The shots are in the [screenshot catalogue](../screenshots/README.md#kid-admin).
 ### Rules the screens show
 
 - **Guardian only**: Modules, Child profile, Edit details and Access answer a caregiver, a parent with no grant and an unknown child with the same 404 page. The admin never sees a child.
-- **A child always keeps at least one active guardian.** Leave, role change to caregiver and removal of the last guardian are refused with "A child needs at least one guardian." The check is made by the server when it saves the change, not by the page. The page also hides nothing: the buttons are shown and the refusal comes back.
+- **A child always keeps at least one active guardian.** Leave, role change to caregiver and removal of the last guardian are refused with "A child needs at least one guardian." The check is made by the server when it saves the change, not by the page. The page only leaves out **Leave** for the last active guardian; the other buttons are shown and the refusal comes back.
 - **Access is by username.** Only an existing, active account can be added. A disabled account counts as having no grant.
 - **Limits**: name 1 to 64 characters; birth date from 1900-01-01 to today; weeks 22 to 44; extra days 0 to 6; overdue minutes 5 to 1440.
 - **Time zone** is a choice from a list; changing it changes how past entries are grouped by day and when they happened stays the same.

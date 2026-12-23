@@ -116,6 +116,16 @@ export const GROWTH_SCORE_REASONS = [
 export const DEFAULT_TIME_ZONE = 'UTC';
 // The API's default source for a new kid.
 export const DEFAULT_GROWTH_SOURCE: GrowthSourceId = 'who';
+// The selects' short names, which fit a phone; the hint under each has the full ones.
+export const GROWTH_SOURCE_LABEL: Record<GrowthSourceId, string> = {
+	who: 'WHO (2006, 2007)',
+	cdc: 'CDC (2000)'
+};
+export const VACCINE_SCHEMA_LABEL: Partial<Record<string, string>> = {
+	us: 'United States (CDC)',
+	uk: 'United Kingdom (UKHSA)',
+	mx: 'Mexico (CeNSIA)'
+};
 // Vaccination (constants.go): lot, product name and note lengths in characters.
 export const VACCINE_LOT_MAX_LEN = 40;
 export const VACCINE_PRODUCT_MAX_LEN = 80;

@@ -167,10 +167,11 @@ describe('scheduleOptions', () => {
 		licence: 'l',
 		attribution: 'a'
 	});
-	it('offers exactly the API list in its order, named with authority and edition', () => {
-		expect(scheduleOptions([info('us', 'United States'), info('uk', 'England')])).toEqual([
-			{ id: 'us', label: 'United States — CDC, 2025' },
-			{ id: 'uk', label: 'England — CDC, 2025' }
+	it('offers exactly the API list in its order: a short label, and the full name for the hint', () => {
+		expect(scheduleOptions([info('us', 'United States'), info('fr', 'France')])).toEqual([
+			{ id: 'us', label: 'United States (CDC)', name: 'United States — CDC' },
+			// One this UI does not know yet keeps its full name.
+			{ id: 'fr', label: 'France — CDC', name: 'France — CDC' }
 		]);
 	});
 });

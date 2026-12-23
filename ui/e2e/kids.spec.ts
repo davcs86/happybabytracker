@@ -440,8 +440,35 @@ test('settings offer None yet and exactly the shipped schedules; saving one show
 	expect([...values.slice(1)].sort()).toEqual(SHIPPED);
 	await expect(schedule(page).locator('option').first()).toHaveText('None yet');
 	for (const option of await schedule(page).locator('option').all()) {
-		if ((await option.getAttribute('value')) !== '') await expect(option).toHaveText(/^.+ — .+, .+$/);
+		if ((await option.getAttribute('value')) !== '')
+			await expect(option).toHaveText(/^[^—]+ \([A-Za-z]+\)$/);
 	}
+	// What tells the choices apart fits, on a phone too; the hint has the full names.
+	await page.setViewportSize({ width: 390, height: 844 });
+	for (const select of [schedule(page), page.getByLabel('Growth chart source')]) {
+		const [text, room] = await select.evaluate((e) => {
+			const s = e as HTMLSelectElement;
+			const ctx = document.createElement('canvas').getContext('2d')!;
+			const style = getComputedStyle(s);
+			ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+			const widest = Math.max(...[...s.options].map((o) => ctx.measureText(o.text.trim()).width));
+			return [
+				widest,
+				s.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+			];
+		});
+		expect(text).toBeLessThanOrEqual(room);
+	}
+	await expect(schedule(page)).toHaveAccessibleDescription(
+		/United States — Centers for Disease Control and Prevention \(CDC\)/
+	);
+	await expect(page.getByLabel('Growth chart source').locator('option')).toHaveText([
+		'WHO (2006, 2007)',
+		'CDC (2000)'
+	]);
+	await expect(page.getByLabel('Growth chart source')).toHaveAccessibleDescription(
+		/WHO Child Growth Standards \(2006\) and Growth Reference \(2007\)/
+	);
 	await expectAccessible(page);
 
 	await schedule(page).selectOption('uk');

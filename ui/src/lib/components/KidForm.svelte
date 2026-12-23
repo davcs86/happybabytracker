@@ -51,8 +51,8 @@
 		field?: string | null;
 		message?: string | null;
 		zones: string[];
-		sources: { id: string; name: string; hint: string }[];
-		schedules: { id: string; label: string }[];
+		sources: { id: string; label: string; name: string; hint: string }[];
+		schedules: { id: string; label: string; name: string }[];
 		detectZone?: boolean;
 		mode?: 'create' | 'settings';
 		submitLabel: string;
@@ -261,7 +261,7 @@
 				aria-describedby={describedBy('growth_source', true)}
 			>
 				{#each sources as source (source.id)}
-					<option value={source.id}>{source.name}</option>
+					<option value={source.id}>{source.label}</option>
 				{/each}
 			</select>
 			<ul id="kid-growth_source-hint" class="{HINT} flex flex-col gap-1">
@@ -281,7 +281,7 @@
 				class={SELECT_CLASS}
 				value={values.vaccineSchema}
 				aria-invalid={invalid('vaccine_schema')}
-				aria-describedby={describedBy('vaccine_schema')}
+				aria-describedby={describedBy('vaccine_schema', true)}
 			>
 				{#if retired}
 					<option value={values.vaccineSchema}>Unavailable schedule ({values.vaccineSchema})</option
@@ -292,6 +292,11 @@
 					<option value={schedule.id}>{schedule.label}</option>
 				{/each}
 			</select>
+			<ul id="kid-vaccine_schema-hint" class="{HINT} flex flex-col gap-1">
+				{#each schedules as schedule (schedule.id)}
+					<li>{schedule.name}</li>
+				{/each}
+			</ul>
 			{#if err('vaccine_schema')}
 				<p id="kid-vaccine_schema-error" class={ERROR_CLASS}>{err('vaccine_schema')}</p>
 			{/if}
