@@ -15,7 +15,7 @@
 		children
 	}: {
 		id: string;
-		label: string;
+		label: string | Snippet;
 		error?: string | null;
 		hint?: string | null;
 		children: Snippet<[Control]>;
@@ -28,7 +28,9 @@
 </script>
 
 <div class="flex flex-col gap-1.5">
-	<Label for={id}>{label}</Label>
+	<Label for={id}>
+		{#if typeof label === 'string'}{label}{:else}{@render label()}{/if}
+	</Label>
 	{@render children({
 		id,
 		'aria-invalid': error ? 'true' : undefined,

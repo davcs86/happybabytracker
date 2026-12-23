@@ -20,8 +20,8 @@ test('growth: create with kilograms and centimetres lands on the growth page wit
 	await expect(page.getByRole('heading', { name: 'Add a measurement', level: 1 })).toBeVisible();
 	await expect(field(page, 'Weight unit')).toHaveValue('kg');
 	await expectAccessible(page);
-	await field(page, 'Kilograms').fill('6.5');
-	await field(page, 'Length or height').fill('62');
+	await field(page, 'Weight, kilograms').fill('6.5');
+	await page.getByRole('textbox', { name: 'Length or height, centimeters' }).fill('62');
 	await field(page, 'Note').fill('at the clinic');
 	await save(page);
 	await page.waitForURL(new RegExp(`/kids/${kid.id}/growth`));

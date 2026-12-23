@@ -105,7 +105,7 @@ test('record growth, two vaccines and a course in the sheet; the module pages sh
 	await box(sheet, 'Add a growth measurement').check();
 	const day = v.starts_at.slice(0, 10);
 	await expect(field(sheet, 'Date')).toHaveValue(day);
-	await field(sheet, 'Kilograms').fill('6.4');
+	await field(sheet, 'Weight, kilograms').fill('6.4');
 
 	await box(sheet, 'Add vaccines given').check();
 	await expect(vaccine(sheet, 2)).toHaveCount(0);
@@ -143,7 +143,7 @@ test('record growth, two vaccines and a course in the sheet; the module pages sh
 	// What was saved, read back: the measurement on the visit's day, the vaccines with their lot, the course from the
 	// visit's start (outcome-form.spec.ts has the body).
 	await page.goto(growthHref);
-	await expect(field(page, 'Kilograms')).toHaveValue('6.4');
+	await expect(field(page, 'Weight, kilograms')).toHaveValue('6.4');
 	await page.goto(vaccineHrefs[1]);
 	await expect(field(page, 'Date given')).toHaveValue(day);
 	await expect(field(page, 'Measles')).toBeChecked();
@@ -353,7 +353,7 @@ test.describe('without JavaScript', () => {
 			await p.goto(outcomeUrl(kid, v.id));
 			await field(p, 'Notes from the visit').fill('Healthy.');
 			await box(p, 'Add a growth measurement').check();
-			await field(p, 'Kilograms').fill('6.4');
+			await field(p, 'Weight, kilograms').fill('6.4');
 		}
 		await save(page);
 		await expect(page).toHaveURL(visitUrl(kid, v.id));
@@ -363,7 +363,7 @@ test.describe('without JavaScript', () => {
 		await expect(other.getByRole('alert')).toHaveText(STALE);
 		await expect(field(other, 'Notes from the visit')).toHaveValue('Healthy.');
 		await expect(box(other, 'Add a growth measurement')).toBeChecked();
-		await expect(field(other, 'Kilograms')).toHaveValue('6.4');
+		await expect(field(other, 'Weight, kilograms')).toHaveValue('6.4');
 		await expect(other.locator('input[name="revision"]')).toHaveValue(String(revision + 1));
 		await page.goto(visitUrl(kid, v.id));
 		await expect(recorded(page).getByRole('link', { name: /^Growth/ })).toHaveCount(1);

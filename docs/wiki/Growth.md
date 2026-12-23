@@ -26,6 +26,7 @@ Open **What do these numbers mean?** under the chart. It says that a percentile 
 
 ### How do I zoom in and read a point?
 
+- **First view:** while every measurement is from the first five months, the chart opens on the first 6 months; up to eleven months it opens on the first 12. Later it opens on the whole chart. **Zoom out** shows the rest.
 - **Zoom:** pinch the chart, or use the three buttons above it: **Zoom in**, **Zoom out** and **Reset zoom**. Only the age axis zooms; the value axis fits what is in view. Drag to move along the ages. The mouse wheel scrolls the page, not the chart.
 - **Read a point:** hover or tap the chart. A box shows the nearest measurement: its date, age, value and percentile, and each percentile line's value at that age. A tap keeps the box open; its link **Show this measurement** selects it below. Tap again to close the box.
 - Every value in the box is also in **Chart data**. Without JavaScript the chart is drawn at a fixed size and does not zoom.
@@ -42,7 +43,7 @@ Open **Chart data** under the chart. It shows two tables: **Measurements plotted
 
 1. On **Growth**, tap **Add measurement**.
 2. Check the **Date**. It starts as the child's today. It cannot be in the future or before the birth date.
-3. Type at least one of **Weight**, **Length or height** and **Head circumference**. Each has its own unit box, which starts in the unit set on your profile. For pounds, a **Pounds** box and an **Ounces** box appear. A decimal comma is read as a decimal point.
+3. Type at least one of **Weight**, **Length or height** and **Head circumference**. Each has its own unit box, which starts in the unit set on your profile, and the name of the box says the unit, for example "Weight, kilograms". For pounds, a **Weight, pounds** box and an **Ounces** box appear. A decimal comma is read as a decimal point.
 4. Add a **Note** if you want one.
 5. Tap **Save**. The sheet closes, the measurement is in the list underneath and the message "Measurement added" appears (`sheets/03-growth-saved`). Without JavaScript you land back on the Growth page, on the chart of the first measure you typed.
 

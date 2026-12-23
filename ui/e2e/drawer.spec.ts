@@ -33,7 +33,7 @@ test.describe('as Ana', () => {
 		await expect(page).toHaveURL(`${list}/new`);
 		await expect(page.getByRole('heading', { name: 'Growth', level: 1 })).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Add a measurement', level: 1 })).toHaveCount(0);
-		await expect(sheet(page, 'Add a measurement').getByLabel('Kilograms')).toBeVisible();
+		await expect(sheet(page, 'Add a measurement').getByLabel('Weight, kilograms')).toBeVisible();
 		await expectAccessible(page);
 	});
 
@@ -41,7 +41,7 @@ test.describe('as Ana', () => {
 		const list = await growthList(page);
 		await openSheet(page, list, addLink, 'Add a measurement');
 		const dialog = sheet(page, 'Add a measurement');
-		await dialog.getByLabel('Kilograms').fill('9.5');
+		await dialog.getByLabel('Weight, kilograms').fill('9.5');
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 		await expect(dialog).toBeHidden();
 		await expect(page).toHaveURL(list);

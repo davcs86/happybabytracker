@@ -61,7 +61,7 @@
 	</Field>
 
 	<fieldset class="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
-		<legend class="mb-2 p-0 text-xs text-muted-foreground">Measurements</legend>
+		<legend class="mb-2 p-0 text-xs text-muted-foreground">Measurements · fill at least one</legend>
 		{#if error('measurements')}
 			<p id={MEASUREMENTS_ERROR} class={ERROR_CLASS} role="alert">
 				{error('measurements')}
@@ -69,13 +69,12 @@
 		{/if}
 
 		<!-- CSS shows the texts the chosen unit uses, so this works without JavaScript. -->
-		<fieldset class="group/weight m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-			<legend class="mb-2 p-0 text-[13px]">Weight</legend>
+		<div class="group/weight flex min-w-0 flex-col gap-2">
 			<div class="flex items-end gap-2">
 				<div
 					class="hidden min-w-0 flex-1 flex-col gap-1 group-has-[option[value=kg]:checked]/weight:flex"
 				>
-					<Label for="{prefix}growth-weight_kg" class="text-muted-foreground">Kilograms</Label>
+					<Label for="{prefix}growth-weight_kg">Weight, kilograms</Label>
 					<Input
 						id="{prefix}growth-weight_kg"
 						name="{prefix}weight_kg"
@@ -88,7 +87,7 @@
 				</div>
 				<div class="hidden min-w-0 flex-1 gap-2 group-has-[option[value=lb]:checked]/weight:flex">
 					<div class="flex min-w-0 flex-1 flex-col gap-1">
-						<Label for="{prefix}growth-weight_lb" class="text-muted-foreground">Pounds</Label>
+						<Label for="{prefix}growth-weight_lb">Weight, pounds</Label>
 						<Input
 							id="{prefix}growth-weight_lb"
 							name="{prefix}weight_lb"
@@ -100,7 +99,7 @@
 						/>
 					</div>
 					<div class="flex min-w-0 flex-1 flex-col gap-1">
-						<Label for="{prefix}growth-weight_oz" class="text-muted-foreground">Ounces</Label>
+						<Label for="{prefix}growth-weight_oz">Ounces</Label>
 						<Input
 							id="{prefix}growth-weight_oz"
 							name="{prefix}weight_oz"
@@ -130,40 +129,53 @@
 			{#if error('weight')}
 				<p id="{prefix}growth-weight-error" class={ERROR_CLASS} role="alert">{error('weight')}</p>
 			{/if}
-		</fieldset>
+		</div>
 
-		{#each [['length', 'Length or height', 'Length unit'], ['head', 'Head circumference', 'Head circumference unit']] as [name, label, unitLabel] (name)}
-			<Field id="{prefix}growth-{name}" {label} error={error(name)} hint={edit ? FLIP_HINT : null}>
-				{#snippet children(control)}
-					<div class="flex gap-2">
-						<div class="min-w-0 flex-1">
-							<Input
-								{...control}
-								name="{prefix}{name}"
-								inputmode="decimal"
-								autocomplete="off"
-								value={values[name]}
-								aria-invalid={invalid(name)}
-								aria-describedby={describedBy(control['aria-describedby'])}
-							/>
+		{#each [['length', 'Length or height', 'Length unit'], ['head', 'Head circumference', 'Head circumference unit']] as [name, measure, unitLabel] (name)}
+			<div class="group/length">
+				<Field id="{prefix}growth-{name}" error={error(name)} hint={edit ? FLIP_HINT : null}>
+					{#snippet label()}
+						<!-- CSS shows the unit that is chosen, here too. -->
+						<span>
+							{measure},
+							<span class="hidden group-has-[option[value=cm]:checked]/length:inline">
+								centimeters
+							</span><span class="hidden group-has-[option[value=in]:checked]/length:inline">
+								inches
+							</span>
+						</span>
+					{/snippet}
+					{#snippet children(control)}
+						<div class="flex gap-2">
+							<div class="min-w-0 flex-1">
+								<Input
+									{...control}
+									name="{prefix}{name}"
+									inputmode="decimal"
+									autocomplete="off"
+									value={values[name]}
+									aria-invalid={invalid(name)}
+									aria-describedby={describedBy(control['aria-describedby'])}
+								/>
+							</div>
+							<div class="w-24 shrink-0">
+								<label for="{prefix}growth-{name}_unit" class="sr-only">{unitLabel}</label>
+								<select
+									id="{prefix}growth-{name}_unit"
+									name="{prefix}{name}_unit"
+									class={SELECT_CLASS}
+									value={values[`${name}_unit`]}
+									aria-invalid={invalid(name)}
+								>
+									{#each LENGTH_UNITS as unit (unit)}
+										<option value={unit}>{unit}</option>
+									{/each}
+								</select>
+							</div>
 						</div>
-						<div class="w-24 shrink-0">
-							<label for="{prefix}growth-{name}_unit" class="sr-only">{unitLabel}</label>
-							<select
-								id="{prefix}growth-{name}_unit"
-								name="{prefix}{name}_unit"
-								class={SELECT_CLASS}
-								value={values[`${name}_unit`]}
-								aria-invalid={invalid(name)}
-							>
-								{#each LENGTH_UNITS as unit (unit)}
-									<option value={unit}>{unit}</option>
-								{/each}
-							</select>
-						</div>
-					</div>
-				{/snippet}
-			</Field>
+					{/snippet}
+				</Field>
+			</div>
 		{/each}
 	</fieldset>
 </div>

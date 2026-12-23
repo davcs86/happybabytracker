@@ -67,6 +67,8 @@ const entryUrl = (kid: Kid, id: string) => `/kids/${kid.id}/growth/${id}`;
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true }).click();
 const rows = (page: Page) => page.getByRole('list', { name: 'Measurements' }).getByRole('listitem');
+// By its accessible name: a label names the unit that is chosen, and only that one is shown.
+const box = (page: Page, name: string | RegExp) => page.getByRole('textbox', { name, exact: true });
 const quickLog = (page: Page) => page.getByRole('region', { name: 'Quick log' });
 
 const entries = async (page: Page, kid: Kid) =>
@@ -106,6 +108,30 @@ async function onGrowth(page: Page, kid: Kid, measure: string) {
 	await expect(page.getByRole('heading', { name: 'Growth', level: 1 })).toBeVisible();
 }
 
+test('each measure has one label, which follows its unit, and the legend says one is enough', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	await page.goto(newUrl(kid));
+	const group = page.getByRole('group', { name: 'Measurements · fill at least one' });
+	await expect(group.getByRole('textbox')).toHaveCount(3);
+	for (const name of [
+		'Weight, kilograms',
+		'Length or height, centimeters',
+		'Head circumference, centimeters'
+	]) {
+		await expect(box(page, name)).toBeVisible();
+	}
+	await expect(group.getByText('Weight', { exact: true })).toHaveCount(0);
+	await field(page, 'Weight unit').selectOption('lb');
+	await field(page, 'Length unit').selectOption('in');
+	await expect(box(page, 'Weight, pounds')).toBeVisible();
+	await expect(box(page, 'Ounces')).toBeVisible();
+	await expect(box(page, 'Length or height, inches')).toBeVisible();
+	await expect(box(page, 'Head circumference, centimeters')).toBeVisible();
+	await expectAccessible(page);
+});
+
 test('a head alone lands on the head chart, and the units start metric', async ({ page }) => {
 	// The rest of legacy "create with kilograms and centimetres …", whose first half is records.spec.ts's.
 	const kid = await ivy(page);
@@ -113,9 +139,9 @@ test('a head alone lands on the head chart, and the units start metric', async (
 	await expect(field(page, 'Date')).toHaveValue(TODAY);
 	await expect(field(page, 'Length unit')).toHaveValue('cm');
 	await expect(field(page, 'Head circumference unit')).toHaveValue('cm');
-	await expect(field(page, 'Pounds')).toBeHidden();
+	await expect(box(page, 'Weight, pounds')).toBeHidden();
 	await untilHydrated(field(page, 'Note'));
-	await field(page, 'Head circumference').fill('45');
+	await box(page, /^Head circumference, /).fill('45');
 	await save(page);
 	await onGrowth(page, kid, 'head');
 	await expect(rows(page).first()).toContainText('Head circumference 45 cm');
@@ -125,8 +151,8 @@ test('a decimal comma is read as the decimal point', async ({ page }) => {
 	const kid = await ivy(page);
 	await page.goto(newUrl(kid));
 	await untilHydrated(field(page, 'Note'));
-	await field(page, 'Kilograms').fill('9,25');
-	await field(page, 'Length or height').fill('75,5');
+	await box(page, 'Weight, kilograms').fill('9,25');
+	await box(page, /^Length or height, /).fill('75,5');
 	await save(page);
 	await onGrowth(page, kid, 'weight');
 	await expect(rows(page).first()).toContainText('Weight 9.25 kg');
@@ -152,10 +178,10 @@ test('an imperial parent enters pounds and ounces and sees them back on the edit
 	await expect(field(page, 'Weight unit')).toHaveValue('lb');
 	await expect(field(page, 'Length unit')).toHaveValue('in');
 	await expect(field(page, 'Head circumference unit')).toHaveValue('in');
-	await expect(field(page, 'Kilograms')).toBeHidden();
+	await expect(box(page, 'Weight, kilograms')).toBeHidden();
 	await untilHydrated(field(page, 'Note'));
-	await field(page, 'Pounds').fill('8');
-	await field(page, 'Ounces').fill('3.5');
+	await box(page, 'Weight, pounds').fill('8');
+	await box(page, 'Ounces').fill('3.5');
 	await save(page);
 	await onGrowth(page, kid, 'weight');
 	await expect(rows(page).first()).toContainText('Weight 8 lb 3.5 oz');
@@ -164,9 +190,9 @@ test('an imperial parent enters pounds and ounces and sees them back on the edit
 	await page.goto(entryUrl(kid, id));
 	await expect(page.getByRole('heading', { name: 'Edit measurement', level: 1 })).toBeVisible();
 	await expect(field(page, 'Weight unit')).toHaveValue('lb');
-	await expect(field(page, 'Pounds')).toHaveValue('8');
-	await expect(field(page, 'Ounces')).toHaveValue('3.5');
-	await expect(field(page, 'Kilograms')).toBeHidden();
+	await expect(box(page, 'Weight, pounds')).toHaveValue('8');
+	await expect(box(page, 'Ounces')).toHaveValue('3.5');
+	await expect(box(page, 'Weight, kilograms')).toBeHidden();
 	await expectAccessible(page);
 });
 
@@ -182,9 +208,9 @@ test('editing only the note keeps the measures; clearing the head clears it', as
 	await page.goto(entryUrl(kid, row.id));
 	await untilHydrated(field(page, 'Note'));
 	await expect(field(page, 'Date')).toHaveValue(addDays(TODAY, -3));
-	await expect(field(page, 'Kilograms')).toHaveValue('9.2');
-	await expect(field(page, 'Length or height')).toHaveValue('74.5');
-	await expect(field(page, 'Head circumference')).toHaveValue('45.2');
+	await expect(box(page, 'Weight, kilograms')).toHaveValue('9.2');
+	await expect(box(page, /^Length or height, /)).toHaveValue('74.5');
+	await expect(box(page, /^Head circumference, /)).toHaveValue('45.2');
 	await expect(field(page, 'Note')).toHaveValue('seeded');
 	await expect(page.locator('input[type="hidden"][name$="_original"]')).toHaveCount(9);
 	await field(page, 'Note').fill('only the note');
@@ -194,8 +220,8 @@ test('editing only the note keeps the measures; clearing the head clears it', as
 	await expect(rows(page).first()).toContainText('Head circumference 45.2 cm');
 
 	await page.goto(entryUrl(kid, row.id));
-	await untilHydrated(field(page, 'Head circumference'));
-	await field(page, 'Head circumference').fill('');
+	await untilHydrated(box(page, /^Head circumference, /));
+	await box(page, /^Head circumference, /).fill('');
 	await save(page);
 	await onGrowth(page, kid, 'weight');
 	await expect(rows(page).first()).not.toContainText('Head circumference');
@@ -211,25 +237,25 @@ test('flipping a unit saves the value in the new unit; a blank text after a flip
 	await page.goto(entryUrl(kid, row.id));
 	await untilHydrated(field(page, 'Note'));
 	await field(page, 'Weight unit').selectOption('lb');
-	await expect(field(page, 'Pounds')).toBeVisible();
-	await expect(field(page, 'Pounds')).not.toHaveValue('');
-	const pounds = await field(page, 'Pounds').inputValue();
-	const ounces = await field(page, 'Ounces').inputValue();
+	await expect(box(page, 'Weight, pounds')).toBeVisible();
+	await expect(box(page, 'Weight, pounds')).not.toHaveValue('');
+	const pounds = await box(page, 'Weight, pounds').inputValue();
+	const ounces = await box(page, 'Ounces').inputValue();
 	await field(page, 'Length unit').selectOption('in');
-	const inches = await field(page, 'Length or height').inputValue();
+	const inches = await box(page, /^Length or height, /).inputValue();
 	await save(page);
 	await onGrowth(page, kid, 'weight');
 
 	// Stored in the new units: the edit page reads them back as converted.
 	await page.goto(entryUrl(kid, row.id));
 	await expect(field(page, 'Weight unit')).toHaveValue('lb');
-	await expect(field(page, 'Pounds')).toHaveValue(pounds);
-	await expect(field(page, 'Ounces')).toHaveValue(ounces);
+	await expect(box(page, 'Weight, pounds')).toHaveValue(pounds);
+	await expect(box(page, 'Ounces')).toHaveValue(ounces);
 	await expect(field(page, 'Length unit')).toHaveValue('in');
-	await expect(field(page, 'Length or height')).toHaveValue(inches);
-	await untilHydrated(field(page, 'Head circumference'));
+	await expect(box(page, /^Length or height, /)).toHaveValue(inches);
+	await untilHydrated(box(page, /^Head circumference, /));
 	await field(page, 'Head circumference unit').selectOption('in');
-	await field(page, 'Head circumference').fill('');
+	await box(page, /^Head circumference, /).fill('');
 	await save(page);
 	await onGrowth(page, kid, 'weight');
 	await expect(rows(page).first()).not.toContainText('Head circumference');
@@ -242,12 +268,12 @@ test('a future date, a date before birth and an empty form show field messages, 
 	await page.goto(newUrl(kid));
 	await untilHydrated(field(page, 'Note'));
 	await field(page, 'Date').fill(addDays(TODAY, 1));
-	await field(page, 'Kilograms').fill('9');
+	await box(page, 'Weight, kilograms').fill('9');
 	await field(page, 'Note').fill('kept');
 	await save(page);
 	const dateMessage = 'Enter a date that is not in the future and not before the birth date';
 	await expectFieldError(field(page, 'Date'), dateMessage);
-	await expect(field(page, 'Kilograms')).toHaveValue('9');
+	await expect(box(page, 'Weight, kilograms')).toHaveValue('9');
 	await expect(field(page, 'Note')).toHaveValue('kept');
 	await expectAccessible(page);
 
@@ -255,22 +281,22 @@ test('a future date, a date before birth and an empty form show field messages, 
 	await save(page);
 	await expectFieldError(field(page, 'Date'), dateMessage);
 	await expect(field(page, 'Date')).toHaveValue(addDays(IVY_BIRTH, -1));
-	await expect(field(page, 'Kilograms')).toHaveValue('9');
+	await expect(box(page, 'Weight, kilograms')).toHaveValue('9');
 
 	await page.goto(newUrl(kid));
 	await untilHydrated(field(page, 'Note'));
 	await save(page);
 	const atLeastOne = 'Enter at least one of weight, length or head circumference';
-	await expectFieldError(field(page, 'Kilograms'), atLeastOne);
-	await expectFieldError(field(page, 'Length or height'), atLeastOne);
-	await expectFieldError(field(page, 'Head circumference'), atLeastOne);
+	await expectFieldError(box(page, 'Weight, kilograms'), atLeastOne);
+	await expectFieldError(box(page, /^Length or height, /), atLeastOne);
+	await expectFieldError(box(page, /^Head circumference, /), atLeastOne);
 	await expect(field(page, 'Date')).toHaveValue(TODAY);
 	await expectAccessible(page);
 
-	await field(page, 'Kilograms').fill('9.1234');
+	await box(page, 'Weight, kilograms').fill('9.1234');
 	await save(page);
-	await expectFieldError(field(page, 'Kilograms'), 'Enter a weight');
-	await expect(field(page, 'Kilograms')).toHaveValue('9.1234');
+	await expectFieldError(box(page, 'Weight, kilograms'), 'Enter a weight');
+	await expect(box(page, 'Weight, kilograms')).toHaveValue('9.1234');
 	expect(await entries(page, kid)).toEqual(new Set());
 });
 
@@ -320,7 +346,7 @@ test('a caregiver can add and edit', async ({ page }) => {
 	await page.goto(newUrl(kid));
 	await expect(field(page, 'Date')).toHaveValue(leoToday);
 	await untilHydrated(field(page, 'Note'));
-	await field(page, 'Kilograms').fill('13.4');
+	await box(page, 'Weight, kilograms').fill('13.4');
 	await save(page);
 	await onGrowth(page, kid, 'weight');
 	await expect(rows(page).first()).toContainText('Weight 13.4 kg');
@@ -521,9 +547,9 @@ test.describe('without JavaScript', () => {
 	}) => {
 		const kid = await ivy(page);
 		await page.goto(newUrl(kid));
-		await expect(field(page, 'Pounds')).toBeHidden();
-		await field(page, 'Kilograms').fill('9,5');
-		await field(page, 'Length or height').fill('76');
+		await expect(box(page, 'Weight, pounds')).toBeHidden();
+		await box(page, 'Weight, kilograms').fill('9,5');
+		await box(page, /^Length or height, /).fill('76');
 		await save(page);
 		await onGrowth(page, kid, 'weight');
 		await expect(rows(page).first()).toContainText('Weight 9.5 kg');
@@ -531,11 +557,11 @@ test.describe('without JavaScript', () => {
 
 		await page.goto(newUrl(kid));
 		await field(page, 'Weight unit').selectOption('lb');
-		await expect(field(page, 'Pounds')).toBeVisible();
-		await expect(field(page, 'Kilograms')).toBeHidden();
+		await expect(box(page, 'Weight, pounds')).toBeVisible();
+		await expect(box(page, 'Weight, kilograms')).toBeHidden();
 		await save(page);
 		await expectFieldError(
-			field(page, 'Pounds'),
+			box(page, 'Weight, pounds'),
 			'Enter at least one of weight, length or head circumference'
 		);
 		await expect(field(page, 'Weight unit')).toHaveValue('lb');
