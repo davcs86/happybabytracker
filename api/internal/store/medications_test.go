@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -599,8 +600,8 @@ func TestListMedicationsOrderAndQueries(t *testing.T) {
 	if err != nil || len(list) != constants.MaxMedicationsPerKid {
 		t.Fatalf("list = %d rows, %v", len(list), err)
 	}
-	if got := n.Load(); got != 4 {
-		t.Errorf("a list of %d courses ran %d queries, want 4 (courses, last doses, next dues, dose counts)", len(list), got)
+	if got := n.Load(); got != 6 {
+		t.Errorf("a list of %d courses ran %d queries, want 6 (courses, last doses, next dues, the kid, overdue doses, dose counts)", len(list), got)
 	}
 	if list[0].ID != ids[len(ids)-1] || list[len(list)-1].ID != ids[0] {
 		t.Errorf("order: first %s last %s; want newest start first", list[0].Name, list[len(list)-1].Name)
@@ -771,5 +772,121 @@ func TestNoopEditRewritesNoRowInTheLookback(t *testing.T) {
 	}
 	if after := rows(); after != before {
 		t.Errorf("a no-op edit rewrote rows: %q -> %q", before, after)
+	}
+}
+
+// A course's overdue dose is what the Due list shows for it at the same moment, but for a course that has ended.
+func TestMedicationOverdue(t *testing.T) {
+	at := func(d time.Time) *time.Time { return &d }
+	expired := func(t *testing.T, s *Store, now time.Time) {
+		t.Helper()
+		mustMaterialise(t, s, now)
+		if err := s.Expire(ctx, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for name, tc := range map[string]struct {
+		times   []string
+		minutes int
+		setup   func(t *testing.T, s *Store, kid, actor string, v model.Medication)
+		now     time.Time
+		want    *time.Time
+		notHome bool
+	}{
+		"just due":                    {times: []string{"10:06"}, now: clock(10, 6), want: at(clock(10, 6))},
+		"missed":                      {times: []string{"10:06"}, now: clock(10, 50), want: at(clock(10, 6))},
+		"the window is over":          {times: []string{"10:06"}, now: clock(11, 6)},
+		"the last minute of a window": {times: []string{"10:06"}, now: clock(11, 5), want: at(clock(10, 6))},
+		"a longer window":             {times: []string{"10:06"}, minutes: 120, now: clock(12, 5), want: at(clock(10, 6))},
+		"two missed: the later one":   {times: []string{"12:00", "13:00"}, minutes: 1440, now: clock(13, 10), want: at(clock(13, 0))},
+		"given": {times: []string{"10:06"}, now: clock(10, 50), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			mustDose(t, s, kid, actor, doseOf(v.ID, clock(10, 40)), clock(10, 40))
+		}},
+		"given, after one that was missed": {times: []string{"10:06", "12:00"}, minutes: 1440, now: clock(12, 10), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			mustDose(t, s, kid, actor, doseOf(v.ID, clock(12, 5)), clock(12, 5))
+		}},
+		"given and taken back": {times: []string{"10:06"}, now: clock(10, 50), want: at(clock(10, 6)), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			d := mustDose(t, s, kid, actor, doseOf(v.ID, clock(10, 40)), clock(10, 40))
+			mustDeleteDose(t, s, kid, actor, d.ID, clock(10, 45))
+		}},
+		"switched off": {times: []string{"10:06"}, now: clock(10, 50), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			v.Active = false
+			if _, err := s.UpdateMedication(ctx, kid, actor, v, clock(10, 40)); err != nil {
+				t.Fatal(err)
+			}
+		}},
+		"ended yesterday": {times: []string{"23:30"}, now: clock(24, 10), notHome: true, setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			v.EndOn = strp("2026-11-20")
+			if _, err := s.UpdateMedication(ctx, kid, actor, v, clock(10, 40)); err != nil {
+				t.Fatal(err)
+			}
+		}},
+		"ends today": {times: []string{"10:06"}, now: clock(10, 50), want: at(clock(10, 6)), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			v.EndOn = strp("2026-11-20")
+			if _, err := s.UpdateMedication(ctx, kid, actor, v, clock(10, 1)); err != nil {
+				t.Fatal(err)
+			}
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := openMem(t)
+			ana := mustParent(t, s, "ana")
+			k := mustKidIn(t, s, ana.ID, "Mia", "UTC")
+			if tc.minutes != 0 {
+				k.ReminderOverdueMinutes = tc.minutes
+				if err := s.UpdateKid(ctx, k, ana.ID, clock(9, 0)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			v := mustCourse(t, s, k.ID, ana.ID, timesCourse(clock(9, 0), tc.times...), clock(10, 0))
+			other := mustCourse(t, s, k.ID, ana.ID, timesCourse(clock(30, 0), "06:00"), clock(9, 30))
+			for h := clock(10, 0); !h.After(tc.now); h = h.Add(10 * time.Minute) {
+				if tc.setup == nil || h.Before(clock(12, 1)) {
+					expired(t, s, h)
+				}
+			}
+			if tc.setup != nil {
+				tc.setup(t, s, k.ID, ana.ID, v)
+			}
+			expired(t, s, tc.now)
+
+			one, err := s.Medication(ctx, k.ID, v.ID, tc.now)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list, err := s.ListMedications(ctx, k.ID, tc.now)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for from, m := range map[string]model.Medication{"one": one, "list": list[slices.IndexFunc(list, func(m model.Medication) bool { return m.ID == v.ID })]} {
+				if (m.Overdue == nil) != (tc.want == nil) || (tc.want != nil && !m.Overdue.Equal(*tc.want)) {
+					t.Errorf("%s: overdue %v, want %v", from, m.Overdue, tc.want)
+				}
+				if m.NextDue != nil && !m.NextDue.After(tc.now) {
+					t.Errorf("%s: next due %v is not after %v", from, m.NextDue, tc.now)
+				}
+			}
+			for _, m := range list {
+				if m.ID == other.ID && m.Overdue != nil {
+					t.Errorf("the other course is overdue at %v", m.Overdue)
+				}
+			}
+			due, err := s.DueEntries(ctx, k.ID, time.Duration(k.ReminderOverdueMinutes)*time.Minute, tc.now, tc.now.Add(time.Second))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var home *time.Time
+			for _, e := range due {
+				if e.MedicationID == v.ID {
+					home = &e.DueAt
+				}
+			}
+			if tc.notHome {
+				return
+			}
+			if (home == nil) != (one.Overdue == nil) || (home != nil && !home.Equal(*one.Overdue)) {
+				t.Errorf("the Due list has %v, the course %v", home, one.Overdue)
+			}
+		})
 	}
 }

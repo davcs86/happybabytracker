@@ -248,6 +248,49 @@ test('a double tap on Log dose now logs one dose', async ({ page }) => {
 	await expect(doseLinks(page)).toHaveCount(1);
 });
 
+test('a missed dose shows on its course as it does on Home, and that course comes first', async ({
+	page
+}) => {
+	// Both times are on the child's today, and a missed one is in its hour.
+	const now = new Date();
+	const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+	test.skip(minutes < 30 || minutes > 24 * 60 - 30, 'too near midnight UTC');
+	const kid = await mia(page);
+	const missed = Date.parse(minute(-10));
+	const later = Date.parse(minute(20));
+	await seedCourse(page, kid, {
+		name: 'Iron drops',
+		times: [clock(missed)],
+		start: minute(-15)
+	});
+	await seedCourse(page, kid, { name: 'Vitamin D', times: [clock(later)], start: minute(-1) });
+	await page.goto(`/kids/${kid.id}`);
+	const home = `Iron drops · ${clock(missed)} · overdue`;
+	await expect(page.getByRole('link', { name: home, exact: true })).toBeVisible();
+
+	await page.goto(pageUrl(kid));
+	const courses = page.getByRole('region', { name: 'Courses' }).getByRole('heading', { level: 3 });
+	await expect(courses).toHaveText(['Iron drops', 'Vitamin D']);
+	const iron = card(page, 'Iron drops');
+	await expect(iron.getByText(`${clock(missed)} · overdue`)).toBeVisible();
+	await expect(iron.getByText('Overdue', { exact: true })).toBeVisible();
+	await expect(card(page, 'Vitamin D')).not.toContainText(/overdue/i);
+	await expect(card(page, 'Vitamin D')).toContainText(`Next due ${clock(later)}`);
+	// The missed dose is read before the next one.
+	const text = await iron.innerText();
+	const next = text.indexOf('Next due');
+	if (next !== -1) expect(text.indexOf('· overdue')).toBeLessThan(next);
+	await expectAccessible(page);
+
+	// Given: the line goes and the courses are back in their order.
+	await submit(logNow(iron));
+	await expect(iron).not.toContainText(/overdue/i);
+	await expect(courses).toHaveText(['Vitamin D', 'Iron drops']);
+	// Taken back: it is missed again.
+	await toast(page, 'Dose logged').getByRole('button', { name: 'Undo' }).click();
+	await expect(iron.getByText(`${clock(missed)} · overdue`)).toBeVisible();
+});
+
 const toast = (page: Page, text: string) =>
 	page.locator('[data-sonner-toast]').filter({ hasText: text });
 

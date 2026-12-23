@@ -2,7 +2,9 @@
 	import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import DoseForm from '#lib/components/medication/DoseForm.svelte';
+	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { Button } from '@hom3lab/tenant-kit-ui';
+	import { overdueDose } from '#lib/due.js';
 	import { scheduleLabel, whenLabel } from '#lib/medication.js';
 	import { medicationEntryPath, medicationPath } from '#lib/paths.js';
 	import type { Medication } from '#lib/types.js';
@@ -49,6 +51,13 @@
 		</Button>
 	</div>
 	<div class="flex flex-col gap-0.5 text-sm">
+		{#if course.overdue}
+			<p class="mb-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] font-semibold">
+				{overdueDose(whenLabel(course.overdue.dueAt, zone, today))}
+				<!-- The words say it already. -->
+				<StatusBadge status="overdue" aria-hidden="true" />
+			</p>
+		{/if}
 		<p class="text-[13.5px] text-muted-foreground">
 			{scheduleLabel(course.schedule, course.startAt, zone)}
 		</p>

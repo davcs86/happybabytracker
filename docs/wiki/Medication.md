@@ -28,6 +28,7 @@ Each course card shows:
 - the name and the dose, for example "Calpol" and "2.5 ml";
 - the schedule: "As needed", the times such as "08:00, 20:00", or "Every 8 hours from 06:00";
 - "Last dose logged at 08:10", or "No dose logged yet";
+- "10:06 · overdue" with the badge "Overdue" for a missed dose, for as long as Home's Due list shows it (60 minutes unless a guardian changed it, or until the next dose is due). That course's card comes first;
 - "Next due 20:00" for a course that has a schedule. An "As needed" course never shows a next due.
 
 A time that is not today shows its date first, for example "2026-11-23 20:05", so a time is never read as today's.

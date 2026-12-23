@@ -1,18 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import CalendarIcon from '@lucide/svelte/icons/calendar';
-	import CheckIcon from '@lucide/svelte/icons/check';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-	import CircleIcon from '@lucide/svelte/icons/circle';
-	import ClockIcon from '@lucide/svelte/icons/clock';
-	import MinusIcon from '@lucide/svelte/icons/minus';
-	import PlusIcon from '@lucide/svelte/icons/plus';
 	import { SELECT_CLASS } from '#lib/components/field.js';
-	import { Badge, Button, cn } from '@hom3lab/tenant-kit-ui';
+	import StatusBadge from '#lib/components/StatusBadge.svelte';
+	import { Button, cn } from '@hom3lab/tenant-kit-ui';
 	import { vaccineNewPath } from '#lib/paths.js';
 	import type { VaccineCatalogue, VaccineGroup, VaccineLine, VaccineStatus } from '#lib/types.js';
-	import { antigenName, groupTitle, statusLabel, windowLabel } from '#lib/vaccines.js';
+	import { antigenName, groupTitle, windowLabel } from '#lib/vaccines.js';
 
 	let {
 		group,
@@ -33,18 +28,6 @@
 		not_needed: 'Dismissed: not needed',
 		given_unknown: 'Dismissed: given, date unknown'
 	} as const;
-	// A status is a word, an icon and a border shape; colour is never the only signal.
-	const BADGE: Record<VaccineStatus, { icon: typeof CheckIcon; class: string }> = {
-		given: { icon: CheckIcon, class: 'border-transparent bg-accent text-primary-ink' },
-		due: { icon: CircleIcon, class: 'border-[1.5px] border-primary text-primary-ink' },
-		overdue: {
-			icon: ClockIcon,
-			class: 'border-[1.5px] border-dashed border-primary text-primary-ink'
-		},
-		upcoming: { icon: CalendarIcon, class: '' },
-		dismissed: { icon: MinusIcon, class: '' },
-		available: { icon: PlusIcon, class: 'border-dotted border-muted-foreground' }
-	};
 
 	const title = $derived(groupTitle(group));
 	const headingId = $derived(`vgroup-${group.fromDate}`);
@@ -63,11 +46,6 @@
 	);
 </script>
 
-{#snippet badge(status: VaccineStatus, id?: string)}
-	{@const b = BADGE[status]}
-	<Badge {id} class={b.class}><b.icon aria-hidden="true" />{statusLabel(status)}</Badge>
-{/snippet}
-
 <section aria-labelledby={headingId}>
 	<details {open} class="group overflow-hidden rounded-2xl border bg-card">
 		<summary
@@ -78,7 +56,7 @@
 				class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-base font-semibold [overflow-wrap:anywhere]"
 			>
 				<span>{title}</span>
-				{@render badge(group.status)}
+				<StatusBadge status={group.status} />
 			</h2>
 			<ChevronDownIcon
 				aria-hidden="true"
@@ -101,7 +79,7 @@
 										class="min-w-0 text-[15px] font-semibold [overflow-wrap:anywhere]"
 										>{name(line)}</span
 									>
-									{@render badge(line.status, `vline-${line.id}-status`)}
+									<StatusBadge status={line.status} id="vline-{line.id}-status" />
 								</div>
 								{#if line.status === 'given' && line.givenOn}
 									<p class="text-[13.5px]">

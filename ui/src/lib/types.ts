@@ -196,6 +196,8 @@ export type Medication = Noted & {
 	active: boolean;
 	lastDose: { id: string; givenAt: string; amount: string | null } | null;
 	nextDue: { dueAt: string } | null;
+	// The missed dose, for as long as Home's Due list shows it.
+	overdue: { dueAt: string } | null;
 	doseCount: number;
 };
 export type MedicationDose = Noted & {

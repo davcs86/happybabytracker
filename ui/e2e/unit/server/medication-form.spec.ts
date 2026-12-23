@@ -563,6 +563,7 @@ const COURSE: Medication = {
 	note: 'with food',
 	lastDose: null,
 	nextDue: null,
+	overdue: null,
 	doseCount: 12
 };
 

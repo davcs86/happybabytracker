@@ -398,50 +398,56 @@ func (p prependScanner) Scan(dest ...any) error { return p.row.Scan(append(p.hea
 func (s *Store) DueEntries(ctx context.Context, kidID string, overdue time.Duration, now, dayEnd time.Time) ([]DueEntry, error) {
 	var out []DueEntry
 	err := s.inReadTx(ctx, func(q querier) error {
-		out = []DueEntry{}
 		loc, err := kidZone(ctx, q, kidID)
 		if err != nil {
 			return err
 		}
-		var rows []DueEntry
-		latest := map[string]int{}
-		err = eachRow(ctx, q, `SELECT r.id, r.due_at, r.state, `+prefixed("m.", medicationColumns)+`
-			FROM reminders r JOIN medications m ON m.id = r.medication_id
-			WHERE r.kid_id = ? AND m.active = 1 AND r.due_at < ? AND r.due_at > ?
-			ORDER BY r.due_at, m.id`, []any{kidID, dayEnd.Unix(), now.Add(-overdue).Unix()}, func(row rowScanner) error {
-			var (
-				e   DueEntry
-				due int64
-			)
-			v, err := scanMedication(prependScanner{row, []any{&e.ID, &due, &e.State}})
-			if err != nil {
-				return err
-			}
-			e.KidID, e.MedicationID, e.DueAt, e.Name = v.KidID, v.ID, unixTime(due), v.Name
-			if next, ok := schedule.Next(timingOf(v).course(), loc, e.DueAt); ok {
-				e.Next = next
-			}
-			if !now.Before(e.DueAt) {
-				latest[e.MedicationID] = len(rows)
-			}
-			rows = append(rows, e)
-			return nil
-		})
+		out, err = dueEntries(ctx, q, kidID, loc, overdue, now, dayEnd)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// dueEntries is DueEntries through q, for a kid whose zone is loc.
+func dueEntries(ctx context.Context, q querier, kidID string, loc *time.Location, overdue time.Duration, now, dayEnd time.Time) ([]DueEntry, error) {
+	var rows []DueEntry
+	latest := map[string]int{}
+	err := eachRow(ctx, q, `SELECT r.id, r.due_at, r.state, `+prefixed("m.", medicationColumns)+`
+		FROM reminders r JOIN medications m ON m.id = r.medication_id
+		WHERE r.kid_id = ? AND m.active = 1 AND r.due_at < ? AND r.due_at > ?
+		ORDER BY r.due_at, m.id`, []any{kidID, dayEnd.Unix(), now.Add(-overdue).Unix()}, func(row rowScanner) error {
+		var (
+			e   DueEntry
+			due int64
+		)
+		v, err := scanMedication(prependScanner{row, []any{&e.ID, &due, &e.State}})
 		if err != nil {
 			return err
 		}
-		for i, e := range rows {
-			if e.State != "pending" && e.State != "expired" {
-				continue
-			}
-			if now.Before(e.DueAt) || (latest[e.MedicationID] == i && (e.Next.IsZero() || now.Before(e.Next))) {
-				out = append(out, e)
-			}
+		e.KidID, e.MedicationID, e.DueAt, e.Name = v.KidID, v.ID, unixTime(due), v.Name
+		if next, ok := schedule.Next(timingOf(v).course(), loc, e.DueAt); ok {
+			e.Next = next
 		}
+		if !now.Before(e.DueAt) {
+			latest[e.MedicationID] = len(rows)
+		}
+		rows = append(rows, e)
 		return nil
 	})
 	if err != nil {
 		return nil, err
+	}
+	out := []DueEntry{}
+	for i, e := range rows {
+		if e.State != "pending" && e.State != "expired" {
+			continue
+		}
+		if now.Before(e.DueAt) || (latest[e.MedicationID] == i && (e.Next.IsZero() || now.Before(e.Next))) {
+			out = append(out, e)
+		}
 	}
 	return out, nil
 }

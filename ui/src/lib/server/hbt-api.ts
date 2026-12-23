@@ -785,6 +785,7 @@ function toMedication(v: unknown): Medication {
 			};
 		}),
 		nextDue: nullOr(o.next_due, (d) => ({ dueAt: string(object(d).due_at) })),
+		overdue: nullOr(o.overdue, (d) => ({ dueAt: string(object(d).due_at) })),
 		doseCount: int(o.dose_count)
 	};
 }

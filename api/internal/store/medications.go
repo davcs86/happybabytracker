@@ -218,7 +218,7 @@ func rematerialiseKid(ctx context.Context, tx *sql.Tx, kidID, zone string, now t
 }
 
 // readMedications reads the kid's courses (or just course id when it is not empty), newest start first, with each
-// one's last dose, next due and dose count, all through q so a snapshot q shows one moment.
+// one's last dose, next due, overdue dose and dose count, all through q so a snapshot q shows one moment.
 func readMedications(ctx context.Context, q querier, kidID, id string, now time.Time) ([]model.Medication, error) {
 	where, args := ` WHERE m.kid_id = ?`, []any{kidID}
 	if id != "" {
@@ -276,6 +276,9 @@ func readMedications(ctx context.Context, q querier, kidID, id string, now time.
 	}); err != nil {
 		return nil, err
 	}
+	if err := readOverdue(ctx, q, kidID, out, at, now); err != nil {
+		return nil, err
+	}
 	if err := eachRow(ctx, q, `SELECT m.id, (SELECT COUNT(*) FROM medication_doses d WHERE d.medication_id = m.id) FROM medications m`+where, args,
 		func(row rowScanner) error {
 			var medication string
@@ -289,6 +292,35 @@ func readMedications(ctx context.Context, q querier, kidID, id string, now time.
 		return nil, err
 	}
 	return out, nil
+}
+
+// readOverdue fills in the missed dose that the kid's Due list has for each course of list at now; at is a course's
+// place in list. A course whose last day is over has none.
+func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medication, at map[string]int, now time.Time) error {
+	var (
+		zone    string
+		minutes int
+	)
+	if err := q.QueryRowContext(ctx, `SELECT time_zone, reminder_overdue_minutes FROM kids WHERE id = ?`, kidID).Scan(&zone, &minutes); err != nil {
+		return err
+	}
+	loc, err := loadZone(zone)
+	if err != nil {
+		return err
+	}
+	due, err := dueEntries(ctx, q, kidID, loc, time.Duration(minutes)*time.Minute, now, now.Add(time.Second))
+	if err != nil {
+		return err
+	}
+	today := now.In(loc).Format(time.DateOnly)
+	for _, e := range due {
+		i, ok := at[e.MedicationID]
+		if !ok || (list[i].EndOn != nil && *list[i].EndOn < today) {
+			continue
+		}
+		list[i].Overdue = &e.DueAt
+	}
+	return nil
 }
 
 // prefixed puts prefix before each column of a comma-separated list.

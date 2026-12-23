@@ -176,6 +176,11 @@ message NextDue {
   string due_at = 1;
 }
 
+// OverdueDose is a missed dose, for as long as the kid's Due list has it.
+message OverdueDose {
+  string due_at = 1;
+}
+
 message Medication {
   string id = 1;
   string name = 2;
@@ -189,6 +194,7 @@ message Medication {
   NextDue next_due = 10;
   int32 dose_count = 11;
   optional string visit_id = 12;
+  OverdueDose overdue = 13;
 }
 
 // MedicationFields is a medication's input; clear names the fields set to null.

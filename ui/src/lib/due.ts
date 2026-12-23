@@ -14,6 +14,9 @@ const MORE_PAGE: Record<HomeDue['kind'], string> = {
 };
 const MORE_ORDER = ['medication', 'vaccine', 'visit'] as const satisfies HomeDue['kind'][];
 
+// A missed dose, in the words of Home and of its course's card.
+export const overdueDose = (when: string) => `${when} · overdue`;
+
 // The first max entries in API order, then one line per kind hidden; the API alone decides what is listed.
 export function dueLines(
 	due: HomeDue[],
@@ -39,7 +42,7 @@ export function dueLines(
 				};
 			case 'medication': {
 				const when = `${entry.medication.name} · ${whenLabel(entry.dueAt, zone, today)}`;
-				const text = entry.state === 'overdue' ? `${when} · overdue` : when;
+				const text = entry.state === 'overdue' ? overdueDose(when) : when;
 				return { kind: entry.kind, text, href: pages.medication };
 			}
 		}

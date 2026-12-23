@@ -13,7 +13,10 @@
 	const zone = $derived(data.kid.timeZone);
 	const running = (c: { active: boolean; endOn: string | null }) =>
 		c.active && !courseEnded(c.endOn, data.today);
-	const current = $derived(data.courses.filter(running));
+	// A course with a missed dose comes first; the API's order otherwise.
+	const current = $derived(
+		data.courses.filter(running).sort((a, b) => Number(!a.overdue) - Number(!b.overdue))
+	);
 	const rest = $derived(data.courses.filter((c) => !running(c)));
 	const nameOf = (id: string) => data.courses.find((c) => c.id === id)?.name ?? 'Medication';
 

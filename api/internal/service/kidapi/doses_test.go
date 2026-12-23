@@ -399,6 +399,24 @@ func TestDoseMarksTheCourseNextDue(t *testing.T) {
 	}
 }
 
+func TestCourseShowsItsOverdueDose(t *testing.T) {
+	k := newKit(t)
+	kid, ana, _ := k.trackerKid()
+	k.now = time.Date(2026, 11, 20, 12, 50, 0, 0, time.UTC)
+	m := k.createMedication(ana, kid, medBody(map[string]any{"schedule": timesSchedule("14:00")}))
+	if m["overdue"] != nil {
+		t.Fatalf("overdue ten minutes before = %v, want null", m["overdue"])
+	}
+	k.now = time.Date(2026, 11, 20, 13, 10, 0, 0, time.UTC) // 14:10 in Europe/Madrid
+	got := bodyMap(t, k.do(http.MethodGet, "/v1/kids/"+kid+"/medications/"+m["id"].(string), ana, nil))
+	if want := map[string]any{"due_at": "2026-11-20T13:00:00Z"}; !equalJSON(got["overdue"], want) {
+		t.Errorf("overdue = %v, want %v", got["overdue"], want)
+	}
+	if want := map[string]any{"due_at": "2026-11-21T13:00:00Z"}; !equalJSON(got["next_due"], want) && got["next_due"] != nil {
+		t.Errorf("next due = %v, want %v or none before the worker's next pass", got["next_due"], want)
+	}
+}
+
 func TestDoseForAnUnscheduledCourseLeavesNextDueNull(t *testing.T) {
 	k := newKit(t)
 	kid, ana, _ := k.trackerKid()
