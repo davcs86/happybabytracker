@@ -71,8 +71,8 @@ async function leo(page: Page, who: ParentSession, vaccineSchema = '') {
 		vaccineSchema
 	});
 	await share(page, kid.id, ana.username, 'Caregiver');
-	// An answer still under way sets Cleo's cookie again.
-	await page.waitForLoadState('networkidle');
+	// Leaves the page: an answer still under way would set Cleo's cookie again.
+	await page.goto('about:blank');
 	await asParent(page, who);
 	return kid;
 }
@@ -81,6 +81,9 @@ const pageUrl = (kid: Kid) => `/kids/${kid.id}/vaccines`;
 const newUrl = (kid: Kid) => `${pageUrl(kid)}/new`;
 const editUrl = (kid: Kid, id: string) => `${pageUrl(kid)}/${id}`;
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
+// A row of the record form: "Hib · dose 1", then its visit and its vaccines.
+const shot = (page: Page | Locator, title: string) =>
+	page.getByRole('checkbox', { name: new RegExp(`^${literal(title)} `) });
 const save = (page: Page) => submit(page.getByRole('button', { name: 'Save', exact: true }));
 const groups = (page: Page) => page.getByRole('region', { name: /^(Birth|\d+ (week|month|year)).* vaccines/ });
 // Every RegExp special character escaped, backslash included, so a name always matches literally.
@@ -222,13 +225,85 @@ test('a Record link opens the form with its visit’s outstanding antigens ticke
 		'Record a vaccination'
 	);
 	await expect(page).toHaveURL(`${newUrl(kid)}?antigens=${twelve}`);
-	await expect(field(page, 'Measles')).toBeChecked();
-	await expect(field(page, HIB)).toBeChecked();
-	await expect(field(page, 'Diphtheria')).not.toBeChecked();
+	const sheet = page.getByRole('dialog');
+	await expect(
+		sheet.getByText('Vaccines given · one row per shot, ticked when open', { exact: true })
+	).toBeVisible();
+	await expect(shot(sheet, 'MMR · dose 1')).toBeChecked();
+	await expect(shot(sheet, 'Varicella · dose 1')).toBeChecked();
+	// Hib dose 4 and PCV dose 4 are this visit's, but the next dose recorded fills dose 1, so that is what the row says.
+	await expect(shot(sheet, 'Hib · dose 1')).toBeChecked();
+	await expect(shot(sheet, 'PCV · dose 1')).toBeChecked();
+	await expect(sheet.getByRole('checkbox')).toHaveCount(5);
+	await expect(sheet.getByRole('checkbox', { checked: true })).toHaveCount(5);
 
 	await page.goto(`${newUrl(kid)}?antigens=measles,BAD,nope,../x`);
 	await expect(field(page, 'Measles')).toBeChecked();
 	await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(1);
+});
+
+test('the Record sheet lists only the open shots, and links the full form for the rest', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	const record = (p: Page) => p.getByRole('link', { name: 'Record a vaccination' });
+	await page.goto(pageUrl(kid));
+	await openSheet(page, pageUrl(kid), record, 'Record a vaccination');
+	const sheet = page.getByRole('dialog');
+	// Ten next doses are open for a child of 13 months; the later ones wait for them.
+	await expect(sheet.getByRole('checkbox')).toHaveCount(10);
+	await expect(shot(sheet, 'DTaP · dose 1')).toHaveAccessibleName(
+		/2 months · Diphtheria, Tetanus, Pertussis/
+	);
+	// Nothing is ticked for a dose that nobody named.
+	await expect(sheet.getByRole('checkbox', { checked: true })).toHaveCount(0);
+	await expect(sheet).toContainText('Need a vaccine that is not listed?');
+	await expectAccessible(page);
+
+	// What a product covers is ticked: a shot, or a vaccine that is not in the list yet.
+	await untilHydrated(field(page, 'Product shortcut'));
+	await field(page, 'Product shortcut').selectOption({ label: 'DTaP-IPV (4-in-1)' });
+	await expect(shot(sheet, 'DTaP · dose 1')).toBeChecked();
+	await expect(shot(sheet, 'IPV · dose 1')).toBeChecked();
+	await expect(sheet.getByRole('checkbox', { checked: true })).toHaveCount(2);
+
+	// A refused form keeps the ticks.
+	await field(page, 'Date given').fill(addDays(TODAY, 1));
+	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(sheet.getByText('Check the fields with a message.')).toBeVisible();
+	await expect(sheet.getByRole('checkbox', { checked: true })).toHaveCount(2);
+
+	await sheet.getByRole('link', { name: 'Open “Other vaccines” on the full form' }).click();
+	await expect(page.getByRole('heading', { name: 'Record a vaccination', level: 1 })).toBeVisible();
+	await expect(sheet).toHaveCount(0);
+	const others = page.getByRole('group', { name: 'Other vaccines' });
+	await expect(others.getByRole('checkbox', { name: 'Cholera' })).toBeVisible();
+	await expect(shot(page, 'DTaP · dose 1')).toBeVisible();
+	await untilHydrated(field(page, 'Date given'));
+	await shot(page, 'MMR · dose 1').check();
+	await others.getByRole('checkbox', { name: 'Cholera' }).check();
+	await field(page, 'Date given').fill(TODAY);
+	await save(page);
+	await onPage(page, kid);
+	await expect(line(group(page, '1 year vaccines'), 'MMR · dose 1')).toHaveAccessibleName(/Given/);
+	await expect(page.getByRole('region', { name: 'Other recorded vaccinations' })).toContainText(
+		'Cholera'
+	);
+});
+
+test('the Record sheet of a child with no schedule lists every vaccine', async ({ page }) => {
+	const kid = await ivy(page, '');
+	await page.goto(pageUrl(kid));
+	await openSheet(
+		page,
+		pageUrl(kid),
+		(p) => p.getByRole('link', { name: 'Record a vaccination' }),
+		'Record a vaccination'
+	);
+	const sheet = page.getByRole('dialog');
+	await expect(sheet.getByRole('checkbox', { name: 'Cholera' })).toBeVisible();
+	await expect(sheet.getByText('Vaccines given', { exact: true })).toBeVisible();
+	await expect(sheet).not.toContainText('Need a vaccine that is not listed?');
 });
 
 test('a visit has one card for each group and dose, with its antigens and its window', async ({
@@ -442,15 +517,8 @@ test('a 6-in-1 recorded through the product shortcut fills its lines', async ({ 
 	await expectAccessible(page);
 	await untilHydrated(field(page, 'Date given'));
 	await field(page, 'Product shortcut').selectOption({ label: SIX_IN_ONE });
-	for (const antigen of [
-		'Diphtheria',
-		'Tetanus',
-		'Pertussis (whooping cough)',
-		'Polio',
-		HIB,
-		'Hepatitis B'
-	]) {
-		await expect(field(page, antigen)).toBeChecked();
+	for (const title of ['DTaP', 'IPV', 'Hib', 'Hepatitis B']) {
+		await expect(shot(page, `${title} · dose 1`)).toBeChecked();
 	}
 	await expect(field(page, 'Measles')).not.toBeChecked();
 	await field(page, 'Date given').fill(AT_TWO_MONTHS);
@@ -607,7 +675,7 @@ test('a caregiver records a dose but gets no dismiss controls, and a posted dism
 	await page.getByRole('link', { name: 'Record a vaccination' }).click();
 	await page.waitForURL((u) => u.pathname === newUrl(kid));
 	await untilHydrated(field(page, 'Date given'));
-	await field(page, 'Diphtheria').check();
+	await shot(page, 'DTaP · dose 1').check();
 	await save(page);
 	await onPage(page, kid);
 	await expect(line(page, 'DTaP · dose 1').first()).toHaveAccessibleName(/Given/);
@@ -739,7 +807,7 @@ test.describe('without JavaScript', () => {
 		await field(page, 'Product shortcut').selectOption({ label: SIX_IN_ONE });
 		await expect(field(page, 'Diphtheria')).not.toBeChecked();
 		await field(page, 'Diphtheria').check();
-		await field(page, HIB).check();
+		await shot(page, 'Hib · dose 1').check();
 		await field(page, 'Date given').fill(AT_TWO_MONTHS);
 		await save(page);
 		await onPage(page, kid);

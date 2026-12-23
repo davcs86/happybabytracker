@@ -77,6 +77,16 @@ describe('vaccineCreateValues and vaccineEditValues', () => {
 });
 
 describe('readVaccineForm create', () => {
+	it('sends the antigens of the ticked shots with the ticked ones, an antigen of two shots once', () => {
+		const r = create({ antigens: ['rabies'], shots: ['hepatitis_b', 'hib,polio,hepatitis_b'] });
+		expect(r.input?.antigens).toEqual(['hepatitis_b', 'hib', 'polio', 'rabies']);
+		expect(r.values.shots).toEqual(['hepatitis_b', 'hib,polio,hepatitis_b']);
+		expect(create({ antigens: [], shots: ['hib,../x'] })).toMatchObject({
+			input: null,
+			field: 'antigens'
+		});
+	});
+
 	it('sends the date, the antigens sorted, and leaves blank optional texts out', () => {
 		const r = create({ antigens: ['rubella', 'measles', 'mumps'], lot: '  ', note: '' });
 		expect(r).toMatchObject({ field: null, message: null });

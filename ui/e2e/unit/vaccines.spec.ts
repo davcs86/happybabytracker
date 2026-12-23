@@ -2,6 +2,7 @@ import { describe, expect, it } from './vitest';
 import {
 	antigenName,
 	groupTitle,
+	openShots,
 	recordTitle,
 	schemaChosen,
 	statusLabel,
@@ -113,6 +114,71 @@ describe('vaccineCards', () => {
 			shown([line('polio', 1, dismissed('not_needed')), line('hib', 1, dismissed('given_unknown'))])
 		).toHaveLength(2);
 		expect(shown([line('polio', 1), line('rotavirus', 1, { group: 'Rotavirus' })])).toHaveLength(2);
+	});
+});
+
+describe('openShots', () => {
+	const catalogue = {
+		antigens: [
+			{ id: 'polio', name: 'Polio' },
+			{ id: 'hib', name: 'Hib' },
+			{ id: 'rotavirus', name: 'Rotavirus' },
+			{ id: 'rsv', name: 'RSV' }
+		],
+		products: []
+	};
+	const line = (
+		id: string,
+		group: string,
+		series: number,
+		status: VaccineLine['status']
+	): VaccineLine => ({
+		id: `${id}-${series}`,
+		group,
+		antigen: id,
+		series,
+		kind: 'routine',
+		status,
+		fromDate: '',
+		untilDate: '',
+		givenOn: null,
+		administration: null,
+		dismissal: null,
+		note: ''
+	});
+	const visit = (n: number, lines: VaccineLine[]) => ({
+		from: { n, unit: 'm' as const },
+		fromDate: `m${n}`,
+		status: lines[0].status,
+		lines
+	});
+	const groups = [
+		visit(0, [line('rsv', 'RSV', 1, 'available')]),
+		visit(2, [
+			line('hib', '6-in-1', 1, 'overdue'),
+			line('polio', '6-in-1', 1, 'overdue'),
+			line('rotavirus', 'Rotavirus', 1, 'given')
+		]),
+		visit(4, [
+			line('hib', '6-in-1', 2, 'due'),
+			line('polio', '6-in-1', 2, 'due'),
+			line('rotavirus', 'Rotavirus', 2, 'upcoming')
+		])
+	];
+	const shown = (asked?: string[]) =>
+		openShots(groups, catalogue, asked).map((s) => `${s.title} | ${s.detail} | ${s.antigens}`);
+
+	it('lists the open shots a dose recorded now fills: not a later dose, not an upcoming one', () => {
+		expect(shown()).toEqual([
+			'RSV · dose 1 | Birth · RSV | rsv',
+			'6-in-1 · dose 1 | 2 months · Polio, Hib | hib,polio'
+		]);
+		expect(openShots(groups, catalogue).map((s) => s.optional)).toEqual([true, false]);
+	});
+
+	it('lists only the shots a visit asks for, an upcoming one too', () => {
+		expect(shown(['rotavirus'])).toEqual(['Rotavirus · dose 2 | 4 months · Rotavirus | rotavirus']);
+		expect(shown(['hib'])).toEqual([]);
 	});
 });
 

@@ -6,6 +6,7 @@ import { failPage } from '#lib/server/outcome.js';
 import {
 	prefillAntigens,
 	readVaccineForm,
+	recordForm,
 	vaccineApiFailure,
 	vaccineCreateValues,
 	vaccineFieldFailure
@@ -13,22 +14,25 @@ import {
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, url, cookies }) => {
-	const [kid, catalogue] = await Promise.all([
+	const [kid, vaccines, catalogue] = await Promise.all([
 		locals.api.getKid(params.kid),
+		locals.api.vaccines(params.kid),
 		locals.api.vaccineCatalogue()
 	]);
 	if (!kid.ok) failPage(kid);
+	if (!vaccines.ok) failPage(vaccines);
 	if (!catalogue.ok) failPage(catalogue);
 	setKidCookie(cookies, kid.data.id);
 	const today = todayInOrUtc(kid.data.timeZone);
+	const asked = prefillAntigens(url.searchParams.get('antigens'), catalogue.data);
+	const { shots, ticked } = recordForm(vaccines.data, catalogue.data, asked);
 	return {
 		kid: kid.data,
 		today,
 		catalogue: catalogue.data,
-		values: {
-			...vaccineCreateValues(today),
-			antigens: prefillAntigens(url.searchParams.get('antigens'), catalogue.data)
-		}
+		shots,
+		fromVisit: asked.length > 0,
+		values: { ...vaccineCreateValues(today), ...ticked }
 	};
 };
 

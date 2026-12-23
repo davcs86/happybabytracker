@@ -21,8 +21,9 @@ function visitAge({ n, unit }: VaccineAge): string {
 		.join(' ');
 }
 
-export const groupTitle = ({ from }: Pick<VaccineGroup, 'from'>) =>
-	`${from.n === 0 ? 'Birth' : visitAge(from)} vaccines`;
+const visitName = (from: VaccineAge) => (from.n === 0 ? 'Birth' : visitAge(from));
+
+export const groupTitle = ({ from }: Pick<VaccineGroup, 'from'>) => `${visitName(from)} vaccines`;
 
 export const recordTitle = (group: Pick<VaccineGroup, 'from'>) =>
 	`Record ${group.from.n === 0 ? 'birth vaccines' : groupTitle(group)}`;
@@ -81,6 +82,39 @@ export function cardAntigens(card: VaccineCard, catalogue: VaccineCatalogue): st
 		.sort((a, b) => rank(a) - rank(b))
 		.map((id) => antigenName(id, catalogue))
 		.join(', ');
+}
+
+// antigens are joined by commas: a shot is one checkbox. optional: one that may not be needed, past its window.
+export type VaccineShot = { title: string; detail: string; antigens: string; optional: boolean };
+
+/**
+ * The shots a dose recorded now can fill. The API gives a dose to its antigen's first open line, so only those are
+ * listed, and an upcoming one only when asked names it. With asked, the others are left out.
+ */
+export function openShots(
+	groups: VaccineGroup[],
+	catalogue: VaccineCatalogue,
+	asked: string[] = []
+): VaccineShot[] {
+	const seen = new Set<string>();
+	return groups.flatMap((g) =>
+		vaccineCards(g.lines).flatMap((card): VaccineShot[] => {
+			const antigens = card.lines.map((l) => l.antigen);
+			if (!isOpen(card.status) || antigens.every((a) => seen.has(a))) return [];
+			antigens.forEach((a) => seen.add(a));
+			const listed =
+				asked.length > 0 ? antigens.every((a) => asked.includes(a)) : card.status !== 'upcoming';
+			if (!listed) return [];
+			return [
+				{
+					title: card.title,
+					detail: `${visitName(g.from)} · ${cardAntigens(card, catalogue)}`,
+					antigens: antigens.join(','),
+					optional: card.status === 'available'
+				}
+			];
+		})
+	);
 }
 
 // A stored schedule the API no longer ships is no schedule: the API answers schema null for it.

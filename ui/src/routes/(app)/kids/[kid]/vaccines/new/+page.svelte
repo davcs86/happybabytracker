@@ -41,6 +41,9 @@
 			{values}
 			{error}
 			catalogue={data.catalogue}
+			shots={data.shots}
+			shotsTicked={data.fromVisit}
+			fullForm={embed ? vaccines + '/new' : null}
 			birthDate={data.kid.birthDate}
 			today={data.today}
 		/>

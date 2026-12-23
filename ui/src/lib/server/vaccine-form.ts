@@ -9,8 +9,10 @@ import type {
 	Administration,
 	AdministrationInput,
 	VaccineCatalogue,
-	VaccineDismissReason
+	VaccineDismissReason,
+	Vaccines
 } from '../types';
+import { openShots } from '../vaccines';
 import { ANTIGEN_PATTERN } from './constants';
 import { failAction, type ApiFailure } from './outcome';
 
@@ -24,8 +26,11 @@ const MAX_LEN: Record<Text, number> = {
 const KEPT = ['given_on', 'antigens', ...TEXTS] as const;
 type Original = `${(typeof KEPT)[number]}_original`;
 
-// antigens_original is the stored set joined by commas.
-export type VaccineFormValues = { given_on: string; antigens: string[] } & Record<Text, string> &
+// antigens_original is the stored set joined by commas; each of shots is a ticked shot's antigens, joined so too.
+export type VaccineFormValues = { given_on: string; antigens: string[]; shots?: string[] } & Record<
+	Text,
+	string
+> &
 	Partial<Record<Original, string>>;
 export type VaccineMode = { kind: 'create' } | { kind: 'edit' };
 
@@ -96,12 +101,13 @@ function build(v: VaccineFormValues, mode: VaccineMode): Outcome {
 
 	if (edit && v.antigens_original === undefined) return { field: 'antigens' };
 	const stored = (v.antigens_original ?? '').split(',').filter((a) => a !== '');
-	if (!edit || !sameSet(v.antigens, stored)) {
-		const ok = v.antigens.every(
-			(a, i) => ANTIGEN_PATTERN.test(a) && !v.antigens.includes(a, i + 1)
-		);
-		if (v.antigens.length === 0 || !ok) return { field: 'antigens' };
-		input.antigens = [...v.antigens].sort();
+	// Two shots may share an antigen, which one administration holds once.
+	const inShots = new Set((v.shots ?? []).flatMap((s) => s.split(',')));
+	const given = [...v.antigens, ...[...inShots].filter((a) => !v.antigens.includes(a))];
+	if (!edit || !sameSet(given, stored)) {
+		const ok = given.every((a, i) => ANTIGEN_PATTERN.test(a) && !given.includes(a, i + 1));
+		if (given.length === 0 || !ok) return { field: 'antigens' };
+		input.antigens = given.sort();
 	}
 
 	for (const t of TEXTS) {
@@ -131,6 +137,7 @@ export function readVaccineForm(
 	const values: VaccineFormValues = {
 		given_on: text('given_on'),
 		antigens: form.getAll(`${prefix}antigens`).map(String),
+		...(mode.kind === 'create' ? { shots: form.getAll(`${prefix}shots`).map(String) } : {}),
 		lot: text('lot'),
 		product: text('product'),
 		note: text('note')
@@ -217,6 +224,20 @@ export function dismissApiFailure<T extends object>(r: ApiFailure, extra: T) {
 		return fail(422, { ...extra, field: r.field, message: DISMISS_FIELD_MESSAGES[r.field] });
 	}
 	return failAction(r, { ...extra, field: null as string | null });
+}
+
+/** The record form's shots (null without a schedule) and what is ticked at first: only what a visit's link asks for. */
+export function recordForm(vaccines: Vaccines, catalogue: VaccineCatalogue, asked: string[]) {
+	if (!vaccines.schema) return { shots: null, ticked: { antigens: asked } };
+	const shots = openShots(vaccines.groups, catalogue, asked);
+	const listed = shots.flatMap((s) => s.antigens.split(','));
+	return {
+		shots,
+		ticked: {
+			antigens: asked.filter((a) => !listed.includes(a)),
+			shots: asked.length > 0 ? shots.filter((s) => !s.optional).map((s) => s.antigens) : []
+		}
+	};
 }
 
 // The Record shortcut's ?antigens=a,b: catalogue ids only, each once.
