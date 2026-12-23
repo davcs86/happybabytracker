@@ -103,6 +103,7 @@
 								kidId={data.kid.id}
 								{zone}
 								today={data.today}
+								filtered={data.filter?.id === course.id}
 								amount={failure?.values.amount}
 								error={failure?.message}
 							/>
@@ -130,6 +131,7 @@
 									kidId={data.kid.id}
 									{zone}
 									today={data.today}
+									filtered={data.filter?.id === course.id}
 									amount={failure?.values.amount}
 									error={failure?.message}
 								/>
@@ -142,7 +144,11 @@
 
 		<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 			<section aria-labelledby="doses-heading" class="flex flex-col gap-2.5">
-				<h2 id="doses-heading" class="text-lg font-semibold [overflow-wrap:anywhere]">
+				<h2
+					id="doses-heading"
+					tabindex="-1"
+					class="scroll-mt-4 text-lg font-semibold [overflow-wrap:anywhere] outline-none"
+				>
 					{data.filter ? `Doses of ${data.filter.name}` : 'Recent doses'}
 				</h2>
 				{#if data.filter}

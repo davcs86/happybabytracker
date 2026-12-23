@@ -534,7 +534,7 @@ test('the recent doses name their course, link to the dose and filter by course'
 	await card(page, 'Calpol')
 		.getByRole('link', { name: /Show doses/ })
 		.click();
-	await expect(page).toHaveURL(`${pageUrl(kid)}?medication=${a.id}`);
+	await expect(page).toHaveURL(`${pageUrl(kid)}?medication=${a.id}#doses-heading`);
 	const filtered = page.getByRole('region', { name: 'Doses of Calpol' });
 	await expect(filtered.getByRole('listitem')).toHaveCount(1);
 	await expect(filtered).not.toContainText('Amoxil');
@@ -542,6 +542,31 @@ test('the recent doses name their course, link to the dose and filter by course'
 	await page.getByRole('link', { name: 'Show all doses' }).click();
 	await expect(page).toHaveURL(pageUrl(kid));
 	await expect(doseLinks(page)).toHaveCount(2);
+});
+
+test('Show doses goes to the list on a phone and marks its course', async ({ page }) => {
+	await page.setViewportSize(PHONE);
+	const kid = await mia(page);
+	const a = await seedCourse(page, kid, { name: 'Calpol' });
+	await seedCourse(page, kid, { name: 'Amoxil' });
+	await seedDose(page, kid, a.id, { at: minute(-30) });
+	await page.goto(pageUrl(kid));
+	const show = (name: string) => card(page, name).getByRole('link', { name: /Show doses/ });
+	const heading = page.getByRole('heading', { name: 'Doses of Calpol' });
+	await expect(show('Calpol')).not.toHaveAttribute('aria-current');
+	await show('Calpol').click();
+	await expect(heading).toBeInViewport();
+	await expect(heading).toBeFocused();
+	await expect(show('Calpol')).toHaveAttribute('aria-current', 'true');
+	await expect(show('Amoxil')).not.toHaveAttribute('aria-current');
+	// The filled look of a chosen chip.
+	const look = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
+	expect(await look(show('Calpol'))).not.toBe(await look(show('Amoxil')));
+	await expectAccessible(page);
+	// Tapped again from the top, it goes to the list again.
+	await page.evaluate(() => scrollTo(0, 0));
+	await show('Calpol').click();
+	await expect(heading).toBeInViewport();
 });
 
 test('an edit of the note alone keeps the rest, and the amount and time go the same way', async ({

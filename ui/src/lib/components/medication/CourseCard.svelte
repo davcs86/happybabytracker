@@ -14,6 +14,7 @@
 		kidId,
 		zone,
 		today,
+		filtered = false,
 		amount = '',
 		error = null
 	}: {
@@ -21,6 +22,8 @@
 		kidId: string;
 		zone: string;
 		today: string;
+		// The list beside the cards shows this course's doses only.
+		filtered?: boolean;
 		// What a refused one-tap submit for this course sent back.
 		amount?: string;
 		error?: string | null;
@@ -74,9 +77,14 @@
 	</div>
 	<DoseForm id={course.id} name={course.name} value={amount} {error}>
 		{#snippet actions()}
-			<Button href="{medicationPath(kidId)}?medication={course.id}" variant="outline" class="px-4"
-				>Show doses<span class="sr-only"> of {course.name}</span></Button
+			<Button
+				href="{medicationPath(kidId)}?medication={course.id}#doses-heading"
+				aria-current={filtered ? 'true' : undefined}
+				variant="outline"
+				class="px-4 aria-[current=true]:border-primary aria-[current=true]:bg-accent"
 			>
+				Show doses<span class="sr-only"> of {course.name}</span>
+			</Button>
 		{/snippet}
 	</DoseForm>
 </li>

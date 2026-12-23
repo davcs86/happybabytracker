@@ -89,7 +89,7 @@ If the amount is longer than 80 characters, the message "Enter an amount of up t
 
 ### How do I see the doses of one course?
 
-Choose **Show doses** on its card. The list below becomes "Doses of Calpol" (the course's name), with a **Show all doses** link above it. Log dose now keeps the filter. Choose **Show all doses** to go back to **Recent doses**.
+Choose **Show doses** on its card. The page goes to the list below, which becomes "Doses of Calpol" (the course's name), with a **Show all doses** link above it. The button on that course's card stays filled while the list shows its doses only. Log dose now keeps the filter. Choose **Show all doses** to go back to **Recent doses**.
 
 | Phone |
 |---|
