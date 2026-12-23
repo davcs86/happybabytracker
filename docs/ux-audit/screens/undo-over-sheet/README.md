@@ -1,0 +1,37 @@
+# Undo tapped over an open sheet: what was typed is gone
+
+`/kids/{kid}/log/bottles` · guardian
+
+[All findings of happybabytracker](../../README.md)
+
+**What works:** The diaper is back, the toast says so, and the sheet stays open.
+
+**Verdict:** The volume and the source that were typed are gone.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | open |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
+| minor | [HB-86](../../README.md#hb-86) Undo over an open sheet empties that sheet | open |
+| polish | [HB-56](../../README.md#hb-56) Toasts have two heights | open |
+| polish | [HB-80](../../README.md#hb-80) From 768 px a toast is centered on the window, not on the page | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **major:** [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high
+- **minor:** [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line; [HB-86](../../README.md#hb-86) Undo over an open sheet empties that sheet
+- **polish:** [HB-56](../../README.md#hb-56) Toasts have two heights
+
+<img src="before/phone-390-light.webp" width="260" alt="Undo tapped over an open sheet: what was typed is gone, phone-390-light">
+
+### desktop-1280-light
+
+- **major:** [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high
+- **minor:** [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line; [HB-86](../../README.md#hb-86) Undo over an open sheet empties that sheet
+- **polish:** [HB-80](../../README.md#hb-80) From 768 px a toast is centered on the window, not on the page
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Undo tapped over an open sheet: what was typed is gone, desktop-1280-light">

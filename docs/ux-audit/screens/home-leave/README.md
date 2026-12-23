@@ -1,0 +1,39 @@
+# Leave this child, confirm
+
+`/kids/{kid}` · caregiver
+
+[All findings of happybabytracker](../../README.md)
+
+**What works:** The confirm opens in place, says what is lost and that entries stay.
+
+**Verdict:** Clear consequence first; after it nothing says that it worked.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | open |
+| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | open |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
+| minor | [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details | open |
+| minor | [HB-19](../../README.md#hb-19) Home does not say which vaccine is due | open |
+| minor | [HB-21](../../README.md#hb-21) The age line of a baby born early is cut on every phone page | open |
+| minor | [HB-23](../../README.md#hb-23) Sickness and Medication share one icon and one color | deferred |
+| minor | [HB-35](../../README.md#hb-35) Sleep and tummy time rows have no time in the time column | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find
+- **minor:** [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-21](../../README.md#hb-21) The age line of a baby born early is cut on every phone page; [HB-23](../../README.md#hb-23) Sickness and Medication share one icon and one color; [HB-35](../../README.md#hb-35) Sleep and tummy time rows have no time in the time column
+
+<img src="before/phone-390-light.webp" width="260" alt="Leave this child, confirm, phone-390-light">
+
+### desktop-1280-light
+
+- **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find; [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block; [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation; [HB-70](../../README.md#hb-70) The current page is not marked in the navigation
+- **minor:** [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-23](../../README.md#hb-23) Sickness and Medication share one icon and one color; [HB-35](../../README.md#hb-35) Sleep and tummy time rows have no time in the time column
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Leave this child, confirm, desktop-1280-light">

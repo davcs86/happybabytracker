@@ -1,0 +1,49 @@
+# Notifications, blocked by the browser
+
+`/account/notifications` · guardian
+
+[All findings of happybabytracker](../../README.md)
+
+**What works:** Says where to allow notifications. The refusal was made in the browser for this picture.
+
+**Verdict:** Clear.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | open |
+| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | open |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
+| minor | [HB-16](../../README.md#hb-16) A refusal looks like a notice | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find
+- **minor:** [HB-16](../../README.md#hb-16) A refusal looks like a notice
+
+<img src="before/phone-390-light.webp" width="260" alt="Notifications, blocked by the browser, phone-390-light">
+
+### phone-390-dark
+
+- **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find
+- **minor:** [HB-16](../../README.md#hb-16) A refusal looks like a notice
+
+<img src="before/phone-390-dark.webp" width="260" alt="Notifications, blocked by the browser, phone-390-dark">
+
+### tablet-768-light
+
+- **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find; [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation; [HB-70](../../README.md#hb-70) The current page is not marked in the navigation
+- **minor:** [HB-16](../../README.md#hb-16) A refusal looks like a notice
+
+<img src="before/tablet-768-light.webp" width="720" alt="Notifications, blocked by the browser, tablet-768-light">
+
+### desktop-1280-light
+
+- **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find; [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block; [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation; [HB-70](../../README.md#hb-70) The current page is not marked in the navigation
+- **minor:** [HB-16](../../README.md#hb-16) A refusal looks like a notice
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Notifications, blocked by the browser, desktop-1280-light">

@@ -1,0 +1,41 @@
+# Download the PDF while the API is unreachable
+
+`/kids/{kid}/export/pdf` · guardian
+
+[All findings of happybabytracker](../../README.md)
+
+**What works:** Says what happened.
+
+**Verdict:** The same bare page as Home.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| major | [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
+
+<img src="before/phone-390-light.webp" width="260" alt="Download the PDF while the API is unreachable, phone-390-light">
+
+### phone-390-dark
+
+- **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
+
+<img src="before/phone-390-dark.webp" width="260" alt="Download the PDF while the API is unreachable, phone-390-dark">
+
+### tablet-768-light
+
+- **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
+
+<img src="before/tablet-768-light.webp" width="720" alt="Download the PDF while the API is unreachable, tablet-768-light">
+
+### desktop-1280-light
+
+- **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Download the PDF while the API is unreachable, desktop-1280-light">

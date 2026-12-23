@@ -1,0 +1,36 @@
+# Admin home
+
+`/` · admin
+
+[All findings of happybabytracker](../../README.md)
+
+**What works:** Shows nothing about children, as the owner decided.
+
+**Verdict:** The title is the app's name and the page leads nowhere.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | open |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
+| minor | [HB-42](../../README.md#hb-42) The admin's phone has a tab bar with one tab | open |
+| minor | [HB-46](../../README.md#hb-46) The product has three names | open |
+| minor | [HB-69](../../README.md#hb-69) The admin's Home says the app's name and offers nothing | open |
+| minor | [HB-71](../../README.md#hb-71) A blank 48 px row sits above every title from 768 px up | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **minor:** [HB-42](../../README.md#hb-42) The admin's phone has a tab bar with one tab; [HB-46](../../README.md#hb-46) The product has three names; [HB-69](../../README.md#hb-69) The admin's Home says the app's name and offers nothing
+
+<img src="before/phone-390-light.webp" width="260" alt="Admin home, phone-390-light">
+
+### desktop-1280-light
+
+- **major:** [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block; [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation; [HB-70](../../README.md#hb-70) The current page is not marked in the navigation
+- **minor:** [HB-46](../../README.md#hb-46) The product has three names; [HB-69](../../README.md#hb-69) The admin's Home says the app's name and offers nothing; [HB-71](../../README.md#hb-71) A blank 48 px row sits above every title from 768 px up
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Admin home, desktop-1280-light">

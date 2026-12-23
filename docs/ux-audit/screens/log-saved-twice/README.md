@@ -1,0 +1,33 @@
+# Save tapped twice while the first is on its way: two bottles
+
+`/kids/{kid}/timeline` · guardian
+
+[All findings of happybabytracker](../../README.md)
+
+**What works:** Both entries are on the Timeline, and each can be deleted with Undo.
+
+**Verdict:** Two taps made two bottles, and the day's total is double.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | open |
+| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | open |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
+| major | [HB-60](../../README.md#hb-60) A second tap on Save logs the feed twice | open |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find; [HB-60](../../README.md#hb-60) A second tap on Save logs the feed twice
+
+<img src="before/phone-390-light.webp" width="260" alt="Save tapped twice while the first is on its way: two bottles, phone-390-light">
+
+### desktop-1280-light
+
+- **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find; [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block; [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation; [HB-60](../../README.md#hb-60) A second tap on Save logs the feed twice; [HB-70](../../README.md#hb-70) The current page is not marked in the navigation
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Save tapped twice while the first is on its way: two bottles, desktop-1280-light">
