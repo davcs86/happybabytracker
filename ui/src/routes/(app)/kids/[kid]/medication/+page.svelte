@@ -3,7 +3,7 @@
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
 	import CourseCard from '#lib/components/medication/CourseCard.svelte';
-	import { Alert, Button } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Button, UndoAlert } from '@hom3lab/tenant-kit-ui';
 	import { courseEnded, whenLabel } from '#lib/medication.js';
 	import { doseEntryPath, medicationNewPath } from '#lib/paths.js';
 	import type { PageProps } from './$types';
@@ -56,14 +56,8 @@
 	{/if}
 
 	{#if data.logged}
-		<div
-			class="flex items-center gap-3 rounded-xl border bg-background py-1.5 pr-1.5 pl-3 xl:col-span-2"
-			role="status"
-		>
-			<p class="flex-1 text-sm">Dose logged</p>
-			<form method="POST" action="{doseEntryPath(data.kid.id, data.logged)}?/delete">
-				<Button type="submit" variant="outline" class="px-5">Undo</Button>
-			</form>
+		<div class="xl:col-span-2">
+			<UndoAlert message="Dose logged" action="{doseEntryPath(data.kid.id, data.logged)}?/delete" />
 		</div>
 	{/if}
 
