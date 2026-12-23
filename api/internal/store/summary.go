@@ -12,19 +12,20 @@ import (
 
 // DaySummary is one kid-local day's totals; both volume columns are summed independently.
 type DaySummary struct {
-	Date    string
-	Bottles struct{ Count, ML, FlOzHundredths int64 }
-	Nursing struct{ Count, Seconds int64 }
-	Pumping struct{ Count, ML, FlOzHundredths int64 }
-	Diapers struct{ Total, Wet, Dirty, Both, Dry int64 }
-	Sleep   struct{ Seconds int64 }
-	Tummy   struct{ Count, Seconds int64 }
-	Meals   struct{ Count int64 }
+	Date     string
+	Bottles  struct{ Count, ML, FlOzHundredths int64 }
+	Nursing  struct{ Count, Seconds int64 }
+	Pumping  struct{ Count, ML, FlOzHundredths int64 }
+	Diapers  struct{ Total, Wet, Dirty, Both, Dry int64 }
+	Sleep    struct{ Seconds, Count int64 }
+	Tummy    struct{ Count, Seconds int64 }
+	Meals    struct{ Count int64 }
+	Symptoms struct{ Count int64 }
 }
 
 // Summaries returns one DaySummary per local date from from to to inclusive in loc, ErrSummaryRange past SummaryMaxDays
 // days. Sessions count on the day they start, except sleep, which is clipped to each day and a running one at now;
-// a running tummy session counts to now on its start day.
+// a running tummy session counts to now on its start day. A sleep's Count is on its start day, as its row is.
 func (s *Store) Summaries(ctx context.Context, kidID string, loc *time.Location, from, to, now time.Time) ([]DaySummary, error) {
 	return summaries(ctx, s.r, kidID, loc, from, to, now, TimelineTypes)
 }
@@ -89,14 +90,16 @@ func summaryQueries(now time.Time) []summaryQuery {
 			func(v *DaySummary, n []int64) {
 				v.Diapers.Total, v.Diapers.Wet, v.Diapers.Dirty, v.Diapers.Both, v.Diapers.Dry = n[0], n[1], n[2], n[3], n[4]
 			}},
-		{"sleep", `SUM(MAX(0, MIN(COALESCE(t.ended_at, ?), d.e) - MAX(t.started_at, d.s)))`,
+		{"sleep", `SUM(MAX(0, MIN(COALESCE(t.ended_at, ?), d.e) - MAX(t.started_at, d.s))), SUM(t.started_at >= d.s)`,
 			`sleep_sessions t ON t.kid_id = ? AND t.started_at < d.e AND (t.ended_at IS NULL OR t.ended_at > d.s)`, []any{now.Unix()},
-			func(v *DaySummary, n []int64) { v.Sleep.Seconds = n[0] }},
+			func(v *DaySummary, n []int64) { v.Sleep.Seconds, v.Sleep.Count = n[0], n[1] }},
 		{"tummy", `COUNT(*), SUM(MIN(COALESCE(t.ended_at, MAX(?, t.started_at)), t.started_at + ?) - t.started_at)`,
 			`tummy_sessions t ON t.kid_id = ? AND t.started_at >= d.s AND t.started_at < d.e`, []any{now.Unix(), int64(constants.MaxSessionDuration.Seconds())},
 			func(v *DaySummary, n []int64) { v.Tummy.Count, v.Tummy.Seconds = n[0], n[1] }},
 		{"meal", `COUNT(*)`, `meals t ON t.kid_id = ? AND t.at >= d.s AND t.at < d.e`, nil,
 			func(v *DaySummary, n []int64) { v.Meals.Count = n[0] }},
+		{"symptom", `COUNT(*)`, `symptoms t ON t.kid_id = ? AND t.at >= d.s AND t.at < d.e`, nil,
+			func(v *DaySummary, n []int64) { v.Symptoms.Count = n[0] }},
 	}
 }
 

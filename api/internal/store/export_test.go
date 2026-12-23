@@ -80,7 +80,7 @@ func TestExportSnapshotReadsOnlyRequested(t *testing.T) {
 		{"milestones", []model.Module{"milestones"}, nil, 2},
 		{"vaccination without a schedule", []model.Module{"vaccination"}, nil, 3},
 		{"every daily tracker", nil, []string{"bottle", "nursing", "pumping", "sleep", "diaper", "meal"}, 1 + 6 + 1 + 6},
-		{"sickness: symptoms and no aggregate", []model.Module{"sickness"}, []string{"symptom"}, 2},
+		{"sickness: symptoms and one aggregate", []model.Module{"sickness"}, []string{"symptom"}, 3},
 		{"medication: courses and doses", []model.Module{"medication"}, nil, 3},
 	} {
 		n.Store(0)

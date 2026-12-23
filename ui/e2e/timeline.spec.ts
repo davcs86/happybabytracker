@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { DEFAULT_VISIT_DURATION_MIN } from '../src/lib/constants';
 import { todayIn } from '../src/lib/format';
 import { formatDayHeading, weekDates } from '../src/lib/timeline';
@@ -214,7 +214,7 @@ test.describe('as Ana', () => {
 		await expect
 			.poll(() => entryNames(page, DAY1))
 			.toEqual([
-				'Sleep 13:05–14:40 (1 h 35 min)',
+				'13:05 Sleep 13:05–14:40 (1 h 35 min)',
 				'11:30 Diaper wet',
 				'09:05 Bottle 120 ml, breast milk + formula woke hungry'
 			]);
@@ -558,7 +558,9 @@ test.describe('as Ana', () => {
 			ended_at: `${DAY2}T06:00`
 		});
 		await page.goto(timelineUrl(kid.id, RANGE));
-		await expect.poll(() => entryNames(page, DAY1)).toEqual(['Sleep 22:00–06:00 +1 day (8 h)']);
+		await expect
+			.poll(() => entryNames(page, DAY1))
+			.toEqual(['22:00 Sleep 22:00–06:00 +1 day (8 h)']);
 	});
 
 	test('Since last, the week strip, the age line and the day filter', async ({ page }) => {
@@ -588,8 +590,29 @@ test.describe('as Ana', () => {
 		await expect(since).toContainText(/1 h 30 min ago/);
 
 		const strip = page.getByRole('region', { name: 'Last 7 days' });
-		await expect(strip.getByRole('list').getByRole('link')).toHaveCount(7);
+		await expect(strip.getByRole('listitem').getByRole('link')).toHaveCount(7);
 		const todayCell = strip.getByRole('link', { name: /^Today: 1 bottle \(120 ml\) · 1 diaper/ });
+		// Each day has its total, and the key names every color, each by the color of its blocks.
+		await expect(todayCell.getByText('2', { exact: true })).toBeVisible();
+		await expect(
+			strip.getByRole('link', { name: /^Yesterday: / }).getByText('0', { exact: true })
+		).toBeVisible();
+		const key = strip.getByRole('list', { name: 'Colors' }).getByRole('listitem');
+		await expect(key).toHaveText([
+			/^\s*Bottle\s*$/,
+			/^\s*Nursing\s*$/,
+			/^\s*Pumping\s*$/,
+			/^\s*Sleep\s*$/,
+			/^\s*Tummy time\s*$/,
+			/^\s*Diaper\s*$/,
+			/^\s*Solids\s*$/,
+			/^\s*Symptom\s*$/
+		]);
+		const color = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
+		expect(await color(key.filter({ hasText: 'Diaper' }).locator('.tracker-bar'))).toBe(
+			await color(todayCell.locator('.tracker-diaper'))
+		);
+		await expect(key.first()).toHaveCSS('font-size', '12px');
 		// With no dates the timeline shows the strip's seven days, so no single day is current.
 		await expect(todayCell).not.toHaveAttribute('aria-current', 'date');
 		await expectAccessible(page);
@@ -601,6 +624,26 @@ test.describe('as Ana', () => {
 		await strip.getByRole('link', { name: 'Show all days' }).click();
 		await expect(todayCell).not.toHaveAttribute('aria-current', 'date');
 		await expect(page.getByRole('link', { name: 'Show all days' })).toHaveCount(1);
+	});
+
+	test('one or two figures of Since last fill the card', async ({ page }) => {
+		const kid = await addKid(page);
+		const cells = page.getByRole('region', { name: 'Since last' }).locator('> div');
+		const filled = async () => {
+			const card = (await page.getByRole('region', { name: 'Since last' }).boundingBox())!;
+			const last = (await cells.last().boundingBox())!;
+			expect(last.x + last.width).toBeGreaterThanOrEqual(card.x + card.width - 2);
+		};
+		await setModules(page, kid.id, { Bottle: false, Nursing: false, Diaper: false });
+		await page.goto(`/kids/${kid.id}/timeline`);
+		await expect(cells).toHaveCount(1);
+		await filled();
+		await setModules(page, kid.id, { Diaper: true });
+		await page.goto(`/kids/${kid.id}/timeline`);
+		await expect(cells).toHaveCount(2);
+		await filled();
+		const [one, two] = [(await cells.nth(0).boundingBox())!, (await cells.nth(1).boundingBox())!];
+		expect(two.width).toBeGreaterThan(one.width * 1.8);
 	});
 
 	test('a running sleep is a card on the timeline, and End closes it', async ({ page }) => {

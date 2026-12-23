@@ -10,14 +10,15 @@ import (
 )
 
 type daySummaryView struct {
-	Date    string        `json:"date"`
-	Bottles volumeTotals  `json:"bottles"`
-	Nursing nursingTotals `json:"nursing"`
-	Pumping volumeTotals  `json:"pumping"`
-	Diapers diaperTotals  `json:"diapers"`
-	Sleep   sleepTotals   `json:"sleep"`
-	Tummy   nursingTotals `json:"tummy"`
-	Meals   mealTotals    `json:"meals"`
+	Date     string        `json:"date"`
+	Bottles  volumeTotals  `json:"bottles"`
+	Nursing  nursingTotals `json:"nursing"`
+	Pumping  volumeTotals  `json:"pumping"`
+	Diapers  diaperTotals  `json:"diapers"`
+	Sleep    sleepTotals   `json:"sleep"`
+	Tummy    nursingTotals `json:"tummy"`
+	Meals    mealTotals    `json:"meals"`
+	Symptoms symptomTotals `json:"symptoms"`
 }
 
 type volumeTotals struct {
@@ -41,22 +42,28 @@ type diaperTotals struct {
 
 type sleepTotals struct {
 	Seconds int64 `json:"seconds"`
+	Count   int64 `json:"count"`
 }
 
 type mealTotals struct {
 	Count int64 `json:"count"`
 }
 
+type symptomTotals struct {
+	Count int64 `json:"count"`
+}
+
 func newDaySummaryView(s store.DaySummary) daySummaryView {
 	return daySummaryView{
-		Date:    s.Date,
-		Bottles: volumeTotals(s.Bottles),
-		Nursing: nursingTotals(s.Nursing),
-		Pumping: volumeTotals(s.Pumping),
-		Diapers: diaperTotals(s.Diapers),
-		Sleep:   sleepTotals(s.Sleep),
-		Tummy:   nursingTotals(s.Tummy),
-		Meals:   mealTotals(s.Meals),
+		Date:     s.Date,
+		Bottles:  volumeTotals(s.Bottles),
+		Nursing:  nursingTotals(s.Nursing),
+		Pumping:  volumeTotals(s.Pumping),
+		Diapers:  diaperTotals(s.Diapers),
+		Sleep:    sleepTotals(s.Sleep),
+		Tummy:    nursingTotals(s.Tummy),
+		Meals:    mealTotals(s.Meals),
+		Symptoms: symptomTotals(s.Symptoms),
 	}
 }
 

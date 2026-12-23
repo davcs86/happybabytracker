@@ -12,7 +12,6 @@ The redesign ([design export](../plans/ui-redesign/README.md)) shows a few thing
 - **The edit-name and change-password sheets.** My profile stays a page (AGENTS.md rule 1), so both forms are on the page.
 - **Tapping a point on the Growth chart.** The chart marks the selected measurement; choosing one is done from its row, because a link inside the chart image cannot be reached by keyboard or screen reader.
 - **Undo for deleting a growth measurement, a dose, a vaccination or a medical visit.** Undo covers the seven daily trackers and milestones only.
-- **A tick-by-tick count of sleeps** in the Timeline's week strip. The daily summary has the minutes slept, not the number of sleeps, so a day with sleep shows one sleep bar.
 
 ## Other gaps the screenshots show
 

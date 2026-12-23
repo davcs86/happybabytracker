@@ -4,7 +4,7 @@
 	import Field from '#lib/components/entry/Field.svelte';
 	import TimelineRow, { TIMELINE_VISUAL } from '#lib/components/TimelineRow.svelte';
 	import { Alert, Button, Card, Input } from '@hom3lab/tenant-kit-ui';
-	import { TIMELINE_KINDS, TIMELINE_LABEL, TIMELINE_TYPE } from '#lib/constants.js';
+	import { TIMELINE_KINDS, TIMELINE_LABEL, TIMELINE_TYPE, TRACKER_KINDS } from '#lib/constants.js';
 	import RunningTimer, { type Timer } from '#lib/components/RunningTimer.svelte';
 	import { SECTION_HEADING } from '#lib/components/home.js';
 	import { formatDayHeading, sinceLast } from '#lib/timeline.js';
@@ -63,8 +63,14 @@
 				aria-label="Since last"
 				class="grid grid-cols-3 overflow-hidden rounded-2xl border bg-card"
 			>
-				{#each since as cell (cell.label)}
-					<div class="-mr-px border-r px-3 py-2.5">
+				{#each since as cell, i (cell.label)}
+					<div
+						class={[
+							'-mr-px border-r px-3 py-2.5',
+							since.length === 1 && 'col-span-3',
+							since.length === 2 && i === 1 && 'col-span-2'
+						]}
+					>
 						<p class="text-xs text-muted-foreground">{cell.label}</p>
 						<p class="mt-0.5 text-base font-semibold">{cell.value}</p>
 					</div>
@@ -104,7 +110,24 @@
 										></span>
 									{/each}
 								</span>
+								<span aria-hidden="true" class="text-xs font-semibold">
+									{cell.total}
+								</span>
 							</a>
+						</li>
+					{/each}
+				</ul>
+				<ul
+					aria-label="Colors"
+					class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"
+				>
+					{#each TRACKER_KINDS as kind (kind)}
+						<li class="inline-flex items-center gap-1">
+							<span
+								aria-hidden="true"
+								class="tracker-bar size-2.5 rounded-[3px] {SEGMENT[TIMELINE_TYPE[kind]]}"
+							></span>
+							{TIMELINE_LABEL[kind]}
 						</li>
 					{/each}
 				</ul>

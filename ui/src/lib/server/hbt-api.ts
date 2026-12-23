@@ -553,6 +553,7 @@ function toDaySummary(v: unknown): DaySummary {
 	const o = object(v);
 	const nursing = object(o.nursing);
 	const diapers = object(o.diapers);
+	const sleep = object(o.sleep);
 	return {
 		date: string(o.date),
 		bottles: toVolumeTotal(o.bottles),
@@ -565,9 +566,10 @@ function toDaySummary(v: unknown): DaySummary {
 			both: int(diapers.both),
 			dry: int(diapers.dry)
 		},
-		sleep: { seconds: int(object(o.sleep).seconds) },
+		sleep: { seconds: int(sleep.seconds), count: intOrNull(sleep.count ?? null) },
 		tummy: { count: int(object(o.tummy).count), seconds: int(object(o.tummy).seconds) },
-		meals: { count: int(object(o.meals).count) }
+		meals: { count: int(object(o.meals).count) },
+		symptoms: { count: o.symptoms ? int(object(o.symptoms).count) : 0 }
 	};
 }
 

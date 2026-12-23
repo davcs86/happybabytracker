@@ -59,7 +59,7 @@ func TestHomeShape(t *testing.T) {
 		t.Errorf("running = %v, want both null", running)
 	}
 	today := h["today"].(map[string]any)
-	sameKeys(t, today, "date", "bottles", "nursing", "pumping", "diapers", "sleep", "tummy", "meals")
+	sameKeys(t, today, "date", "bottles", "nursing", "pumping", "diapers", "sleep", "tummy", "meals", "symptoms")
 	summary := k.summaryDays(bob, kid, "2026-11-20", "2026-11-20")
 	if len(summary) != 1 || !equalJSON(today, summary[0]) {
 		t.Errorf("today = %v, want the summary day %v", today, summary)

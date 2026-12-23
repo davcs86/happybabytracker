@@ -20,9 +20,13 @@ With nothing logged, the page says "Nothing logged in this range" and offers a *
 
 The timeline of an empty day. The **Log something** button at the top and in the card goes to the child's Home page, where the trackers are.
 
+### What does the Last 7 days strip show?
+
+One column for each day, with today at the right. Each tracker has a colored block that is taller the more entries the day has, and the number under the blocks is how many entries the day has. An entry counts on the day it started. **Colors** under the strip says which tracker has which color. Press a day to see that day alone, and **Show all days** to go back.
+
 ### How do I read an entry?
 
-Each entry is one card: an icon and a name (Bottle, Nursing, Pumping, Sleep, Diaper, Solids, the symptom's name, or the kind of a medical visit), a detail line, and the time on the right. A sleep shows its start and end instead of a single time. A sleep that ends on a later day reads, for example, "20:15–05:40 +1 day (9 h 25 min)" and stays under the day it began. A note you typed appears as a last line on the card.
+Each entry is one card: an icon and a name (Bottle, Nursing, Pumping, Sleep, Diaper, Solids, the symptom's name, or the kind of a medical visit), a detail line, and the time on the right. A sleep or a tummy time has its start on the right and its start and end in the detail line. A sleep that ends on a later day reads, for example, "20:15–05:40 +1 day (9 h 25 min)" and stays under the day it began. A note you typed appears as a last line on the card.
 
 Tap a card to open that entry in its edit sheet over the timeline, where you can change or delete it (without JavaScript, the edit page opens instead). A visit card opens the visit's own page.
 
@@ -125,9 +129,5 @@ Yes. A caregiver reads and opens the entries of the children they were added to,
 - **Units**: the viewer's own units for volume, weight and temperature.
 - **Long text**: a 200-character meal or note wraps inside its card (shot `09-first-page-older`, phone width).
 - **Access**: see [Roles, layouts and conventions](Roles-and-layouts.md).
-
-### Not built yet
-
-The design also shows a "Last 7 days" week strip, "Since last" and running-timer cards, a day filter and an age line under the title. The app has none of them; see [Not built yet](Not-built-yet.md).
 
 Back to the [wiki home](Home.md).

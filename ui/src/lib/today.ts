@@ -17,7 +17,8 @@ export function tummyProgress(seconds: number, goalMinutes: number) {
 	return { text: `${minutes} / ${goalMinutes} min`, value };
 }
 
-const NONE = 'None yet';
+// What a tracker with no entry says, on every card.
+export const NONE_YET = 'None yet';
 
 const rows: {
 	module: ModuleId;
@@ -93,7 +94,7 @@ export function todayRows(
 				progress: r.progress
 			};
 		}
-		return { label: r.label, value: r.value ?? NONE, ...(at ? { lastAt: at } : {}) };
+		return { label: r.label, value: r.value ?? NONE_YET, ...(at ? { lastAt: at } : {}) };
 	});
 }
 

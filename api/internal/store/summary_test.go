@@ -89,6 +89,12 @@ func TestSummarySleepClippedAtMidnightAndNow(t *testing.T) {
 			t.Errorf("%s sleep = %d s, want %d", days[i].Date, days[i].Sleep.Seconds, w)
 		}
 	}
+	// Each sleep is counted once, on the day it started, however far it runs into the next.
+	for i, w := range []int64{1, 0, 1, 0} {
+		if days[i].Sleep.Count != w {
+			t.Errorf("%s has %d sleeps, want %d", days[i].Date, days[i].Sleep.Count, w)
+		}
+	}
 	if want[0] != secs(time.Hour) || want[1] != secs(90*time.Minute) || want[2] != secs(3*time.Hour) {
 		t.Fatalf("fixture drifted: %v", want)
 	}
@@ -114,6 +120,7 @@ func TestSummaryCountsAndSums(t *testing.T) {
 		mustDiaper(t, s, k.ID, ana.ID, model.Diaper{At: day, Kind: kind})
 	}
 	mustMeal(t, s, k.ID, ana.ID, model.Meal{At: day, What: "pear"})
+	mustSymptom(t, s, k.ID, ana.ID, model.Symptom{At: day, Symptom: "cough"})
 	p1 := mustPumping(t, s, k.ID, ana.ID, newPumping(t, day))
 	p2 := newPumping(t, day.Add(time.Hour))
 	p2.Volume = mustVolume(t, units.UnitFlOz, 250)
@@ -130,6 +137,7 @@ func TestSummaryCountsAndSums(t *testing.T) {
 	mustDiaper(t, s, other.ID, ana.ID, model.Diaper{At: day, Kind: "wet"})
 	mustMeal(t, s, other.ID, ana.ID, model.Meal{At: day, What: "apple"})
 	mustPumping(t, s, other.ID, ana.ID, newPumping(t, day))
+	mustSymptom(t, s, other.ID, ana.ID, model.Symptom{At: day, Symptom: "cough"})
 	mustNursing(t, s, other.ID, ana.ID, finishedNursing(day, day.Add(time.Hour), 60, 60))
 	otherEnd := day.Add(time.Hour)
 	mustSleep(t, s, other.ID, ana.ID, model.SleepSession{StartedAt: day, EndedAt: &otherEnd})
@@ -146,7 +154,7 @@ func TestSummaryCountsAndSums(t *testing.T) {
 	d.Bottles.Count, d.Bottles.ML, d.Bottles.FlOzHundredths = 2, ml.Volume.ML+oz.Volume.ML, ml.Volume.FlOzHundredths+oz.Volume.FlOzHundredths
 	d.Pumping.Count, d.Pumping.ML, d.Pumping.FlOzHundredths = 2, p1.Volume.ML+p2.Volume.ML, p1.Volume.FlOzHundredths+p2.Volume.FlOzHundredths
 	d.Diapers.Total, d.Diapers.Wet, d.Diapers.Dirty, d.Diapers.Both, d.Diapers.Dry = 5, 2, 1, 1, 1
-	d.Meals.Count = 1
+	d.Meals.Count, d.Symptoms.Count = 1, 1
 	d.Nursing.Count, d.Nursing.Seconds = 1, 1500
 	want[3].Nursing.Count, want[3].Nursing.Seconds = 1, int64(running.LeftSeconds+running.RightSeconds)
 	if running.LeftSeconds != 300 {

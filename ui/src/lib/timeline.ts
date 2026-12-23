@@ -15,7 +15,7 @@ import {
 } from './constants';
 import { MODULE_REGISTRY } from './registry';
 import { formatAgo, formatDuration, formatMilk, formatVolume } from './format';
-import { sinceAt } from './today';
+import { NONE_YET, sinceAt } from './today';
 import { formatClock, zonedLocalToInstant } from './time-zone';
 import type {
 	DaySummary,
@@ -277,6 +277,8 @@ export type WeekCell = {
 	dow: string;
 	label: string;
 	segs: { type: TimelineType; count: number }[];
+	// How many entries the day's list has.
+	total: number;
 };
 
 const countOf = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -291,7 +293,8 @@ function dayParts(d: DaySummary, unit: VolumeUnit): string[] {
 		d.diapers.total > 0 && countOf(d.diapers.total, 'diaper', 'diapers'),
 		d.meals.count > 0 && countOf(d.meals.count, 'meal', 'meals'),
 		d.sleep.seconds > 0 && `sleep ${formatDuration(d.sleep.seconds)}`,
-		d.tummy.count > 0 && `tummy time ${formatDuration(d.tummy.seconds)}`
+		d.tummy.count > 0 && `tummy time ${formatDuration(d.tummy.seconds)}`,
+		d.symptoms.count > 0 && countOf(d.symptoms.count, 'symptom', 'symptoms')
 	].filter((p): p is string => p !== false);
 }
 
@@ -318,23 +321,23 @@ export function weekCells(
 			{ type: 'bottle' as const, count: d.bottles.count },
 			{ type: 'nursing' as const, count: d.nursing.count },
 			{ type: 'pumping' as const, count: d.pumping.count },
-			{ type: 'sleep' as const, count: d.sleep.seconds > 0 ? 1 : 0 },
-			{ type: 'tummy' as const, count: d.tummy.count > 0 ? 1 : 0 },
+			{ type: 'sleep' as const, count: d.sleep.count ?? (d.sleep.seconds > 0 ? 1 : 0) },
+			{ type: 'tummy' as const, count: d.tummy.count },
 			{ type: 'diaper' as const, count: d.diapers.total },
-			{ type: 'meal' as const, count: d.meals.count }
+			{ type: 'meal' as const, count: d.meals.count },
+			{ type: 'symptom' as const, count: d.symptoms.count }
 		].filter((s) => s.count > 0);
 		return {
 			date: d.date,
 			dow,
 			label: `${heading}: ${parts.length === 0 ? 'nothing logged' : parts.join(' · ')}`,
-			segs
+			segs,
+			total: segs.reduce((n, s) => n + s.count, 0)
 		};
 	});
 }
 
 export type SinceCell = { label: string; value: string };
-
-const NONE_YET = 'None yet';
 
 // Time since the last feed, diaper and sleep; a cell appears only while its trackers are on.
 export function sinceLast(last: Home['last'], running: Home['running'], now: Date): SinceCell[] {

@@ -320,9 +320,11 @@ export type DaySummary = {
 	nursing: { count: number; seconds: number };
 	pumping: VolumeTotal;
 	diapers: { total: number; wet: number; dirty: number; both: number; dry: number };
-	sleep: { seconds: number };
+	// How many started this day; null from an API that does not count them.
+	sleep: { seconds: number; count: number | null };
 	tummy: { count: number; seconds: number };
 	meals: { count: number };
+	symptoms: { count: number };
 };
 
 export type Home = {

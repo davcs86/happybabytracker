@@ -612,9 +612,10 @@ describe('weekCells', () => {
 		nursing: { count: 0, seconds: 0 },
 		pumping: { count: 0, ml: 0, floz_hundredths: 0 },
 		diapers: { total: 0, wet: 0, dirty: 0, both: 0, dry: 0 },
-		sleep: { seconds: 0 },
+		sleep: { seconds: 0, count: 0 },
 		tummy: { count: 0, seconds: 0 },
 		meals: { count: 0 },
+		symptoms: { count: 0 },
 		...over
 	});
 	const days = [
@@ -623,7 +624,7 @@ describe('weekCells', () => {
 			bottles: { count: 2, ml: 250, floz_hundredths: 845 },
 			nursing: { count: 1, seconds: 26 * 60 },
 			diapers: { total: 3, wet: 2, dirty: 1, both: 0, dry: 0 },
-			sleep: { seconds: 5400 }
+			sleep: { seconds: 5400, count: 2 }
 		}),
 		day('2026-11-25', { meals: { count: 1 } })
 	];
@@ -635,13 +636,13 @@ describe('weekCells', () => {
 		);
 		expect(cells[0].label).toBe('Mon 23 Nov 2026: nothing logged');
 		expect(cells[2].label).toBe('Today: 1 meal');
-		// The summary has no session count, so a day with any sleep shows one sleep segment.
 		expect(cells[1].segs).toEqual([
 			{ type: 'bottle', count: 2 },
 			{ type: 'nursing', count: 1 },
-			{ type: 'sleep', count: 1 },
+			{ type: 'sleep', count: 2 },
 			{ type: 'diaper', count: 3 }
 		]);
+		expect(cells.map((c) => c.total)).toEqual([0, 8, 1]);
 	});
 	it('gives tummy time its own segment and names it in the label', () => {
 		const cell = weekCells(
@@ -649,8 +650,26 @@ describe('weekCells', () => {
 			'2026-11-25',
 			'ml'
 		)[0];
-		expect(cell.segs).toEqual([{ type: 'tummy', count: 1 }]);
+		expect(cell.segs).toEqual([{ type: 'tummy', count: 2 }]);
 		expect(cell.label).toBe('Today: tummy time 25 min');
+	});
+	it('counts a sleep on the day it started, and a symptom', () => {
+		const [cell] = weekCells(
+			[day('2026-11-25', { sleep: { seconds: 21600, count: 0 }, symptoms: { count: 3 } })],
+			'2026-11-25',
+			'ml'
+		);
+		expect(cell.segs).toEqual([{ type: 'symptom', count: 3 }]);
+		expect(cell.total).toBe(3);
+		expect(cell.label).toBe('Today: sleep 6 h · 3 symptoms');
+	});
+	it('shows one sleep for an API that does not count them', () => {
+		const [cell] = weekCells(
+			[day('2026-11-25', { sleep: { seconds: 60, count: null } })],
+			'2026-11-25',
+			'ml'
+		);
+		expect(cell.segs).toEqual([{ type: 'sleep', count: 1 }]);
 	});
 	it('reads volumes in the parent unit', () => {
 		expect(weekCells(days, '2026-11-25', 'floz')[1].label).toContain('2 bottles (8.45 fl oz)');
