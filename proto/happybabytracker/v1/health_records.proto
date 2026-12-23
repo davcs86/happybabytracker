@@ -886,11 +886,15 @@ message SetVaccineDismissalRequest {
   ];
   string line = 2 [(buf.validate.field).string.max_len = 256];
   string reason = 3 [(buf.validate.field).string.max_len = 16384];
+  // More lines to dismiss with line, all of them or none.
+  repeated string lines = 4 [(buf.validate.field).repeated = {max_items: 32, items: {string: {max_len: 256}}}];
 }
 
 message SetVaccineDismissalResponse {
   string line = 1;
   string reason = 2;
+  // The request's lines, as dismissed.
+  repeated string lines = 3;
 }
 
 message ClearVaccineDismissalRequest {
@@ -899,9 +903,14 @@ message ClearVaccineDismissalRequest {
     (tenantkit.auth.v1.resource) = {type: "kid"}
   ];
   string line = 2 [(buf.validate.field).string.max_len = 256];
+  // More lines to clear with line, all of them or none.
+  repeated string lines = 3 [(buf.validate.field).repeated = {max_items: 32, items: {string: {max_len: 256}}}];
 }
 
-message ClearVaccineDismissalResponse {}
+message ClearVaccineDismissalResponse {
+  // The request's lines, as cleared.
+  repeated string lines = 1;
+}
 
 message DismissVaccinesBeforeRequest {
   string kid_id = 1 [

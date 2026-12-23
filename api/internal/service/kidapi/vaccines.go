@@ -433,29 +433,31 @@ func (d Deps) deleteVaccination(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// dismissalLine is the kid's schedule and its {line}; it answers 404 unless the line is one of the kid's
+// dismissalLines is the kid's schedule, and its {line} with more; it answers 404 unless each is one of the kid's
 // Evaluation.Lines (applicable routine or may_not_be_needed), so recurring, supplementary and other cohorts' are refused.
-func (d Deps) dismissalLine(w http.ResponseWriter, r *http.Request) (model.Kid, vaccines.Schema, string, bool) {
+func (d Deps) dismissalLines(w http.ResponseWriter, r *http.Request, more []string) (model.Kid, vaccines.Schema, []string, bool) {
 	kid, loc, ok := d.growthKid(w, r)
 	if !ok {
-		return model.Kid{}, vaccines.Schema{}, "", false
+		return model.Kid{}, vaccines.Schema{}, nil, false
 	}
 	s, ok := kidSchema(kid)
 	if !ok {
 		respondNoKid(w)
-		return model.Kid{}, vaccines.Schema{}, "", false
+		return model.Kid{}, vaccines.Schema{}, nil, false
 	}
 	e, _, _, err := d.evaluateKid(r.Context(), kid, &s, loc, d.Now())
 	if err != nil {
 		respondInternal(w, err)
-		return model.Kid{}, vaccines.Schema{}, "", false
+		return model.Kid{}, vaccines.Schema{}, nil, false
 	}
-	line := r.PathValue("line")
-	if !slices.ContainsFunc(e.Lines, func(l vaccines.LineState) bool { return l.Line.ID == line }) {
-		respondNoKid(w)
-		return model.Kid{}, vaccines.Schema{}, "", false
+	lines := append([]string{r.PathValue("line")}, more...)
+	for _, line := range lines {
+		if !slices.ContainsFunc(e.Lines, func(l vaccines.LineState) bool { return l.Line.ID == line }) {
+			respondNoKid(w)
+			return model.Kid{}, vaccines.Schema{}, nil, false
+		}
 	}
-	return kid, s, line, true
+	return kid, s, lines, true
 }
 
 func (d Deps) setDismissal(w http.ResponseWriter, r *http.Request) {
@@ -463,12 +465,13 @@ func (d Deps) setDismissal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in struct {
-		Reason string `json:"reason"`
+		Reason string   `json:"reason"`
+		Lines  []string `json:"lines"`
 	}
 	if !decodeJSON(w, r, &in) {
 		return
 	}
-	kid, s, line, ok := d.dismissalLine(w, r)
+	kid, s, lines, ok := d.dismissalLines(w, r, in.Lines)
 	if !ok {
 		return
 	}
@@ -476,9 +479,9 @@ func (d Deps) setDismissal(w http.ResponseWriter, r *http.Request) {
 		respondInvalid(w, "reason")
 		return
 	}
-	err := d.Store.SetDismissal(r.Context(), kid.ID, PrincipalFrom(r.Context()).ParentID, s.ID, line, in.Reason, d.Now())
+	err := d.Store.SetDismissal(r.Context(), kid.ID, PrincipalFrom(r.Context()).ParentID, s.ID, lines, in.Reason, d.Now())
 	if kidWriteOK(w, err) {
-		respondJSON(w, http.StatusOK, map[string]string{"line": line, "reason": in.Reason})
+		respondJSON(w, http.StatusOK, map[string]any{"line": lines[0], "reason": in.Reason, "lines": lines[1:]})
 	}
 }
 
@@ -486,12 +489,18 @@ func (d Deps) clearDismissal(w http.ResponseWriter, r *http.Request) {
 	if !schedulesLoaded(w) {
 		return
 	}
-	kid, s, line, ok := d.dismissalLine(w, r)
+	var in struct {
+		Lines []string `json:"lines"`
+	}
+	if !decodeJSON(w, r, &in) {
+		return
+	}
+	kid, s, lines, ok := d.dismissalLines(w, r, in.Lines)
 	if !ok {
 		return
 	}
-	if kidWriteOK(w, d.Store.ClearDismissal(r.Context(), kid.ID, PrincipalFrom(r.Context()).ParentID, s.ID, line)) {
-		w.WriteHeader(http.StatusNoContent)
+	if kidWriteOK(w, d.Store.ClearDismissal(r.Context(), kid.ID, PrincipalFrom(r.Context()).ParentID, s.ID, lines)) {
+		respondJSON(w, http.StatusOK, map[string]any{"lines": lines[1:]})
 	}
 }
 

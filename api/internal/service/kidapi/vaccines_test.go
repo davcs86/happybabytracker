@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -383,7 +384,7 @@ func TestSwitchSchema(t *testing.T) {
 	k.recordDose(ana, kid, map[string]any{"given_on": "2025-01-10", "antigens": []string{"hepatitis_b"}})
 	k.recordDose(ana, kid, map[string]any{"given_on": "2025-03-12", "antigens": []string{"diphtheria", "tetanus", "pertussis"}})
 	rec := k.do(http.MethodPut, "/v1/kids/"+kid+"/vaccine-dismissals/rotavirus-1", ana, map[string]any{"reason": "given_unknown"})
-	if m := bodyMap(t, rec); rec.Code != http.StatusOK || len(m) != 2 || m["line"] != "rotavirus-1" || m["reason"] != "given_unknown" {
+	if m := bodyMap(t, rec); rec.Code != http.StatusOK || len(m) != 3 || m["line"] != "rotavirus-1" || m["reason"] != "given_unknown" {
 		t.Fatalf("dismiss: %d %q", rec.Code, rec.Body.String())
 	}
 	if d := allLines(k.vaccines(ana, kid))["rotavirus-1"]; d["status"] != "dismissed" || d["dismissal"].(map[string]any)["reason"] != "given_unknown" {
@@ -458,7 +459,7 @@ func TestDismissBefore(t *testing.T) {
 
 	undo := "/v1/kids/" + kid + "/vaccine-dismissals/rsv-1"
 	for range 2 {
-		if rec := k.do(http.MethodDelete, undo, ana, nil); rec.Code != http.StatusNoContent {
+		if rec := k.do(http.MethodDelete, undo, ana, nil); rec.Code != http.StatusOK {
 			t.Errorf("undo: %d %q", rec.Code, rec.Body.String())
 		}
 	}
@@ -654,6 +655,46 @@ func TestRetiredSchemaNeverBlocksAKidEdit(t *testing.T) {
 	}
 }
 
+// One card holds every antigen of a dose: its Dismiss and its Undo name all the lines and write them together.
+func TestDismissalOfACard(t *testing.T) {
+	k := newKit(t)
+	kid, ana, _ := k.vaccineKid("us")
+	path := "/v1/kids/" + kid + "/vaccine-dismissals/diphtheria-1"
+	card := []string{"diphtheria-1", "tetanus-1", "pertussis-1"}
+	statuses := func(want string) {
+		t.Helper()
+		lines := allLines(k.vaccines(ana, kid))
+		for _, id := range card {
+			if lines[id]["status"] != want {
+				t.Errorf("%s = %v, want %s", id, lines[id]["status"], want)
+			}
+		}
+	}
+	rest := []string{"tetanus-1", "pertussis-1"}
+	unknown := []string{"tetanus-1", "no-such-line"}
+	wantErr(t, k.do(http.MethodPut, path, ana, map[string]any{"reason": "not_needed", "lines": unknown}), http.StatusNotFound, "not_found")
+	statuses("due")
+	rec := k.do(http.MethodPut, path, ana, map[string]any{"reason": "given_unknown", "lines": rest})
+	if m := bodyMap(t, rec); rec.Code != http.StatusOK || !reflect.DeepEqual(m["lines"], []any{"tetanus-1", "pertussis-1"}) {
+		t.Fatalf("dismiss: %d %q", rec.Code, rec.Body.String())
+	}
+	statuses("dismissed")
+	wantErr(t, k.do(http.MethodDelete, path, ana, map[string]any{"lines": unknown}), http.StatusNotFound, "not_found")
+	statuses("dismissed")
+	rec = k.do(http.MethodDelete, path, ana, map[string]any{"lines": rest})
+	if m := bodyMap(t, rec); rec.Code != http.StatusOK || !reflect.DeepEqual(m["lines"], []any{"tetanus-1", "pertussis-1"}) {
+		t.Fatalf("undo: %d %q", rec.Code, rec.Body.String())
+	}
+	statuses("due")
+	many := make([]string, 33)
+	for i := range many {
+		many[i] = "tetanus-1"
+	}
+	if rec := k.do(http.MethodPut, path, ana, map[string]any{"reason": "not_needed", "lines": many}); rec.Code < 400 {
+		t.Errorf("33 lines in one call: %d", rec.Code)
+	}
+}
+
 func TestDismissalOnlyForLinesTheKidSees(t *testing.T) {
 	k := newKit(t)
 	kid, ana, _ := k.vaccineKid("uk")
@@ -667,7 +708,7 @@ func TestDismissalOnlyForLinesTheKidSees(t *testing.T) {
 	if rec := k.do(http.MethodPut, dismiss+"measles-1-b202501", ana, put); rec.Code != http.StatusOK {
 		t.Errorf("applicable cohort line: %d %q", rec.Code, rec.Body.String())
 	}
-	if rec := k.do(http.MethodDelete, dismiss+"rotavirus-1", ana, nil); rec.Code != http.StatusNoContent {
+	if rec := k.do(http.MethodDelete, dismiss+"rotavirus-1", ana, nil); rec.Code != http.StatusOK {
 		t.Errorf("undo of a line never dismissed: %d %q", rec.Code, rec.Body.String())
 	}
 

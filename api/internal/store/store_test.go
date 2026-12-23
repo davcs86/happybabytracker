@@ -465,7 +465,7 @@ func TestVaccineTablesCascadeWithKid(t *testing.T) {
 		if _, err := s.CreateAdministration(ctx, kid, ana.ID, model.Administration{GivenOn: "2026-03-01", Antigens: []string{"dtap", "hib"}}, t0); err != nil {
 			t.Fatal(err)
 		}
-		if err := s.SetDismissal(ctx, kid, ana.ID, "us", model.NewID(), "not_needed", t0); err != nil {
+		if err := s.SetDismissal(ctx, kid, ana.ID, "us", []string{model.NewID()}, "not_needed", t0); err != nil {
 			t.Fatal(err)
 		}
 	}

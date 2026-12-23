@@ -234,31 +234,40 @@ func (s *Store) DeleteAdministration(ctx context.Context, kidID, actorID, id str
 	})
 }
 
-// SetDismissal dismisses line of schema for the kid, replacing an earlier reason. actorID must be a guardian
-// (ErrNotFound without an active grant, ErrForbidden as a caregiver).
-func (s *Store) SetDismissal(ctx context.Context, kidID, actorID, schema, line, reason string, now time.Time) error {
+// SetDismissal dismisses all the lines of schema for the kid or none, replacing an earlier reason. actorID must be
+// a guardian (ErrNotFound without an active grant, ErrForbidden as a caregiver).
+func (s *Store) SetDismissal(ctx context.Context, kidID, actorID, schema string, lines []string, reason string, now time.Time) error {
 	return s.inTx(ctx, func(tx *sql.Tx) error {
 		if err := actorIsGuardian(ctx, tx, kidID, actorID); err != nil {
 			return err
 		}
-		_, err := tx.ExecContext(ctx,
-			`INSERT INTO vaccine_dismissals(kid_id, schema, line, reason, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)
-			 ON CONFLICT(kid_id, schema, line) DO UPDATE SET reason = excluded.reason, created_by = excluded.created_by,
-			   created_at = excluded.created_at`,
-			kidID, schema, line, reason, actorID, now.Unix())
-		return err
+		for _, line := range lines {
+			if _, err := tx.ExecContext(ctx,
+				`INSERT INTO vaccine_dismissals(kid_id, schema, line, reason, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)
+				 ON CONFLICT(kid_id, schema, line) DO UPDATE SET reason = excluded.reason, created_by = excluded.created_by,
+				   created_at = excluded.created_at`,
+				kidID, schema, line, reason, actorID, now.Unix()); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 
-// ClearDismissal undoes a dismissal of line in schema, a no-op when there is none; actorID must be a guardian.
-func (s *Store) ClearDismissal(ctx context.Context, kidID, actorID, schema, line string) error {
+// ClearDismissal undoes the dismissals of all the lines in schema or of none; a line without one is a no-op.
+// actorID must be a guardian.
+func (s *Store) ClearDismissal(ctx context.Context, kidID, actorID, schema string, lines []string) error {
 	return s.inTx(ctx, func(tx *sql.Tx) error {
 		if err := actorIsGuardian(ctx, tx, kidID, actorID); err != nil {
 			return err
 		}
-		_, err := tx.ExecContext(ctx,
-			`DELETE FROM vaccine_dismissals WHERE kid_id = ? AND schema = ? AND line = ?`, kidID, schema, line)
-		return err
+		for _, line := range lines {
+			if _, err := tx.ExecContext(ctx,
+				`DELETE FROM vaccine_dismissals WHERE kid_id = ? AND schema = ? AND line = ?`, kidID, schema, line); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 

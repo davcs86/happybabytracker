@@ -591,7 +591,7 @@ func (a *API) SetVaccineDismissal(ctx context.Context, req *connect.Request[apiv
 	return serve[apiv1.SetVaccineDismissalResponse](ctx, a, req.Msg, specSetVaccineDismissal, Deps.setDismissal)
 }
 
-var specClearVaccineDismissal = &spec{route: "DELETE /v1/kids/{kid}/vaccine-dismissals/{line}", path: []pathValue{{"kid_id", "kid"}, {"line", "line"}}, place: placeNone, wrap: "", out: outEmpty}
+var specClearVaccineDismissal = &spec{route: "DELETE /v1/kids/{kid}/vaccine-dismissals/{line}", path: []pathValue{{"kid_id", "kid"}, {"line", "line"}}, place: placeBody, wrap: "", out: outJSON}
 
 // ClearVaccineDismissal serves DELETE /v1/kids/{kid}/vaccine-dismissals/{line}.
 func (a *API) ClearVaccineDismissal(ctx context.Context, req *connect.Request[apiv1.ClearVaccineDismissalRequest]) (*connect.Response[apiv1.ClearVaccineDismissalResponse], error) {

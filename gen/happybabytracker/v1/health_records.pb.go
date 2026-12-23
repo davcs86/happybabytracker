@@ -7363,10 +7363,12 @@ func (*DeleteVaccinationResponse) Descriptor() ([]byte, []int) {
 }
 
 type SetVaccineDismissalRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	KidId         string                 `protobuf:"bytes,1,opt,name=kid_id,json=kidId,proto3" json:"kid_id,omitempty"`
-	Line          string                 `protobuf:"bytes,2,opt,name=line,proto3" json:"line,omitempty"`
-	Reason        string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	KidId  string                 `protobuf:"bytes,1,opt,name=kid_id,json=kidId,proto3" json:"kid_id,omitempty"`
+	Line   string                 `protobuf:"bytes,2,opt,name=line,proto3" json:"line,omitempty"`
+	Reason string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	// More lines to dismiss with line, all of them or none.
+	Lines         []string `protobuf:"bytes,4,rep,name=lines,proto3" json:"lines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7422,10 +7424,19 @@ func (x *SetVaccineDismissalRequest) GetReason() string {
 	return ""
 }
 
+func (x *SetVaccineDismissalRequest) GetLines() []string {
+	if x != nil {
+		return x.Lines
+	}
+	return nil
+}
+
 type SetVaccineDismissalResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Line          string                 `protobuf:"bytes,1,opt,name=line,proto3" json:"line,omitempty"`
-	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Line   string                 `protobuf:"bytes,1,opt,name=line,proto3" json:"line,omitempty"`
+	Reason string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// The request's lines, as dismissed.
+	Lines         []string `protobuf:"bytes,3,rep,name=lines,proto3" json:"lines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7474,10 +7485,19 @@ func (x *SetVaccineDismissalResponse) GetReason() string {
 	return ""
 }
 
+func (x *SetVaccineDismissalResponse) GetLines() []string {
+	if x != nil {
+		return x.Lines
+	}
+	return nil
+}
+
 type ClearVaccineDismissalRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	KidId         string                 `protobuf:"bytes,1,opt,name=kid_id,json=kidId,proto3" json:"kid_id,omitempty"`
-	Line          string                 `protobuf:"bytes,2,opt,name=line,proto3" json:"line,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	KidId string                 `protobuf:"bytes,1,opt,name=kid_id,json=kidId,proto3" json:"kid_id,omitempty"`
+	Line  string                 `protobuf:"bytes,2,opt,name=line,proto3" json:"line,omitempty"`
+	// More lines to clear with line, all of them or none.
+	Lines         []string `protobuf:"bytes,3,rep,name=lines,proto3" json:"lines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7526,8 +7546,17 @@ func (x *ClearVaccineDismissalRequest) GetLine() string {
 	return ""
 }
 
+func (x *ClearVaccineDismissalRequest) GetLines() []string {
+	if x != nil {
+		return x.Lines
+	}
+	return nil
+}
+
 type ClearVaccineDismissalResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The request's lines, as cleared.
+	Lines         []string `protobuf:"bytes,1,rep,name=lines,proto3" json:"lines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7560,6 +7589,13 @@ func (x *ClearVaccineDismissalResponse) ProtoReflect() protoreflect.Message {
 // Deprecated: Use ClearVaccineDismissalResponse.ProtoReflect.Descriptor instead.
 func (*ClearVaccineDismissalResponse) Descriptor() ([]byte, []int) {
 	return file_happybabytracker_v1_health_records_proto_rawDescGZIP(), []int{113}
+}
+
+func (x *ClearVaccineDismissalResponse) GetLines() []string {
+	if x != nil {
+		return x.Lines
+	}
+	return nil
 }
 
 type DismissVaccinesBeforeRequest struct {
@@ -9032,20 +9068,24 @@ const file_happybabytracker_v1_health_records_proto_rawDesc = "" +
 	"\x06kid_id\x18\x01 \x01(\tB$\xbaH\x18r\x162\x14^[A-Za-z0-9-]{1,64}$\x8a\xb5\x18\x05\n" +
 	"\x03kidR\x05kidId\x125\n" +
 	"\x11administration_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x10administrationId\"\x1b\n" +
-	"\x19DeleteVaccinationResponse\"\x9a\x01\n" +
+	"\x19DeleteVaccinationResponse\"\xc1\x01\n" +
 	"\x1aSetVaccineDismissalRequest\x12;\n" +
 	"\x06kid_id\x18\x01 \x01(\tB$\xbaH\x18r\x162\x14^[A-Za-z0-9-]{1,64}$\x8a\xb5\x18\x05\n" +
 	"\x03kidR\x05kidId\x12\x1c\n" +
 	"\x04line\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x04line\x12!\n" +
-	"\x06reason\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x18\x80\x80\x01R\x06reason\"I\n" +
+	"\x06reason\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x18\x80\x80\x01R\x06reason\x12%\n" +
+	"\x05lines\x18\x04 \x03(\tB\x0f\xbaH\f\x92\x01\t\x10 \"\x05r\x03\x18\x80\x02R\x05lines\"_\n" +
 	"\x1bSetVaccineDismissalResponse\x12\x12\n" +
 	"\x04line\x18\x01 \x01(\tR\x04line\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason\"y\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x14\n" +
+	"\x05lines\x18\x03 \x03(\tR\x05lines\"\xa0\x01\n" +
 	"\x1cClearVaccineDismissalRequest\x12;\n" +
 	"\x06kid_id\x18\x01 \x01(\tB$\xbaH\x18r\x162\x14^[A-Za-z0-9-]{1,64}$\x8a\xb5\x18\x05\n" +
 	"\x03kidR\x05kidId\x12\x1c\n" +
-	"\x04line\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x04line\"\x1f\n" +
-	"\x1dClearVaccineDismissalResponse\"\x9f\x01\n" +
+	"\x04line\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x04line\x12%\n" +
+	"\x05lines\x18\x03 \x03(\tB\x0f\xbaH\f\x92\x01\t\x10 \"\x05r\x03\x18\x80\x02R\x05lines\"5\n" +
+	"\x1dClearVaccineDismissalResponse\x12\x14\n" +
+	"\x05lines\x18\x01 \x03(\tR\x05lines\"\x9f\x01\n" +
 	"\x1cDismissVaccinesBeforeRequest\x12;\n" +
 	"\x06kid_id\x18\x01 \x01(\tB$\xbaH\x18r\x162\x14^[A-Za-z0-9-]{1,64}$\x8a\xb5\x18\x05\n" +
 	"\x03kidR\x05kidId\x12\x1f\n" +

@@ -228,7 +228,7 @@ func TestVaccineWriteByDisabledActor(t *testing.T) {
 	mustGrant(t, s, k.ID, ana.ID, "bo", model.RoleCaregiver)
 	mustGrant(t, s, k.ID, ana.ID, "di", model.RoleGuardian)
 	a := mustAdministration(t, s, k.ID, ana.ID, newAdministration("2026-02-01", "dtap"))
-	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", "hepb-1", "not_needed", t0); err != nil {
+	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", []string{"hepb-1"}, "not_needed", t0); err != nil {
 		t.Fatal(err)
 	}
 	for _, p := range []string{bo.ID, di.ID} {
@@ -249,10 +249,10 @@ func TestVaccineWriteByDisabledActor(t *testing.T) {
 		if err := s.DeleteAdministration(ctx, k.ID, actor, a.ID); !errors.Is(err, ErrNotFound) {
 			t.Errorf("%s delete: %v", name, err)
 		}
-		if err := s.SetDismissal(ctx, k.ID, actor, "us", "hepb-1", "given_unknown", t0); !errors.Is(err, ErrNotFound) {
+		if err := s.SetDismissal(ctx, k.ID, actor, "us", []string{"hepb-1"}, "given_unknown", t0); !errors.Is(err, ErrNotFound) {
 			t.Errorf("%s set dismissal: %v", name, err)
 		}
-		if err := s.ClearDismissal(ctx, k.ID, actor, "us", "hepb-1"); !errors.Is(err, ErrNotFound) {
+		if err := s.ClearDismissal(ctx, k.ID, actor, "us", []string{"hepb-1"}); !errors.Is(err, ErrNotFound) {
 			t.Errorf("%s clear dismissal: %v", name, err)
 		}
 		if _, err := s.DismissLines(ctx, k.ID, actor, "us", []string{"rv-1"}, "not_needed", t0); !errors.Is(err, ErrNotFound) {
@@ -311,19 +311,19 @@ func TestDismissalsPerSchema(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")
 	k, other := mustKid(t, s, ana.ID, "Lía"), mustKid(t, s, ana.ID, "Noa")
-	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", "hepb-1", "not_needed", t0); err != nil {
+	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", []string{"hepb-1"}, "not_needed", t0); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", "rv-1", "given_unknown", t0); err != nil {
+	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", []string{"rv-1"}, "given_unknown", t0); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.SetDismissal(ctx, k.ID, ana.ID, "uk", "mmr-1", "not_needed", t0); err != nil {
+	if err := s.SetDismissal(ctx, k.ID, ana.ID, "uk", []string{"mmr-1"}, "not_needed", t0); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.SetDismissal(ctx, other.ID, ana.ID, "us", "dtap-1", "not_needed", t0); err != nil {
+	if err := s.SetDismissal(ctx, other.ID, ana.ID, "us", []string{"dtap-1"}, "not_needed", t0); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", "hepb-1", "given_unknown", t0.Add(time.Hour)); err != nil {
+	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", []string{"hepb-1"}, "given_unknown", t0.Add(time.Hour)); err != nil {
 		t.Fatalf("upsert: %v", err)
 	}
 	check := func(schema string, want map[string]string) {
@@ -336,13 +336,13 @@ func TestDismissalsPerSchema(t *testing.T) {
 	check("uk", map[string]string{"mmr-1": "not_needed"})
 	check("mx", map[string]string{})
 
-	if err := s.ClearDismissal(ctx, k.ID, ana.ID, "us", "rv-1"); err != nil {
+	if err := s.ClearDismissal(ctx, k.ID, ana.ID, "us", []string{"rv-1"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.ClearDismissal(ctx, k.ID, ana.ID, "us", "rv-1"); err != nil {
+	if err := s.ClearDismissal(ctx, k.ID, ana.ID, "us", []string{"rv-1"}); err != nil {
 		t.Errorf("clearing an absent dismissal: %v, want an idempotent nil", err)
 	}
-	if err := s.ClearDismissal(ctx, k.ID, ana.ID, "us", "mmr-1"); err != nil {
+	if err := s.ClearDismissal(ctx, k.ID, ana.ID, "us", []string{"mmr-1"}); err != nil {
 		t.Errorf("clearing another schema's line: %v, want an idempotent nil", err)
 	}
 	check("us", map[string]string{"hepb-1": "given_unknown"})
@@ -352,7 +352,7 @@ func TestDismissalsPerSchema(t *testing.T) {
 		t.Fatalf("dismiss lines = %d, %v; want 2 inserted (hepb-1 was already dismissed)", n, err)
 	}
 	check("us", map[string]string{"hepb-1": "given_unknown", "rv-1": "not_needed", "pcv-1": "not_needed"})
-	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", "x-1", "forgot", t0); err == nil {
+	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", []string{"x-1"}, "forgot", t0); err == nil {
 		t.Error("an unknown reason was accepted")
 	}
 }
@@ -387,13 +387,13 @@ func TestCaregiverCannotDismiss(t *testing.T) {
 	ana, bo := mustParent(t, s, "ana"), mustParent(t, s, "bo")
 	k := mustKid(t, s, ana.ID, "Lía")
 	mustGrant(t, s, k.ID, ana.ID, "bo", model.RoleCaregiver)
-	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", "hepb-1", "not_needed", t0); err != nil {
+	if err := s.SetDismissal(ctx, k.ID, ana.ID, "us", []string{"hepb-1"}, "not_needed", t0); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.SetDismissal(ctx, k.ID, bo.ID, "us", "rv-1", "not_needed", t0); !errors.Is(err, ErrForbidden) {
+	if err := s.SetDismissal(ctx, k.ID, bo.ID, "us", []string{"rv-1"}, "not_needed", t0); !errors.Is(err, ErrForbidden) {
 		t.Errorf("set: %v", err)
 	}
-	if err := s.ClearDismissal(ctx, k.ID, bo.ID, "us", "hepb-1"); !errors.Is(err, ErrForbidden) {
+	if err := s.ClearDismissal(ctx, k.ID, bo.ID, "us", []string{"hepb-1"}); !errors.Is(err, ErrForbidden) {
 		t.Errorf("clear: %v", err)
 	}
 	if _, err := s.DismissLines(ctx, k.ID, bo.ID, "us", []string{"rv-1"}, "not_needed", t0); !errors.Is(err, ErrForbidden) {
