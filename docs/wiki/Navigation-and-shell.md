@@ -95,7 +95,7 @@ Every screenshot in this wiki is the light theme.
 
 ### What is the bell, and what is the badge?
 
-The bell at the top right is on every page of a signed-in parent and opens your notification settings ([Notifications](Notifications.md)). It is highlighted while you are on that page. The badge beside it reads **Guardian** or **Caregiver** and is your role for the child you are looking at. One person can be a guardian of one child and a caregiver of another, so the badge changes when you switch child.
+The bell at the top right is on every page of a signed-in parent and opens your notification settings ([Notifications](Notifications.md)). It has a colored border while you are on that page. The badge beside it reads **Guardian** or **Caregiver** and is your role for the child you are looking at. One person can be a guardian of one child and a caregiver of another, so the badge changes when you switch child.
 
 ### What do I see before I have added a child?
 

@@ -65,11 +65,11 @@
 {#snippet bellAndRole()}
 	<Button
 		href={NOTIFICATIONS}
-		variant="ghost"
+		variant="outline"
 		size="icon"
-		aria-label="Notifications"
+		aria-label="Notification settings"
 		aria-current={page.url.pathname === NOTIFICATIONS ? 'page' : undefined}
-		class="aria-[current=page]:bg-accent aria-[current=page]:text-primary-ink"
+		class="aria-[current=page]:border-primary"
 	>
 		<BellIcon data-chrome aria-hidden="true" class="size-5" />
 	</Button>

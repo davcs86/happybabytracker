@@ -676,7 +676,7 @@ test.describe('as Ana', () => {
 		page
 	}) => {
 		const kid = await addKid(page, { name: 'Mia', birthDate: daysAgo(UNDER_A_YEAR) });
-		const bell = page.locator('header').getByRole('link', { name: 'Notifications', exact: true });
+		const bell = page.locator('header').getByRole('link', { name: 'Notification settings' });
 		for (const path of [`/kids/${kid.id}`, `/kids/${kid.id}/growth`, '/account']) {
 			await page.goto(path);
 			await expect(bell).toBeVisible();

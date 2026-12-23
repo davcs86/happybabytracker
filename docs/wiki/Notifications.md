@@ -8,7 +8,7 @@ Both channels need the server to be set up for them; the page says so when one i
 
 ### How do I open it?
 
-Choose the bell in the header ("Notifications"). Every signed-in parent has it. The admin has no bell.
+Choose the bell in the header ("Notification settings"). Every signed-in parent has it. The admin has no bell.
 
 ### What do I see?
 
