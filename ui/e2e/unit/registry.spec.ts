@@ -98,7 +98,7 @@ describe('the module registry', () => {
 			diapers: 'Diaper',
 			sleep: 'Sleep',
 			tummy: 'Tummy time',
-			feeding: 'Feeding',
+			feeding: 'Solids',
 			milestones: 'Milestones',
 			growth: 'Growth',
 			vaccination: 'Vaccination',
@@ -123,7 +123,7 @@ describe('the module registry', () => {
 			sleep: { log: 'Log sleep', edit: 'Edit sleep' },
 			tummy: { log: 'Log tummy time', edit: 'Edit tummy time' },
 			diapers: { log: 'Log a diaper', edit: 'Edit diaper' },
-			meals: { log: 'Log a meal', edit: 'Edit meal' },
+			meals: { log: 'Log solids', edit: 'Edit solids' },
 			symptoms: { log: 'Log a symptom', edit: 'Edit symptom' }
 		});
 	});

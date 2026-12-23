@@ -64,7 +64,7 @@ const BABY_TILES = [
 	'Sleep',
 	'Tummy time',
 	'Pumping',
-	'Feeding',
+	'Solids',
 	'Milestones',
 	'Growth',
 	'Vaccination',
@@ -165,20 +165,20 @@ test.describe('as Ana', () => {
 		await expect(log('Nursing')).toHaveAttribute('href', `/kids/${kid.id}/log/nursing`);
 		await expect(log('Diaper')).toHaveAttribute('href', `/kids/${kid.id}/log/diapers`);
 		await expect(log('Pumping')).toHaveAttribute('href', `/kids/${kid.id}/log/pumping`);
-		await expect(log('Feeding')).toHaveAttribute('href', `/kids/${kid.id}/log/meals`);
+		await expect(log('Solids')).toHaveAttribute('href', `/kids/${kid.id}/log/meals`);
 		await expect(log('Growth')).toHaveAttribute('href', `/kids/${kid.id}/growth/new`);
 		await expect(quickLog(page).getByRole('button', { name: 'Sleep' })).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Due' })).toHaveCount(0);
 		await expectAccessible(page);
 	});
 
-	test('a 13-month kid starts with Feeding', async ({ page }) => {
+	test('a 13-month kid starts with Solids', async ({ page }) => {
 		const kid = await addKid(page, { name: 'Ivy', birthDate: daysAgo(THIRTEEN_MONTHS) });
 		await page.goto(`/kids/${kid.id}`);
 		await expect(page.getByRole('heading', { name: kid.name, level: 1 })).toBeVisible();
 		await expect(quickLog(page).getByRole('listitem')).toHaveText(
 			tiles([
-				'Feeding',
+				'Solids',
 				'Bottle',
 				'Sleep',
 				'Diaper',
@@ -598,6 +598,119 @@ test.describe('as Ana', () => {
 		await expectAccessible(page);
 	});
 
+	test('every tile has a second line: when it was last logged, or None yet, or where it goes', async ({
+		page
+	}) => {
+		const kid = await addKid(page, { name: 'Mia', birthDate: daysAgo(UNDER_A_YEAR) });
+		await logEntry(page, kid.id, 'diapers', { kind: 'wet', at: local(minutesAgo(5)) });
+		await page.goto(`/kids/${kid.id}`);
+		const items = quickLog(page).getByRole('listitem');
+		await expect(items).toHaveText([
+			/^\s*Bottle\s*None yet\s*$/,
+			/^\s*Nursing\s*None yet\s*$/,
+			/^\s*Diaper\s*\d+ min ago\s*$/,
+			/^\s*Sleep\s*None yet\s*$/,
+			/^\s*Tummy time\s*None yet\s*$/,
+			/^\s*Pumping\s*None yet\s*$/,
+			/^\s*Solids\s*None yet\s*$/,
+			// The list that the Milestones page opens for this age.
+			/^\s*Milestones\s*By 6 months\s*$/,
+			/^\s*Growth\s*Add a measurement\s*$/,
+			/^\s*Vaccination\s*Open Vaccines\s*$/,
+			/^\s*Sickness\s*Log a symptom\s*$/,
+			/^\s*Medication\s*Log a dose\s*$/,
+			/^\s*Medical visits\s*Add a visit\s*$/
+		]);
+		const heights = await items.evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height));
+		expect(new Set(heights.map(Math.round)).size).toBe(1);
+		await quickLog(page).getByRole('link', { name: 'Milestones', exact: true }).click();
+		await expect(page.locator('details[open] > summary').first()).toContainText('By 6 months');
+	});
+
+	test('a sleep in Latest has its start time at the right, as every row has', async ({ page }) => {
+		skipNearMidnight(120);
+		const kid = await addKid(page, { name: 'Mia', birthDate: daysAgo(UNDER_A_YEAR) });
+		const [start, end] = [minutesAgo(90), minutesAgo(30)];
+		await logEntry(page, kid.id, 'sleep', { started_at: local(start), ended_at: local(end) });
+		await logEntry(page, kid.id, 'diapers', { kind: 'wet', at: local(minutesAgo(10)) });
+		await page.goto(`/kids/${kid.id}`);
+		const row = page.getByRole('region', { name: 'Latest' }).getByRole('link', { name: /Sleep/ });
+		await expect(row).toHaveAccessibleName(
+			`${hhmm(start)} Sleep ${hhmm(start)}–${hhmm(end)} (1 h)`
+		);
+		await expect(row).toContainText(`${hhmm(start)}–${hhmm(end)} (1 h)`);
+		const time = row.getByText(hhmm(start), { exact: true });
+		const [box, at] = [(await row.boundingBox())!, (await time.boundingBox())!];
+		expect(at.x + at.width).toBeGreaterThan(box.x + box.width - 20);
+		await expectAccessible(page);
+	});
+
+	test('an odd number of figures leaves no empty half in Today', async ({ page }) => {
+		const kid = await addKid(page, { name: 'Leo', birthDate: daysAgo(PAST_TWO) });
+		// The right edge of each row's last figure is the card's.
+		const empty = () =>
+			page
+				.getByRole('region', { name: 'Today' })
+				.locator('dl')
+				.evaluate((dl) => {
+					const rows = new Map<number, number>();
+					for (const e of dl.children) {
+						const r = e.getBoundingClientRect();
+						rows.set(Math.round(r.top), Math.max(rows.get(Math.round(r.top)) ?? 0, r.right));
+					}
+					const edge = dl.getBoundingClientRect().right;
+					return [...rows.values()].filter((right) => right < edge - 2).length;
+				});
+		await setModules(page, kid.id, { Sleep: true });
+		await page.goto(`/kids/${kid.id}`);
+		expect(await empty()).toBe(0);
+		await setModules(page, kid.id, { Bottle: true, Diaper: true, 'Tummy time': true });
+		await page.goto(`/kids/${kid.id}`);
+		expect(await empty()).toBe(0);
+		await setModules(page, kid.id, { Nursing: true });
+		await page.goto(`/kids/${kid.id}`);
+		expect(await empty()).toBe(0);
+	});
+
+	test('the header’s bell leads to Notifications, on a child’s page and on the account’s', async ({
+		page
+	}) => {
+		const kid = await addKid(page, { name: 'Mia', birthDate: daysAgo(UNDER_A_YEAR) });
+		const bell = page.locator('header').getByRole('link', { name: 'Notifications', exact: true });
+		for (const path of [`/kids/${kid.id}`, `/kids/${kid.id}/growth`, '/account']) {
+			await page.goto(path);
+			await expect(bell).toBeVisible();
+			await expect(bell).not.toHaveAttribute('aria-current');
+		}
+		const box = (await bell.boundingBox())!;
+		expect([box.width, box.height]).toEqual([48, 48]);
+		await bell.click();
+		await expect(page).toHaveURL('/account/notifications');
+		await expect(bell).toHaveAttribute('aria-current', 'page');
+		await expectAccessible(page);
+	});
+
+	test('the main navigation marks Home on the child’s Home, and Child profile on Access', async ({
+		page
+	}) => {
+		const kid = await addKid(page, { name: 'Mia', birthDate: daysAgo(UNDER_A_YEAR) });
+		const current = mainNav(page).locator('[aria-current]');
+		for (const [path, name] of [
+			[`/kids/${kid.id}`, /^Home/],
+			[`/kids/${kid.id}/log/bottles`, /^Home/],
+			[`/kids/${kid.id}/access`, /^Child profile/],
+			[`/kids/${kid.id}/settings`, /^Child profile/],
+			[`/kids/${kid.id}/medication`, /^Medication/]
+		] as const) {
+			await page.goto(path);
+			await expect(current).toHaveCount(1);
+			await expect(current).toHaveText(new RegExp(`^\\s*${name.source.slice(1)}`));
+		}
+		await setModules(page, kid.id, { Medication: false });
+		await page.goto(`/kids/${kid.id}/medication`);
+		await expect(current).toHaveCount(0);
+	});
+
 	test('Latest says so when nothing is logged yet', async ({ page }) => {
 		const kid = await addKid(page, { name: 'Ivy', birthDate: daysAgo(THIRTEEN_MONTHS) });
 		await page.goto(`/kids/${kid.id}`);
@@ -818,8 +931,10 @@ test.describe('as Ana', () => {
 				name: /^Child: Remy ?, .* ?, Corrected age .* · born 32w 0d ?\. Switch child$/
 			});
 			await expect(selector).toContainText('born 32w 0d');
-			// The long corrected line truncates in the selector, which stays on screen (the kit's header has no bell
-			// or role badge to keep beside it).
+			// The corrected line wraps, so the weeks at birth are read too, and the selector stays on screen.
+			const line = selector.getByText('born 32w 0d');
+			expect(await line.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+			await expect(line).toHaveCSS('white-space', 'normal');
 			const width = page.viewportSize()!.width;
 			const box = await selector.boundingBox();
 			expect(box && box.x + box.width <= width).toBe(true);

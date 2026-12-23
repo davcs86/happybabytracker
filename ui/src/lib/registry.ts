@@ -71,12 +71,12 @@ export const MODULE_REGISTRY = [
 	},
 	{
 		id: 'feeding',
-		label: 'Feeding',
+		label: 'Solids',
 		timeline: 'meal',
 		tracker: {
 			kind: 'meals',
 			label: 'Solids',
-			title: { log: 'Log a meal', edit: 'Edit meal' },
+			title: { log: 'Log solids', edit: 'Edit solids' },
 			timer: false
 		}
 	},

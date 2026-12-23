@@ -3,7 +3,7 @@
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import Checklist from '#lib/components/milestones/Checklist.svelte';
 	import { Alert, Button } from '@hom3lab/tenant-kit-ui';
-	import { checklistTitle, domainLabel, reachedLabel } from '#lib/milestones.js';
+	import { checklistTitle, domainLabel, openChecklist, reachedLabel } from '#lib/milestones.js';
 	import { milestoneEntryPath, milestoneNewPath } from '#lib/paths.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
@@ -12,8 +12,7 @@
 
 	const m = $derived(data.milestones);
 	const current = $derived(m.checklists.find((c) => c.position === 'current') ?? null);
-	// Before the first list age nothing is current: the next list is open instead.
-	const shown = $derived(current ?? m.checklists.find((c) => c.position === 'next') ?? null);
+	const shown = $derived(openChecklist(m.checklists));
 	const marker = (age: number) =>
 		age !== shown?.ageMonths ? null : current ? 'Current list for this age' : 'Next list';
 	// This page's own answer: a sheet over it answers in the same form.

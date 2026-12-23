@@ -1,4 +1,4 @@
-import type { MilestoneDomain, Milestones } from './types';
+import type { MilestoneChecklist, MilestoneDomain, Milestones } from './types';
 
 // CDC's own age labels for its checklists, keyed by MILESTONE_AGES.
 const CHECKLIST_TITLE: Record<number, string> = {
@@ -38,6 +38,10 @@ const MONTH_NAMES = [
 	'November',
 	'December'
 ];
+
+/** The list the page opens: this age's, or the next one before the first list's age. */
+export const openChecklist = (lists: MilestoneChecklist[]): MilestoneChecklist | null =>
+	lists.find((c) => c.position === 'current') ?? lists.find((c) => c.position === 'next') ?? null;
 
 export const checklistTitle = (ageMonths: number): string => CHECKLIST_TITLE[ageMonths];
 

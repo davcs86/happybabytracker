@@ -66,6 +66,7 @@
 			</section>
 		{/if}
 		<QuickLog
+			milestoneList={data.milestoneList}
 			entries={data.quickLog}
 			kidId={data.kid.id}
 			{now}

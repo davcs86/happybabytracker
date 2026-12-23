@@ -19,14 +19,23 @@
 	import { formatAgo } from '#lib/format.js';
 	import { logPath } from '#lib/paths.js';
 	import { PAGE_ROUTE, type QuickLogEntry } from '#lib/quick-log.js';
+	import { NONE_YET } from '#lib/today.js';
 	import type { ModuleId } from '#lib/types.js';
 
 	let {
 		entries,
 		kidId,
 		now,
+		milestoneList = null,
 		message = null
-	}: { entries: QuickLogEntry[]; kidId: string; now: Date; message?: string | null } = $props();
+	}: {
+		entries: QuickLogEntry[];
+		kidId: string;
+		now: Date;
+		// The title of the list that the Milestones page opens.
+		milestoneList?: string | null;
+		message?: string | null;
+	} = $props();
 
 	// Only the tiles that open a form open a sheet; the others open a list page.
 	const drawerTitle = (entry: QuickLogEntry) =>
@@ -74,11 +83,15 @@
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() renders a relative href without JavaScript, and the tile keeps an absolute path -->
 {#snippet hint(entry: QuickLogEntry)}
-	{#if entry.lastAt}
-		<span class="mt-px block text-xs text-muted-foreground">{formatAgo(entry.lastAt, now)}</span>
-	{:else if HINT[entry.module]}
-		<span class="mt-px block text-xs text-muted-foreground">{HINT[entry.module]}</span>
-	{/if}
+	<span class="mt-px block text-xs text-muted-foreground">
+		{#if entry.lastAt}
+			{formatAgo(entry.lastAt, now)}
+		{:else if entry.module === 'milestones' && milestoneList}
+			{milestoneList}
+		{:else}
+			{HINT[entry.module] ?? NONE_YET}
+		{/if}
+	</span>
 {/snippet}
 
 {#if entries.length > 0}

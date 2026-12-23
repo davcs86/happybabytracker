@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { HOME_LATEST_MAX, NURSING_SIDES } from '#lib/constants.js';
+import { checklistTitle, openChecklist } from '#lib/milestones.js';
 import { quickLog } from '#lib/quick-log.js';
 import { todayRows } from '#lib/today.js';
 import { todayInOrUtc } from '#lib/time-zone.js';
@@ -10,10 +11,11 @@ import type { TimerKind } from '#lib/types.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, cookies, parent }) => {
-	const [kid, home, latest, { session }] = await Promise.all([
+	const [kid, home, latest, milestones, { session }] = await Promise.all([
 		locals.api.getKid(params.kid),
 		locals.api.home(params.kid),
 		locals.api.timeline(params.kid, { limit: HOME_LATEST_MAX }),
+		locals.api.milestones.list(params.kid),
 		parent()
 	]);
 	if (!kid.ok) failPage(kid);
@@ -21,10 +23,13 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 	setKidCookie(cookies, kid.data.id);
 	const enabled = new Set(home.data.modules.filter((m) => m.enabled).map((m) => m.module));
 	const today = todayInOrUtc(kid.data.timeZone);
+	// A failed call leaves the tile its plain line rather than failing the page.
+	const list = milestones.ok ? openChecklist(milestones.data.checklists) : null;
 	return {
 		kid: kid.data,
 		running: home.data.running,
 		quickLog: quickLog(home.data.band, home.data.modules, home.data.running, home.data.last),
+		milestoneList: list && checklistTitle(list.ageMonths),
 		due: home.data.due,
 		todayDate: today,
 		today: todayRows(

@@ -31,12 +31,12 @@ Nothing logged yet: the tiles and a Today card that says "None yet" for Bottles,
 2. Most tiles open a form for that entry; fill it in and press **Save** ([Logging trackers](Logging-trackers.md)). **Sleep** and **Tummy time** are different: one press starts the timer at once, with no form.
 3. Some tiles open a page instead of a form: **Growth** opens the form for a new measurement, **Vaccination** opens the vaccine schedule, **Medication** opens the medication page, **Milestones** opens the milestone checklist.
 
-The small line under a tile says where it goes: "Open Milestones", "Add a measurement", "Open Vaccines", "Log a symptom", "Log a dose" or "Add a visit". The Bottle, Nursing, Diaper, Sleep, Tummy time, Pumping and Feeding tiles have none.
+The small line under a tile says how long ago it was last used, for example "40 min ago". With nothing logged yet, the Bottle, Nursing, Diaper, Sleep, Tummy time, Pumping and Solids tiles say "None yet", and the others say where they go: "Add a measurement", "Open Vaccines", "Log a symptom", "Log a dose" or "Add a visit". The Milestones tile names the list that is open for the child's age, for example "By 6 months".
 
 | Tile | Opens |
 |---|---|
 | Bottle, Nursing, Diaper, Pumping | the form to log that entry |
-| Feeding | the form "Log a meal" |
+| Solids | the form "Log solids" |
 | Sickness | the form "Log a symptom" |
 | Sleep, Tummy time | nothing to fill in: starts a timer now |
 | Growth | the form for a new measurement ([Growth](Growth.md)) |
@@ -51,8 +51,8 @@ The first four tiles follow the child's age; the other tiles that are switched o
 
 | Age | First tiles | Then |
 |---|---|---|
-| Under 12 months | Bottle, Nursing, Diaper, Sleep, Tummy time | Pumping, Feeding, Milestones, Growth, Vaccination, Sickness, Medication, Medical visits |
-| 12 to 23 months | Feeding, Bottle, Sleep, Diaper | Nursing, Pumping, Milestones, Growth, Vaccination, Sickness, Medication, Medical visits |
+| Under 12 months | Bottle, Nursing, Diaper, Sleep, Tummy time | Pumping, Solids, Milestones, Growth, Vaccination, Sickness, Medication, Medical visits |
+| 12 to 23 months | Solids, Bottle, Sleep, Diaper | Nursing, Pumping, Milestones, Growth, Vaccination, Sickness, Medication, Medical visits |
 | 24 months and older | Sickness, Medication, Growth, Vaccination | Medical visits, and Milestones when it is switched on |
 
 For a child past two years the baby trackers (bottle, nursing, diaper, sleep and so on) start switched off, so the grid is short and there is no Today card ([Roles, layouts and conventions](Roles-and-layouts.md)). A guardian can switch modules on and off ([Children and access](Children-and-access.md)).
@@ -61,7 +61,7 @@ For a child past two years the baby trackers (bottle, nursing, diaper, sleep and
 |---|
 | <img src="../screenshots/home/07-due-many-mobile.png" alt="Ivy's home on a phone, 13 months old: the Quick log grid starts with Feeding, Bottle, Sleep, Diaper, then Nursing and Pumping, followed by Milestones, Growth, Vaccination, Sickness and Medication; below it a Due list and a Today card" width="260"> |
 
-A 13-month-old (Ivy): Feeding leads the grid. The Due list under it is explained further down.
+A 13-month-old (Ivy): Solids leads the grid. The Due list under it is explained further down.
 
 For a 10-day-old (`home/05-newborn`) and a 9-month-old (`home/12-nell-9-months`) the grid is the under-12-months one. A 4-year-11-month-old (`home/14-otto-4-years-11-months`) and a child on the 5th birthday (`home/15-pia-5th-birthday`) get Sickness, Medication, Growth, Vaccination and then Milestones, which is on for them, and no Today card.
 
@@ -97,7 +97,7 @@ A medical visit in three days, under the course another visit started ([Medical 
 
 ### What does Today show?
 
-**Today** has one cell for each of Bottles, Nursing, Diapers and Sleep that is switched on, counted for the child's own day, and a full-width Tummy time row:
+**Today** has one cell for each of Bottles, Nursing, Diapers and Sleep that is switched on, counted for the child's own day, and a full-width Tummy time row. When the number of cells is odd, the last one has the full width too:
 
 - Bottles and Nursing: a count and a total, for example "2 · 210 ml" and "2 · 23 min".
 - Diapers: a count and the kinds, for example "3 (1 wet, 1 dirty, 1 both)".
@@ -149,7 +149,7 @@ If the due date is still ahead, the second line reads "Before expected term" wit
 
 ### What if a module is switched off?
 
-A switched-off module has no tile in Quick log, no entry in More or the side navigation (Vaccines, Medication, Visits, Milestones), and, for Vaccination, Medication and Medical visits, no lines in Due. Its entries are not deleted. In the capture below a guardian switched off Pumping and Feeding for Mia, so the grid goes straight from Diaper and Sleep to Milestones. Sami (30 months, Milestones off by default) has no Milestones tile (`home/16-sami-30-months-milestones-off`).
+A switched-off module has no tile in Quick log, no entry in More or the side navigation (Vaccines, Medication, Visits, Milestones), and, for Vaccination, Medication and Medical visits, no lines in Due. Its entries are not deleted. In the capture below a guardian switched off Pumping and Solids for Mia, so the grid goes straight from Diaper and Sleep to Milestones. Sami (30 months, Milestones off by default) has no Milestones tile (`home/16-sami-30-months-milestones-off`).
 
 | Phone |
 |---|

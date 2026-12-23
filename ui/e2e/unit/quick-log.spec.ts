@@ -23,7 +23,7 @@ describe('quickLog', () => {
 			'Sleep',
 			'Tummy time',
 			'Pumping',
-			'Feeding',
+			'Solids',
 			'Milestones',
 			'Growth',
 			'Vaccination',
@@ -35,7 +35,7 @@ describe('quickLog', () => {
 
 	it('12-23 months: feeding, bottle, sleep, diaper, then the rest', () => {
 		expect(labels('12-23')).toEqual([
-			'Feeding',
+			'Solids',
 			'Bottle',
 			'Sleep',
 			'Diaper',
@@ -63,7 +63,7 @@ describe('quickLog', () => {
 			'Diaper',
 			'Sleep',
 			'Tummy time',
-			'Feeding',
+			'Solids',
 			'Milestones',
 			'Medical visits'
 		]);
@@ -77,7 +77,7 @@ describe('quickLog', () => {
 	});
 
 	it('leaves out a disabled module and keeps the order of the rest', () => {
-		expect(labels('0-11', ['sleep', 'bottles', 'feeding'])).toEqual(['Bottle', 'Sleep', 'Feeding']);
+		expect(labels('0-11', ['sleep', 'bottles', 'feeding'])).toEqual(['Bottle', 'Sleep', 'Solids']);
 	});
 
 	it('maps each entry to its tracker route', () => {
@@ -161,7 +161,7 @@ describe('quickLog', () => {
 			'Nursing',
 			'Diaper',
 			'Pumping',
-			'Feeding',
+			'Solids',
 			'Milestones',
 			'Growth',
 			'Vaccination',
