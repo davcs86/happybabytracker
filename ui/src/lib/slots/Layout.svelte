@@ -1,7 +1,14 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import BellIcon from '@lucide/svelte/icons/bell';
 	import { page } from '$app/state';
-	import { AppShell, Badge, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
+	import {
+		AppShell,
+		Badge,
+		Button,
+		type DrawerRoutes,
+		type NavEntry
+	} from '@hom3lab/tenant-kit-ui';
 	import KidSwitcher from '../components/KidSwitcher.svelte';
 	import { withKit } from '../drawer.js';
 	import { adminNav, parentNav } from '../nav.js';
@@ -26,6 +33,7 @@
 		children: Snippet;
 	} = $props();
 
+	const NOTIFICATIONS = '/account/notifications';
 	// An error page never shows a child, so a refused page reads as an unknown one.
 	const shell = $derived(page.error ? null : shellOf(page.data));
 	const kid = $derived(shell?.kid ?? null);
@@ -38,7 +46,8 @@
 						parentNav({
 							kidId: kid?.id ?? null,
 							role: kid?.role ?? null,
-							modules: (page.data.modules as ModuleState[] | null | undefined) ?? null
+							modules: (page.data.modules as ModuleState[] | null | undefined) ?? null,
+							path: page.url.pathname
 						})
 					),
 					...entries
@@ -53,7 +62,17 @@
 	{#if shell && kid}<KidSwitcher {shell} {kid} />{/if}
 {/snippet}
 
-{#snippet kidRole()}
+{#snippet bellAndRole()}
+	<Button
+		href={NOTIFICATIONS}
+		variant="ghost"
+		size="icon"
+		aria-label="Notifications"
+		aria-current={page.url.pathname === NOTIFICATIONS ? 'page' : undefined}
+		class="aria-[current=page]:bg-accent aria-[current=page]:text-primary-ink"
+	>
+		<BellIcon aria-hidden="true" class="size-5" />
+	</Button>
 	{#if kid}<Badge>{kid.role === 'guardian' ? 'Guardian' : 'Caregiver'}</Badge>{/if}
 {/snippet}
 
@@ -62,7 +81,7 @@
 	entries={all}
 	drawer={routes}
 	header={kid ? kidHeader : undefined}
-	actions={kid ? kidRole : undefined}
+	actions={shell ? bellAndRole : undefined}
 >
 	{@render children()}
 </AppShell>
