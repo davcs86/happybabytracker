@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import Field from '#lib/components/entry/Field.svelte';
+	import { savedHere, sheetOpen } from '#lib/drawer.js';
+	import { doseEntryPath, loggedDose, medicationPath } from '#lib/paths.js';
 	import { Button, Input } from '@hom3lab/tenant-kit-ui';
 
 	// value is what a refused submit sent back; error belongs to this course alone.
@@ -20,17 +23,26 @@
 		actions?: Snippet;
 	} = $props();
 
-	let amount = $derived(value);
+	// The field is the person's once it is shown: no answer writes into it but the one that logged what it holds.
+	let amount = $state(untrack(() => value));
 	let sending = $state(false);
 	// The list's course filter, sent back so the redirect keeps it.
 	const filter = $derived(page.url.searchParams.get('medication'));
-	// A logged dose redirects to this same page, so the form is not reloaded: clear it here.
-	const clearWhenLogged: SubmitFunction = () => {
+	const logDose: SubmitFunction = ({ formData }) => {
 		sending = true;
+		const kid = page.params.kid!;
 		return async ({ result, update }) => {
 			try {
-				if (result.type === 'redirect') amount = '';
-				await update({ reset: false });
+				const dose = result.type === 'redirect' ? loggedDose(new URL(result.location, page.url.href)) : null;
+				if (!dose) return await update({ reset: false });
+				if (amount === formData.get('amount')) amount = '';
+				savedHere('Dose logged', { action: `${doseEntryPath(kid, dose)}?/delete`, fields: {} });
+				// The answer moves nobody: on another page, or under a sheet, only the data is reloaded.
+				if (page.url.pathname !== medicationPath(kid) || sheetOpen()) return await refreshAll();
+				// Without the id of a dose logged before the script ran, whose line is about that dose.
+				const address = new URL(page.url.href);
+				address.searchParams.delete('logged');
+				await goto(address, { replace: true, reset: false, refreshAll: true });
 			} finally {
 				sending = false;
 			}
@@ -44,7 +56,7 @@
 	class="flex flex-col gap-3"
 	aria-label="Log a dose of {name}"
 	novalidate
-	use:enhance={clearWhenLogged}
+	use:enhance={logDose}
 >
 	<input type="hidden" name="medication" value={id} />
 	{#if filter}<input type="hidden" name="filter" value={filter} />{/if}

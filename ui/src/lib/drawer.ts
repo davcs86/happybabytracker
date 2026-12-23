@@ -1,5 +1,6 @@
 import { deserialize, type SubmitFunction } from '$app/forms';
-import { goto, invalidateAll, preloadData, replaceState } from '$app/navigation';
+import { goto, invalidateAll, preloadData, refreshAll, replaceState } from '$app/navigation';
+import { resolve } from '$app/paths';
 import { page } from '$app/state';
 import {
 	closeDrawer,
@@ -89,11 +90,14 @@ async function takeBack(options: Options, form: FormData, eager: Undo | null) {
 				headers: { 'x-sveltekit-action': 'true' }
 			});
 			const result = deserialize(await res.text());
-			if (result.type === 'success' || result.type === 'redirect') {
-				// invalidateAll drops the sheet's state: it is put back with its data reloaded, as a save does.
-				const open = drawerState();
-				await invalidateAll();
-				await refreshDrawer(open);
+			// Without a session the answer is a redirect to the sign-in page: nothing was taken back.
+			const signedOut =
+				result.type === 'redirect' &&
+				new URL(result.location, page.url.href).pathname === resolve('/login');
+			if ((result.type === 'success' || result.type === 'redirect') && !signedOut) {
+				// refreshAll keeps an open sheet and what is typed in it. The sheet that offered the Undo reloads its data.
+				await refreshAll();
+				if (options.stay) await refreshDrawer(drawerState());
 				toast.dismiss();
 				toast(options.undone ?? 'Undone', { duration: TOAST_MS });
 				return;
@@ -116,6 +120,12 @@ function say(message: string, options: Options, form: FormData, eager: Undo | nu
 		action: { label: 'Undo', onClick: () => void takeBack(options, form, eager) }
 	});
 }
+
+/** Says that a form of the page itself was saved, with the Undo that takes it back; the form reloads its own page. */
+export const savedHere = (message: string, undo: Undo) => say(message, {}, new FormData(), undo);
+
+/** Whether a sheet is open over the page. */
+export const sheetOpen = () => drawerState() !== undefined;
 
 // The form's submit handler: in a sheet a saved result closes it, refreshes the page and says so.
 export const savedAs =

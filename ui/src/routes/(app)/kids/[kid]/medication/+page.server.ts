@@ -1,5 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
-import { medicationPath } from '#lib/paths.js';
+import { doseLoggedPath, loggedDose } from '#lib/paths.js';
 import { todayInOrUtc } from '#lib/time-zone.js';
 import { ID_PATTERN, NOT_FOUND_MESSAGE } from '#lib/server/constants.js';
 import { setKidCookie } from '#lib/server/cookie.js';
@@ -9,11 +9,13 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, cookies, url }) => {
 	const medication = url.searchParams.get('medication');
-	const [kid, courses, doses, modules] = await Promise.all([
+	const loggedId = loggedDose(url);
+	const [kid, courses, doses, modules, logged] = await Promise.all([
 		locals.api.getKid(params.kid),
 		locals.api.medications.list(params.kid),
 		locals.api.doses.list(params.kid, medication === null ? {} : { medication }),
-		locals.api.modules(params.kid)
+		locals.api.modules(params.kid),
+		loggedId === null ? null : locals.api.doses.get(params.kid, loggedId)
 	]);
 	if (!kid.ok) failPage(kid);
 	if (!courses.ok) failPage(courses);
@@ -29,6 +31,8 @@ export const load: PageServerLoad = async ({ locals, params, cookies, url }) => 
 		courses: courses.data,
 		filter,
 		doses: doses.data.items,
+		// Without JavaScript the redirect names the new dose; an id that is no dose of this kid says nothing.
+		logged: logged?.ok ? logged.data.id : null,
 		// The paused note is advisory: a failed modules call shows no note.
 		medicationOff: modules.ok && modules.data.some((m) => m.module === 'medication' && !m.enabled)
 	};
@@ -43,8 +47,7 @@ export const actions: Actions = {
 		const r = await locals.api.doses.create(params.kid, input);
 		if (!r.ok) return doseApiFailure(values, r, extra);
 		const filter = form.get('filter');
-		const kept =
-			typeof filter === 'string' && ID_PATTERN.test(filter) ? `?medication=${filter}` : '';
-		redirect(303, medicationPath(params.kid) + kept);
+		const kept = typeof filter === 'string' && ID_PATTERN.test(filter) ? filter : null;
+		redirect(303, doseLoggedPath(params.kid, r.data.id, kept));
 	}
 };

@@ -78,7 +78,7 @@ The other messages are:
 1. On the course card, optionally type an **Amount (optional)**, up to 80 characters.
 2. Choose **Log dose now**.
 
-The dose is recorded at the current time. The card then shows "Last dose logged at" with that time, and the dose appears first in **Recent doses**, with the amount if you typed one. The field is emptied for the next dose. In the picture, Vitamin D was logged with "2 drops" at 10:30.
+The dose is recorded at the current time. The card then shows "Last dose logged at" with that time, and the dose appears first in **Recent doses**, with the amount if you typed one. The field is emptied for the next dose. A message says "Dose logged" with **Undo**, which takes the dose back and makes the next due what it was; without JavaScript it is a line at the top of the page. In the picture, Vitamin D was logged with "2 drops" at 10:30.
 
 | Phone |
 |---|

@@ -52,6 +52,18 @@
 		<Alert.Root role="alert" class="[overflow-wrap:anywhere] xl:col-span-2">{topMessage}</Alert.Root>
 	{/if}
 
+	{#if data.logged}
+		<div
+			class="flex items-center gap-3 rounded-xl border bg-background py-1.5 pr-1.5 pl-3 xl:col-span-2"
+			role="status"
+		>
+			<p class="flex-1 text-sm">Dose logged</p>
+			<form method="POST" action="{doseEntryPath(data.kid.id, data.logged)}?/delete">
+				<Button type="submit" variant="outline" class="px-5">Undo</Button>
+			</form>
+		</div>
+	{/if}
+
 	{#if data.medicationOff}
 		<section
 			aria-labelledby="off-heading"

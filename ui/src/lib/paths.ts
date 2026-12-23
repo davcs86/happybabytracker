@@ -21,6 +21,11 @@ export const vaccineNewPath = (kidId: string, antigens: string[] = []) =>
 export const medicationNewPath = (kidId: string) => `${medicationPath(kidId)}/new`;
 export const medicationEntryPath = (kidId: string, id: string) => `${medicationPath(kidId)}/${id}`;
 export const doseEntryPath = (kidId: string, id: string) => `${medicationPath(kidId)}/doses/${id}`;
+// The medication page after Log dose now: the new dose's id and the course filter it was sent from.
+export const doseLoggedPath = (kidId: string, id: string, course: string | null) =>
+	`${medicationPath(kidId)}?${course ? `medication=${course}&` : ''}logged=${id}`;
+export const loggedDose = (url: { searchParams: Pick<URLSearchParams, 'get'> }) =>
+	url.searchParams.get('logged');
 export const notificationsPath = '/account/notifications';
 export const notificationsSubscribePath = `${notificationsPath}/subscribe`;
 export const milestonesPath = (kidId: string) => `/kids/${kidId}/milestones`;
