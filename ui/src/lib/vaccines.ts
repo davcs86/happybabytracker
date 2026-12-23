@@ -87,10 +87,8 @@ export function cardAntigens(card: VaccineCard, catalogue: VaccineCatalogue): st
 // antigens are joined by commas: a shot is one checkbox. optional: one that may not be needed, past its window.
 export type VaccineShot = { title: string; detail: string; antigens: string; optional: boolean };
 
-/**
- * The shots a dose recorded now can fill. The API gives a dose to its antigen's first open line, so only those are
- * listed, and an upcoming one only when asked names it. With asked, the others are left out.
- */
+// The shots a dose recorded now can fill, only those that asked names if given. The API gives a dose to its antigen's
+// first open line, so no later one is listed; an upcoming one only when asked names it.
 export function openShots(
 	groups: VaccineGroup[],
 	catalogue: VaccineCatalogue,

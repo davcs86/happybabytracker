@@ -11,9 +11,8 @@ import {
 	type ParentSession
 } from './hbt';
 
-// What a form saved with the app's savedAs (src/lib/drawer.ts) shows when the save fails: a record gone meanwhile
-// leaves its sheet and the list with the fixed sentence of DESIGN 8.2, and is the Not found page where the form is a page
-// of its own; any other failure is the kit's failedSave.
+// What a form saved with savedAs shows when the save fails: a record gone meanwhile leaves its sheet and the list, or is
+// the Not found page where the form is a page of its own; any other failure is the kit's failedSave.
 
 let ana: ParentSession;
 test.beforeAll(async ({ browser }) => {
