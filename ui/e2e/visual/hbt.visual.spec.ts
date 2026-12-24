@@ -5,7 +5,10 @@ import { addKid, asAdmin, signedInParent } from '../hbt';
 // playwright.visual.config.ts. What differs per run (usernames, the child's age, dates and times) is masked.
 
 const masks = (page: Page) => [
-	page.locator('input[type="date"], input[type="datetime-local"], input[type="time"], time'),
+	// Folded away, a field still has its place: a mask there would cover what stands below the fold.
+	page
+		.locator('input[type="date"], input[type="datetime-local"], input[type="time"], time')
+		.filter({ visible: true }),
 	page.getByText(/\d+ (days?|weeks?|months?|years?)( old)?/),
 	page.getByText(/p-[0-9a-f]{8}/),
 	page.getByText(/^\d+ parents? · /)
