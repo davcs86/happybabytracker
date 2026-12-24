@@ -114,3 +114,8 @@ Supersedes the tables above where they differ (`docs/superpowers/specs/2026-12-0
   `stethoscope`. The visit chips in Due, Timeline and the Visits page use the same hue.
 - Later the same day (owner decision 2026-12-02): every other page about a child drops its age line too;
   Vaccines keeps only "Ages here count from birth, not corrected age".
+
+## Owner decision 2026-12-24: leaving a child
+
+- "Leave this child" says what Leave on Access says, word for word: "You will stop seeing {child}. Entries stay for
+  everyone else, and a guardian can invite you again."

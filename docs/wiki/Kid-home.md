@@ -126,12 +126,12 @@ Leo is over two years old, so only four tiles show and there is no Today card.
 You can leave a child you were added to as a caregiver. You lose access until a guardian adds you again.
 
 1. Press **Leave this child**. The card opens.
-2. Read the sentence: "You will lose access to Leo. A guardian has to add you again."
+2. Read the sentence: "You will stop seeing Leo. Entries stay for everyone else, and a guardian can invite you again."
 3. Press **Yes, leave Leo**. A message says "You left" and you land on Home, which opens your next child, or the welcome page if you have none.
 
 | Phone |
 |---|
-| <img src="../screenshots/home/09-leo-caregiver-leave-confirm-mobile.png" alt="The Leave this child card opened: the sentence You will lose access to Leo. A guardian has to add you again. and a red outlined button Yes, leave Leo" width="260"> |
+| <img src="../screenshots/home/09-leo-caregiver-leave-confirm-mobile.png" alt="The Leave this child card opened: the sentence You will stop seeing Leo. Entries stay for everyone else, and a guardian can invite you again. and a red outlined button Yes, leave Leo" width="260"> |
 
 If the app cannot reach its server, the card stays open with the message "Couldn't save. Something went wrong on our side and this wasn’t saved. Try again in a moment." (`home/10-leo-leave-refused` shows older words), and nothing changes.
 

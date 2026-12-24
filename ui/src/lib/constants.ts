@@ -43,6 +43,9 @@ export const UNDO_FAILED = 'Could not undo that';
 export const NOT_SAVED = "Couldn't save.";
 export const GONE =
 	'Someone deleted this entry, so it can’t be saved. It’s been removed from your list.';
+/** What leaving a child costs: said on Home and on Access before the button. */
+export const leaveText = (kid: string) =>
+	`You will stop seeing ${kid}. Entries stay for everyone else, and a guardian can invite you again.`;
 /** A second tap this soon after the first one is the same tap: the button stays busy and its list where it is. */
 export const SECOND_TAP_MS = 1000;
 /** How long a button waits for the list that shows its change, before it can be pressed again without it. */

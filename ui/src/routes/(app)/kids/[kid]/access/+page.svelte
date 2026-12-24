@@ -5,6 +5,7 @@
 	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import { ERROR_CLASS } from '#lib/components/field.js';
 	import { Alert, Badge, Button, FormFrame, Input, Label, loadAgain } from '@hom3lab/tenant-kit-ui';
+	import { leaveText } from '#lib/constants.js';
 	import { reloadSheet } from '#lib/drawer.js';
 	import { saved, sheetOpen, stays, type Undo } from '#lib/saved.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
@@ -114,10 +115,7 @@
 									submit={saved('You left', { follow: true })}
 								>
 									<input type="hidden" name="parent_id" value={g.parentId} />
-									<p>
-										You will stop seeing {data.kid.name}. Entries stay for everyone else, and a
-										guardian can invite you again.
-									</p>
+									<p>{leaveText(data.kid.name)}</p>
 								</DeleteReveal>
 							{/if}
 						{:else}

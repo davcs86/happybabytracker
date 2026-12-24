@@ -223,7 +223,9 @@ test.describe('a caregiver leaves a kid', () => {
 		await page.goto(`/kids/${f.leo.id}`);
 		await leaveControl(page).click();
 		await expect(
-			page.getByText(`You will lose access to ${f.leo.name}. A guardian has to add you again.`)
+			page.getByText(
+				`You will stop seeing ${f.leo.name}. Entries stay for everyone else, and a guardian can invite you again.`
+			)
 		).toBeVisible();
 		return f;
 	}

@@ -11,7 +11,7 @@
 	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import RunningTimer, { type Timer } from '#lib/components/RunningTimer.svelte';
 	import TodaySummary from '#lib/components/TodaySummary.svelte';
-	import { HOME_DUE_MAX } from '#lib/constants.js';
+	import { HOME_DUE_MAX, leaveText } from '#lib/constants.js';
 	import { dueLines } from '#lib/due.js';
 	import { PRODUCT } from '#lib/product.js';
 	import { pageForms } from '#lib/saved.svelte.js';
@@ -107,7 +107,7 @@
 					{/if}
 					<SaveAlert told={forms.told()} />
 					<p class="text-[13.5px] leading-normal text-muted-foreground">
-						You will lose access to {data.kid.name}. A guardian has to add you again.
+						{leaveText(data.kid.name)}
 					</p>
 					<Button type="submit" variant="destructive" class="px-5"
 						>Yes, leave {data.kid.name}</Button
