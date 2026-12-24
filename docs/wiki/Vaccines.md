@@ -1,6 +1,6 @@
 # Vaccines
 
-The Vaccines page shows a child's vaccination schedule as visits (for example "1 year vaccines"), says what is due, overdue, upcoming or already done, and keeps the record of every dose given. A schedule is only a list of what is usually offered and when: the page does not tell you what a child should have. All screenshots show fake data (for example Ivy, 1 year 1 month, on a stub schedule) on a frozen day, 24 November 2026. The full list of captured screens is in the [screenshot catalogue](../screenshots/README.md).
+The Vaccines page shows a child's vaccination schedule as visits (for example "1-year vaccines"), says what is due, overdue, upcoming or already done, and keeps the record of every dose given. A schedule is only a list of what is usually offered and when: the page does not tell you what a child should have. All screenshots show fake data (for example Ivy, 1 year 1 month, on a stub schedule) on a frozen day, 24 November 2026. The full list of captured screens is in the [screenshot catalogue](../screenshots/README.md).
 
 The Record a vaccination and Edit vaccination forms open in a sheet over the Vaccines page: the form's title, a **Close** button (the ×), the fields, **Save** and **Cancel**. Saving closes the sheet, the page underneath shows the change and a short message appears ([Forms in sheets](Forms-in-sheets.md)). Every form screenshot below is the open sheet. Without JavaScript, in a new tab or when you open the address directly, the same form is a page with the same steps; after a save there you land where the steps say.
 
@@ -64,11 +64,11 @@ Below the visits you find:
 - **Every season**: vaccines taken every season, such as influenza, with "None recorded yet" or a "Given ..." link per dose.
 - **Other recorded vaccinations**: doses that are not part of a schedule line, each with its product. A very long product name wraps (shot `15-long-product-on-page`).
 
-Another schedule gives another list for the same child and doses (shot `06-uk-schedule`, for example "1 year vaccines" and "3 years 4 months vaccines").
+Another schedule gives another list for the same child and doses (shot `06-uk-schedule`, for example "1-year vaccines" and "3-year 4-month vaccines").
 
 ### How do I record a vaccination?
 
-1. On **Vaccines**, tap **Record a vaccination**. Or open a visit and tap **Record 1 year vaccines**: the sheet then has that name and lists that visit's open vaccines, the due and overdue ones ticked. RSV is listed but not ticked, since it depends on what the mother was given. A dose that waits for an earlier one is listed as the earlier dose, not ticked. A combined shot is not ticked either when one of its vaccines waits for an earlier dose. A visit under **Coming up** has no such button.
+1. On **Vaccines**, tap **Record a vaccination**. Or open a visit and tap **Record 1-year vaccines**: the sheet then has that name and lists that visit's open vaccines, the due and overdue ones ticked. RSV is listed but not ticked, since it depends on what the mother was given. A dose that waits for an earlier one is listed as the earlier dose, not ticked. A combined shot is not ticked either when one of its vaccines waits for an earlier dose. A visit under **Coming up** has no such button.
 2. Check **Date given**. It starts as today and cannot be in the future or before the birth date.
 3. Tick every vaccine given. The sheet has one row for each injection that is open now ("6-in-1 · dose 2", with its visit and its vaccines). A dose is counted to the first open one of its kind, so a later dose is listed once the earlier one is recorded or dismissed. **Product shortcut** ticks the vaccines a product covers for you, for example a 6-in-1; without JavaScript, tick them yourself. For a vaccine that is not listed, tap **Open “Other vaccines” on the full form**: the page there has the open ones first and then the whole list. A child with no schedule gets the whole list in the sheet.
 4. Optionally fill **Lot number**, **Product name** and **Note**. If you tick **Other (product name required)**, the product name is needed.

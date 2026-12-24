@@ -112,3 +112,9 @@ Phone frame 390 px wide, content height 2100 px; side-nav frame 980 px wide, con
 
 - "Record birth vaccines" lists RSV when it is due but does not tick it: whether a baby needs it depends on what the
   mother was given. Every other due or overdue shot of the visit starts ticked, as drawn.
+
+## Owner decision 2026-12-24: names of the visits
+
+- A visit is "2-month vaccines", "12-week vaccines", "1-year vaccines", and its button "Record 2-month vaccines"; in
+  place of "Record 12 weeks vaccines" and the like above. The PDF uses the same names. A visit from 12 months on is in
+  years and months, "1-year 6-month vaccines". An age that stands alone stays "2 months".

@@ -85,7 +85,7 @@ describe('dueLines', () => {
 
 	it('names the visit when an API that predates the dose names answers', () => {
 		const old: HomeDueVaccine = { ...vax(2, 'overdue'), count: 4, doses: [] };
-		expect(lines([old])).toEqual([{ ...vaxLine(2, 'overdue'), text: '2 years vaccines' }]);
+		expect(lines([old])).toEqual([{ ...vaxLine(2, 'overdue'), text: '2-year vaccines' }]);
 	});
 
 	it('keeps the order it is given, whatever the entries are', () => {

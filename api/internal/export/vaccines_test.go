@@ -220,3 +220,23 @@ func TestVaccinationDismissalsAsOf(t *testing.T) {
 		}
 	}
 }
+
+// The same ages as groupTitle's in ui/e2e/unit/vaccines.spec.ts, but for "Birth".
+func TestVaccineGroupTitle(t *testing.T) {
+	for _, c := range []struct {
+		age  vaccines.Age
+		want string
+	}{
+		{vaccines.Age{N: 0, Unit: vaccines.UnitDay}, "Birth"},
+		{vaccines.Age{N: 8, Unit: vaccines.UnitWeek}, "8-week vaccines"},
+		{vaccines.Age{N: 2, Unit: vaccines.UnitMonth}, "2-month vaccines"},
+		{vaccines.Age{N: 12, Unit: vaccines.UnitMonth}, "1-year vaccines"},
+		{vaccines.Age{N: 18, Unit: vaccines.UnitMonth}, "1-year 6-month vaccines"},
+		{vaccines.Age{N: 40, Unit: vaccines.UnitMonth}, "3-year 4-month vaccines"},
+		{vaccines.Age{N: 11, Unit: vaccines.UnitYear}, "11-year vaccines"},
+	} {
+		if got := groupTitle(c.age); got != c.want {
+			t.Errorf("groupTitle(%+v) = %q, want %q", c.age, got, c.want)
+		}
+	}
+}

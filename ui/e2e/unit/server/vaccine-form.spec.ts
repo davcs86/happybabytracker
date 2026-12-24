@@ -348,13 +348,13 @@ describe('recordForm', () => {
 
 	it('is titled by the visit that the address names, whose due shots are ticked', () => {
 		expect(read('2m')).toEqual({
-			title: 'Record 2 months vaccines',
+			title: 'Record 2-month vaccines',
 			visit: '2m',
 			listed: ['hib'],
 			ticked: ['hib']
 		});
 		expect(read('4m')).toEqual({
-			title: 'Record 4 months vaccines',
+			title: 'Record 4-month vaccines',
 			visit: '4m',
 			listed: [],
 			ticked: []

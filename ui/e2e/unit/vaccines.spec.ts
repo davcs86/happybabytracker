@@ -16,24 +16,24 @@ import type { VaccineLine, VaccineSchemaInfo } from '../../src/lib/types';
 describe('groupTitle', () => {
 	it.each([
 		[0, 'd', 'Birth vaccines'],
-		[1, 'w', '1 week vaccines'],
-		[8, 'w', '8 weeks vaccines'],
-		[1, 'm', '1 month vaccines'],
-		[4, 'm', '4 months vaccines'],
-		[12, 'm', '1 year vaccines'],
-		[18, 'm', '1 year 6 months vaccines'],
-		[24, 'm', '2 years vaccines'],
-		[40, 'm', '3 years 4 months vaccines'],
-		[138, 'm', '11 years 6 months vaccines'],
-		[1, 'y', '1 year vaccines'],
-		[11, 'y', '11 years vaccines']
+		[1, 'w', '1-week vaccines'],
+		[8, 'w', '8-week vaccines'],
+		[1, 'm', '1-month vaccines'],
+		[4, 'm', '4-month vaccines'],
+		[12, 'm', '1-year vaccines'],
+		[18, 'm', '1-year 6-month vaccines'],
+		[24, 'm', '2-year vaccines'],
+		[40, 'm', '3-year 4-month vaccines'],
+		[138, 'm', '11-year 6-month vaccines'],
+		[1, 'y', '1-year vaccines'],
+		[11, 'y', '11-year vaccines']
 	] as const)('titles a visit from %i%s by its age', (n, unit, title) => {
 		expect(groupTitle({ from: { n, unit } })).toBe(title);
 	});
 
 	it('names the visit to record, birth in lower case', () => {
 		expect(recordTitle({ from: { n: 0, unit: 'd' } })).toBe('Record birth vaccines');
-		expect(recordTitle({ from: { n: 12, unit: 'w' } })).toBe('Record 12 weeks vaccines');
+		expect(recordTitle({ from: { n: 12, unit: 'w' } })).toBe('Record 12-week vaccines');
 	});
 });
 

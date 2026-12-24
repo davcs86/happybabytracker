@@ -66,12 +66,20 @@ var (
 	}
 )
 
-// groupTitle mirrors vaccines.ts: "Birth", or "<n>-<unit> vaccines".
+// groupTitle says ages as vaccines.ts does: "Birth", "2-month vaccines", and from a year on "1-year 6-month vaccines".
 func groupTitle(a vaccines.Age) string {
 	if a.N == 0 {
 		return birthGroup
 	}
-	return strconv.Itoa(a.N) + "-" + unitOne[a.Unit] + " vaccines"
+	part := func(n int, u vaccines.Unit) string { return strconv.Itoa(n) + "-" + unitOne[u] + " " }
+	age := part(a.N, a.Unit)
+	if a.Unit == vaccines.UnitMonth && a.N >= 12 {
+		age = part(a.N/12, vaccines.UnitYear)
+		if m := a.N % 12; m > 0 {
+			age += part(m, vaccines.UnitMonth)
+		}
+	}
+	return age + "vaccines"
 }
 
 // windowLabel mirrors vaccines.ts; recurring lines have no window.

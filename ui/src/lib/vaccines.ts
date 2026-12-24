@@ -11,19 +11,22 @@ import type {
 // Dates come from the API as kid-local YYYY-MM-DD; nothing here does date arithmetic.
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+const before = (n: number, one: string) => `${n}-${one}`;
 
 // A schedule counts weeks or months in the first year; from there an age is in years and months.
-function visitAge({ n, unit }: VaccineAge): string {
-	if (unit !== 'm' || n < 12) return count(n, VACCINE_UNIT_LABEL[unit].one);
+function visitAge({ n, unit }: VaccineAge, part: typeof count): string {
+	if (unit !== 'm' || n < 12) return part(n, VACCINE_UNIT_LABEL[unit].one);
 	const months = n % 12;
-	return [count((n - months) / 12, 'year'), months && count(months, 'month')]
+	return [part((n - months) / 12, 'year'), months && part(months, 'month')]
 		.filter(Boolean)
 		.join(' ');
 }
 
-const visitName = (from: VaccineAge) => (from.n === 0 ? 'Birth' : visitAge(from));
+const visitName = (from: VaccineAge) => (from.n === 0 ? 'Birth' : visitAge(from, count));
 
-export const groupTitle = ({ from }: Pick<VaccineGroup, 'from'>) => `${visitName(from)} vaccines`;
+// "2-month vaccines", "1-year 6-month vaccines"; groupTitle of the PDF (export/vaccines.go) says the same ages.
+export const groupTitle = ({ from }: Pick<VaccineGroup, 'from'>) =>
+	`${from.n === 0 ? 'Birth' : visitAge(from, before)} vaccines`;
 
 export const recordTitle = (group: Pick<VaccineGroup, 'from'>) =>
 	`Record ${group.from.n === 0 ? 'birth vaccines' : groupTitle(group)}`;
