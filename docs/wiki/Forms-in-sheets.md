@@ -14,7 +14,7 @@ On a wide screen the sheet is centred and at most 480 pixels wide. If a form is 
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/sheets/01-growth-add-mobile.png" alt="Growth page for Ivy dimmed behind a sheet titled Add a measurement, with Date, Kilograms, Length or height, Head circumference and Note fields, then Save and Cancel" width="260"> | <img src="../screenshots/sheets/01-growth-add-desktop.png" alt="The same sheet on a desktop: the side navigation and the Growth page dimmed, and the Add a measurement sheet centred over them" width="460"> |
+| <img src="../screenshots/sheets/01-growth-add-mobile.png" alt="Growth page for Ivy dimmed behind a sheet titled Add a measurement, with Date, Weight, Length or height, Head circumference and Note fields, then Save and Cancel" width="260"> | <img src="../screenshots/sheets/01-growth-add-desktop.png" alt="The same sheet on a desktop: the side navigation and the Growth page dimmed, and the Add a measurement sheet centred over them" width="460"> |
 
 ### What happens when I save?
 
@@ -22,7 +22,7 @@ If the save works, the sheet closes, the page behind it shows the change and a s
 
 | Phone |
 |---|
-| <img src="../screenshots/sheets/03-growth-saved-mobile.png" alt="Growth page for Ivy after a save: the new measurement card at the bottom of the list with the note kept, and a dark message Measurement added above the tab bar" width="260"> |
+| <img src="../screenshots/sheets/03-growth-saved-mobile.png" alt="Growth page for Ivy after a save: the weight as a point on the chart, the new measurement card with the note kept, and a dark message Measurement added above the tab bar" width="260"> |
 
 If the save is refused, the sheet stays open. A box at the top says "Check the fields with a message.", the field that needs attention shows its own message in red, and everything you typed is still there. Fix the field and tap **Save** again.
 
@@ -40,7 +40,7 @@ The **Access** sheet does. Giving access, changing a role or removing a person u
 
 | Phone |
 |---|
-| <img src="../screenshots/sheets/14-access-added-mobile.png" alt="The Access sheet over the Child profile after Give access: Ana, Guardian, You and Dan, Caregiver, with Make guardian and Remove access, the Add a person card below, and a message Access added" width="260"> |
+| <img src="../screenshots/sheets/14-access-added-mobile.png" alt="The Access sheet over the Child profile after Give access: Ana, Guardian, You and Dan, Caregiver, with Make guardian and Remove access, the Add a person card below, and a message Access added with Undo" width="260"> |
 
 ### What does Add a child do?
 
@@ -80,7 +80,7 @@ The rules the sheets show:
 - While a save is on its way a second tap on its button sends nothing. On a page that keeps its place (a dose, a timer, a role), the button stays busy until the list shows the change, and the list moves a second after the tap at the earliest, so a double tap never meets the next row.
 - Deleting asks first: the button opens a second step in the sheet, with the red confirm button and **Cancel**.
 - Saving a record that another person has deleted closes the sheet, reloads the list and says: "Someone deleted this entry, so it can’t be saved. It’s been removed from your list." If the child or the access is gone too, the page "We can’t find that page" opens.
-- A save that works shows one of these messages for a few seconds: Measurement added, saved or deleted; Vaccination recorded, saved or deleted; Dismissed; Course added, saved or deleted; Dose saved or deleted; Visit added, saved or recorded; Entry saved or deleted, and for a new entry what was logged, for example "Bottle logged · 120 ml"; Milestone saved or removed; Details saved; Modules saved; Access added; Role changed; Access removed; Child added; Child deleted; You left.
+- A save that works shows one of these messages for a few seconds: Measurement added, saved or deleted; Vaccination recorded, saved or deleted; Dismissed; Course added, saved or deleted; Dose saved or deleted; Visit added, saved, recorded, cancelled, restored or deleted; Entry saved or deleted, and for a new entry what was logged, for example "Bottle logged · 120 ml"; Milestone saved or removed; Details saved; Modules saved; Access added; Role changed; Access removed; Child added; Child deleted; You left.
 - Not every message is captured: the screenshots show Measurement added, Access added and the refused save.
 - The Edit details sheet carries the delete-all-data section at its foot, as the page does. Deleting a child from the sheet has not been captured in a screenshot.
 - The **Modules** entry in More and in the side navigation, and **Child profile**, open their pages, not sheets.

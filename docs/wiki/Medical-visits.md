@@ -13,11 +13,11 @@ With JavaScript, Add a visit, Edit visit and After the visit open in a sheet ove
 
 Visits does not appear in either menu while the module is switched off for the child (see [the module is off](#what-do-i-see-if-medical-visits-is-switched-off)). A guardian and a caregiver both see the pages and can use everything on them.
 
-The page is titled **Medical visits** and shows the child's age and the line "Times are in" followed by the child's time zone: every date and time on these pages is on the child's clock, not yours.
+The page is titled **Medical visits** and shows the line "Times are in" followed by the child's time zone: every date and time on these pages is on the child's clock, not yours.
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/visits/02-list-mobile.png" alt="Medical visits for Mia on a phone: Add a visit at the top right, then Upcoming with a Well-child visit on Fri 27 Nov 2026 at 09:15 with Dr Rivera, a Specialist visit on Thu 3 Dec with a Cancelled badge and a Dental visit on Mon 14 Dec, then Past with a Sick visit on Thu 19 Nov and an Other visit on Thu 12 Nov" width="260"> | <img src="../screenshots/visits/02-list-desktop.png" alt="The same list on a desktop, with Visits highlighted in the left menu" width="460"> |
+| <img src="../screenshots/visits/02-list-mobile.png" alt="Medical visits for Mia on a phone: Add a visit at the top right, then Upcoming with a Well-child visit on 27 Nov at 09:15 with Dr Rivera, a Specialist visit on 3 Dec with a Cancelled badge and a Dental visit on 14 Dec, then Past with a Sick visit on 19 Nov and an Other visit on 12 Nov" width="260"> | <img src="../screenshots/visits/02-list-desktop.png" alt="The same list on a desktop, with Visits highlighted in the left menu" width="460"> |
 
 ### How do I read the list?
 
@@ -111,7 +111,7 @@ Below are **Edit visit**, **Cancel visit** (or **Restore visit** on a cancelled 
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/visits/03-visit-upcoming-mobile.png" alt="A Well-child visit on a phone with an Upcoming badge: Friday 27 November 2026, 09:15 · 30 min, Dr Rivera · Northside Clinic, room 4, Reason: Six-month check, Times are in UTC, Edit visit and Cancel visit, Add to calendar with Without details chosen and With details, a Download .ics button, then Delete visit" width="260"> | <img src="../screenshots/visits/03-visit-upcoming-desktop.png" alt="The same upcoming visit on a desktop, the details across the top and the actions below" width="460"> |
+| <img src="../screenshots/visits/03-visit-upcoming-mobile.png" alt="A Well-child visit on a phone with an Upcoming badge: 27 Nov, 09:15 · 30 min, Dr Rivera · Northside Clinic, room 4, Reason: Six-month check, Times are in UTC, Edit visit and Cancel visit, Add to calendar with Without details chosen and With details, a Download .ics button, then Delete visit" width="260"> | <img src="../screenshots/visits/03-visit-upcoming-desktop.png" alt="The same upcoming visit on a desktop, the details across the top and the actions below" width="460"> |
 
 ### How do I put a visit in my phone's calendar?
 
@@ -129,7 +129,7 @@ Choose **Download .ics** and open the file with your calendar. The file names th
 
 | Phone |
 |---|
-| <img src="../screenshots/visits/06-visit-cancelled-mobile.png" alt="A Specialist visit on a phone with a Cancelled badge: Thursday 3 December 2026, 11:00 · 30 min, Dr Okafor · Children's Hospital, outpatients, Reason: Hip scan, Edit visit and Restore visit, Add to calendar and Download .ics, then Delete visit" width="260"> |
+| <img src="../screenshots/visits/06-visit-cancelled-mobile.png" alt="A Specialist visit on a phone with a Cancelled badge: 3 Dec, 11:00 · 30 min, Dr Okafor · Children's Hospital, outpatients, Reason: Hip scan, Edit visit and Restore visit, Add to calendar and Download .ics, then Delete visit" width="260"> |
 
 A visit that has notes or records from the visit cannot be moved to a date that has not come yet: the save says "This visit has notes or records from the visit. Remove them first, or delete the visit." If the visit was changed after you opened it, the save shows "This visit was changed after you opened it. It’s shown now; your entries are kept."
 
@@ -159,7 +159,7 @@ Afterwards the visit's page shows **After the visit** with the notes and **Recor
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/visits/05-visit-past-outcome-mobile.png" alt="A Sick visit on a phone with a Past badge, Add more from the visit, then After the visit with the note Ear infection on the left. Back if the fever lasts past Friday. and Recorded at this visit with three rows: Growth 19 Nov 2026, Vaccines 19 Nov 2026 and Medication Amoxicillin" width="260"> | <img src="../screenshots/visits/05-visit-past-outcome-desktop.png" alt="The same visit on a desktop: the details and actions on the left, After the visit and Recorded at this visit on the right" width="460"> |
+| <img src="../screenshots/visits/05-visit-past-outcome-mobile.png" alt="A Sick visit on a phone with a Past badge: After the visit with the note Ear infection on the left. Back if the fever lasts past Friday., Recorded at this visit with three rows, Growth 19 Nov, Vaccines 19 Nov and Medication Amoxicillin, then Edit visit, the link Add more from the visit and Delete visit; there is no Cancel visit" width="260"> | <img src="../screenshots/visits/05-visit-past-outcome-desktop.png" alt="The same visit on a desktop: the details and actions on the left, After the visit and Recorded at this visit on the right" width="460"> |
 
 A record made at a visit says so on its own edit sheet in Growth, Vaccines or Medication: a **Recorded at a visit** link at the top opens the visit (shot `15-recorded-at-a-visit`).
 
@@ -181,11 +181,11 @@ A record made at a visit says so on its own edit sheet in Growth, Vaccines or Me
 
 | Home's Due | Timeline, Visits only |
 |---|---|
-| <img src="../screenshots/visits/13-home-due-mobile.png" alt="Mia's home on a phone: the Due list with Amoxicillin · 15:30 and Well-child visit, Fri 27 Nov, 09:15" width="260"> | <img src="../screenshots/visits/14-timeline-visits-mobile.png" alt="Timeline on a phone from 11/10/2026 to 12/15/2026 with only the Visits chip ticked: Dental visit on Mon 14 Dec, Specialist visit marked Cancelled on Thu 3 Dec, Well-child visit on Fri 27 Nov, Sick visit on Thu 19 Nov and Other visit on Thu 12 Nov" width="260"> |
+| <img src="../screenshots/visits/13-home-due-mobile.png" alt="Mia's home on a phone: the Due list with Amoxicillin · 15:30 and Well-child visit, 27 Nov, 09:15" width="260"> | <img src="../screenshots/visits/14-timeline-visits-mobile.png" alt="Timeline on a phone with the filter open, reading Filter: 10 Nov – 15 Dec, visits, and only the Visits chip pressed: Dental visit on 14 Dec, Specialist visit marked Cancelled on 3 Dec, Well-child visit on 27 Nov, Sick visit on 19 Nov and Other visit on 12 Nov" width="260"> |
 
 ### What do I see if Medical visits is switched off?
 
-A guardian can switch Medical visits off on [Children and access](Children-and-access.md#how-do-i-turn-a-module-on-or-off). The visits are kept; nothing is deleted. The page then shows a card: "Medical visits is switched off for Mia" and "Visits are kept. Nothing is deleted.", with **Open modules** for a guardian and "A guardian can switch it on." for a caregiver. Home's Due list no longer shows them, and the Timeline's **Visits** chip starts unticked.
+A guardian can switch Medical visits off on [Children and access](Children-and-access.md#how-do-i-turn-a-module-on-or-off). The visits are kept; nothing is deleted. The page then shows a card: "Medical visits is switched off for Mia" and "Visits are kept. Nothing is deleted.", with **Open modules** for a guardian and "A guardian can switch it on." for a caregiver. Home's Due list no longer shows them, and the Timeline shows them only with its **Visits** chip pressed.
 
 | Phone |
 |---|

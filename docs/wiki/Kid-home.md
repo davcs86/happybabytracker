@@ -1,8 +1,8 @@
 # Kid home
 
-A child's home is the page you land on after signing in. It shows who the child is, runs the one-tap logging, lists the timers that are running, what is due and the totals for today. All screenshots show fake data (for example Mia, 4 months old, or Leo, a 2-year-old) on a frozen day, 24 November 2026. The full list of captured screens is in the [screenshot catalogue](../screenshots/README.md). The frame around the page (tab bar, header, sheets) is explained in [Navigation and shell](Navigation-and-shell.md).
+A child's home is the page you land on after signing in. It shows who the child is, runs the one-tap logging, lists the timers that are running, the latest entries, what is due and the totals for today. All screenshots show fake data (for example Mia, 4 months old, or Leo, a 2-year-old) on a frozen day, 24 November 2026. The full list of captured screens is in the [screenshot catalogue](../screenshots/README.md). The frame around the page (tab bar, header, sheets) is explained in [Navigation and shell](Navigation-and-shell.md).
 
-With JavaScript, the forms the quick-log tiles lead to open in a sheet over the page you were on, and saving closes the sheet and shows a short message ([Forms in sheets](Forms-in-sheets.md)). The steps are the same. The form screenshots below show the same form as a page, which is what you get without JavaScript, in a new tab or when you open the address directly; after a save on the page you land where the steps say.
+With JavaScript, the forms the quick-log tiles lead to open in a sheet over the page you were on, and saving closes the sheet and shows a short message ([Forms in sheets](Forms-in-sheets.md)). Without JavaScript, in a new tab or when you open the address directly, the same form is a page with the same steps; after a save there you land where the steps say.
 
 ## Guide
 
@@ -13,17 +13,18 @@ From the top:
 1. **The child's name and age** are in the header's child switcher, for example "Mia" with "4 months 16 days" under it; Home itself shows no separate title (screen readers still hear the name as the page heading). For a baby born early a second line gives the corrected age and the weeks at birth, for example "Corrected age 1 month 5 days · born 32w 0d". The age is written in the largest units that fit: days for a newborn ("10 days"), months and days under a year ("4 months 16 days", or "9 months" on the day it is exact), years and months after that ("1 year 1 month", "4 years 11 months"), and whole years on a birthday ("5 years").
 2. **Running now**, only while a sleep, nursing or tummy-time timer is running.
 3. **Quick log**, a grid of tiles, one per tracker or tool that is switched on for this child.
-4. **Due**, only when a medication dose, a vaccine visit or a medical visit is due.
-5. **Today**, the totals for the child's day, only when the child has a tracker that has totals.
-6. For a guardian, an **Add a child** link at the bottom. For a caregiver, a **Leave this child** card instead.
+4. **Latest**, the newest entries of the last days, each a link to its edit form, with a **See the Timeline** link. An entry of today shows its time only, an older one its day too: "Yesterday 19:10".
+5. **Due**, only when a medication dose, a vaccine dose or a medical visit is due.
+6. **Today**, the totals for the child's day, only when the child has a tracker that has totals.
+7. For a guardian, an **Add a child** link at the bottom. For a caregiver, a **Leave this child** card instead.
 
-On a phone these are one column. On a desktop (from 1280 px) Running now and Quick log are the left column and Due, Today and the link are the right column.
+On a phone these are one column. On a desktop (from 1280 px) Running now, Quick log and Latest are the left column and Due, Today and the link are the right column.
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/home/01-mia-nothing-logged-mobile.png" alt="Mia's home on a phone with nothing logged: the header, the name Mia and 4 months 16 days, twelve Quick log tiles from Bottle to Medication with Tummy time after Sleep, a Today card with None yet in all four cells and a Tummy time row reading 0 / 30 min and an Add a child link" width="260"> | <img src="../screenshots/home/01-mia-nothing-logged-desktop.png" alt="The same home on a desktop: the side navigation on the left, the Quick log tiles in two columns and the Today card with an Add a child link in the right column" width="460"> |
+| <img src="../screenshots/home/01-mia-nothing-logged-mobile.png" alt="Mia's home on a phone with nothing logged: the header with Mia and 4 months 16 days, the Quick log tiles from Bottle to Medical visits with Tummy time after Sleep, a Latest card reading Nothing logged yet. Tap a tile above to add the first entry., a Today card with None yet in all four cells and a Tummy time row, and an Add a child link" width="260"> | <img src="../screenshots/home/01-mia-nothing-logged-desktop.png" alt="The same home on a desktop: the side navigation on the left, the Quick log tiles and Latest in one column and the Today card with an Add a child link in the right column" width="460"> |
 
-Nothing logged yet: the tiles and a Today card that says "None yet" for Bottles, Nursing, Diapers and Sleep.
+Nothing logged yet: the tiles, a Latest card that says "Nothing logged yet. Tap a tile above to add the first entry." and a Today card that says "None yet" for Bottles, Nursing, Diapers and Sleep.
 
 ### How do I log something?
 
@@ -59,7 +60,7 @@ For a child past two years the baby trackers (bottle, nursing, diaper, sleep and
 
 | Phone |
 |---|
-| <img src="../screenshots/home/07-due-many-mobile.png" alt="Ivy's home on a phone, 13 months old: the Quick log grid starts with Feeding, Bottle, Sleep, Diaper, then Nursing and Pumping, followed by Milestones, Growth, Vaccines, Symptoms and Medication; below it a Due list and a Today card" width="260"> |
+| <img src="../screenshots/home/07-due-many-mobile.png" alt="Ivy's home on a phone, 13 months old: the Quick log grid starts with Solids, Bottle, Sleep, Diaper, then the other tiles; below it Latest, a Due list of three lines with links to more, and a Today card" width="260"> |
 
 A 13-month-old (Ivy): Solids leads the grid. The Due list under it is explained further down.
 
@@ -67,19 +68,19 @@ For a 10-day-old (`home/05-newborn`) and a 9-month-old (`home/12-nell-9-months`)
 
 ### What are the running timers?
 
-A sleep, nursing or tummy-time timer that is running appears under **Running now**. A sleep reads "Asleep since 10:27" with an **End sleep** button; tummy time reads "Tummy time since 10:27" with **End tummy time**. A nursing timer reads "Nursing, left since 10:18" with **Switch side** (to the other breast) and **End nursing**. The times are on the child's own clock.
+A sleep, nursing or tummy-time timer that is running appears under **Running now**. A sleep reads "Asleep since 10:27" with an **End sleep** button; tummy time reads "Tummy time since 10:27" with **End tummy time**. A nursing timer reads "Nursing, left since 10:18" with the minutes of each side, **Switch side** (to the other breast) and **End nursing**. Each has a running clock. The times are on the child's own clock, and one that began yesterday says so: "Asleep since yesterday 22:10".
 
 While a timer runs, its tile is not in Quick log (in the capture below there is no Sleep and no Nursing tile). Sleep and tummy time cannot run at once: while either runs, both tiles are gone. When you end it, the tile comes back and the minutes join Today.
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/home/02-mia-busy-day-mobile.png" alt="Mia's busy day on a phone: Running now with Asleep since 10:27 and an End sleep button and Nursing, left since 10:18 with Switch side and End nursing; the Quick log without Nursing and Sleep; a Due list; a Today card with Bottles 2 and 210 ml, Nursing 2 and 23 min, Diapers 3 and Sleep 6 h 28 min" width="260"> | <img src="../screenshots/home/02-mia-busy-day-desktop.png" alt="The same day on a desktop: Running now and Quick log on the left, Due and Today on the right" width="460"> |
+| <img src="../screenshots/home/02-mia-busy-day-mobile.png" alt="Mia's busy day on a phone: Running now with Asleep since 10:27 and an End sleep button and Nursing, left since 10:18 with the minutes of each side, Switch side and End nursing; the Quick log without Nursing and Sleep; Latest; a Due list; a Today card with bottles, nursing, diapers and sleep" width="260"> | <img src="../screenshots/home/02-mia-busy-day-desktop.png" alt="The same day on a desktop: Running now, Quick log and Latest on the left, Due and Today on the right" width="460"> |
 
 If you press **End sleep** or **End nursing** on a timer that has run for more than 24 hours, it does not end. The card says "This timer ran over 24 hours: set the end time" and the last words are a link to that entry, where you set the end time yourself or delete the entry ([Logging trackers](Logging-trackers.md)).
 
 | Phone |
 |---|
-| <img src="../screenshots/home/04-sleep-timer-overrun-mobile.png" alt="Mia's home with a sleep timer that started at 08:30 the day before: the card says Asleep since 08:30, then a bordered message This timer ran over 24 hours: set the end time, with the last words as a link, then an End sleep button" width="260"> |
+| <img src="../screenshots/home/04-sleep-timer-overrun-mobile.png" alt="Mia's home with a sleep timer that started at 08:30 the day before: the card says Asleep since yesterday 08:30, then a message This timer ran over 24 hours: set the end time, with the last words as a link, then an End sleep button" width="260"> |
 
 ### What does Due show?
 
@@ -91,7 +92,7 @@ When the Vaccines, Medication or Medical visits module is switched off for the c
 
 | Phone |
 |---|
-| <img src="../screenshots/visits/13-home-due-mobile.png" alt="Mia's home on a phone: the Due list with Amoxicillin · 15:30 and Well-child visit, Fri 27 Nov, 09:15" width="260"> |
+| <img src="../screenshots/visits/13-home-due-mobile.png" alt="Mia's home on a phone: the Due list with Amoxicillin · 15:30 and Well-child visit, 27 Nov, 09:15" width="260"> |
 
 A medical visit in three days, under the course another visit started ([Medical visits](Medical-visits.md)).
 
@@ -103,9 +104,9 @@ A medical visit in three days, under the course another visit started ([Medical 
 - Diapers: a count and the kinds, for example "3 (1 wet, 1 dirty, 1 both)".
 - Sleep: the total time, for example "6 h 28 min".
 - Tummy time: today's minutes against the child's daily goal, for example "18 / 30 min", with a bar that fills up to the goal. The goal is 30 minutes unless a guardian changes it in Child settings; a running session counts up to now.
-- "None yet" when nothing is logged.
+- "None yet" when nothing is logged. Otherwise a line under the figure says how long ago the last one was, for example "Last: 40 min ago".
 
-Volumes are in your own unit. For a parent who chose fluid ounces the same day reads "2 · 7.1 fl oz" (`home/03-mia-busy-day-imperial`). Change units on [My profile](My-profile.md).
+Volumes are in your own unit. For a parent who chose fluid ounces the same day reads "2 · 7.1 fl oz" (`home/03-mia-busy-day-imperial`). Change units on [Account](My-profile.md).
 
 ### What do I see when I am a caregiver?
 
@@ -117,9 +118,9 @@ A caregiver logs and views like a guardian. The differences are:
 
 | Phone |
 |---|
-| <img src="../screenshots/home/08-leo-caregiver-mobile.png" alt="Leo's home on a phone, seen by a caregiver: the badge reads Caregiver, four Quick log tiles (Symptoms, Medication, Growth, Vaccines) and a collapsed Leave this child card with an arrow" width="260"> |
+| <img src="../screenshots/home/08-leo-caregiver-mobile.png" alt="Leo's home on a phone, seen by a caregiver: the badge reads Caregiver, five Quick log tiles (Symptoms, Medication, Growth, Vaccines, Medical visits), Latest and a collapsed Leave this child card with an arrow" width="260"> |
 
-Leo is over two years old, so only four tiles show and there is no Today card.
+Leo is over two years old, so only five tiles show and there is no Today card.
 
 ### How do I leave a child?
 
@@ -133,7 +134,7 @@ You can leave a child you were added to as a caregiver. You lose access until a 
 |---|
 | <img src="../screenshots/home/09-leo-caregiver-leave-confirm-mobile.png" alt="The Leave this child card opened: the sentence You will stop seeing Leo. Entries stay for everyone else, and a guardian can invite you again. and a red outlined button Yes, leave Leo" width="260"> |
 
-If the app cannot reach its server, the card stays open with the message "Couldn’t save. Something went wrong on our side and this wasn’t saved. Try again in a moment." (`home/10-leo-leave-refused` shows older words), and nothing changes.
+If the app cannot reach its server, the card stays open with the message "Couldn’t save. Something went wrong on our side and this wasn’t saved. Try again in a moment." (`home/10-leo-leave-refused`), and nothing changes.
 
 A guardian does not see this card. A guardian cannot leave as the child's only guardian; guardians manage who has access on the Access page ([Children and access](Children-and-access.md)).
 
@@ -149,11 +150,11 @@ If the due date is still ahead, the second line reads "Before expected term" wit
 
 ### What if a module is switched off?
 
-A switched-off module has no tile in Quick log, no entry in More or the side navigation (Vaccines, Medication, Visits, Milestones), and, for Vaccines, Medication and Medical visits, no lines in Due. Its entries are not deleted. In the capture below a guardian switched off Pumping and Solids for Mia, so the grid goes straight from Diaper and Sleep to Milestones. Sami (30 months, Milestones off by default) has no Milestones tile (`home/16-sami-30-months-milestones-off`).
+A switched-off module has no tile in Quick log, no entry in More or the side navigation (Vaccines, Medication, Visits, Milestones), and, for Vaccines, Medication and Medical visits, no lines in Due. Its entries are not deleted. In the capture below a guardian switched off Pumping and Solids for Mia, so the grid goes straight from Tummy time to Milestones. Sami (30 months, Milestones off by default) has no Milestones tile (`home/16-sami-30-months-milestones-off`).
 
 | Phone |
 |---|
-| <img src="../screenshots/kid-admin/03-home-with-modules-off-mobile.png" alt="Mia's home on a phone with the Pumping and Feeding tiles missing: Bottle, Nursing, Diaper, Sleep, Milestones, Growth, Vaccines, Symptoms and Medication, then the Today card" width="260"> |
+| <img src="../screenshots/kid-admin/03-home-with-modules-off-mobile.png" alt="Mia's home on a phone with the Pumping and Solids tiles missing: Bottle, Nursing, Diaper, Sleep, Tummy time, Milestones, Growth, Vaccines, Symptoms, Medication and Medical visits, then Latest and the Today card" width="260"> |
 
 ## Screens
 
@@ -174,10 +175,9 @@ A switched-off module has no tile in Quick log, no entry in More or the side nav
 - **Corrected age** is shown only for a child born before 37 weeks and until the second birthday.
 - **Role differences:** guardian gets Add a child; caregiver gets Leave this child and no Modules or Child profile entries.
 - **Failures** of Sleep, End, Switch side and Leave show their message on the page; the Leave failure reopens the card.
-- **Catalogue caption that does not match its capture:** the caption for `home/11-leo-guardian-24-plus` mentions "the corrected age line"; the capture shows none, because the correction ends at two years.
 
 ### Not built yet
 
-The design's home also shows a **Latest** list with a "See the Timeline" link, "1 h 34 min ago" subtitles on the tiles and "Last: ..." lines in the Today cards, a running timer's elapsed clock with a "Started on another phone" line, and Left and Right side tiles for nursing. None of these is in the app. See [Not built yet](Not-built-yet.md).
+The design's running timer also has a "Started on another phone" line. The app does not say who started an entry: see [Not built yet](Not-built-yet.md).
 
 Back to the [wiki home](Home.md).

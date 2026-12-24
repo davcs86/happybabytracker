@@ -13,11 +13,11 @@ The Add a course, Edit course and Edit dose forms open in a sheet over the Medic
 
 Medication does not appear in either menu while the module is switched off for the child (see [the module is off](#what-do-i-see-if-medication-is-switched-off)). A guardian and a caregiver both see the page and can use everything on it.
 
-The page shows the child's age, the line "Times are in" followed by the child's time zone (every time on these pages is on the child's clock, not yours), the **Courses** and the **Recent doses**.
+The page shows the line "Times are in" followed by the child's time zone (every time on these pages is on the child's clock, not yours), the **Courses** and the **Recent doses**.
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/medication/02-courses-mobile.png" alt="Medication page for Mia on a phone: three course cards (Vitamin D, Calpol, Amoxil) each with an Amount field, Log dose now and Show doses, then Ended and inactive courses (2) and the list of recent doses" width="260"> | <img src="../screenshots/medication/02-courses-desktop.png" alt="Medication page for Mia on a desktop: the three course cards on the left, the Recent doses list on the right" width="460"> |
+| <img src="../screenshots/medication/02-courses-mobile.png" alt="Medication page for Mia on a phone: three course cards (Vitamin D, Calpol, Amoxil), each with a pencil button, the last logged dose, an Amount field, Log dose now and Show doses, then Ended and inactive courses (2) and the list of recent doses" width="260"> | <img src="../screenshots/medication/02-courses-desktop.png" alt="Medication page for Mia on a desktop: the three course cards on the left, the Recent doses list on the right" width="460"> |
 
 On the phone the courses come first and the recent doses below. On the desktop they sit side by side.
 
@@ -27,7 +27,7 @@ Each course card shows:
 
 - the name and the dose, for example "Calpol" and "2.5 ml";
 - the schedule: "As needed", the times such as "08:00, 20:00", or "Every 8 hours from 06:00";
-- "Last dose logged at 08:10", or "No dose logged yet";
+- "Last dose logged at 08:10", or "Last dose logged yesterday 20:05" for an earlier day, or "No dose logged yet";
 - "10:06 · overdue" with the badge "Overdue" for a missed dose, until a dose is logged or the next one is due, so also after Home's Due list has dropped it. That course's card comes first;
 - "Next due 20:00" for a course that has a schedule. An "As needed" course never shows a next due.
 
@@ -52,7 +52,7 @@ A course prescribed at a medical visit can also be added from the visit, with **
 
 Choosing another schedule kind keeps what you typed in the other kind, so you can switch back.
 
-Shot `14-new-course-fixed-times` shows this with 08:00 AM, 02:00 PM and 08:00 PM filled in. The Name field in it still shows "Enter a name of up to 80 characters" from the earlier refused save: the message stays until the next save.
+Shot `14-new-course-fixed-times` shows this with 08:00 AM, 02:00 PM and 08:00 PM filled in. The Name and Dose fields in it still show their messages from the earlier refused save: a message stays until the next save.
 
 For every few hours, the form shows the field "Hours between doses" with the hint "A whole number from 1 to 168, counted from the start below" (shot `15-new-course-every-hours`).
 
@@ -60,11 +60,11 @@ A child can have at most 50 courses. Past that, Save is refused with "This child
 
 ### What does a refused course look like?
 
-The form does not save and keeps everything you typed; in a sheet, the sheet stays open. The message sits under the field that failed, and only the first failing field is marked (checked in the order Name, Dose, Schedule, Start, Last day, Active, Note). For an empty form the message is "Enter a name of up to 80 characters" under Name.
+The form does not save and keeps everything you typed; in a sheet, the sheet stays open. A box at the top says "Check the fields with a message.", and every field that failed has its message under it. For an empty form these are "Enter a name of up to 80 characters" under Name and "Enter a dose of up to 80 characters" under Dose.
 
 | Phone |
 |---|
-| <img src="../screenshots/medication/13-new-course-errors-mobile.png" alt="The Add a course sheet on a phone over the dimmed Medication page, nothing typed, with the red message Enter a name of up to 80 characters under the Name field" width="260"> |
+| <img src="../screenshots/medication/13-new-course-errors-mobile.png" alt="The Add a course sheet on a phone over the dimmed Medication page after Save with nothing typed: a box Check the fields with a message, Enter a name of up to 80 characters under Name and Enter a dose of up to 80 characters under Dose" width="260"> |
 
 The other messages are:
 
@@ -83,7 +83,7 @@ The dose is recorded at the current time. The card then shows "Last dose logged 
 
 | Phone |
 |---|
-| <img src="../screenshots/medication/05-dose-logged-now-mobile.png" alt="Medication page on a phone after logging Vitamin D with 2 drops: the Vitamin D card says Last dose logged at 10:30 and the first recent dose is Vitamin D, 10:30, 2 drops" width="260"> |
+| <img src="../screenshots/medication/05-dose-logged-now-mobile.png" alt="Medication page on a phone after logging Vitamin D with 2 drops: the Vitamin D card says Last dose logged at 10:30, the first recent dose is Vitamin D, 10:30, 2 drops, and a message Dose logged with Undo is at the bottom" width="260"> |
 
 If the amount is longer than 80 characters, the message "Enter an amount of up to 80 characters" appears on that course's card only and the other cards are untouched. A course that was deleted from another device gives "This course is no longer in the list" above the list. At 5000 logged doses for a child, the message is "This child has the maximum number of logged doses".
 
@@ -93,7 +93,7 @@ Choose **Show doses** on its card. The page goes to the list below, which become
 
 | Phone |
 |---|
-| <img src="../screenshots/medication/04-doses-filtered-by-course-mobile.png" alt="Medication page on a phone filtered to Calpol: the heading Doses of Calpol, a Show all doses link and two Calpol doses, 08:10 with the note Spat a little out and 2026-11-23 20:05 with 2.5 ml" width="260"> |
+| <img src="../screenshots/medication/04-doses-filtered-by-course-mobile.png" alt="Medication page on a phone filtered to Calpol: the heading Doses of Calpol, a Show all doses link and two Calpol doses, 08:10 with the note Spat a little out and Yesterday 20:05 with 2.5 ml" width="260"> |
 
 ### Where are paused and ended courses?
 
@@ -111,7 +111,7 @@ To delete it, choose **Delete this course**. This opens a second step that says 
 
 | Phone | Phone, delete opened |
 |---|---|
-| <img src="../screenshots/medication/09-course-edit-mobile.png" alt="The Edit course sheet for Calpol on a phone over the dimmed Medication page: Name Calpol, Dose 2.5 ml, At fixed times chosen with Time 1 08:00 AM and Time 2 08:00 PM, Start, Last day, Active ticked, the note With food, Save, Cancel and Delete this course" width="260"> | <img src="../screenshots/medication/10-course-delete-confirm-mobile.png" alt="The same Edit course sheet with Delete this course opened under Save and Cancel: the two sentences about removing the course and its 2 doses, and the button Yes, delete this course" width="260"> |
+| <img src="../screenshots/medication/09-course-edit-mobile.png" alt="The Edit course sheet for Calpol on a phone over the dimmed Medication page: Name Calpol, Dose 2.5 ml, At fixed times chosen with Time 1 08:00 AM and Time 2 08:00 PM, Start, Last day, Active ticked, the note With food, Save, Cancel and Delete this course" width="260"> | <img src="../screenshots/medication/10-course-delete-confirm-mobile.png" alt="The same Edit course sheet with Delete this course opened under Save and Cancel: the two sentences about removing the course and its 2 doses, the red outlined button Yes, delete this course and Cancel" width="260"> |
 
 ### How do I change or delete a dose?
 

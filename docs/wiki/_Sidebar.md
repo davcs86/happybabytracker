@@ -25,7 +25,7 @@
 **Setup and account**
 
 - [Children and access](Children-and-access.md)
-- [My profile](My-profile.md)
+- [Account](My-profile.md)
 - [Notifications](Notifications.md)
 
 **Admin and errors**

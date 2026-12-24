@@ -1,6 +1,6 @@
 # Vaccines
 
-The Vaccines page shows a child's vaccination schedule as visits (for example "1-year vaccines"), says what is due, overdue, upcoming or already done, and keeps the record of every dose given. A schedule is only a list of what is usually offered and when: the page does not tell you what a child should have. All screenshots show fake data (for example Ivy, 1 year 1 month, on a stub schedule) on a frozen day, 24 November 2026. The full list of captured screens is in the [screenshot catalogue](../screenshots/README.md).
+The Vaccines page shows a child's vaccination schedule as visits (for example "1-year vaccines"), says what is due, overdue, upcoming or already done, and keeps the record of every dose given. A schedule is only a list of what is usually offered and when: the page does not tell you what a child should have. All screenshots show fake data (for example Ivy, 1 year 1 month) on a frozen day, 24 November 2026; the schedules are the real ones the app ships. The full list of captured screens is in the [screenshot catalogue](../screenshots/README.md).
 
 The Record a vaccination and Edit vaccination forms open in a sheet over the Vaccines page: the form's title, a **Close** button (the ×), the fields, **Save** and **Cancel**. Saving closes the sheet, the page underneath shows the change and a short message appears ([Forms in sheets](Forms-in-sheets.md)). Every form screenshot below is the open sheet. Without JavaScript, in a new tab or when you open the address directly, the same form is a page with the same steps; after a save there you land where the steps say.
 
@@ -21,7 +21,7 @@ Doses you recorded stay listed under **Other recorded vaccinations** while there
 
 ### How do I read the schedule?
 
-Under the title the page shows the child's age counted from birth ("1 year 1 month · from birth, not corrected age") and the schedule used ("Schedule: Stub authority, Stub edition (retrieved 22 Nov 2026)").
+Under the title the page says "Ages here count from birth, not corrected age" and names the schedule used: its authority, its edition and the day it was taken over ("retrieved 22 Nov 2026").
 
 The visits are grouped in three places:
 
@@ -34,7 +34,7 @@ Each visit is a card you open and close by tapping its title, which also names t
 - "Usual window 24 Oct – 24 Jan 2027" for a routine vaccine.
 - "May not be needed, depending on the product. Usual window ..." for one that may not be needed.
 - "Available from ..." for an optional one.
-- "Given 24 Dec 2025" for a given one. It links to the dose, so you can edit it.
+- "Given 24 Dec 2025" for a given one ("Given today" or "Given yesterday" for a new one). It links to the dose, so you can edit it.
 - "Dismissed: not needed" or "Dismissed: given, date unknown" for a dismissed one.
 
 Some cards have a **Note** you can open. It is the schedule's own note for that vaccine.
@@ -54,7 +54,7 @@ On a wide screen the visits are on the left, and the notes about the schedule, t
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/vaccines/02-us-schedule-mobile.png" alt="Vaccines for Ivy on the stub United States schedule: Due and overdue with the 12-month vaccines card, Coming up with the 18-month card, Completed (1) with the 8-week card, then About this schedule, Also available, Every season, Other recorded vaccinations and Dismiss older lines" width="260"> | <img src="../screenshots/vaccines/02-us-schedule-desktop.png" alt="The same page on a wide screen: the visit cards on the left, the schedule notes, Also available, Every season, Other recorded vaccinations and the Dismiss older lines form on the right" width="460"> |
+| <img src="../screenshots/vaccines/02-us-schedule-mobile.png" alt="Vaccines for Ivy, 1 year 1 month, on the United States schedule: Due and overdue starting with Birth vaccines, 1-month vaccines and 2-month vaccines, all open and marked Overdue, each open dose a card with its usual window and a Dismiss button, and under each visit a Record button" width="260"> | <img src="../screenshots/vaccines/02-us-schedule-desktop.png" alt="The same page on a wide screen: the visit cards on the left; the schedule notes, Also available, Every season, Other recorded vaccinations and the Dismiss older vaccines form on the right" width="460"> |
 
 Below the visits you find:
 
@@ -80,11 +80,11 @@ A caregiver can record a dose.
 
 | Phone, the sheet |
 |---|
-| <img src="../screenshots/sheets/04-vaccine-record-mobile.png" alt="Vaccines page for Ivy dimmed behind a sheet titled Record a vaccination: Date given, Product shortcut, eight vaccine checkboxes, Lot number, Product name and Note, then Save and Cancel" width="260"> |
+| <img src="../screenshots/sheets/04-vaccine-record-mobile.png" alt="Vaccines page for Ivy dimmed behind a sheet titled Record a vaccination: Date given, Product shortcut, one row with a checkbox per open dose, Lot number, Product name and Note, then Save and Cancel" width="260"> |
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/vaccines/10-new-dose-empty-mobile.png" alt="The Record a vaccination sheet over Ivy's dimmed Vaccines page: Date given 11/24/2026, a Product shortcut list, eight vaccine checkboxes from Diphtheria to Other, boxes for Lot number, Product name and Note, then Save and Cancel" width="260"> | <img src="../screenshots/vaccines/12-new-dose-from-record-link-desktop.png" alt="The sheet opened from a visit's Record button on a wide screen, centred over the dimmed Vaccines page: Hib and Measles are ticked, one column of fields down to Save and Cancel" width="460"> |
+| <img src="../screenshots/vaccines/10-new-dose-empty-mobile.png" alt="The Record a vaccination sheet over Ivy's dimmed Vaccines page: Date given 11/24/2026, a Product shortcut list, eleven unticked rows from Hepatitis B · dose 1 to Varicella · dose 1, the link Open “Other vaccines” on the full form, boxes for Lot number, Product name and Note, then Save and Cancel" width="260"> | <img src="../screenshots/vaccines/12-new-dose-from-record-link-desktop.png" alt="The sheet Record 2-month vaccines opened from that visit's button on a wide screen, centred over the dimmed Vaccines page: only the four open doses of the visit, DTaP, IPV, PCV and Rotavirus, all ticked" width="460"> |
 
 If something is wrong, the sheet stays open, a box at the top says "Check the fields with a message." and the field says what to fix. What you typed stays. The messages are:
 
@@ -98,7 +98,7 @@ If something is wrong, the sheet stays open, a box at the top says "Check the fi
 
 | Phone |
 |---|
-| <img src="../screenshots/vaccines/11-new-dose-errors-mobile.png" alt="The Record a vaccination sheet with an empty date: a box Check the fields with a message and, under Date given, the red text Enter a date that is not in the future and not before the birth date" width="260"> |
+| <img src="../screenshots/vaccines/11-new-dose-errors-mobile.png" alt="The Record a vaccination sheet after Save with no date and nothing ticked: a box Check the fields with a message, under Date given the red text Enter a date that is not in the future and not before the birth date, and above the rows Choose at least one vaccine from the list" width="260"> |
 
 ### How do I edit or delete a vaccination?
 
@@ -108,7 +108,7 @@ If something is wrong, the sheet stays open, a box at the top says "Check the fi
 
 | Phone |
 |---|
-| <img src="../screenshots/vaccines/14-edit-delete-confirm-mobile.png" alt="The Edit vaccination sheet for Ivy with Delete opened under Save and Cancel: the sentence This removes the dose for everyone with access to Ivy and a red button Yes, delete this vaccination" width="260"> |
+| <img src="../screenshots/vaccines/14-edit-delete-confirm-mobile.png" alt="The Edit vaccination sheet for Ivy with Delete this vaccination opened under Save and Cancel: the sentence This removes the dose for everyone with access to Ivy., a red outlined button Yes, delete this vaccination and Cancel" width="260"> |
 
 A long note or product name stays inside its single-line box and does not widen the sheet (shot `16-long-note-edit`).
 
@@ -125,7 +125,7 @@ When the last open card of a visit is dismissed, the visit moves under **Complet
 
 | Phone |
 |---|
-| <img src="../screenshots/vaccines/04-line-dismissed-mobile.png" alt="The 12-month card with the Hib line dismissed: the badge Dismissed, the text Dismissed: not needed and an Undo button; the Measles line below is still Due with a Dismiss button" width="260"> |
+| <img src="../screenshots/vaccines/04-line-dismissed-mobile.png" alt="Vaccines for Ivy after the one open birth vaccine was dismissed: Birth vaccines now stands under Completed (1), opened, with RSV · dose 1 Available and Hepatitis B · dose 1 with the badge Dismissed, the text Dismissed: not needed and an Undo button; a message Dismissed with Undo at the bottom" width="260"> |
 
 ### How do I dismiss many old vaccines at once?
 
@@ -139,7 +139,7 @@ Without a date, or with one in the future, the field says "Enter a date that is 
 
 | Phone |
 |---|
-| <img src="../screenshots/vaccines/17-completed-open-mobile.png" alt="Vaccines after Dismiss older lines, with Completed (2) opened: the 8-week visit with two Given lines and an Available line, and the 12-month visit with two Dismissed lines, each with an Undo button" width="260"> |
+| <img src="../screenshots/vaccines/17-completed-open-mobile.png" alt="Vaccines after Dismiss older vaccines, with every visit under Completed (6) opened: each dismissed dose has the badge Dismissed, the text Dismissed: not needed, an Undo button and its Note; a message Dismissed 20 vaccines at the bottom" width="260"> |
 
 ### What does a caregiver see?
 
@@ -147,7 +147,7 @@ A caregiver sees the same schedule and can record doses. There is no **Dismiss**
 
 | Phone |
 |---|
-| <img src="../screenshots/vaccines/09-caregiver-on-schedule-mobile.png" alt="Vaccines for Leo as a caregiver on the stub United Kingdom schedule: Overdue and Upcoming visit cards without Dismiss buttons, and no Dismiss older lines form" width="260"> |
+| <img src="../screenshots/vaccines/09-caregiver-on-schedule-mobile.png" alt="Vaccines for Leo as a caregiver on the United Kingdom schedule: Overdue and Upcoming visit cards with Record buttons but without Dismiss buttons, and no Dismiss older vaccines form" width="260"> |
 
 ## Screens
 
@@ -163,8 +163,8 @@ A caregiver sees the same schedule and can record doses. There is no **Dismiss**
 - **Age**: counted from birth, never corrected for early birth ("from birth, not corrected age").
 - **Statuses**: Given, Due, Upcoming, Overdue, Dismissed, Available, each with a word, an icon and a border shape.
 - **Visit placement**: a visit with a vaccine that is due, overdue or upcoming sits under Due and overdue or Coming up. A visit whose status is Given, Dismissed or Available sits under Completed (folded).
-- **Dates**: shown as `YYYY-MM-DD` in the child's calendar.
-- **Dismissing**: guardian only. Reasons "Not needed" and "Given, date unknown". A caregiver's posted dismissal is refused with "Only a guardian can dismiss vaccines". Each dismissal can be undone on its own, including those made by Dismiss older lines.
+- **Dates**: the child's calendar, written as everywhere in the app ("24 Oct", with the year when it is another year).
+- **Dismissing**: guardian only. Reasons "Not needed" and "Given, date unknown". A caregiver's posted dismissal is refused with "Only a guardian can dismiss vaccines". Each dismissal can be undone on its own, including those made by Dismiss older vaccines.
 - **Dismiss older vaccines messages**: "Enter a date that is not in the future and not before the birth date", "Choose a reason from the list".
 - **Recording limits**: lot up to 40 characters, product up to 80 characters, note up to 500 characters; the date between the birth date and today; at least one vaccine; "Other" needs a product name.
 - **Delete**: two steps, with "This removes the dose for everyone with access to {child}."

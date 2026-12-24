@@ -2,8 +2,6 @@
 
 The app has three error pages: **We can’t find that page** (404), **The app can’t reach its server right now** (503) and **Something went wrong** (any other error). They look alike: the app's name, a title, one sentence, the number of the error and one button, with no menu.
 
-The pictures on this page are from before the pages got these titles, and three of them show the plain page that stood there before.
-
 ## Guide
 
 ### What does "We can’t find that page" mean?
@@ -19,7 +17,7 @@ A child you cannot see looks exactly the same as a child that does not exist. Th
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/errors/01-404-unknown-kid-mobile.png" alt="The Not found page on a phone: Happy baby, the heading Not found, the sentence We can't find that page. It may not exist, or you may not have access to it., Error 404 and a Go to Home button, with no menu" width="260"> | <img src="../screenshots/errors/01-404-unknown-kid-desktop.png" alt="The same page on a desktop: the text and button in a narrow column in the middle of an empty page" width="460"> |
+| <img src="../screenshots/errors/01-404-unknown-kid-mobile.png" alt="The error page on a phone: Happy baby, the heading We can’t find that page, the sentence It may not exist, or you may not have access to it., Error 404 and a Go to Home button, with no menu" width="260"> | <img src="../screenshots/errors/01-404-unknown-kid-desktop.png" alt="The same page on a desktop: the text and button in a narrow column in the middle of an empty page" width="460"> |
 
 Choose **Go to Home** to go back.
 
@@ -29,7 +27,7 @@ The same page. The picture shows what a signed-in parent gets for an address tha
 
 | Phone |
 |---|
-| <img src="../screenshots/errors/02-404-unknown-path-mobile.png" alt="The same Not found page on a phone, for a path that does not exist" width="260"> |
+| <img src="../screenshots/errors/02-404-unknown-path-mobile.png" alt="The same page on a phone, for a path that does not exist" width="260"> |
 
 ### What if I am a parent and open the admin page?
 
@@ -37,7 +35,7 @@ The admin panel is for the admin only. A parent who opens `/admin/parents` gets 
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/errors/03-404-parent-on-admin-mobile.png" alt="A plain unstyled page on a phone: the heading Not found and the line Error 404. followed by an underlined Try again link, on a white background in default fonts" width="260"> | <img src="../screenshots/errors/03-404-parent-on-admin-desktop.png" alt="The same plain page on a desktop: the heading Not found and Error 404. Try again at the top of a white page" width="460"> |
+| <img src="../screenshots/errors/03-404-parent-on-admin-mobile.png" alt="The same page on a phone: We can’t find that page, Error 404 and a Go to Home button" width="260"> | <img src="../screenshots/errors/03-404-parent-on-admin-desktop.png" alt="The same page on a desktop" width="460"> |
 
 The reverse is different: when the admin asks for any page other than the admin panel, the app sends the admin back to the Parents page rather than showing an error.
 
@@ -51,7 +49,7 @@ A form that could not be saved does not open one of these pages: the page and wh
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/errors/04-503-api-unavailable-mobile.png" alt="A plain unstyled page on a phone: the heading The app cannot reach its server right now and the line Error 503. followed by an underlined Try again link, on a white background" width="260"> | <img src="../screenshots/errors/04-503-api-unavailable-desktop.png" alt="The same plain page on a desktop: the heading The app cannot reach its server right now over two lines, and Error 503. Try again, at the top of a white page" width="460"> |
+| <img src="../screenshots/errors/04-503-api-unavailable-mobile.png" alt="The error page on a phone: the heading The app can’t reach its server right now, the sentence Your sign-in is kept. Try again in a moment., Error 503 and a Try again button" width="260"> | <img src="../screenshots/errors/04-503-api-unavailable-desktop.png" alt="The same page on a desktop" width="460"> |
 
 ## Screens
 
@@ -61,7 +59,7 @@ A form that could not be saved does not open one of these pages: the page and wh
 | We can’t find that page | `/admin/*` | signed-in parent | `03-404-parent-on-admin` |
 | Server unreachable | any page, while the API is down, unavailable or slow | any signed-in user | `04-503-api-unavailable` |
 
-The shots are in the [screenshot catalogue](../screenshots/README.md#errors). The generic "Something went wrong" page (any other server error) is not captured: the stub has no way to cause one. The "down" and "slow" API cases show the same 503 page.
+The shots are in the [screenshot catalogue](../screenshots/README.md#errors). The generic "Something went wrong" page (any other server error) is not captured: nothing in the app causes one on request. The "down" and "slow" API cases show the same 503 page.
 
 ### Rules the screens show
 

@@ -1,6 +1,6 @@
 # Before and after
 
-The first-pass design (before) is kept unchanged in `docs/screenshots-legacy`; the redesign (after) is in `docs/screenshots`. Both are captured by the same flow on the same frozen day and the same fake data, so a difference you see is a difference in the app. Phone captures are shown; every pair also exists for the desktop layout.
+The first-pass design (before) is kept unchanged in `docs/screenshots-legacy`; the redesign (after) is in `docs/screenshots`. Both show the same people and entries on the same frozen day, so a difference you see is a difference in the app, but for the vaccine schedules and the milestone lists: the first pass had placeholders there, the current pictures the real ones. Phone captures are shown; every pair also exists for the desktop layout.
 
 ## What changed everywhere
 
@@ -22,7 +22,7 @@ Same day, same child (`home/02-mia-busy-day`).
 - The row of links to Vaccines, Medication, Milestones, Export PDF, Settings, Access and Modules is gone from the page. Vaccines, Medication, Milestones, Export PDF and Modules are in More or in the side navigation; Settings and Access are on the Child profile.
 - Quick log tiles have an icon in the tracker's colour, and the page tiles say what they open ("Add a measurement", "Open Vaccines", "Log a dose").
 - Due rows are cards with an icon (medication or vaccine). Today is a two-by-two grid instead of a list.
-- Not in the redesign yet: the Latest list and the "x ago" subtitles ([Not built yet](Not-built-yet.md)).
+- A Latest list shows the newest entries, and each tile says how long ago it was last used.
 
 ## Growth
 
