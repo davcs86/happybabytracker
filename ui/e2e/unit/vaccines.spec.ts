@@ -166,11 +166,11 @@ describe('openShots', () => {
 			line('rotavirus', 'Rotavirus', 2, 'upcoming')
 		])
 	];
-	const shown = (from?: string) =>
+	const shown = (from?: string, on = groups) =>
 		openShots(
-			groups,
+			on,
 			catalogue,
-			groups.find((g) => visitKey(g) === from)
+			on.find((g) => visitKey(g) === from)
 		).map((s) => `${s.ticked ? 'x' : '-'} ${s.title} | ${s.detail} | ${s.antigens}`);
 
 	it('lists the open shots a dose recorded now fills: not a later dose, not an upcoming one, none ticked', () => {
@@ -185,6 +185,26 @@ describe('openShots', () => {
 		expect(shown('4m')).toEqual(['- 6-in-1 · dose 1 | 2 months · Polio, Hib | hib,polio']);
 		// One that may not be needed is offered, not ticked.
 		expect(shown('0m')).toEqual(['- RSV · dose 1 | Birth · RSV | rsv']);
+	});
+
+	it('from a visit, does not tick a shot with a vaccine that waits for an earlier dose', () => {
+		const partly = [
+			visit(2, [
+				line('hib', '6-in-1', 1, 'given'),
+				line('polio', '6-in-1', 1, 'overdue'),
+				line('rotavirus', 'Rotavirus', 1, 'given')
+			]),
+			visit(4, [
+				line('hib', '6-in-1', 2, 'due'),
+				line('polio', '6-in-1', 2, 'due'),
+				line('rotavirus', 'Rotavirus', 2, 'due')
+			])
+		];
+		expect(shown('4m', partly)).toEqual([
+			'- 6-in-1 · dose 1 | 2 months · Polio | polio',
+			'- 6-in-1 · dose 2 | 4 months · Polio, Hib | hib,polio',
+			'x Rotavirus · dose 2 | 4 months · Rotavirus | rotavirus'
+		]);
 	});
 
 	it('from a visit that is given by now or not yet due, lists nothing', () => {

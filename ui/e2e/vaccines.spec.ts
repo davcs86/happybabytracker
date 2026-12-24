@@ -261,6 +261,23 @@ test('a Record link opens the form of its visit with that visit’s open shots t
 	}
 });
 
+test('a shot of the visit with a vaccine that waits for an earlier dose is listed, not ticked', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	await seed(page, kid, { given_on: AT_TWO_MONTHS, antigens: ['tetanus', 'rotavirus'] });
+	const sheet = await openSheet(
+		page,
+		pageUrl(kid),
+		recordVisit('4 months'),
+		'Record 4 months vaccines'
+	);
+	await expect(shot(sheet, 'DTaP · dose 1')).not.toBeChecked();
+	await expect(shot(sheet, 'DTaP · dose 2')).not.toBeChecked();
+	await expect(shot(sheet, 'Rotavirus · dose 2')).toBeChecked();
+	await expect(sheet.getByRole('checkbox', { checked: true })).toHaveCount(1);
+});
+
 test('a visit recorded on another phone meanwhile has nothing ticked under its Record link', async ({
 	page
 }) => {

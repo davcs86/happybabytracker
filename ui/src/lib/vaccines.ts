@@ -100,8 +100,8 @@ export function cardAntigens(card: VaccineCard, catalogue: VaccineCatalogue): st
 // antigens are joined by commas: a shot is one checkbox.
 export type VaccineShot = { title: string; detail: string; antigens: string; ticked: boolean };
 
-// The shots a dose recorded now can fill: the API gives a dose to its antigen's first open line, so a later one is not
-// listed. From a visit, only its own and those its antigens wait for; its due and overdue ones alone are ticked.
+// The shots a dose recorded now can fill: the API gives a dose to its antigen's first open line. From a visit, its own
+// and those its antigens wait for; ticked are its due and overdue ones of which no antigen waits.
 export function openShots(
 	groups: VaccineGroup[],
 	catalogue: VaccineCatalogue,
@@ -114,7 +114,8 @@ export function openShots(
 	return groups.slice(0, visit ? groups.indexOf(visit) + 1 : undefined).flatMap((g) =>
 		vaccineCards(g.lines).flatMap((card): VaccineShot[] => {
 			const antigens = card.lines.map((l) => l.antigen);
-			if (!isOpen(card.status) || antigens.every((a) => seen.has(a))) return [];
+			const waiting = antigens.filter((a) => seen.has(a));
+			if (!isOpen(card.status) || waiting.length === antigens.length) return [];
 			antigens.forEach((a) => seen.add(a));
 			if (card.status === 'upcoming') return [];
 			if (wanted && !antigens.some((a) => wanted.includes(a))) return [];
@@ -123,7 +124,7 @@ export function openShots(
 					title: card.title,
 					detail: `${visitName(g.from)} · ${cardAntigens(card, catalogue)}`,
 					antigens: antigens.join(','),
-					ticked: g === visit && card.status !== 'available'
+					ticked: g === visit && card.status !== 'available' && waiting.length === 0
 				}
 			];
 		})
