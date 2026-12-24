@@ -37,8 +37,9 @@
 		>
 			<input type="hidden" name="parent_id" value={parent.id} />
 			<AlertDialog.Footer>
-				<AlertDialog.Cancel size="lg">Cancel</AlertDialog.Cancel>
 				<Button type="submit" size="lg" variant="destructive">Disable {parent.displayName}</Button>
+				<!-- Without a type the kit's Cancel is a submit button of this form. -->
+				<AlertDialog.Cancel type="button" size="lg">Cancel</AlertDialog.Cancel>
 			</AlertDialog.Footer>
 		</form>
 	</AlertDialog.Content>

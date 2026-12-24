@@ -188,6 +188,12 @@ test('disable asks in a dialog what it does; disable and enable say whom', async
 		'You can enable the account again any time.'
 	]);
 	await expectAccessible(page);
+	// Voice control presses by script, while the dialog still stands: Cancel must not send the form around it.
+	await dialog.getByRole('button', { name: 'Cancel' }).evaluate((b: HTMLButtonElement) => b.click());
+	await expect(dialog).toHaveCount(0);
+	await page.reload();
+	await expect(row(page, username)).not.toContainText('Disabled');
+	await askDisable(page, username);
 	await dialog.getByRole('button', { name: 'Disable Dan' }).click();
 	await expect(dialog).toHaveCount(0);
 	await expect(toasts(page).filter({ hasText: 'Disabled Dan' })).toBeVisible();
