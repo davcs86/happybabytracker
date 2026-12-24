@@ -203,8 +203,14 @@ export async function postRedirect(
 	return response.headers()['location'];
 }
 
-/** The query without what was saved, which only a page without JavaScript carries (lib/server/saved.ts). */
-export const searchOf = (url: URL) => url.search.replace(/[?&]saved=[^&]+$/, '');
+/**
+ * The query without what was saved, which only a page without JavaScript carries (lib/server/saved.ts): the title of
+ * such a test, or of the group it is in, says so. Elsewhere it stays, and the address is not the one expected.
+ */
+export const searchOf = (url: URL) =>
+	base.info().titlePath.some((title) => title.includes('without JavaScript'))
+		? url.search.replace(/[?&]saved=[^&]+$/, '')
+		: url.search;
 
 /** Logs an entry through the tracker form's plain POST; returns the timeline day the save redirects to. */
 export const logEntry = (
@@ -288,6 +294,27 @@ export async function openSheet(
 	return sheet;
 }
 
+/** Each answer to a form and each load of a page's data comes ms later, as over a phone's connection. */
+export const slowly = (page: Page, ms: number) =>
+	page.route(
+		(url) => url.search.startsWith('?/') || url.pathname.endsWith('/__data.json'),
+		async (route) => {
+			await new Promise((done) => setTimeout(done, ms));
+			// The page may have been left meanwhile.
+			await route.continue().catch(() => {});
+		}
+	);
+
+/** Two taps of a finger on one spot: the second is on whatever stands there by then. */
+export async function tapTwice(page: Page, button: Locator, gap: number) {
+	await button.scrollIntoViewIfNeeded();
+	const box = (await button.boundingBox())!;
+	const tap = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+	await tap();
+	await page.waitForTimeout(gap);
+	await tap();
+}
+
 /** The page is no wider than the viewport: nothing overflows sideways. */
 export const overflows = (page: Page) =>
 	page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -361,7 +388,7 @@ export async function expectLanding(
 		await expect(page.getByRole('heading', { name: `Welcome, ${landing.welcome}` })).toBeVisible();
 		return;
 	}
-	await expect(page).toHaveURL(new RegExp(`/kids/${landing.kid.id}(\\?saved=[^&]+)?$`));
+	await page.waitForURL((u) => u.pathname === `/kids/${landing.kid.id}` && searchOf(u) === '');
 	await expect(page.getByRole('heading', { name: landing.kid.name, level: 1 })).toBeVisible();
 }
 

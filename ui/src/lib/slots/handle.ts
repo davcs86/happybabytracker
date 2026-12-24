@@ -5,14 +5,15 @@ import { refusalOf, toHttpError } from '@hom3lab/tenant-kit-server';
 import { UNREACHABLE } from '../constants.js';
 import { server } from '../server/api.js';
 import { ADMIN_HOME } from '../server/constants.js';
+import { passSaved } from '../server/cookie.js';
 import { createApi } from '../server/hbt-api.js';
 
-const isHealth = (path: string) => path === '/healthz' || path.startsWith('/healthz/');
 // The kit's 504 is an answer that was lost, by the time limit or by a connection that broke once it was made: the API
 // may have done what was asked.
 const refusal = (err: unknown) =>
 	toHttpError(err).status === 504 ? { code: Code.DeadlineExceeded, name: '' } : refusalOf(err);
 
+const isHealth = (path: string) => path === '/healthz' || path.startsWith('/healthz/');
 const isAdminArea = (path: string) => path === '/admin' || path.startsWith('/admin/');
 // Pages whose URL can carry a one-time token or an authorization code.
 const sameOriginReferrer = (path: string) =>
@@ -65,6 +66,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 	const response = await resolve(event);
+	passSaved(event, response);
 	if (!path.startsWith('/_app/')) response.headers.set('cache-control', 'no-store');
 	if (sameOriginReferrer(path)) response.headers.set('referrer-policy', 'same-origin');
 	return response;

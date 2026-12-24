@@ -14,6 +14,7 @@ import {
 	pageAs,
 	parentsTest as test,
 	PHONE,
+	searchOf,
 	setUnits,
 	share,
 	signedInParent,
@@ -38,9 +39,9 @@ const inUtc = (instant: string) => instantToLocalInput(instant, 'UTC');
 
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true }).click();
-const TIMELINE_DAY = /\/timeline\?from=(\d{4}-\d{2}-\d{2})&to=\1(&saved=[^&]+)?$/;
+const TIMELINE_DAY = /\/timeline\?from=(\d{4}-\d{2}-\d{2})&to=\1$/;
 async function onTimeline(page: Page) {
-	await page.waitForURL(TIMELINE_DAY);
+	await page.waitForURL((u) => TIMELINE_DAY.test(u.pathname + searchOf(u)));
 	await expect(page.getByRole('heading', { name: 'Timeline', level: 1 })).toBeVisible();
 }
 

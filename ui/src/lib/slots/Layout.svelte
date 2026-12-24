@@ -40,7 +40,7 @@
 	const kid = $derived(shell?.kid ?? null);
 	// Without JavaScript no toast says that it was saved: the answer or the address does (server/saved.ts).
 	const said = $derived.by((): string | undefined => {
-		const word = page.url.searchParams.get('saved');
+		const word = page.data.saved ? page.url.searchParams.get('saved') : null;
 		return page.form?.said ?? SAVED.find((s) => s === word);
 	});
 	const routes = $derived(withKit(drawer));

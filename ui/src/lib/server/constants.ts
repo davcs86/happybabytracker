@@ -13,6 +13,9 @@ export const ADMIN_HOME = '/admin/parents';
 export const PARENT_HOME = '/';
 export const KID_COOKIE = 'hbt_kid';
 export const KID_COOKIE_MAX_AGE_S = 30 * 24 * 60 * 60;
+// Set by a save without JavaScript, for the one page that says it: the address that names it is loaded again and kept.
+export const SAVED_COOKIE = 'hbt_saved';
+export const SAVED_COOKIE_MAX_AGE_S = 60;
 // API ids are UUIDs; any other path parameter never reaches an API path.
 export const ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
 // A catalogue antigen id, and a schedule line id in a path; anything else never reaches the API.

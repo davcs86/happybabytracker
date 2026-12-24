@@ -85,7 +85,7 @@ The rules the sheets show:
 - The Edit details sheet carries the delete-all-data section at its foot, as the page does. Deleting a child from the sheet has not been captured in a screenshot.
 - The **Modules** entry in More and in the side navigation, and **Child profile**, open their pages, not sheets.
 
-Deleting a tracker entry, removing a milestone, dismissing a vaccine and changing or removing an access offer **Undo** in the message. Without JavaScript the page that the save leads to shows the message as a line at its top.
+Deleting a tracker entry, removing a milestone, dismissing a vaccine and changing or removing an access offer **Undo** in the message. Without JavaScript the page that the save leads to shows the message once as a line at its top; loading it again does not repeat it.
 
 The full list of captures is in the [screenshot catalogue](../screenshots/README.md).
 

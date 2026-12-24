@@ -1,12 +1,18 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { expectAccessible } from './accessible';
 import {
 	asParent,
 	newKid,
 	openSheet,
+	otherParent,
 	parentSession,
 	pathOf,
 	postRedirect,
+	setUnits,
 	share,
+	signedInParent,
+	slowly,
+	tapTwice,
 	type NewKid,
 	type ParentSession
 } from './hbt';
@@ -16,9 +22,11 @@ import {
 
 let ana: ParentSession;
 let cleo: ParentSession;
+let uma: ParentSession;
 test.beforeAll(async ({ browser }) => {
 	ana = await parentSession(browser, 'Ana');
 	cleo = await parentSession(browser, 'Cleo');
+	uma = await parentSession(browser, 'Uma');
 });
 
 const UNREACHABLE = 'The app can’t reach its server right now';
@@ -333,6 +341,11 @@ test.describe('without JavaScript', () => {
 		await page.getByRole('button', { name: 'Save', exact: true }).click();
 		await expect(page).toHaveURL(/[?&]saved=/);
 		await expect(status).toHaveText('Measurement added');
+		// The address outlives the news: neither loading it again nor a bookmark of it says it again.
+		await page.reload();
+		await expect(status).toHaveCount(0);
+		await page.goto(`/kids/${kid.id}?saved=Entry+added`);
+		await expect(status).toHaveCount(0);
 
 		await postRedirect(page, `/kids/${kid.id}/log/sleep?/save`, { started_at: '', ended_at: '' });
 		await page.goto(`/kids/${kid.id}`);
