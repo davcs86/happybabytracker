@@ -434,8 +434,9 @@ func (d Deps) deleteVaccination(w http.ResponseWriter, r *http.Request) {
 }
 
 // dismissalLines is the kid's schedule, and its {line} with more; it answers 404 unless each is one of the kid's
-// Evaluation.Lines (applicable routine or may_not_be_needed), so recurring, supplementary and other cohorts' are refused.
-func (d Deps) dismissalLines(w http.ResponseWriter, r *http.Request, more []string) (model.Kid, vaccines.Schema, []string, bool) {
+// Evaluation.Lines (applicable routine or may_not_be_needed), so recurring, supplementary and other cohorts' are refused,
+// and without given each that is given.
+func (d Deps) dismissalLines(w http.ResponseWriter, r *http.Request, more []string, given bool) (model.Kid, vaccines.Schema, []string, bool) {
 	kid, loc, ok := d.growthKid(w, r)
 	if !ok {
 		return model.Kid{}, vaccines.Schema{}, nil, false
@@ -452,7 +453,9 @@ func (d Deps) dismissalLines(w http.ResponseWriter, r *http.Request, more []stri
 	}
 	lines := append([]string{r.PathValue("line")}, more...)
 	for _, line := range lines {
-		if !slices.ContainsFunc(e.Lines, func(l vaccines.LineState) bool { return l.Line.ID == line }) {
+		if !slices.ContainsFunc(e.Lines, func(l vaccines.LineState) bool {
+			return l.Line.ID == line && (given || l.Status != vaccines.StatusGiven)
+		}) {
 			respondNoKid(w)
 			return model.Kid{}, vaccines.Schema{}, nil, false
 		}
@@ -460,6 +463,7 @@ func (d Deps) dismissalLines(w http.ResponseWriter, r *http.Request, more []stri
 	return kid, s, lines, true
 }
 
+// setDismissal refuses a line that is given by now: given beats dismissed, so nothing would be dismissed.
 func (d Deps) setDismissal(w http.ResponseWriter, r *http.Request) {
 	if !schedulesLoaded(w) {
 		return
@@ -471,7 +475,7 @@ func (d Deps) setDismissal(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &in) {
 		return
 	}
-	kid, s, lines, ok := d.dismissalLines(w, r, in.Lines)
+	kid, s, lines, ok := d.dismissalLines(w, r, in.Lines, false)
 	if !ok {
 		return
 	}
@@ -495,7 +499,7 @@ func (d Deps) clearDismissal(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &in) {
 		return
 	}
-	kid, s, lines, ok := d.dismissalLines(w, r, in.Lines)
+	kid, s, lines, ok := d.dismissalLines(w, r, in.Lines, true)
 	if !ok {
 		return
 	}
@@ -505,7 +509,7 @@ func (d Deps) clearDismissal(w http.ResponseWriter, r *http.Request) {
 }
 
 // dismissBefore dismisses, in one transaction, every unsettled routine or may_not_be_needed line of the kid's
-// schedule whose window opens before the given date.
+// schedule whose window opens before the given date, which is not in the future.
 func (d Deps) dismissBefore(w http.ResponseWriter, r *http.Request) {
 	if !schedulesLoaded(w) {
 		return
@@ -526,7 +530,7 @@ func (d Deps) dismissBefore(w http.ResponseWriter, r *http.Request) {
 		respondNoKid(w)
 		return
 	}
-	if _, err := time.Parse(time.DateOnly, in.Before); err != nil {
+	if _, err := time.Parse(time.DateOnly, in.Before); err != nil || in.Before > d.Now().In(loc).Format(time.DateOnly) {
 		respondInvalid(w, "before")
 		return
 	}

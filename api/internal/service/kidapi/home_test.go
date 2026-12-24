@@ -318,7 +318,7 @@ func TestHomeDueNeverListsAvailableLines(t *testing.T) {
 	if got := dueLines(t, k.home(ana, kid)); len(got) == 0 {
 		t.Fatal("control: a 15-year-old with nothing given has overdue routine lines")
 	}
-	rec := k.do(http.MethodPost, "/v1/kids/"+kid+"/vaccine-dismissals", ana, map[string]any{"before": "2025-05-13", "reason": "given_unknown"})
+	rec := k.do(http.MethodPost, "/v1/kids/"+kid+"/vaccine-dismissals", ana, map[string]any{"before": "2025-05-12", "reason": "given_unknown"})
 	if rec.Code != http.StatusOK {
 		t.Fatalf("bulk: %d %q", rec.Code, rec.Body.String())
 	}

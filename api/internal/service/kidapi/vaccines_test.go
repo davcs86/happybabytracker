@@ -369,6 +369,7 @@ func TestVaccinationValidation(t *testing.T) {
 		"no before":              {http.MethodPost, dismiss, map[string]any{"reason": "not_needed"}, "before"},
 		"bulk unknown reason":    {http.MethodPost, dismiss, map[string]any{"before": "2025-03-01", "reason": "x"}, "reason"},
 		"before checked first":   {http.MethodPost, dismiss, map[string]any{"before": "x", "reason": "x"}, "before"},
+		"before tomorrow":        {http.MethodPost, dismiss, map[string]any{"before": k.now.AddDate(0, 0, 1).Format(time.DateOnly), "reason": "not_needed"}, "before"},
 		"bulk null reason":       {http.MethodPost, dismiss, map[string]any{"before": "2025-03-01", "reason": nil}, "reason"},
 		"put given_unknown typo": {http.MethodPut, dismiss + "/rsv-1", map[string]any{"reason": "given-unknown"}, "reason"},
 	} {
@@ -425,6 +426,35 @@ func TestSwitchSchema(t *testing.T) {
 	k.do(http.MethodPatch, "/v1/kids/"+kid, ana, map[string]any{"vaccine_schema": "us"})
 	if d := allLines(k.vaccines(ana, kid))["rotavirus-1"]; d["status"] != "dismissed" {
 		t.Errorf("back on us, rotavirus-1 = %v, want its us dismissal again", d)
+	}
+}
+
+// A line given meanwhile, by another parent, is no longer there to dismiss: neither is the card it is a part of.
+func TestDismissGivenLine(t *testing.T) {
+	k := newKit(t)
+	kid, ana, _ := k.vaccineKid("us")
+	path := "/v1/kids/" + kid + "/vaccine-dismissals/diphtheria-1"
+	card := map[string]any{"reason": "not_needed", "lines": []string{"tetanus-1", "pertussis-1"}}
+	k.recordDose(ana, kid, map[string]any{"given_on": "2025-03-12", "antigens": []string{"tetanus"}})
+	wantErr(t, k.do(http.MethodPut, path, ana, card), http.StatusNotFound, "not_found")
+	lines := allLines(k.vaccines(ana, kid))
+	for id, want := range map[string]string{"diphtheria-1": "due", "tetanus-1": "given", "pertussis-1": "due"} {
+		if got := lines[id]["status"]; got != want {
+			t.Errorf("%s = %v, want %s", id, got, want)
+		}
+	}
+
+	// A dismissal is still undone once its line is given.
+	card["lines"] = []string{"pertussis-1"}
+	if rec := k.do(http.MethodPut, path, ana, card); rec.Code != http.StatusOK {
+		t.Fatalf("dismiss: %d %q", rec.Code, rec.Body.String())
+	}
+	k.recordDose(ana, kid, map[string]any{"given_on": "2025-03-12", "antigens": []string{"diphtheria"}})
+	if rec := k.do(http.MethodDelete, path, ana, map[string]any{"lines": []string{"pertussis-1"}}); rec.Code != http.StatusOK {
+		t.Fatalf("undo: %d %q", rec.Code, rec.Body.String())
+	}
+	if got := allLines(k.vaccines(ana, kid))["pertussis-1"]["status"]; got != "due" {
+		t.Errorf("pertussis-1 after undo = %v, want due", got)
 	}
 }
 
@@ -716,7 +746,9 @@ func TestDismissalOnlyForLinesTheKidSees(t *testing.T) {
 	for _, line := range []string{"covid19-1", "rsv-2", "influenza-1"} {
 		wantErr(t, k.do(http.MethodPut, "/v1/kids/"+us+"/vaccine-dismissals/"+line, ana, put), http.StatusNotFound, "not_found")
 	}
-	rec := k.do(http.MethodPost, "/v1/kids/"+us+"/vaccine-dismissals", ana, map[string]any{"before": "2030-01-01", "reason": "not_needed"})
+	// Old enough that each of the three starts before the date.
+	us = k.createKid(ana, map[string]any{"birth_date": "2024-01-10", "time_zone": "UTC", "vaccine_schema": "us"})
+	rec := k.do(http.MethodPost, "/v1/kids/"+us+"/vaccine-dismissals", ana, map[string]any{"before": "2025-03-15", "reason": "not_needed"})
 	if rec.Code != http.StatusOK {
 		t.Fatalf("bulk: %d %q", rec.Code, rec.Body.String())
 	}
