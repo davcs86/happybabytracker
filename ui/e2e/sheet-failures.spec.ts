@@ -206,6 +206,44 @@ test('a form page saved after the session has ended stays, with what was typed',
 	await expect(page.getByLabel('Note', { exact: true })).toHaveValue('kept');
 });
 
+test('a form page saved at the second try says so, and no longer that it was not saved', async ({
+	page
+}) => {
+	const dose = await openDose(page);
+	await page.getByLabel('Note', { exact: true }).fill('kept');
+	await page.context().clearCookies();
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(toasts(page).filter({ hasText: NOT_SAVED })).toBeVisible();
+	await page.context().addCookies(ana.state.cookies);
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page).toHaveURL(dose.replace(/\/doses\/.*/, ''));
+	await expect(toasts(page).filter({ hasText: 'Dose saved' })).toBeVisible();
+	await expect(toasts(page).filter({ hasText: NOT_SAVED })).toHaveCount(0, { timeout: 2000 });
+});
+
+test('a page with its own words for a save says it once, and no longer that it was not saved', async ({
+	page
+}) => {
+	await asParent(page, ana);
+	const kid = await newKid(page, { birthDate: '2026-01-10', vaccineSchema: 'us' });
+	for (const [path, button, said] of [
+		['modules', 'Save', 'Saved'],
+		['settings', 'Save', 'Saved'],
+		['vaccines/dismiss?line=hib-1', 'Dismiss', 'Dismissed 1 vaccine.']
+	]) {
+		await asParent(page, ana);
+		await page.goto(`/kids/${kid.id}/${path}`);
+		await page.waitForLoadState('networkidle');
+		await page.context().clearCookies();
+		await page.getByRole('button', { name: button, exact: true }).click();
+		await expect(toasts(page).filter({ hasText: NOT_SAVED })).toBeVisible();
+		await page.context().addCookies(ana.state.cookies);
+		await page.getByRole('button', { name: button, exact: true }).click();
+		await expect(page.getByRole('main').getByRole('status')).toHaveText(said);
+		await expect(toasts(page)).toHaveCount(0, { timeout: 2000 });
+	}
+});
+
 test('a vaccine dismissed after the session has ended is not said to be dismissed', async ({
 	page
 }) => {

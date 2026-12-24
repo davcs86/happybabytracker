@@ -30,6 +30,7 @@
 		action="?/dismiss&line={data.line}"
 		class="flex flex-col gap-3"
 		use:enhance={savedAs('Dismissed', {
+			pageSays: true,
 			restore: (posted) => ({
 				action: `${vaccinesPath(data.kid.id)}?/undoDismiss`,
 				fields: { line: String(posted.get('line')) }

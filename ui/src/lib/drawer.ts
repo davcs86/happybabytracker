@@ -85,6 +85,8 @@ type Options = {
 	edits?: boolean;
 	// A 409 of the form means that the page under its sheet is out of date: that page is reloaded too.
 	conflicts?: boolean;
+	// Where the form is a page of its own, that page says that it was saved: no toast.
+	pageSays?: boolean;
 };
 
 // A change the toast can take back: the inverse is one more form action, posted as the page's own forms are.
@@ -144,7 +146,7 @@ async function recordGone(sheet: DrawerState) {
 	toast.custom(AlertToast, { duration: TOAST_FAILURE_MS, componentProps: { message: GONE } });
 }
 
-// The form's submit handler: in a sheet a saved result closes it, refreshes the page and says so. A message that
+// The form's submit handler: a saved result is said, and in a sheet closes it and refreshes the page. A message that
 // names what was saved is read from the form as it was sent.
 export const savedAs =
 	(said: string | ((form: FormData) => string), options: Options = {}): SubmitFunction =>
@@ -159,7 +161,8 @@ export const savedAs =
 				stay = false,
 				inPlace = [],
 				edits = false,
-				conflicts = false
+				conflicts = false,
+				pageSays = false
 			} = options;
 			if (result.type === 'error') {
 				// Elsewhere a 404 is the Not found page, as eed1177's savedAs rendered every error result; any other
@@ -177,8 +180,13 @@ export const savedAs =
 			if (open && conflicts && result.type === 'failure' && result.status === 409) {
 				return update({ reset: false, refreshAll: true });
 			}
-			if (!open || (result.type !== 'redirect' && result.type !== 'success')) {
-				return update({ reset: false });
+			if (result.type !== 'redirect' && result.type !== 'success') return update({ reset: false });
+			if (!open) {
+				// An older failure is no longer true, also while the next page loads.
+				toast.dismiss();
+				await update({ reset: false });
+				if (!pageSays) say(message(), options, formData, eager);
+				return;
 			}
 			if (result.type === 'success') {
 				// update() refreshes the page itself.

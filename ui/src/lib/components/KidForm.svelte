@@ -113,7 +113,7 @@
 			'xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:items-start xl:gap-x-6 xl:gap-y-[18px]'
 	]}
 	novalidate
-	use:enhance={savedAs(saved, { follow })}
+	use:enhance={savedAs(saved, { follow, pageSays: mode === 'settings' })}
 >
 	<div class="flex flex-col gap-4">
 		<div class="grid gap-1.5">

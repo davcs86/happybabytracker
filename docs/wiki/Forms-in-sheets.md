@@ -52,7 +52,7 @@ The **Access** sheet does. Giving access, changing a role or removing a person u
 
 ### What if the sheet does not open?
 
-Every sheet is also an ordinary page, so nothing depends on it. Without JavaScript, when you open the link in a new tab or with Ctrl or Cmd held, or when you reload while a sheet is open, you get the page instead, with the same form. The steps are the same. After a save on the page you land where the page sends you, without the bottom message.
+Every sheet is also an ordinary page, so nothing depends on it. Without JavaScript, when you open the link in a new tab or with Ctrl or Cmd held, or when you reload while a sheet is open, you get the page instead, with the same form. The steps are the same. After a save on the page you land where the page sends you, with the same message at the bottom of the screen. **Edit details**, **Modules** and **Dismiss vaccine** say it at the top of the page instead. Without JavaScript there is no message at the bottom.
 
 ## Screens
 

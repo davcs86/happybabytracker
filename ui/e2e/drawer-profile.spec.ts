@@ -166,3 +166,21 @@ test('Undo restores a deleted entry', async ({ page }) => {
 	await expect(toast(page, 'Entry restored')).toBeVisible();
 	await expect(page.getByRole('link', { name: /Diaper dirty/ })).toHaveCount(1);
 });
+
+test('Undo restores an entry deleted on its own page', async ({ page }) => {
+	const { mia } = await anaAndMia(page);
+	await page.goto(`/kids/${mia.id}/log/diapers`);
+	await page.getByRole('radio', { name: 'Dirty', exact: true }).check();
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(toast(page, 'Diaper logged · dirty')).toBeVisible();
+	const entry = page.getByRole('link', { name: /Diaper dirty/ });
+	await page.goto((await entry.getAttribute('href'))!);
+	await page.waitForLoadState('networkidle');
+	await page.getByText('Delete this entry', { exact: true }).click();
+	await page.getByRole('button', { name: 'Yes, delete this entry' }).click();
+	await page.waitForURL(/\/timeline\?/);
+	await expect(entry).toHaveCount(0);
+	await undo(page, 'Entry deleted').click();
+	await expect(toast(page, 'Entry restored')).toBeVisible();
+	await expect(entry).toHaveCount(1);
+});

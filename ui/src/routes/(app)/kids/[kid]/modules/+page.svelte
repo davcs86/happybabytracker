@@ -30,7 +30,7 @@
 		method="POST"
 		action="?/save"
 		class="flex max-w-[448px] flex-col gap-4"
-		use:enhance={savedAs('Modules saved')}
+		use:enhance={savedAs('Modules saved', { pageSays: true })}
 	>
 		<fieldset class="flex flex-col rounded-2xl border bg-card px-4">
 			<legend class="sr-only">Modules</legend>
