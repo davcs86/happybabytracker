@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import Field from '#lib/components/entry/Field.svelte';
 	import { ERROR_CLASS, SELECT_CLASS } from '#lib/components/field.js';
 	import { Input } from '@hom3lab/tenant-kit-ui';
@@ -43,6 +44,7 @@
 	// A ticked shot that is no longer open is still ticked, as its vaccines.
 	const closed = $derived(posted.filter((p) => !shots?.some((s) => s.antigens === p)));
 	const ticked = $derived([...values.antigens, ...closed.flatMap(ids)]);
+	// Listed because a chosen product names them.
 	let byProduct = $state<string[]>([]);
 	const others = $derived(
 		catalogue.antigens.filter(({ id }) => {
@@ -51,21 +53,33 @@
 		})
 	);
 
+	// The boxes that the chosen product ticked, until the person changes one: another product takes these back.
+	const productTicks = new Set<HTMLInputElement>();
+
 	// Progressive: without JavaScript the shortcut does nothing and the antigens are ticked by hand.
-	function tick(e: Event & { currentTarget: HTMLSelectElement }) {
+	async function chooseProduct(e: Event & { currentTarget: HTMLSelectElement }) {
 		const { form, selectedOptions } = e.currentTarget;
 		let rest = ids(selectedOptions[0]?.dataset.antigens ?? '');
 		const boxes = (name: string) =>
 			form?.querySelectorAll<HTMLInputElement>(`input[name="${prefix}${name}"]`) ?? [];
+		const check = (box: HTMLInputElement) => {
+			if (!box.checked) productTicks.add(box);
+			box.checked = true;
+		};
+		for (const box of productTicks) box.checked = false;
+		productTicks.clear();
 		const covered: string[] = [];
 		for (const box of boxes('shots')) {
 			if (!ids(box.value).every((a) => rest.includes(a))) continue;
-			box.checked = true;
+			check(box);
 			covered.push(...ids(box.value));
 		}
 		rest = rest.filter((a) => !covered.includes(a));
-		for (const box of boxes('antigens')) if (rest.includes(box.value)) box.checked = true;
-		if (shots) byProduct = [...byProduct, ...rest];
+		if (shots) {
+			byProduct = [...byProduct, ...rest];
+			await tick();
+		}
+		for (const box of boxes('antigens')) if (rest.includes(box.value)) check(box);
 	}
 </script>
 
@@ -86,7 +100,12 @@
 
 	<Field id="{prefix}vaccine-product_shortcut" label="Product shortcut">
 		{#snippet children(control)}
-			<select {...control} name="{prefix}product_shortcut" class={SELECT_CLASS} onchange={tick}>
+			<select
+				{...control}
+				name="{prefix}product_shortcut"
+				class={SELECT_CLASS}
+				onchange={chooseProduct}
+			>
 				<option value="">Choose a product</option>
 				{#each catalogue.products as p (p.id)}
 					<option value={p.id} data-antigens={p.antigens.join(',')}>{p.name}</option>
@@ -104,7 +123,8 @@
 					type="checkbox"
 					name="{prefix}antigens"
 					value={a.id}
-					checked={ticked.includes(a.id) || byProduct.includes(a.id)}
+					checked={ticked.includes(a.id)}
+					onchange={(e) => productTicks.delete(e.currentTarget)}
 					aria-invalid={error('antigens') ? 'true' : undefined}
 					aria-describedby={error('antigens') ? ANTIGENS_ERROR : undefined}
 					class="size-5 shrink-0 accent-primary"
@@ -136,6 +156,7 @@
 						name="{prefix}shots"
 						value={shot.antigens}
 						checked={posted.includes(shot.antigens)}
+						onchange={(e) => productTicks.delete(e.currentTarget)}
 						aria-invalid={error('antigens') ? 'true' : undefined}
 						aria-describedby={error('antigens') ? ANTIGENS_ERROR : undefined}
 						class="size-5 shrink-0 accent-primary"

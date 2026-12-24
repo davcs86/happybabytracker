@@ -363,6 +363,39 @@ test('the Record sheet lists only the open shots, and links the full form for th
 	);
 });
 
+test('another product takes back only what the first one ticked', async ({ page }) => {
+	const kid = await ivy(page);
+	const sheet = await openSheet(
+		page,
+		pageUrl(kid),
+		recordVisit('1 year'),
+		'Record 1 year vaccines'
+	);
+	const product = field(page, 'Product shortcut');
+	await untilHydrated(product);
+	const ticked = () =>
+		sheet
+			.getByRole('checkbox', { checked: true })
+			.evaluateAll((boxes) => boxes.map((b) => (b as HTMLInputElement).value));
+	const visit = ['hepatitis_a', 'measles,mumps,rubella', 'varicella'];
+	await expect.poll(ticked).toEqual(visit);
+	// Hib is a shot of the list; the other five are not in it until the product names them.
+	await product.selectOption({ label: SIX_IN_ONE });
+	await expect(sheet.getByRole('checkbox', { checked: true })).toHaveCount(3 + 6);
+	// Hepatitis B is the person's from here on.
+	await sheet.getByRole('checkbox', { name: 'Hepatitis B' }).uncheck();
+	await sheet.getByRole('checkbox', { name: 'Hepatitis B' }).check();
+	await product.selectOption({ label: 'Rotavirus' });
+	await expect
+		.poll(async () => (await ticked()).sort())
+		.toEqual([...visit, 'hepatitis_b', 'rotavirus'].sort());
+	// A product of what the server ticked, then none: those stay ticked.
+	await product.selectOption({ label: 'MMR' });
+	await product.selectOption({ label: 'Choose a product' });
+	await expect.poll(async () => (await ticked()).sort()).toEqual([...visit, 'hepatitis_b'].sort());
+	await expectAccessible(page);
+});
+
 test('the Record sheet of a child with no schedule lists every vaccine', async ({ page }) => {
 	const kid = await ivy(page, '');
 	await page.goto(pageUrl(kid));
