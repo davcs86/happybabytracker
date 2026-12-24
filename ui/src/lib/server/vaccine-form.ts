@@ -44,7 +44,7 @@ export const VACCINE_FIELD_MESSAGES: Record<string, string> = {
 };
 
 export const DISMISS_FIELD_MESSAGES: Record<string, string> = {
-	before: 'Enter a date',
+	before: VACCINE_FIELD_MESSAGES.given_on,
 	reason: 'Choose a reason from the list'
 };
 
@@ -168,8 +168,11 @@ export function readDismissForm(form: FormData): {
 	return isReason(reason) ? { input: { reason }, field: null } : { input: null, field: 'reason' };
 }
 
-// before is checked first, as the API does.
-export function readDismissBeforeForm(form: FormData): {
+// before is checked first, as the API does; today is the child's.
+export function readDismissBeforeForm(
+	form: FormData,
+	today: string
+): {
 	values: { before: string; reason: string };
 	input: { before: string; reason: VaccineDismissReason } | null;
 	field: 'before' | 'reason' | null;
@@ -178,7 +181,8 @@ export function readDismissBeforeForm(form: FormData): {
 		before: String(form.get('before') ?? '').trim(),
 		reason: String(form.get('reason') ?? '')
 	};
-	if (!validDate(values.before)) return { values, input: null, field: 'before' };
+	if (!validDate(values.before) || values.before > today)
+		return { values, input: null, field: 'before' };
 	if (!isReason(values.reason)) return { values, input: null, field: 'reason' };
 	return { values, input: { before: values.before, reason: values.reason }, field: null };
 }

@@ -233,16 +233,18 @@ describe('readDismissForm and readDismissBeforeForm', () => {
 		expect(readDismissForm(new FormData())).toEqual({ input: null, field: 'reason' });
 	});
 
-	it('reads a strict date and a reason, the date first', () => {
-		expect(readDismissBeforeForm(form({ before: '2026-01-31', reason: 'not_needed' }))).toEqual({
+	it('reads a strict date that is not in the future and a reason, the date first', () => {
+		const today = '2026-01-31';
+		const read = (fields: Fields) => readDismissBeforeForm(form(fields), today);
+		expect(read({ before: '2026-01-31', reason: 'not_needed' })).toEqual({
 			values: { before: '2026-01-31', reason: 'not_needed' },
 			input: { before: '2026-01-31', reason: 'not_needed' },
 			field: null
 		});
-		for (const before of ['', '2026-02-30', '1e3', '2026-1-31']) {
-			expect(readDismissBeforeForm(form({ before, reason: 'x' })).field).toBe('before');
+		for (const before of ['', '2026-01-32', '1e3', '2026-1-31', '2026-02-01', '2027-01-01']) {
+			expect(read({ before, reason: 'x' }).field, before).toBe('before');
 		}
-		expect(readDismissBeforeForm(form({ before: '2026-01-31', reason: 'x' })).field).toBe('reason');
+		expect(read({ before: '2026-01-31', reason: 'x' }).field).toBe('reason');
 	});
 });
 
@@ -275,7 +277,10 @@ describe('vaccineApiFailure and dismissApiFailure', () => {
 		});
 		expect(
 			dismissApiFailure({ ok: false, status: 422, reason: 'invalid', field: 'before' }, {})
-		).toMatchObject({ status: 422, data: { field: 'before', message: 'Enter a date' } });
+		).toMatchObject({
+			status: 422,
+			data: { field: 'before', message: VACCINE_FIELD_MESSAGES.given_on }
+		});
 	});
 });
 

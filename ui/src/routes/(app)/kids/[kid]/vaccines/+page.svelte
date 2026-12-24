@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 	import Field from '#lib/components/entry/Field.svelte';
@@ -28,7 +29,18 @@
 		resolve('/(app)/kids/[kid]/vaccines/[administration]', { kid: data.kid.id, administration });
 
 	const before = $derived(form?.form === 'dismissBefore' ? form : null);
-	const dismissed = $derived(before && 'dismissed' in before ? before.dismissed : null);
+	// Without JavaScript the address says what a Dismiss or its Undo did (vaccinesSaidPath).
+	const said = $derived(page.url.searchParams.get('said'));
+	const dismissed = $derived(
+		before && 'dismissed' in before ? before.dismissed : said === 'dismissed' ? 1 : undefined
+	);
+	const status = $derived(
+		dismissed !== undefined
+			? `Dismissed ${dismissed} ${dismissed === 1 ? 'vaccine' : 'vaccines'}.`
+			: said === 'undone'
+				? 'Dismissal undone'
+				: null
+	);
 	const beforeFailure = $derived(before && 'message' in before ? before : null);
 	// A dismiss-before failure without a field shows here, as a caregiver has no form to show it in.
 	const lineFailure = $derived(
@@ -104,9 +116,9 @@
 			{lineFailure}
 		</p>
 	{/if}
-	{#if dismissed !== null}
+	{#if status}
 		<p class="rounded-xl border bg-background px-3 py-2.5 text-[13px] xl:col-span-2" role="status">
-			{`Dismissed ${dismissed} ${dismissed === 1 ? 'vaccine' : 'vaccines'}.`}
+			{status}
 		</p>
 	{/if}
 
@@ -293,6 +305,7 @@
 								name="before"
 								type="date"
 								value={beforeFailure?.values?.before ?? ''}
+								max={data.vaccines.today}
 							/>
 						{/snippet}
 					</Field>

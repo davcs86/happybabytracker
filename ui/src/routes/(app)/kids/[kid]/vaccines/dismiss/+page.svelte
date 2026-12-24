@@ -42,6 +42,9 @@
 		<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
 			{data.title} stays on the page as Dismissed and can be restored.
 		</p>
+		<p class="text-[13px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
+			{data.antigens}
+		</p>
 		<input type="hidden" name="line" value={data.line} />
 		<fieldset class="flex flex-col gap-2">
 			<legend class="sr-only">Reason</legend>

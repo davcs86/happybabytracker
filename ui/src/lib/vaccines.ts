@@ -74,6 +74,16 @@ export function vaccineCards(lines: VaccineLine[]): VaccineCard[] {
 	return [...cards.values()];
 }
 
+/** How many cards that were open have been dismissed since. The API counts lines, one for each antigen. */
+export function cardsDismissed(was: VaccineGroup[], now: VaccineGroup[]): number {
+	const dismissed = new Set(
+		now.flatMap((g) => g.lines.filter((l) => l.status === 'dismissed').map((l) => l.id))
+	);
+	return was
+		.flatMap((g) => vaccineCards(g.lines))
+		.filter((c) => isOpen(c.status) && c.lines.every((l) => dismissed.has(l.id))).length;
+}
+
 export const antigenName = (id: string, catalogue: VaccineCatalogue) =>
 	catalogue.antigens.find((a) => a.id === id)?.name ?? id;
 

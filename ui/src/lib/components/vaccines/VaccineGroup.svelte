@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { Button, toast } from '@hom3lab/tenant-kit-ui';
 	import { signedOut } from '#lib/drawer.js';
-	import { vaccineDismissPath, vaccineNewPath } from '#lib/paths.js';
+	import { vaccineDismissPath, vaccineNewPath, vaccinesPath } from '#lib/paths.js';
 	import type { VaccineCatalogue, VaccineGroup } from '#lib/types.js';
 	import {
 		cardAntigens,
@@ -48,8 +49,9 @@
 	const undoDismissal: SubmitFunction =
 		() =>
 		async ({ result, update }) => {
-			await update({ reset: false });
-			if (result.type !== 'redirect' || signedOut(result)) return;
+			if (result.type !== 'redirect' || signedOut(result)) return update({ reset: false });
+			// The toast says it here, not the status line of the redirect's address.
+			await goto(vaccinesPath(kidId), { replace: true, reset: false, refreshAll: true });
 			toast.dismiss();
 			toast('Dismissal undone');
 		};

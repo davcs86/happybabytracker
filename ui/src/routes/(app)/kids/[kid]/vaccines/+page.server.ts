@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { vaccinesPath } from '#lib/paths.js';
-import { schemaChosen, vaccineCards } from '#lib/vaccines.js';
+import { vaccinesSaidPath } from '#lib/paths.js';
+import { cardsDismissed, schemaChosen } from '#lib/vaccines.js';
 import { setKidCookie } from '#lib/server/cookie.js';
 import { failPage } from '#lib/server/outcome.js';
 import {
@@ -31,13 +31,10 @@ export const load: PageServerLoad = async ({ locals, params, cookies }) => {
 	};
 };
 
-// The API counts a dismissal's lines, one for each antigen; the page counts what it shows, one card for each dose.
-async function dismissedCards(locals: App.Locals, kidId: string): Promise<number> {
+async function readVaccines(locals: App.Locals, kidId: string) {
 	const r = await locals.api.vaccines(kidId);
 	if (!r.ok) failPage(r);
-	return r.data.groups
-		.flatMap((g) => vaccineCards(g.lines))
-		.filter((c) => c.status === 'dismissed').length;
+	return r.data;
 }
 
 export const actions: Actions = {
@@ -47,16 +44,16 @@ export const actions: Actions = {
 			cardLines((await request.formData()).get('line'))
 		);
 		if (!r.ok) return dismissApiFailure(r, { form: 'undoDismiss' as const });
-		redirect(303, vaccinesPath(params.kid));
+		redirect(303, vaccinesSaidPath(params.kid, 'undone'));
 	},
 	dismissBefore: async ({ request, locals, params }) => {
-		const { values, input, field } = readDismissBeforeForm(await request.formData());
+		const was = await readVaccines(locals, params.kid);
+		const { values, input, field } = readDismissBeforeForm(await request.formData(), was.today);
 		const extra = { form: 'dismissBefore' as const, values };
 		if (!input) return fail(422, { ...extra, field, message: DISMISS_FIELD_MESSAGES[field!] });
-		const was = await dismissedCards(locals, params.kid);
 		const r = await locals.api.dismissBefore(params.kid, input.before, input.reason);
 		if (!r.ok) return dismissApiFailure(r, extra);
-		const now = await dismissedCards(locals, params.kid);
-		return { form: 'dismissBefore' as const, dismissed: Math.max(0, now - was) };
+		const now = await readVaccines(locals, params.kid);
+		return { form: 'dismissBefore' as const, dismissed: cardsDismissed(was.groups, now.groups) };
 	}
 };
