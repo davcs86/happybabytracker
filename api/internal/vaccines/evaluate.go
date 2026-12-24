@@ -118,15 +118,28 @@ func Evaluate(s Schema, doses []Dose, dismissals map[string]string, birthDate, t
 			continue
 		}
 		slices.SortStableFunc(lines, func(a, b Line) int { return cmp.Compare(a.Series, b.Series) })
-		for i, l := range lines {
+		open := 0
+		for _, l := range lines {
+			if _, off := dismissals[l.ID]; !off {
+				open++
+			}
+		}
+		// Doses fill the lines that are not dismissed first; more doses than those fill dismissed ones too.
+		spare, next := max(0, len(given)-open), 0
+		for _, l := range lines {
 			ls, err := state(l, birthDate, today, loc)
 			if err != nil {
 				return Evaluation{}, err
 			}
-			if i < len(given) {
-				d := given[i]
+			reason, off := dismissals[l.ID]
+			if next < len(given) && (!off || spare > 0) {
+				if off {
+					spare--
+				}
+				d := given[next]
+				next++
 				ls.Status, ls.GivenOn, ls.DoseID, ls.Administration = StatusGiven, d.GivenOn, d.ID, d.Administration
-			} else if reason, ok := dismissals[l.ID]; ok {
+			} else if off {
 				ls.Status, ls.DismissReason = StatusDismissed, reason
 			}
 			if l.Kind == KindSupplementary {

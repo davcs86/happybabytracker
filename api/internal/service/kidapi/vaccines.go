@@ -497,7 +497,7 @@ func (d Deps) dismissalLines(w http.ResponseWriter, r *http.Request, more []stri
 	return kid, s, lines, true
 }
 
-// setDismissal refuses a line that is given by now: given beats dismissed, so nothing would be dismissed.
+// setDismissal refuses a line that is given by now: a dismissal would move its dose to the next line.
 func (d Deps) setDismissal(w http.ResponseWriter, r *http.Request) {
 	if !schedulesLoaded(w) {
 		return

@@ -771,6 +771,22 @@ func TestVaccinationOnlyWhileTheListedLinesAreOpen(t *testing.T) {
 	refused("the schedule is gone", body("polio", "polio-2"))
 }
 
+// The dismissed line does not take the dose, so the second phone's save finds the listed line filled.
+func TestTheSameVisitFromTwoPhonesAfterADismissal(t *testing.T) {
+	k := newKit(t)
+	kid, ana, cara := k.vaccineKid("us")
+	path := "/v1/kids/" + kid
+	if rec := k.do(http.MethodPut, path+"/vaccine-dismissals/polio-1", ana, map[string]any{"reason": "not_needed"}); rec.Code != http.StatusOK {
+		t.Fatalf("dismiss: %d %q", rec.Code, rec.Body.String())
+	}
+	body := map[string]any{"given_on": "2025-03-12", "antigens": []string{"polio"}, "open_lines": []string{"polio-2"}}
+	k.recordDose(ana, kid, body)
+	wantErr(t, k.do(http.MethodPost, path+"/vaccinations", cara, body), http.StatusConflict, "stale")
+	if got := bodyMap(t, k.do(http.MethodGet, path+"/vaccinations", ana, nil))["vaccinations"].([]any); len(got) != 1 {
+		t.Errorf("%d vaccinations, want 1", len(got))
+	}
+}
+
 func TestVaccinationsAtTheSameMomentAreStoredOnce(t *testing.T) {
 	k := newKit(t)
 	kid, ana, cara := k.vaccineKid("us")

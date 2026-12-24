@@ -250,6 +250,38 @@ func TestCountMatching(t *testing.T) {
 	}
 }
 
+// Dismissed lines are passed over while an open one is left; only doses beyond those fill them, given over dismissed.
+func TestDosesFillTheLinesThatAreNotDismissedFirst(t *testing.T) {
+	var doses []Dose
+	for i, d := range []string{"2025-03-10", "2025-05-10", "2025-07-10", "2026-04-10", "2029-01-10"} {
+		doses = append(doses, Dose{ID: "d" + string(rune('1'+i)), Administration: "a", Antigen: "diphtheria", GivenOn: d})
+	}
+	off := map[string]string{"diphtheria-1": "not_needed", "diphtheria-3": "given_unknown"}
+	for n, want := range [][5]string{
+		{"-", "", "-", "", ""},
+		{"-", "d1", "-", "", ""},
+		{"-", "d1", "-", "d2", ""},
+		{"-", "d1", "-", "d2", "d3"},
+		{"d1", "d2", "-", "d3", "d4"},
+		{"d1", "d2", "d3", "d4", "d5"},
+	} {
+		e := mustEval(t, dtSeries(), doses[:n], off, usBorn, "2030-01-01")
+		var got [5]string
+		for i := range got {
+			l, _ := find(e, "diphtheria-"+string(rune('1'+i)))
+			switch {
+			case l.Status == StatusDismissed && l.DoseID == "":
+				got[i] = "-"
+			case l.Status == StatusGiven && l.DismissReason == "":
+				got[i] = l.DoseID
+			}
+		}
+		if got != want || len(e.Other) != 0 {
+			t.Errorf("%d doses fill %v; want %v; other %+v", n, got, want, e.Other)
+		}
+	}
+}
+
 func TestOrphanDismissals(t *testing.T) {
 	e := mustEval(t, usShaped(), nil, map[string]string{"gone-1": "not_needed", "diphtheria-9": "given_unknown"}, usBorn, "2025-03-15")
 	for _, l := range append(e.Lines, e.Also...) {

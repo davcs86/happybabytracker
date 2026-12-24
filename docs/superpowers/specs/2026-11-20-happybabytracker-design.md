@@ -673,9 +673,10 @@ phone and desktop width **(owner: no functionality gaps)**.
   product name) writes one row for each antigen the vaccine covers. Because doses are counted per
   antigen and not per schedule line, switching the kid's schema keeps every recorded dose and only
   changes what is shown as due **(owner: changeable at any time)**.
-- A schema file lists, per antigen, a numbered series of doses with windows. Matching is by count
-  only: the kid's Nth recorded dose of an antigen fills the Nth line of that antigen's series, whenever
-  it was given. The app never judges whether a dose was valid, too early or too late **(call)**.
+- A schema file lists, per antigen, a numbered series of doses with windows. Matching is by count:
+  the kid's Nth recorded dose of an antigen fills the Nth line of that antigen's series that is not
+  dismissed, whenever it was given; only further doses fill dismissed lines **(owner, 2026-12-24)**.
+  The app never judges whether a dose was valid, too early or too late **(call)**.
 - Where a series length depends on the product (rotavirus, Hib), the file lists the longest series and
   marks the product-dependent lines "may not be needed". Recurring doses (seasonal influenza) are
   listed as recurring and are never due or overdue **(call)**.
