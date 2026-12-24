@@ -2,8 +2,9 @@
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '$app/forms';
 	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
-	import { Alert, Badge, Button, toast } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Badge, Button, failedSave, toast } from '@hom3lab/tenant-kit-ui';
 	import { CHOICE_CLASS } from '#lib/components/field.js';
+	import { SERVER_ERROR, signedOut } from '#lib/drawer.js';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
 	import {
 		growthEntryPath,
@@ -61,6 +62,7 @@
 		(message: string): SubmitFunction =>
 		() =>
 		async ({ result, update }) => {
+			if (signedOut(result)) return failedSave(SERVER_ERROR);
 			await update({ reset: false });
 			if (result.type !== 'redirect' && result.type !== 'success') return;
 			// One toast at a time: a new one replaces the old.

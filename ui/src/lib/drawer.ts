@@ -1,4 +1,4 @@
-import { deserialize, type SubmitFunction } from '$app/forms';
+import { deserialize, type ActionResult, type SubmitFunction } from '$app/forms';
 import { goto, invalidateAll, preloadData, refreshAll, replaceState } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
@@ -44,10 +44,15 @@ export const withKit = (kit: DrawerRoutes | undefined): DrawerRoutes =>
 // out from the form, when it is submitted or when Undo is tapped, says what was undone or that it could not be, and a
 // sheet that stays open reloads its data. A failure is the kit's failedSave; a 404 renders Not found, as the kit's does.
 const OFFLINE = 'No connection, so this wasn’t saved. Try again when you’re back online.';
-const SERVER_ERROR =
+export const SERVER_ERROR =
 	'Something went wrong on our side and this wasn’t saved. Try again in a moment.';
 const GONE = 'Someone deleted this entry, so it can’t be saved. It’s been removed from your list.';
 const drawerState = () => (page.state as { drawer?: DrawerState }).drawer;
+
+/** Whether a form's answer is the redirect to the sign-in page: the session has ended and nothing was changed. */
+export const signedOut = (result: ActionResult) =>
+	result.type === 'redirect' &&
+	new URL(result.location, page.url.href).pathname === resolve('/login');
 
 async function closeAndWait() {
 	closeDrawer();
@@ -95,11 +100,7 @@ async function takeBack(options: Options, form: FormData, eager: Undo | null) {
 				headers: { 'x-sveltekit-action': 'true' }
 			});
 			const result = deserialize(await res.text());
-			// Without a session the answer is a redirect to the sign-in page: nothing was taken back.
-			const signedOut =
-				result.type === 'redirect' &&
-				new URL(result.location, page.url.href).pathname === resolve('/login');
-			if ((result.type === 'success' || result.type === 'redirect') && !signedOut) {
+			if ((result.type === 'success' || result.type === 'redirect') && !signedOut(result)) {
 				// refreshAll keeps an open sheet and what is typed in it. The sheet that offered the Undo reloads its data.
 				await refreshAll();
 				if (options.stay) await refreshDrawer(drawerState());
@@ -160,6 +161,7 @@ export const savedAs =
 				failedSave(result.status === undefined && !navigator.onLine ? OFFLINE : SERVER_ERROR);
 				return;
 			}
+			if (signedOut(result)) return failedSave(SERVER_ERROR);
 			const open = drawerState();
 			if (result.type === 'success' && inPlace.includes(action.search.replace(/^\?\//, ''))) {
 				return update({ reset: false, invalidateAll: false });

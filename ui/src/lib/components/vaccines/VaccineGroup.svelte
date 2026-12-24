@@ -4,6 +4,7 @@
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { Button, toast } from '@hom3lab/tenant-kit-ui';
+	import { signedOut } from '#lib/drawer.js';
 	import { vaccineDismissPath, vaccineNewPath } from '#lib/paths.js';
 	import type { VaccineCatalogue, VaccineGroup } from '#lib/types.js';
 	import {
@@ -42,12 +43,14 @@
 	]);
 	const cards = $derived(vaccineCards(group.lines));
 
-	const undoDismissal: SubmitFunction = () => async ({ result, update }) => {
-		await update({ reset: false });
-		if (result.type !== 'redirect' || result.location === resolve('/login')) return;
-		toast.dismiss();
-		toast('Dismissal undone');
-	};
+	const undoDismissal: SubmitFunction =
+		() =>
+		async ({ result, update }) => {
+			await update({ reset: false });
+			if (result.type !== 'redirect' || signedOut(result)) return;
+			toast.dismiss();
+			toast('Dismissal undone');
+		};
 </script>
 
 <section aria-labelledby={headingId}>
