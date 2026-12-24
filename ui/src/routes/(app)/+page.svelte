@@ -24,7 +24,9 @@
 	{:else}
 		<PageHeader title="Home" />
 		{#if data.user?.roles.includes('admin')}
-			<Button href={resolve('/(app)/admin/parents')} size="lg" class="self-start">Parents</Button>
+			<Button href={resolve('/(app)/admin/parents')} size="lg" class="self-start justify-self-start"
+				>Parents</Button
+			>
 		{/if}
 	{/if}
 </Page.Root>
