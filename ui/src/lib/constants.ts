@@ -97,10 +97,10 @@ export const SAVED = [
 	'You left'
 ] as const;
 export type Saved = (typeof SAVED)[number];
-// DESIGN 8.2: another phone was first, so the page only catches up with it.
-export const ALREADY_STARTED =
-	'Someone else already started this on another phone. It’s shown now.';
-export const ALREADY_ENDED = 'Someone else already ended this on another phone. It’s updated now.';
+// The API does not tell who was first, and it may be the same person's second tap: DESIGN 8.2's words without "someone
+// else" and "another phone".
+export const ALREADY_STARTED = 'This was already started. It’s shown now.';
+export const ALREADY_ENDED = 'This was already ended. It’s updated now.';
 // The kit's local identity floor (MinPasswordLen), a parent's too since B8 (owner, 2026-12-16): a password set
 // from an invite or a reset link.
 export const MIN_PASSWORD_LEN = 16;

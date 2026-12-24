@@ -112,6 +112,29 @@ test('a second tap on a timer sends one start and one end, and the end says how 
 	}
 });
 
+test('a timer that is running or has ended already is said without naming anybody', async ({
+	page
+}) => {
+	const kid = await anasKid(page);
+	await openHome(page, kid);
+	const other = await page.context().newPage();
+	await openHome(other, kid);
+	// The same person on a second page: nobody else did anything.
+	for (const [button, said, repeated] of [
+		['Sleep', 'Sleep started', 'This was already started. It’s shown now.'],
+		['End sleep', 'Slept ', 'This was already ended. It’s updated now.']
+	]) {
+		for (const [where, text] of [
+			[page, said],
+			[other, repeated]
+		] as const) {
+			await where.getByRole('main').getByRole('button', { name: button, exact: true }).click();
+			await expect(toast(where, text)).toBeVisible();
+			await where.waitForLoadState('networkidle');
+		}
+	}
+});
+
 test('a timer that could not be ended keeps the page and says so in its card', async ({ page }) => {
 	const kid = await anasKid(page);
 	await postRedirect(page, `/kids/${kid.id}/log/sleep?/save`, { started_at: '', ended_at: '' });
