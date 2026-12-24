@@ -29,7 +29,7 @@ The visits are grouped in three places:
 2. **Coming up**: later visits. The first one is open, the others are folded.
 3. **Completed (N)**: visits whose vaccines are all given, dismissed or available. They are folded.
 
-Each visit is a card you open and close by tapping its title. Inside, one injection is one card: its name and dose ("6-in-1 · dose 2"), the vaccines it holds, a status and a sentence. If some of its vaccines are given and some are not, it is two cards, and each names its own vaccines. The sentence is:
+Each visit is a card you open and close by tapping its title, which also names the doses that are still open ("Rotavirus · dose 1"). Inside, the open doses come first; the given ones wait under them in one row, "6 given", that you tap to open. A visit with nothing open lists all of them. One injection is one card: its name and dose ("6-in-1 · dose 2"), the vaccines it holds, a status and a sentence. If some of its vaccines are given and some are not, it is two cards, and each names its own vaccines. The sentence is:
 
 - "Usual window Oct 24, 2026 – Jan 24, 2027" for a routine vaccine.
 - "May not be needed, depending on the product. Usual window ..." for one that may not be needed.

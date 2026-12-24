@@ -118,3 +118,9 @@ Phone frame 390 px wide, content height 2100 px; side-nav frame 980 px wide, con
 - A visit is "2-month vaccines", "12-week vaccines", "1-year vaccines", and its button "Record 2-month vaccines"; in
   place of "Record 12 weeks vaccines" and the like above. The PDF uses the same names. A visit from 12 months on is in
   years and months, "1-year 6-month vaccines". An age that stands alone stays "2 months".
+
+## Owner decision 2026-12-24: the open doses first
+
+- In a visit the open doses (overdue, due, upcoming, available) stand first, then the dismissed ones. The given ones
+  fold into one row under them, "6 given", closed at first. A visit with nothing open lists all its doses, as drawn.
+- The visit's header names its open doses under its title: "Rotavirus · dose 1", several with a comma between them.
