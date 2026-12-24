@@ -91,14 +91,6 @@ export type AdminLink = { kind: 'invite' | 'reset'; issuedAt: string; expiresAt:
 
 export type ParentLink = { kind: 'invite' | 'reset'; url: string; expiresAt: string };
 
-export type SessionInfo = {
-	id: string;
-	createdAt: string;
-	lastSeenAt: string;
-	current: boolean;
-	deviceLabel: string | null;
-};
-
 // The module registry's unions (registry.ts).
 type RegisteredModule = (typeof MODULE_REGISTRY)[number];
 type RegisteredTracker = Extract<RegisteredModule, { tracker: unknown }>['tracker'];
