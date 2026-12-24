@@ -34,9 +34,7 @@
 		...(data.running.tummy ? [{ kind: 'tummy' as const, entry: data.running.tummy }] : [])
 	]);
 	const failed = (...names: string[]) => (form && names.includes(form.form) ? form : null);
-	const dueList = $derived(
-		dueLines(data.due, HOME_DUE_MAX, data.kid.id, data.kid.timeZone, data.todayDate)
-	);
+	const dueList = $derived(dueLines(data.due, HOME_DUE_MAX, data.kid.id, data.kid.timeZone, now));
 </script>
 
 <svelte:head>
@@ -71,6 +69,7 @@
 			kidId={data.kid.id}
 			zone={data.kid.timeZone}
 			units={data.units}
+			{now}
 		/>
 	</div>
 	<div class="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-[22px]">

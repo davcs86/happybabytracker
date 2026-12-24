@@ -115,11 +115,6 @@ export function todayIn(timeZone: string, now = new Date()): string {
 	return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
-export function formatInstant(rfc3339: string): string {
-	const iso = new Date(rfc3339).toISOString();
-	return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
-}
-
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 // The running clock: H:MM:SS, the hours growing past a day.

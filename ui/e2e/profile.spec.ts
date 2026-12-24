@@ -52,7 +52,7 @@ test('a guardian sees the details, the settings, the people and the delete entry
 	).toBeVisible();
 
 	const details = region(page, 'Details');
-	for (const text of ['Leo', 'August 20, 2024', '35 weeks 2 days', 'Male', leo.timeZone]) {
+	for (const text of ['Leo', '20 Aug 2024', '35 weeks 2 days', 'Male', leo.timeZone]) {
 		await expect(details.getByText(text, { exact: true })).toBeVisible();
 	}
 	await expect(details.getByRole('link', { name: 'Edit details' })).toHaveAttribute(

@@ -132,3 +132,7 @@ Phone frame 390 px wide, content height 3296 px; side-nav frame 980 px wide, con
 - Tummy time is a filter chip ("Tummy time"), a row ("Tummy time {HH:MM}–{HH:MM} ({duration})", running:
   "Tummy time since {HH:MM}"), a bar segment in the "Last 7 days" strip (`tracker-tummy`), and a day
   total "{minutes} / {goal} min" (text only).
+
+## Owner decision 2026-12-24: dates
+
+A day's heading is "Today", "Yesterday", "22 Dec" or "22 Dec 2025" (DESIGN 9). The strip keeps its short weekdays.

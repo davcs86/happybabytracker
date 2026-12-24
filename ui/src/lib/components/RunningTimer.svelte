@@ -23,10 +23,10 @@
 	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import { Alert, Button } from '@hom3lab/tenant-kit-ui';
 	import { MAX_SESSION_HOURS, TRACKER_TITLE } from '#lib/constants.js';
+	import { inSentence, when } from '#lib/dates.js';
 	import { formatElapsed } from '#lib/format.js';
 	import { entryPath } from '#lib/paths.js';
 	import { pageForms } from '#lib/saved.svelte.js';
-	import { formatClock } from '#lib/time-zone.js';
 
 	let {
 		timer,
@@ -44,6 +44,7 @@
 	} = $props();
 
 	const forms = pageForms();
+	const since = (instant: string) => inSentence(when(instant, now, zone));
 	// A refusal of this timer, from whichever page its forms were sent.
 	const refusal = $derived.by(() => {
 		const own: string[] = [END_TIMER[timer.kind].form];
@@ -86,21 +87,18 @@
 		<div class="flex-1">
 			{#if timer.kind === 'sleep'}
 				<p class="text-[15px] font-semibold">
-					Asleep since {formatClock(timer.entry.startedAt, zone)}
+					Asleep since {since(timer.entry.startedAt)}
 				</p>
 			{:else if timer.kind === 'tummy'}
 				<p class="text-[15px] font-semibold">
-					Tummy time since {formatClock(timer.entry.startedAt, zone)}
+					Tummy time since {since(timer.entry.startedAt)}
 				</p>
 			{:else}
 				<p class="text-[15px] font-semibold">
-					Nursing, {timer.entry.side} since {formatClock(
-						timer.entry.sideSince ?? timer.entry.startedAt,
-						zone
-					)}
+					Nursing, {timer.entry.side} since {since(timer.entry.sideSince ?? timer.entry.startedAt)}
 				</p>
 				<p class="text-[12.5px] text-muted-foreground">
-					Started {formatClock(timer.entry.startedAt, zone)}
+					Started {since(timer.entry.startedAt)}
 				</p>
 			{/if}
 		</div>

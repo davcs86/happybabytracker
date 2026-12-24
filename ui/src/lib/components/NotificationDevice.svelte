@@ -4,7 +4,7 @@
 	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import { Button, Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { PUSH_LABEL_MAX_LEN } from '#lib/constants.js';
-	import { formatInstant } from '#lib/format.js';
+	import { whenUtc } from '#lib/dates.js';
 	import { pageForms } from '#lib/saved.svelte.js';
 	import type { Kid, PushDevice } from '#lib/types.js';
 
@@ -70,7 +70,7 @@
 {:else}
 	<div class="min-w-0 flex-1">
 		<p class="text-[15px] font-semibold [overflow-wrap:anywhere]">{device.label}</p>
-		<p class="text-[12.5px] text-muted-foreground">Added {formatInstant(device.createdAt)}</p>
+		<p class="text-[12.5px] text-muted-foreground">Added {whenUtc(device.createdAt, new Date())}</p>
 	</div>
 {/if}
 <form

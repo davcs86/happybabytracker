@@ -2,7 +2,6 @@ import { describe, expect, it } from './vitest';
 import { SUMMARY_MAX_DAYS } from '../../src/lib/constants';
 import {
 	defaultKinds,
-	formatDayHeading,
 	groupByDay,
 	sinceLast,
 	weekCells,
@@ -388,13 +387,6 @@ describe('groupByDay', () => {
 	});
 });
 
-describe('formatDayHeading', () => {
-	it('writes the weekday and the date without the locale or the server zone', () => {
-		expect(formatDayHeading('2026-03-29')).toBe('Sun 29 Mar 2026');
-		expect(formatDayHeading('2026-10-14')).toBe('Wed 14 Oct 2026');
-	});
-});
-
 const ALL: TrackerKind[] = ['bottles', 'nursing', 'pumping', 'sleep', 'diapers', 'meals'];
 const ctx = { zone: 'UTC', today: '2026-11-22', defaults: ALL };
 const params = (s: string) => new URLSearchParams(s);
@@ -606,6 +598,7 @@ describe('weekDates', () => {
 });
 
 describe('weekCells', () => {
+	const NOON = new Date('2026-11-25T12:00:00Z');
 	const day = (date: string, over: Partial<DaySummary> = {}): DaySummary => ({
 		date,
 		bottles: { count: 0, ml: 0, floz_hundredths: 0 },
@@ -630,12 +623,12 @@ describe('weekCells', () => {
 		day('2026-11-25', { meals: { count: 1 } })
 	];
 	it('names Today and Yesterday, counts every tracker and says what happened in the label', () => {
-		const cells = weekCells(days, '2026-11-25', 'ml');
+		const cells = weekCells(days, NOON, 'UTC', 'ml');
 		expect(cells.map((c) => c.dow)).toEqual(['Mon', 'Yest.', 'Today']);
 		expect(cells[1].label).toBe(
 			'Yesterday: 2 bottles (250 ml) · 1 nursing (26 min) · 3 diapers · sleep 1 h 30 min'
 		);
-		expect(cells[0].label).toBe('Mon 23 Nov 2026: nothing logged');
+		expect(cells[0].label).toBe('23 Nov: nothing logged');
 		expect(cells[2].label).toBe('Today: 1 solids');
 		expect(cells[1].segs).toEqual([
 			{ type: 'bottle', count: 2 },
@@ -648,7 +641,8 @@ describe('weekCells', () => {
 	it('gives tummy time its own segment and names it in the label', () => {
 		const cell = weekCells(
 			[day('2026-11-25', { tummy: { count: 2, seconds: 25 * 60 } })],
-			'2026-11-25',
+			NOON,
+			'UTC',
 			'ml'
 		)[0];
 		expect(cell.segs).toEqual([{ type: 'tummy', count: 2 }]);
@@ -657,7 +651,8 @@ describe('weekCells', () => {
 	it('counts a sleep on the day it started, and a symptom', () => {
 		const [cell] = weekCells(
 			[day('2026-11-25', { sleep: { seconds: 21600, count: 0 }, symptoms: { count: 3 } })],
-			'2026-11-25',
+			NOON,
+			'UTC',
 			'ml'
 		);
 		expect(cell.segs).toEqual([{ type: 'symptom', count: 3 }]);
@@ -665,26 +660,27 @@ describe('weekCells', () => {
 		expect(cell.label).toBe('Today: sleep 6 h · 3 symptoms');
 	});
 	it('counts a visit, so a day with nothing else is not said to be empty', () => {
-		const [cell] = weekCells([day('2026-11-25', { visits: { count: 1 } })], '2026-11-25', 'ml');
+		const [cell] = weekCells([day('2026-11-25', { visits: { count: 1 } })], NOON, 'UTC', 'ml');
 		expect(cell.segs).toEqual([{ type: 'visit', count: 1 }]);
 		expect(cell.total).toBe(1);
 		expect(cell.label).toBe('Today: 1 visit');
 	});
 	it('counts no visits for an API that does not', () => {
-		const [cell] = weekCells([day('2026-11-25', { visits: { count: null } })], '2026-11-25', 'ml');
+		const [cell] = weekCells([day('2026-11-25', { visits: { count: null } })], NOON, 'UTC', 'ml');
 		expect(cell.segs).toEqual([]);
 		expect(cell.label).toBe('Today: nothing logged');
 	});
 	it('shows one sleep for an API that does not count them', () => {
 		const [cell] = weekCells(
 			[day('2026-11-25', { sleep: { seconds: 60, count: null } })],
-			'2026-11-25',
+			NOON,
+			'UTC',
 			'ml'
 		);
 		expect(cell.segs).toEqual([{ type: 'sleep', count: 1 }]);
 	});
 	it('reads volumes in the parent unit', () => {
-		expect(weekCells(days, '2026-11-25', 'floz')[1].label).toContain('2 bottles (8.45 fl oz)');
+		expect(weekCells(days, NOON, 'UTC', 'floz')[1].label).toContain('2 bottles (8.45 fl oz)');
 	});
 });
 

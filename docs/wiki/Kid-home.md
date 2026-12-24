@@ -83,7 +83,7 @@ If you press **End sleep** or **End nursing** on a timer that has run for more t
 
 ### What does Due show?
 
-**Due** lists the medication doses that need attention, then a medical visit of the next 24 hours, then the vaccine doses that are due, then the other medical visits of the next seven days. A line reads, for example, "Vitamin D · 10:00 · overdue", "Iron drops · 20:00", "Rotavirus, dose 2" with "Opens the Vaccines page" under it and the badge "Overdue", or "Well-child visit, Fri 27 Nov, 09:15". Each open vaccine dose has a line of its own, the overdue ones first. Each line opens its own page. The state is in words, not only in colour.
+**Due** lists the medication doses that need attention, then a medical visit of the next 24 hours, then the vaccine doses that are due, then the other medical visits of the next seven days. A line reads, for example, "Vitamin D · 10:00 · overdue", "Iron drops · 20:00", "Rotavirus, dose 2" with "Opens the Vaccines page" under it and the badge "Overdue", or "Well-child visit, 27 Nov, 09:15". Each open vaccine dose has a line of its own, the overdue ones first. Each line opens its own page. The state is in words, not only in colour.
 
 Only three lines are shown. If more are due, a link follows for each kind that has more, for example "2 more on the Vaccines page", "2 more on the Medication page" or "2 more on the Visits page".
 

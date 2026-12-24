@@ -3,8 +3,8 @@ import {
 	courseCurrent,
 	courseEnded,
 	doseCountLabel,
-	scheduleLabel,
-	whenLabel
+	lastDoseLabel,
+	scheduleLabel
 } from '../../src/lib/medication';
 
 describe('scheduleLabel', () => {
@@ -64,26 +64,19 @@ describe('scheduleLabel', () => {
 	});
 });
 
-describe('whenLabel', () => {
-	it('shows the clock time alone for today on the kid clock', () => {
-		expect(whenLabel('2026-11-23T14:05:00Z', 'UTC', '2026-11-23')).toBe('14:05');
-		expect(whenLabel('2026-11-23T00:00:00Z', 'UTC', '2026-11-23')).toBe('00:00');
-		expect(whenLabel('2026-11-23T23:59:59Z', 'UTC', '2026-11-23')).toBe('23:59');
-	});
-
-	it('adds the kid-local date for any other day, so a time is never read as today', () => {
-		expect(whenLabel('2026-11-22T14:05:00Z', 'UTC', '2026-11-23')).toBe('2026-11-22 14:05');
-		expect(whenLabel('2026-11-24T08:00:00Z', 'UTC', '2026-11-23')).toBe('2026-11-24 08:00');
-		expect(whenLabel('2025-12-31T23:59:00Z', 'UTC', '2026-01-01')).toBe('2025-12-31 23:59');
-	});
-
-	it('compares the day on the kid clock, not on UTC', () => {
-		// 23:30Z is already 00:30 the next day in Madrid.
-		expect(whenLabel('2026-11-23T23:30:00Z', 'Europe/Madrid', '2026-11-24')).toBe('00:30');
-		expect(whenLabel('2026-11-23T23:30:00Z', 'Europe/Madrid', '2026-11-23')).toBe(
-			'2026-11-24 00:30'
+describe('lastDoseLabel', () => {
+	const now = new Date('2026-11-23T15:00:00Z');
+	it('says at before a time alone, and names the day in the sentence otherwise', () => {
+		expect(lastDoseLabel('2026-11-23T14:05:00Z', now, 'UTC')).toBe('Last dose logged at 14:05');
+		expect(lastDoseLabel('2026-11-22T23:30:00Z', now, 'Europe/Madrid')).toBe(
+			'Last dose logged at 00:30'
 		);
-		expect(whenLabel('2026-11-23T23:30:00Z', 'Not/AZone', '2026-11-23')).toBe('23:30');
+		expect(lastDoseLabel('2026-11-22T14:05:00Z', now, 'UTC')).toBe(
+			'Last dose logged yesterday 14:05'
+		);
+		expect(lastDoseLabel('2026-11-20T14:05:00Z', now, 'UTC')).toBe(
+			'Last dose logged 20 Nov, 14:05'
+		);
 	});
 });
 

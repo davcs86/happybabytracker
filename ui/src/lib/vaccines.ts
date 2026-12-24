@@ -1,4 +1,5 @@
 import { VACCINE_STATUS_LABEL, VACCINE_UNIT_LABEL, VACCINES_NOT_TICKED } from './constants';
+import { dayLabel } from './dates';
 import type {
 	VaccineAge,
 	VaccineCatalogue,
@@ -36,24 +37,21 @@ export const visitKey = ({ from }: Pick<VaccineGroup, 'from'>) => `${from.n}${fr
 
 export const statusLabel = (status: VaccineStatus) => VACCINE_STATUS_LABEL[status];
 
-export const vaccineDate = (date: string) =>
-	new Intl.DateTimeFormat('en-US', {
-		timeZone: 'UTC',
-		month: 'short',
-		day: 'numeric',
-		year: 'numeric'
-	}).format(new Date(`${date}T00:00:00Z`));
-
 // untilDate is the first day the window is over; recurring lines have no window to show.
-export function windowLabel(line: Pick<VaccineLine, 'kind' | 'fromDate' | 'untilDate'>): string {
-	const usual = `Usual window ${vaccineDate(line.fromDate)} – ${vaccineDate(line.untilDate)}`;
+export function windowLabel(
+	line: Pick<VaccineLine, 'kind' | 'fromDate' | 'untilDate'>,
+	now: Date | number,
+	zone: string
+): string {
+	const from = dayLabel(line.fromDate, now, zone);
+	const usual = `Usual window ${from} – ${dayLabel(line.untilDate, now, zone)}`;
 	switch (line.kind) {
 		case 'routine':
 			return usual;
 		case 'may_not_be_needed':
 			return `May not be needed, depending on the product. ${usual}`;
 		case 'supplementary':
-			return `Available from ${vaccineDate(line.fromDate)}`;
+			return `Available from ${from}`;
 		case 'recurring':
 			return '';
 	}

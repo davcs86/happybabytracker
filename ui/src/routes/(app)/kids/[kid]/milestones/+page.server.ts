@@ -22,6 +22,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies, url }) => 
 	setKidCookie(cookies, kid.data.id);
 	return {
 		kid: kid.data,
+		now: Date.now(),
 		milestones: milestones.data,
 		open: readOpenItem(url),
 		// A failed modules call shows the page as it is when the module is on.

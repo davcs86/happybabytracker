@@ -223,3 +223,8 @@ unavailable; rate limited; after a pick; the edit sheet of a visit with an NPI; 
   200 % zoom; long names and addresses wrap (`overflow-wrap:anywhere`).
 - Every state above works with JavaScript disabled.
 - Visual baselines created from the build: panel open with results, after a pick, unavailable.
+
+## Owner decision 2026-12-24: dates
+
+The rows, the visit's own page ("27 Nov, 09:15 · 30 min") and Home's line ("Well-child visit, tomorrow 09:15") take
+the one form of DESIGN 9, without the weekday.

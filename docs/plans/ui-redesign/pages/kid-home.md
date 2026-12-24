@@ -119,3 +119,8 @@ Supersedes the tables above where they differ (`docs/superpowers/specs/2026-12-0
 
 - "Leave this child" says what Leave on Access says, word for word: "You will stop seeing {child}. Entries stay for
   everyone else, and a guardian can invite you again."
+
+## Owner decision 2026-12-24: dates
+
+Latest names the day of an entry that is not of today: "Yesterday 19:10", "22 Dec, 09:37" (DESIGN 9). A running card
+does the same: "Asleep since yesterday 22:10".

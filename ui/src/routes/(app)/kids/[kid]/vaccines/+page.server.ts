@@ -26,6 +26,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies }) => {
 	setKidCookie(cookies, kid.data.id);
 	return {
 		kid: kid.data,
+		now: Date.now(),
 		chosen: schemaChosen(kid.data.vaccineSchema, schemas.data),
 		vaccines: vaccines.data,
 		catalogue: catalogue.data

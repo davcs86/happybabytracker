@@ -7,7 +7,6 @@ import {
 	schemaChosen,
 	statusLabel,
 	vaccineCards,
-	vaccineDate,
 	visitKey,
 	windowLabel
 } from '../../src/lib/vaccines';
@@ -45,23 +44,17 @@ describe('status and due labels', () => {
 	});
 });
 
-describe('vaccineDate', () => {
-	it('is the short date, whatever the zone', () => {
-		expect(vaccineDate('2026-10-07')).toBe('Oct 7, 2026');
-	});
-});
-
 describe('windowLabel', () => {
-	const dates = { fromDate: '2025-03-10', untilDate: '2025-04-10' };
-	it('says the usual window, by kind', () => {
-		expect(windowLabel({ ...dates, kind: 'routine' })).toBe(
-			'Usual window Mar 10, 2025 – Apr 10, 2025'
+	const now = new Date('2026-01-20T12:00:00Z');
+	const label = (kind: VaccineLine['kind']) =>
+		windowLabel({ fromDate: '2025-12-10', untilDate: '2026-01-10', kind }, now, 'UTC');
+	it('says the usual window, by kind, with the year where it is not this one', () => {
+		expect(label('routine')).toBe('Usual window 10 Dec 2025 – 10 Jan');
+		expect(label('may_not_be_needed')).toBe(
+			'May not be needed, depending on the product. Usual window 10 Dec 2025 – 10 Jan'
 		);
-		expect(windowLabel({ ...dates, kind: 'may_not_be_needed' })).toBe(
-			'May not be needed, depending on the product. Usual window Mar 10, 2025 – Apr 10, 2025'
-		);
-		expect(windowLabel({ ...dates, kind: 'supplementary' })).toBe('Available from Mar 10, 2025');
-		expect(windowLabel({ ...dates, kind: 'recurring' })).toBe('');
+		expect(label('supplementary')).toBe('Available from 10 Dec 2025');
+		expect(label('recurring')).toBe('');
 	});
 });
 

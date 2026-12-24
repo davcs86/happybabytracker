@@ -21,7 +21,7 @@ Doses you recorded stay listed under **Other recorded vaccinations** while there
 
 ### How do I read the schedule?
 
-Under the title the page shows the child's age counted from birth ("1 year 1 month · from birth, not corrected age") and the schedule used ("Schedule: Stub authority, Stub edition (retrieved Nov 22, 2026)").
+Under the title the page shows the child's age counted from birth ("1 year 1 month · from birth, not corrected age") and the schedule used ("Schedule: Stub authority, Stub edition (retrieved 22 Nov 2026)").
 
 The visits are grouped in three places:
 
@@ -31,10 +31,10 @@ The visits are grouped in three places:
 
 Each visit is a card you open and close by tapping its title, which also names the doses that are still open ("Rotavirus · dose 1"). Inside, the open doses come first; the given ones wait under them in one row, "6 given", that you tap to open. A visit with nothing open lists all of them. One injection is one card: its name and dose ("6-in-1 · dose 2"), the vaccines it holds, a status and a sentence. If some of its vaccines are given and some are not, it is two cards, and each names its own vaccines. The sentence is:
 
-- "Usual window Oct 24, 2026 – Jan 24, 2027" for a routine vaccine.
+- "Usual window 24 Oct – 24 Jan 2027" for a routine vaccine.
 - "May not be needed, depending on the product. Usual window ..." for one that may not be needed.
 - "Available from ..." for an optional one.
-- "Given Dec 24, 2025" for a given one. It links to the dose, so you can edit it.
+- "Given 24 Dec 2025" for a given one. It links to the dose, so you can edit it.
 - "Dismissed: not needed" or "Dismissed: given, date unknown" for a dismissed one.
 
 Some cards have a **Note** you can open. It is the schedule's own note for that vaccine.
@@ -60,7 +60,7 @@ Below the visits you find:
 
 - **About this schedule**: the licence and the attribution.
 - **What is not included**: what the schedule leaves out (shot `03-us-schedule-about-open`).
-- **Also available**: optional lines with the window ("Available from Jun 24, 2026").
+- **Also available**: optional lines with the window ("Available from 24 Jun").
 - **Every season**: vaccines taken every season, such as influenza, with "None recorded yet" or a "Given ..." link per dose.
 - **Other recorded vaccinations**: doses that are not part of a schedule line, each with its product. A very long product name wraps (shot `15-long-product-on-page`).
 

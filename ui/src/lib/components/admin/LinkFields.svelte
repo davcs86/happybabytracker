@@ -7,7 +7,7 @@
 <script lang="ts">
 	import { Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { INVITE_VALIDITY, RESET_VALIDITY } from '#lib/constants.js';
-	import { formatInstant } from '#lib/format.js';
+	import { whenUtc } from '#lib/dates.js';
 
 	// A one-time link as it is shown once: in its sheet, and without JavaScript in the answer to the form.
 	let { link }: { link: NamedLink } = $props();
@@ -17,7 +17,7 @@
 <p class="text-sm leading-normal [overflow-wrap:anywhere]">
 	This {link.kind} link for {link.name} is shown once. Copy it now and hand it over by a channel you trust.
 	It works once and is valid for {link.kind === 'invite' ? INVITE_VALIDITY : RESET_VALIDITY}
-	(until {formatInstant(link.expiresAt)}).
+	(until {whenUtc(link.expiresAt, new Date())}).
 	{#if link.kind === 'reset'}Using it also signs the parent out everywhere.{/if}
 </p>
 <div class="flex flex-col gap-1.5">

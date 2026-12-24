@@ -85,7 +85,7 @@ workflow runs no visual job: the baselines are recorded with `pnpm test:visual:u
 | `src/lib/delete-kid.test.ts` | ported | `ui/e2e/unit/delete-kid.spec.ts`. |
 | `src/lib/due.test.ts` | ported | `ui/e2e/unit/due.spec.ts`. |
 | `src/lib/entry-edit.test.ts` | ported | `ui/e2e/unit/entry-edit.spec.ts`. |
-| `src/lib/format.test.ts` | ported | `ui/e2e/unit/format.spec.ts`. |
+| `src/lib/format.test.ts` | ported | `ui/e2e/unit/format.spec.ts`; the dates are in `dates.spec.ts`. |
 | `src/lib/growth-chart.test.ts` | ported | `ui/e2e/unit/growth-chart.spec.ts`. |
 | `src/lib/growth-units.test.ts` | ported | `ui/e2e/unit/growth-units.spec.ts`. |
 | `src/lib/growth.test.ts` | ported | `ui/e2e/unit/growth.spec.ts`. |

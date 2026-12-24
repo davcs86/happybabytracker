@@ -1,9 +1,9 @@
 <script lang="ts">
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import { Button } from '@hom3lab/tenant-kit-ui';
+	import { dayHeading, inSentence } from '#lib/dates.js';
 	import { correctedAgeLabel, rowMeasures } from '#lib/growth.js';
 	import { growthEntryPath, growthMeasurePath } from '#lib/paths.js';
-	import { formatDayHeading } from '#lib/timeline.js';
 	import type { GrowthRow, Measure, Units } from '#lib/types.js';
 
 	let {
@@ -11,13 +11,17 @@
 		kidId,
 		units,
 		measure: current,
-		selected = null
+		selected = null,
+		zone,
+		now
 	}: {
 		rows: GrowthRow[];
 		kidId: string;
 		units: Pick<Units, 'weight' | 'length'>;
 		measure: Measure;
 		selected?: string | null;
+		zone: string;
+		now: number;
 	} = $props();
 
 	// Rows dated before the expected term are drawn hatched; their lines say so in words.
@@ -26,7 +30,7 @@
 
 <ul aria-label="Measurements" class="flex flex-col gap-2">
 	{#each rows as row (row.id)}
-		{@const date = formatDayHeading(row.measuredOn)}
+		{@const date = dayHeading(row.measuredOn, now, zone)}
 		<li
 			class="flex flex-col gap-1 rounded-xl border bg-card p-3 {row.id === selected
 				? 'border-[1.5px] border-primary'
@@ -52,11 +56,12 @@
 					data-drawer="Edit measurement"
 					variant="outline"
 					size="icon"
-					title="Edit the measurement of {date}"
-					><PencilIcon aria-hidden="true" class="size-5" /><span class="sr-only"
-						>Edit the measurement of {date}</span
-					></Button
+					title="Edit the measurement of {inSentence(date)}"
 				>
+					<PencilIcon aria-hidden="true" class="size-5" /><span class="sr-only">
+						Edit the measurement of {inSentence(date)}
+					</span>
+				</Button>
 			</div>
 			<div class="text-sm">
 				{#each rowMeasures(row, units) as m (m.measure)}

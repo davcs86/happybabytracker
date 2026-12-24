@@ -126,6 +126,8 @@
 					kidName={data.kid.name}
 					selected={data.selected}
 					selectHref={(id) => `${growthMeasurePath(data.kid.id, data.measure)}&sel=${id}`}
+					zone={data.kid.timeZone}
+					now={data.now}
 				/>
 			</section>
 
@@ -168,6 +170,8 @@
 					kidId={data.kid.id}
 					units={data.units}
 					measure={data.measure}
+					zone={data.kid.timeZone}
+					now={data.now}
 				/>
 			{/if}
 			<section aria-labelledby="list-heading" class="flex flex-col gap-2.5">
@@ -178,6 +182,8 @@
 					units={data.units}
 					measure={data.measure}
 					selected={data.selected}
+					zone={data.kid.timeZone}
+					now={data.now}
 				/>
 			</section>
 		{/if}

@@ -7,7 +7,6 @@ import {
 	formatDaysAgo,
 	formatElapsed,
 	formatDuration,
-	formatInstant,
 	formatMilk,
 	formatVolume,
 	todayIn
@@ -80,12 +79,6 @@ describe('todayIn', () => {
 
 	it('defaults to the current instant', () => {
 		expect(todayIn('UTC')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-	});
-});
-
-describe('formatInstant', () => {
-	it('shows an RFC 3339 instant as a UTC date and minute', () => {
-		expect(formatInstant('2026-11-21T09:05:59Z')).toBe('2026-11-21 09:05 UTC');
 	});
 });
 

@@ -26,7 +26,7 @@ The list has two groups:
 - **Upcoming**: the visits still to come, soonest first.
 - **Past**: the visits that have happened, newest first.
 
-Each row shows the kind of visit ("Well-child visit", "Sick visit", "Specialist visit", "Dental visit", "Emergency visit" or "Other visit"), the date and time, for example "Fri 27 Nov 2026, 09:15", and the doctor or clinic when one was typed. A cancelled visit keeps its place in the list with a **Cancelled** badge. Tap a row to open the visit.
+Each row shows the kind of visit ("Well-child visit", "Sick visit", "Specialist visit", "Dental visit", "Emergency visit" or "Other visit"), the date and time, for example "27 Nov, 09:15" (a near one says "Tomorrow 09:15"), and the doctor or clinic when one was typed. A cancelled visit keeps its place in the list with a **Cancelled** badge. Tap a row to open the visit.
 
 With no visit yet, the page says "No visits yet." with an **Add a visit** button (shot `01-no-visits`).
 
@@ -102,7 +102,7 @@ Without JavaScript, **Search** and **Use this provider** post the whole visit fo
 
 The visit's page shows the kind as its title with a badge (**Upcoming**, **Past** or **Cancelled**), then:
 
-- the day, the time and the length, for example "Friday 27 November 2026, 09:15 · 30 min";
+- the day, the time and the length, for example "27 Nov, 09:15 · 30 min";
 - the doctor or clinic and the place, for example "Dr Rivera · Northside Clinic, room 4";
 - "Reason:" and the reason;
 - "Times are in UTC" (the child's zone).
@@ -175,7 +175,7 @@ A record made at a visit says so on its own edit sheet in Growth, Vaccines or Me
 
 ### Where else do visits appear?
 
-- **Home**: an upcoming visit in the next seven days is a line in **Due**, for example "Well-child visit, Fri 27 Nov, 09:15", after the medication lines, and before the vaccine lines when it is within the next 24 hours, else after them; it opens the visit. When Due is full, the rest are counted as "N more on the Visits page". See [Kid home](Kid-home.md).
+- **Home**: an upcoming visit in the next seven days is a line in **Due**, for example "Well-child visit, 27 Nov, 09:15", after the medication lines, and before the vaccine lines when it is within the next 24 hours, else after them; it opens the visit. When Due is full, the rest are counted as "N more on the Visits page". See [Kid home](Kid-home.md).
 - **Timeline**: a **Visits** chip shows one row per visit on its day, "Cancelled" under a cancelled one; the row opens the visit. See [Timeline](Timeline.md).
 - **Export PDF**: a **Medical visits** chip adds the visits of the range to the PDF. See [Export PDF](Export-PDF.md).
 

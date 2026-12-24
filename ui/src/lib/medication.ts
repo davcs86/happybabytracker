@@ -1,4 +1,5 @@
-import { formatClock, instantToLocalInput } from './time-zone';
+import { inSentence, when } from './dates';
+import { formatClock } from './time-zone';
 import type { Medication, Schedule } from './types';
 
 // The schedule as the API stores it; the app shows it and never suggests one.
@@ -15,10 +16,10 @@ export function scheduleLabel(schedule: Schedule, startAt: string, zone: string)
 	}
 }
 
-// The kid-local clock time, with its date unless it is today so a time is never read as today's.
-export function whenLabel(instant: string, zone: string, today: string): string {
-	const [date, time] = instantToLocalInput(instant, zone).split('T');
-	return date === today ? time : `${date} ${time}`;
+/** "Last dose logged at 09:37", and "Last dose logged yesterday 09:37" where the day is named. */
+export function lastDoseLabel(givenAt: string, now: Date | number, zone: string): string {
+	const at = when(givenAt, now, zone);
+	return `Last dose logged ${at === formatClock(givenAt, zone) ? 'at ' : ''}${inSentence(at)}`;
 }
 
 // end_on is the course's last day, inclusive.

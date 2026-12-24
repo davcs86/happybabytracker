@@ -12,7 +12,6 @@ import { checklistTitle, openChecklist } from '#lib/milestones.js';
 import { dueOrder } from '#lib/due.js';
 import { quickLog } from '#lib/quick-log.js';
 import { todayRows } from '#lib/today.js';
-import { todayInOrUtc } from '#lib/time-zone.js';
 import { KID_COOKIE, PARENT_HOME } from '#lib/server/constants.js';
 import { clearKidCookie, setKidCookie } from '#lib/server/cookie.js';
 import { failAction, failPage, type ApiFailure } from '#lib/server/outcome.js';
@@ -32,7 +31,6 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 	if (!home.ok) failPage(home);
 	setKidCookie(cookies, kid.data.id);
 	const enabled = new Set(home.data.modules.filter((m) => m.enabled).map((m) => m.module));
-	const today = todayInOrUtc(kid.data.timeZone);
 	// A failed call leaves the tile its plain line rather than failing the page.
 	const list = milestones.ok ? openChecklist(milestones.data.checklists) : null;
 	return {
@@ -41,7 +39,6 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 		quickLog: quickLog(home.data.band, home.data.modules, home.data.running, home.data.last),
 		milestoneList: list && checklistTitle(list.ageMonths),
 		due: dueOrder(home.data.due, new Date()),
-		todayDate: today,
 		today: todayRows(
 			home.data.today,
 			enabled,

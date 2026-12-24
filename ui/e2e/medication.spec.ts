@@ -5,8 +5,9 @@ import {
 	MAX_SCHEDULE_TIMES,
 	MEDICATION_TEXT_MAX_LEN
 } from '../src/lib/constants';
-import { whenLabel } from '../src/lib/medication';
-import { instantToLocalInput, todayInOrUtc } from '../src/lib/time-zone';
+import { inSentence, when } from '../src/lib/dates';
+import { lastDoseLabel } from '../src/lib/medication';
+import { instantToLocalInput } from '../src/lib/time-zone';
 import { expectAccessible } from './accessible';
 import {
 	asParent,
@@ -42,8 +43,8 @@ const rfc = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z')
 // An instant on a whole minute, so a datetime-local input shows it exactly.
 const minute = (offset: number) =>
 	rfc(Math.floor(Date.now() / MS_PER_MINUTE) * MS_PER_MINUTE + offset * MS_PER_MINUTE);
-// What the page shows for an instant: a bare time on the kid's today, else with the date.
-const shown = (instant: string, zone = 'UTC') => whenLabel(instant, zone, todayInOrUtc(zone));
+// What the page shows for an instant.
+const shown = (instant: string, zone = 'UTC') => when(instant, new Date(), zone);
 const ymd = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const clock = (ms: number) => new Date(ms).toISOString().slice(11, 16);
 
@@ -171,10 +172,12 @@ test('lists the active courses with their schedule, last dose and next due', asy
 	await expect(calpol).toContainText('2.5 ml');
 	await expect(calpol).toContainText([clock(soon), clock(later)].sort().join(', '));
 	await expect(calpol).toContainText('No dose logged yet');
-	await expect(calpol).toContainText(`Next due ${shown(rfc(soon))}`);
+	await expect(calpol).toContainText(`Next due ${inSentence(shown(rfc(soon)))}`);
 	const amoxil = card(page, 'Amoxil');
 	await expect(amoxil).toContainText(`Every 6 hours from ${clock(Date.parse(start))}`);
-	await expect(amoxil).toContainText(`Next due ${shown(rfc(Date.parse(start) + 6 * H))}`);
+	await expect(amoxil).toContainText(
+		`Next due ${inSentence(shown(rfc(Date.parse(start) + 6 * H)))}`
+	);
 	const vitamin = card(page, 'Vitamin D');
 	await expect(vitamin).toContainText('As needed');
 	await expect(vitamin).toContainText('No dose logged yet');
@@ -569,14 +572,14 @@ test('a dose logged from the filtered list keeps the filter', async ({ page }) =
 	).toHaveCount(1);
 });
 
-test('a dose logged a day ago shows its date, never a bare time', async ({ page }) => {
+test('a dose logged a day ago says yesterday, never a bare time', async ({ page }) => {
 	const kid = await mia(page);
 	const calpol = await seedCourse(page, kid, { name: 'Calpol', start: minute(-3 * 24 * 60) });
 	const yesterday = minute(-24 * 60);
 	await seedDose(page, kid, calpol.id, { at: yesterday });
 	await page.goto(pageUrl(kid));
 	await expect(card(page, 'Calpol')).toContainText(
-		`Last dose logged at ${instantToLocalInput(yesterday, 'UTC').replace('T', ' ')}`
+		`Last dose logged yesterday ${instantToLocalInput(yesterday, 'UTC').slice(11)}`
 	);
 });
 
@@ -909,7 +912,7 @@ test('a dose is deleted from its edit page behind the confirm, and the last dose
 	await expectAccessible(page);
 	await deleteDose(page);
 	await onMedication(page, kid);
-	await expect(card(page, 'Calpol')).toContainText(`Last dose logged at ${shown(older.at!)}`);
+	await expect(card(page, 'Calpol')).toContainText(lastDoseLabel(older.at!, new Date(), 'UTC'));
 	await expect(doseLinks(page)).toHaveCount(1);
 	await expect(recent(page).getByRole('link')).toHaveAttribute('href', doseUrl(kid, older.id));
 

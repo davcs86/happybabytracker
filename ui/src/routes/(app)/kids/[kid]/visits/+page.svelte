@@ -4,9 +4,9 @@
 	import ModuleOff from '#lib/components/ModuleOff.svelte';
 	import { Alert, Badge, Button } from '@hom3lab/tenant-kit-ui';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
+	import { when } from '#lib/dates.js';
 	import { visitNewPath, visitPath } from '#lib/paths.js';
 	import type { VisitRow } from '#lib/types.js';
-	import { visitWhen } from '#lib/visits.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
@@ -46,7 +46,9 @@
 					>
 					<div class="min-w-0 flex-1 [overflow-wrap:anywhere]">
 						<h3 class="text-[15px] font-semibold">{VISIT_KIND_LABEL[visit.kind]}</h3>
-						<p class="text-[13.5px] text-muted-foreground">{visitWhen(visit.startsAt, zone)}</p>
+						<p class="text-[13.5px] text-muted-foreground">
+							{when(visit.startsAt, data.now, zone)}
+						</p>
 						{#if visit.provider}<p class="text-[13.5px] text-muted-foreground">
 								{visit.provider}
 							</p>{/if}

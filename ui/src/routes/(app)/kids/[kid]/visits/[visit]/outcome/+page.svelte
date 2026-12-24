@@ -13,8 +13,8 @@
 		MAX_OUTCOME_VACCINATIONS,
 		VISIT_KIND_LABEL
 	} from '#lib/constants.js';
+	import { inSentence, when } from '#lib/dates.js';
 	import { saved } from '#lib/saved.svelte.js';
-	import { visitWhen } from '#lib/visits.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
@@ -57,7 +57,9 @@
 
 {#snippet info()}
 	<p class="text-[13.5px] text-muted-foreground">
-		{VISIT_KIND_LABEL[data.visit.kind]}, {visitWhen(data.visit.startsAt, data.kid.timeZone)}
+		{VISIT_KIND_LABEL[data.visit.kind]}, {inSentence(
+			when(data.visit.startsAt, data.now, data.kid.timeZone)
+		)}
 	</p>
 	<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">
 		Times are in {data.kid.timeZone}

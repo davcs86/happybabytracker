@@ -1,9 +1,8 @@
 import { VISIT_KIND_LABEL } from './constants';
+import { inSentence, when } from './dates';
 import { medicationPath, vaccinesPath, visitPath, visitsPath } from './paths';
-import { whenLabel } from './medication';
 import type { HomeDue, HomeDueVaccine } from './types';
 import { groupTitle } from './vaccines';
-import { visitDueWhen } from './visits';
 
 export type DueLine = {
 	kind: HomeDue['kind'];
@@ -22,7 +21,7 @@ const MORE_PAGE: Record<HomeDue['kind'], string> = {
 const MORE_ORDER = ['medication', 'vaccine', 'visit'] as const satisfies HomeDue['kind'][];
 
 // A missed dose, in the words of Home and of its course's card.
-export const overdueDose = (when: string) => `${when} · overdue`;
+export const overdueDose = (dose: string) => `${dose} · overdue`;
 
 // Each open dose on its own, overdue before due; an API that predates the doses names only the visit.
 function vaccineLines(visits: HomeDueVaccine[], href: string): DueLine[] {
@@ -56,7 +55,7 @@ export function dueLines(
 	max: number,
 	kidId: string,
 	zone: string,
-	today: string
+	now: Date | number
 ): DueLine[] {
 	const pages: Record<HomeDue['kind'], string> = {
 		medication: medicationPath(kidId),
@@ -72,13 +71,13 @@ export function dueLines(
 				return [
 					{
 						kind: entry.kind,
-						text: `${VISIT_KIND_LABEL[entry.visitKind]}, ${visitDueWhen(entry.startsAt, zone)}`,
+						text: `${VISIT_KIND_LABEL[entry.visitKind]}, ${inSentence(when(entry.startsAt, now, zone))}`,
 						href: visitPath(kidId, entry.id)
 					}
 				];
 			case 'medication': {
-				const when = `${entry.medication.name} · ${whenLabel(entry.dueAt, zone, today)}`;
-				const text = entry.state === 'overdue' ? overdueDose(when) : when;
+				const dose = `${entry.medication.name} · ${when(entry.dueAt, now, zone)}`;
+				const text = entry.state === 'overdue' ? overdueDose(dose) : dose;
 				return [{ kind: entry.kind, text, href: pages.medication }];
 			}
 		}

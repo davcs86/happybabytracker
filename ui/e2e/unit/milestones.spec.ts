@@ -68,36 +68,14 @@ describe('domainLabel', () => {
 });
 
 describe('reachedLabel', () => {
+	const NOW = new Date('2026-11-10T12:00:00Z');
 	it.each([
-		['2026-03-04', 'Reached on 4 March 2026'],
-		['2026-01-01', 'Reached on 1 January 2026'],
-		['2025-12-31', 'Reached on 31 December 2025'],
-		['2024-02-29', 'Reached on 29 February 2024'],
-		['2026-11-10', 'Reached on 10 November 2026']
-	])('words %s as a civil date', (date, label) => {
-		expect(reachedLabel(date)).toBe(label);
-	});
-
-	it('names every month', () => {
-		const months = Array.from({ length: 12 }, (_, i) =>
-			reachedLabel(`2026-${String(i + 1).padStart(2, '0')}-15`)
-		);
-		expect(months).toEqual(
-			[
-				'January',
-				'February',
-				'March',
-				'April',
-				'May',
-				'June',
-				'July',
-				'August',
-				'September',
-				'October',
-				'November',
-				'December'
-			].map((m) => `Reached on 15 ${m} 2026`)
-		);
+		['2026-03-04', 'Reached on 4 Mar'],
+		['2026-11-10', 'Reached on 10 Nov'],
+		['2025-12-31', 'Reached on 31 Dec 2025'],
+		['2024-02-29', 'Reached on 29 Feb 2024']
+	])('words %s as a civil date, never as a word for a day', (date, label) => {
+		expect(reachedLabel(date, NOW, 'UTC')).toBe(label);
 	});
 });
 
@@ -106,7 +84,7 @@ describe('wording', () => {
 		const all = [
 			...MILESTONE_AGES.map(checklistTitle),
 			...MILESTONE_DOMAINS.map(domainLabel),
-			reachedLabel('2026-03-04')
+			reachedLabel('2026-03-04', new Date(), 'UTC')
 		];
 		expect(all.flatMap(judged)).toEqual([]);
 	});

@@ -20,13 +20,17 @@
 		checklist,
 		marker,
 		target,
-		failed
+		failed,
+		zone,
+		now
 	}: {
 		kidId: string;
 		checklist: MilestoneChecklist;
 		marker: string | null;
 		target: string | null;
 		failed: { item: string; message: string } | null;
+		zone: string;
+		now: number;
 	} = $props();
 
 	const forms = pageForms();
@@ -75,7 +79,7 @@
 									<span
 										class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground"
 									>
-										{reachedLabel(item.reached.reachedOn)}
+										{reachedLabel(item.reached.reachedOn, now, zone)}
 										<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the entry page's path helper, absolute like the other links to pages without JavaScript -->
 										<Button
 											href={milestoneEntryPath(kidId, item.reached.id)}

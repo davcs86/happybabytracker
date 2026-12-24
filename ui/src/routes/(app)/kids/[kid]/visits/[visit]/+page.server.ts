@@ -20,7 +20,7 @@ async function stored(locals: App.Locals, params: { kid: string; visit: string }
 export const load: PageServerLoad = async ({ locals, params, cookies }) => {
 	const { kid, visit } = await stored(locals, params);
 	setKidCookie(cookies, kid.id);
-	return { kid, visit };
+	return { kid, visit, now: Date.now() };
 };
 
 async function setCancelled(

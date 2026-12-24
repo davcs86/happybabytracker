@@ -246,7 +246,7 @@ test('each parent says when they were last active and which link is waiting', as
 	// The invited parent never signed in, and has an invite link waiting.
 	await expect(row(page, username)).toContainText('Hasn’t signed in yet');
 	await expect(row(page, username)).toContainText(
-		/Invite link issued (Just now|\d+ min ago)\. Valid until \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC\./
+		/Invite link issued (Just now|\d+ min ago)\. Valid until \d{1,2} [A-Z][a-z]{2}(?: \d{4})?, \d{2}:\d{2} UTC\./
 	);
 	await expect(row(page, cleo.username)).not.toContainText('link issued');
 	await expectAccessible(page);

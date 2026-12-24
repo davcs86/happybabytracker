@@ -1,3 +1,4 @@
+import { dayLabel } from './dates';
 import type { MilestoneChecklist, MilestoneDomain, Milestones } from './types';
 
 // CDC's own age labels for its checklists, keyed by MILESTONE_AGES.
@@ -24,21 +25,6 @@ const DOMAIN_LABEL: Record<MilestoneDomain, string> = {
 	movement_physical: 'Movement/Physical Development'
 };
 
-const MONTH_NAMES = [
-	'January',
-	'February',
-	'March',
-	'April',
-	'May',
-	'June',
-	'July',
-	'August',
-	'September',
-	'October',
-	'November',
-	'December'
-];
-
 /** The list the page opens: this age's, or the next one before the first list's age. */
 export const openChecklist = (lists: MilestoneChecklist[]): MilestoneChecklist | null =>
 	lists.find((c) => c.position === 'current') ?? lists.find((c) => c.position === 'next') ?? null;
@@ -47,8 +33,6 @@ export const checklistTitle = (ageMonths: number): string => CHECKLIST_TITLE[age
 
 export const domainLabel = (domain: MilestoneDomain): string => DOMAIN_LABEL[domain];
 
-// date is a kid-local YYYY-MM-DD and is printed as written: no zone applies to it.
-export function reachedLabel(date: string): string {
-	const [y, m, d] = date.split('-').map(Number);
-	return `Reached on ${d} ${MONTH_NAMES[m - 1]} ${y}`;
-}
+// The fixed "Reached on" of DESIGN 9 takes a date, never a word for a day.
+export const reachedLabel = (date: string, now: Date | number, zone: string): string =>
+	`Reached on ${dayLabel(date, now, zone)}`;

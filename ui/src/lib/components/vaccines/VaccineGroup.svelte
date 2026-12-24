@@ -5,6 +5,7 @@
 	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { Button } from '@hom3lab/tenant-kit-ui';
+	import { dayHeading, inSentence } from '#lib/dates.js';
 	import { vaccineDismissPath, vaccineNewPath } from '#lib/paths.js';
 	import { pageForms } from '#lib/saved.svelte.js';
 	import type { VaccineCatalogue, VaccineGroup } from '#lib/types.js';
@@ -14,7 +15,6 @@
 		isOpen,
 		recordTitle,
 		vaccineCards,
-		vaccineDate,
 		visitKey,
 		windowLabel,
 		type VaccineCard
@@ -25,13 +25,17 @@
 		kidId,
 		catalogue,
 		guardian,
-		open
+		open,
+		zone,
+		now
 	}: {
 		group: VaccineGroup;
 		kidId: string;
 		catalogue: VaccineCatalogue;
 		guardian: boolean;
 		open: boolean;
+		zone: string;
+		now: number;
 	} = $props();
 
 	const DISMISSED_TEXT = {
@@ -88,10 +92,12 @@
 						data-drawer="Edit vaccination"
 						class="inline-flex min-h-11 items-center underline"
 					>
-						<span class="sr-only">Edit {card.title}, </span>Given {vaccineDate(line.givenOn)}
+						<span class="sr-only">Edit {card.title}, </span>Given {inSentence(
+							dayHeading(line.givenOn, now, zone)
+						)}
 					</a>
 				{:else}
-					Given {vaccineDate(line.givenOn)}
+					Given {inSentence(dayHeading(line.givenOn, now, zone))}
 				{/if}
 			</p>
 		{:else if line.dismissal}
@@ -116,7 +122,7 @@
 		{:else}
 			<div class="flex items-center gap-2">
 				<p class="flex-1 text-[12.5px] leading-[1.4] text-muted-foreground">
-					{windowLabel(card.lines.find((l) => l.kind === 'routine') ?? line)}
+					{windowLabel(card.lines.find((l) => l.kind === 'routine') ?? line, now, zone)}
 				</p>
 				{#if guardian}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the query has no resolve() form, and the link keeps an absolute path -->

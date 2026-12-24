@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import { Badge, Button } from '@hom3lab/tenant-kit-ui';
+	import { fullDate } from '#lib/dates.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
@@ -12,12 +13,6 @@
 	const kid = $derived(data.kid);
 	const settingsHref = $derived(resolve('/(app)/kids/[kid]/settings', { kid: kid.id }));
 	const accessHref = $derived(resolve('/(app)/kids/[kid]/access', { kid: kid.id }));
-	const born = $derived(
-		new Date(`${kid.birthDate}T00:00:00Z`).toLocaleDateString('en-US', {
-			dateStyle: 'long',
-			timeZone: 'UTC'
-		})
-	);
 	const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 	const gestation = $derived(
 		kid.gestationWeeks === null
@@ -28,7 +23,7 @@
 	);
 	const rows = $derived([
 		['Name', kid.name],
-		['Born', born],
+		['Born', fullDate(kid.birthDate)],
 		...(gestation ? [['Weeks at birth', gestation]] : []),
 		['Sex', kid.sex === 'female' ? 'Female' : 'Male'],
 		['Time zone', kid.timeZone]

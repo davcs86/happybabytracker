@@ -42,7 +42,7 @@
 		<span>{text}</span>
 		{#if detail}<span class="text-sm text-muted-foreground">{detail}</span>{/if}
 		<span class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-			{reachedLabel(reachedOn)}
+			{reachedLabel(reachedOn, data.now, data.kid.timeZone)}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the entry page's path helper, absolute like the other links to pages without JavaScript -->
 			<Button
 				href={milestoneEntryPath(data.kid.id, id)}
@@ -95,6 +95,8 @@
 								marker={marker(checklist.ageMonths)}
 								target={failed?.item ?? data.open}
 								{failed}
+								zone={data.kid.timeZone}
+								now={data.now}
 							/>
 						{/each}
 					</div>

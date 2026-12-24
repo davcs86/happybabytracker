@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { dayHeading } from '../src/lib/dates';
 import { todayIn } from '../src/lib/format';
-import { formatDayHeading } from '../src/lib/timeline';
 import { expectAccessible } from './accessible';
 import {
 	asParent,
@@ -27,6 +27,7 @@ const MS_PER_DAY = 86_400_000;
 const addDays = (date: string, n: number) =>
 	new Date(Date.parse(`${date}T00:00:00Z`) + n * MS_PER_DAY).toISOString().slice(0, 10);
 const TODAY = todayIn('UTC');
+const heading = (date: string) => dayHeading(date, new Date(), 'UTC');
 // Ivy is 13 months old, as the stub's was.
 const IVY_BIRTH = (() => {
 	const d = new Date(`${TODAY}T00:00:00Z`);
@@ -85,9 +86,9 @@ test('three measurements are listed newest first with scores over the source’s
 	await expect(page.getByRole('heading', { name: 'Growth', level: 1 })).toBeVisible();
 	await expect(rows(page)).toHaveCount(3);
 	await expect(rows(page)).toHaveText([
-		new RegExp(formatDayHeading(TODAY)),
-		new RegExp(formatDayHeading(MID)),
-		new RegExp(formatDayHeading(IVY_BIRTH))
+		new RegExp(heading(TODAY)),
+		new RegExp(heading(MID)),
+		new RegExp(heading(IVY_BIRTH))
 	]);
 	await expect(rows(page).first()).toContainText(/Weight 9\.5 kg: z -?\d+\.\d{2}, percentile/);
 	await expect(rows(page).first()).toContainText(/Length 76 cm: z -?\d+\.\d{2}, percentile/);
@@ -394,10 +395,13 @@ test('choosing a row selects it: a card, a ring on the chart, and a way back', a
 	const kid = await ivy(page);
 	await page.goto(growthUrl(kid));
 	await expect(page.getByRole('region', { name: 'Selected' })).toHaveCount(0);
-	await rows(page).nth(1).getByRole('link', { name: /\d{4}/ }).first().click();
+	await rows(page)
+		.nth(1)
+		.getByRole('link', { name: new RegExp(`^${heading(MID)}`) })
+		.click();
 	await expect(page).toHaveURL(/sel=/);
 	const card = page.getByRole('region', { name: 'Selected' });
-	await expect(card).toContainText(formatDayHeading(MID));
+	await expect(card).toContainText(heading(MID));
 	await expect(card.getByRole('link', { name: 'Edit the selected measurement' })).toBeVisible();
 	await expect(page.locator('circle[data-selected]')).toHaveCount(1);
 	await expectAccessible(page);
@@ -430,7 +434,7 @@ test('the chart’s tooltip reads the nearest measurement and every percentile, 
 	}).toPass();
 	// No transition but the sheet's and the chevron's (AGENTS rule 3): the tooltip appears in place.
 	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-	await expect(tip).toContainText(formatDayHeading(TODAY));
+	await expect(tip).toContainText(heading(TODAY));
 	await expect(tip).toContainText('Weight (kg): 9.5');
 	for (const label of ['3rd', '15th', '50th', '85th', '97th'])
 		await expect(tip).toContainText(`${label}:`);

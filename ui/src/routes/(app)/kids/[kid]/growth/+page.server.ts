@@ -30,6 +30,7 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies, paren
 	const sel = url.searchParams.get('sel');
 	return {
 		kid: kid.data,
+		now: Date.now(),
 		measure,
 		units: units ? { weight: units.weight, length: units.length } : METRIC_UNITS,
 		rows: rows.data,

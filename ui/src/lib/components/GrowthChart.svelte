@@ -7,6 +7,7 @@
 	import { onMount, tick } from 'svelte';
 	import { Button } from '@hom3lab/tenant-kit-ui';
 	import { CHART_VALUE_DECIMALS, GROWTH_ZOOM_MAX } from '#lib/constants.js';
+	import { dayHeading } from '#lib/dates.js';
 	import {
 		buildChart,
 		CHART,
@@ -22,7 +23,6 @@
 		yDomainWithin,
 		type ChartInput
 	} from '#lib/growth-chart.js';
-	import { formatDayHeading } from '#lib/timeline.js';
 
 	let {
 		curves,
@@ -32,12 +32,16 @@
 		sourceName,
 		kidName,
 		selected = null,
-		selectHref
+		selectHref,
+		zone,
+		now
 	}: ChartInput & {
 		sourceName: string;
 		kidName: string;
 		selected?: string | null;
 		selectHref: (id: string) => string;
+		zone: string;
+		now: number;
 	} = $props();
 
 	const chart = $derived(buildChart({ curves, rows, measure, units }));
@@ -259,7 +263,7 @@
 						class="text-xs"
 					>
 						{#snippet children({ data })}
-							<p class="font-semibold">{formatDayHeading(data.measuredOn)}</p>
+							<p class="font-semibold">{dayHeading(data.measuredOn, now, zone)}</p>
 							<p>{chart.pointAgeLabel}: {shown(data.x)}</p>
 							<p>
 								{chart.yLabel}: {shown(data.y)}{#if scoreOf(data.id)}, {scoreOf(data.id)} percentile{/if}
@@ -333,7 +337,7 @@
 				<tbody>
 					{#each chart.points as p (p.id)}
 						<tr class="border-t">
-							<td class="px-3 py-2">{formatDayHeading(p.measuredOn)}</td>
+							<td class="px-3 py-2">{dayHeading(p.measuredOn, now, zone)}</td>
 							<td class="px-3 py-2">{shown(p.x)}</td>
 							<td class="px-3 py-2">{shown(p.y)}</td>
 						</tr>

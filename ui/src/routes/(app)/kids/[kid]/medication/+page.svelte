@@ -5,7 +5,8 @@
 	import CourseCard from '#lib/components/medication/CourseCard.svelte';
 	import ModuleOff from '#lib/components/ModuleOff.svelte';
 	import { Alert, Button, UndoAlert } from '@hom3lab/tenant-kit-ui';
-	import { courseCurrent, whenLabel } from '#lib/medication.js';
+	import { courseCurrent } from '#lib/medication.js';
+	import { when } from '#lib/dates.js';
 	import { doseEntryPath, medicationNewPath } from '#lib/paths.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
@@ -84,7 +85,7 @@
 								{course}
 								kidId={data.kid.id}
 								{zone}
-								today={data.today}
+								now={data.now}
 								filtered={data.filter?.id === course.id}
 								amount={failure?.values.amount}
 								error={failure?.message}
@@ -112,7 +113,7 @@
 									{course}
 									kidId={data.kid.id}
 									{zone}
-									today={data.today}
+									now={data.now}
 									filtered={data.filter?.id === course.id}
 									amount={failure?.values.amount}
 									error={failure?.message}
@@ -144,13 +145,13 @@
 				{:else}
 					<ul class="flex flex-col gap-2.5">
 						{#each data.doses as dose (dose.id)}
-							{@const when = whenLabel(dose.givenAt, zone, data.today)}
+							{@const given = when(dose.givenAt, data.now, zone)}
 							<li>
 								<!-- eslint-disable svelte/no-navigation-without-resolve -- the dose page's path helper, absolute like the other links to pages without JavaScript -->
 								<a
 									href={doseEntryPath(data.kid.id, dose.id)}
 									data-drawer="Edit dose"
-									aria-label="{nameOf(dose.medication)}, {when}{dose.amount
+									aria-label="{nameOf(dose.medication)}, {given}{dose.amount
 										? ` ${dose.amount}`
 										: ''}{dose.note ? ` ${dose.note}` : ''}"
 									class="grid min-h-15 grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-0.5 rounded-xl border bg-card px-3 py-2 [overflow-wrap:anywhere]"
@@ -162,7 +163,7 @@
 										<PillIcon class="size-5" />
 									</span>
 									<span class="text-[15px] font-semibold">{nameOf(dose.medication)}</span>
-									<span class="text-sm text-muted-foreground">{when}</span>
+									<span class="text-sm text-muted-foreground">{given}</span>
 									{#if dose.amount}<span class="col-span-2 text-sm">{dose.amount}</span>{/if}
 									{#if dose.note}
 										<span class="col-span-2 text-[13.5px] text-muted-foreground">{dose.note}</span>

@@ -4,8 +4,9 @@
 	import DoseForm from '#lib/components/medication/DoseForm.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { Button } from '@hom3lab/tenant-kit-ui';
+	import { inSentence, when } from '#lib/dates.js';
 	import { overdueDose } from '#lib/due.js';
-	import { scheduleLabel, whenLabel } from '#lib/medication.js';
+	import { lastDoseLabel, scheduleLabel } from '#lib/medication.js';
 	import { medicationEntryPath, medicationPath } from '#lib/paths.js';
 	import type { Medication } from '#lib/types.js';
 
@@ -13,7 +14,7 @@
 		course,
 		kidId,
 		zone,
-		today,
+		now,
 		filtered = false,
 		amount = '',
 		error = null
@@ -21,7 +22,7 @@
 		course: Medication;
 		kidId: string;
 		zone: string;
-		today: string;
+		now: number;
 		// The list beside the cards shows this course's doses only.
 		filtered?: boolean;
 		// What a refused one-tap submit for this course sent back.
@@ -56,7 +57,7 @@
 	<div class="flex flex-col gap-0.5 text-sm">
 		{#if course.overdue}
 			<p class="mb-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] font-semibold">
-				{overdueDose(whenLabel(course.overdue.dueAt, zone, today))}
+				{overdueDose(when(course.overdue.dueAt, now, zone))}
 				<!-- The words say it already. -->
 				<StatusBadge status="overdue" aria-hidden="true" />
 			</p>
@@ -66,13 +67,13 @@
 		</p>
 		<p>
 			{#if course.lastDose}
-				Last dose logged at {whenLabel(course.lastDose.givenAt, zone, today)}
+				{lastDoseLabel(course.lastDose.givenAt, now, zone)}
 			{:else}
 				No dose logged yet
 			{/if}
 		</p>
 		{#if course.nextDue}
-			<p>Next due {whenLabel(course.nextDue.dueAt, zone, today)}</p>
+			<p>Next due {inSentence(when(course.nextDue.dueAt, now, zone))}</p>
 		{/if}
 	</div>
 	<DoseForm id={course.id} name={course.name} value={amount} {error}>

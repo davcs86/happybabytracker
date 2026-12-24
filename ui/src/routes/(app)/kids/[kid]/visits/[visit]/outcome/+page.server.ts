@@ -51,6 +51,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 		visit,
 		sections,
 		catalogue: catalogue?.data ?? null,
+		now: Date.now(),
 		today: todayInOrUtc(kid.timeZone),
 		blanks,
 		values: outcomeCreateValues(blanks, visit),

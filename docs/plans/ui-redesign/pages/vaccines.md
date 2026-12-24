@@ -124,3 +124,8 @@ Phone frame 390 px wide, content height 2100 px; side-nav frame 980 px wide, con
 - In a visit the open doses (overdue, due, upcoming, available) stand first, then the dismissed ones. The given ones
   fold into one row under them, "6 given", closed at first. A visit with nothing open lists all its doses, as drawn.
 - The visit's header names its open doses under its title: "Rotavirus · dose 1", several with a comma between them.
+
+## Owner decision 2026-12-24: dates
+
+"Given 7 Oct", "Given yesterday", "Usual window 24 Oct – 24 Jan 2027", "Available from 24 Jun" and "(retrieved
+22 Nov 2026)": the one form of DESIGN 9.

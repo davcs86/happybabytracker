@@ -28,6 +28,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies, url }) => 
 	setKidCookie(cookies, kid.data.id);
 	return {
 		kid: kid.data,
+		now: Date.now(),
 		today: todayInOrUtc(kid.data.timeZone),
 		courses: courses.data,
 		filter,

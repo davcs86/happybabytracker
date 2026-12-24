@@ -1,7 +1,8 @@
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { DEFAULT_VISIT_DURATION_MIN } from '../src/lib/constants';
+import { dayHeading, inSentence, when } from '../src/lib/dates';
 import { todayIn } from '../src/lib/format';
-import { formatDayHeading, weekDates } from '../src/lib/timeline';
+import { weekDates } from '../src/lib/timeline';
 import { instantToLocalInput } from '../src/lib/time-zone';
 import { expectAccessible } from './accessible';
 import {
@@ -29,7 +30,11 @@ import {
 
 // The day headings only: the strip and the running cards have their own level-2 headings.
 const dayHeadings = (page: Page) =>
-	page.getByRole('heading', { level: 2, name: /^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2} \d{4}$/ });
+	page.getByRole('heading', {
+		level: 2,
+		name: /^(Today|Yesterday|\d{1,2} [A-Z][a-z]{2}( \d{4})?)$/
+	});
+const heading = (date: string) => dayHeading(date, new Date(), 'UTC');
 
 const MS_PER_MINUTE = 60_000;
 const DAY1 = '2026-10-14';
@@ -74,8 +79,7 @@ async function seedTwoDays(page: Page, kid: string) {
 	await logEntry(page, kid, 'meals', { at: `${DAY2}T12:15`, what: 'pear', reaction: 'liked it' });
 }
 
-const day = (page: Page, date: string) =>
-	page.getByRole('region', { name: formatDayHeading(date) });
+const day = (page: Page, date: string) => page.getByRole('region', { name: heading(date) });
 const entries = (page: Page, date: string) =>
 	day(page, date).getByRole('list', { name: 'Entries' }).getByRole('listitem');
 // A row's accessible name is its timeline line, with the note after it.
@@ -203,7 +207,7 @@ test.describe('as Ana', () => {
 		expect(response?.headers()['cache-control']).toBe('no-store');
 		await expect(page.getByRole('heading', { name: 'Timeline', level: 1 })).toBeVisible();
 
-		await expect(dayHeadings(page)).toHaveText([formatDayHeading(DAY2), formatDayHeading(DAY1)]);
+		await expect(dayHeadings(page)).toHaveText([heading(DAY2), heading(DAY1)]);
 		await expect
 			.poll(() => entryNames(page, DAY2))
 			.toEqual([
@@ -501,7 +505,7 @@ test.describe('as Ana', () => {
 		await expect(page.getByText('Nothing logged in this range')).toBeVisible();
 
 		await page.goto(timelineUrl(kid.id, 'from=2026-03-29&to=2026-03-29&types=diaper'));
-		await expect(dayHeadings(page)).toHaveText([formatDayHeading('2026-03-29')]);
+		await expect(dayHeadings(page)).toHaveText([heading('2026-03-29')]);
 		await expect
 			.poll(() => entryNames(page, '2026-03-29'))
 			.toEqual(['23:30 Diaper dirty', '00:30 Diaper wet']);
@@ -509,9 +513,9 @@ test.describe('as Ana', () => {
 
 		await page.goto(timelineUrl(kid.id, 'from=2026-03-28&to=2026-03-30&types=diaper'));
 		await expect(dayHeadings(page)).toHaveText([
-			formatDayHeading('2026-03-30'),
-			formatDayHeading('2026-03-29'),
-			formatDayHeading('2026-03-28')
+			heading('2026-03-30'),
+			heading('2026-03-29'),
+			heading('2026-03-28')
 		]);
 		await expect.poll(() => entryNames(page, '2026-03-28')).toEqual(['23:30 Diaper dry']);
 		await expect.poll(() => entryNames(page, '2026-03-30')).toEqual(['00:00 Diaper both']);
@@ -664,10 +668,13 @@ test.describe('as Ana', () => {
 
 	test('a running sleep is a card on the timeline, and End closes it', async ({ page }) => {
 		const kid = await addKid(page);
-		await logEntry(page, kid.id, 'sleep', { started_at: minutesAgo(25) });
+		const started = minutesAgo(25);
+		await logEntry(page, kid.id, 'sleep', { started_at: started });
 		await page.goto(`/kids/${kid.id}/timeline`);
 		const card = page.getByRole('region', { name: 'Running now' });
-		await expect(card).toContainText(/Asleep since \d{2}:\d{2}/);
+		// Within the first 25 minutes of a day the sleep began yesterday.
+		const since = inSentence(when(`${started}:00Z`, new Date(), 'UTC'));
+		await expect(card.getByText(`Asleep since ${since}`, { exact: true })).toBeVisible();
 		await expect(page.getByRole('region', { name: 'Since last' })).toContainText('Asleep for');
 		await card.getByRole('button', { name: 'End sleep' }).click();
 		await expect(card).toHaveCount(0);

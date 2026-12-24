@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { MILESTONE_TEXT_MAX, NOTE_MAX_LEN } from '../src/lib/constants';
+import { dayLabel } from '../src/lib/dates';
 import { todayIn } from '../src/lib/format';
-import { reachedLabel } from '../src/lib/milestones';
 import { expectAccessible } from './accessible';
 import {
 	asParent,
@@ -31,6 +31,7 @@ type Kid = Awaited<ReturnType<typeof newKid>>;
 
 const MS_PER_DAY = 86_400_000;
 const TODAY = todayIn('UTC');
+const reachedLabel = (date: string) => `Reached on ${dayLabel(date, new Date(), 'UTC')}`;
 const addDays = (date: string, n: number) =>
 	new Date(Date.parse(`${date}T00:00:00Z`) + n * MS_PER_DAY).toISOString().slice(0, 10);
 // The date months (and days) before today.
@@ -349,9 +350,9 @@ test('a refused one-tap mark shows its message in the item’s row', async ({ pa
 
 test('a kid at 4 years 11 months: 4 years current, 5 years reachable', async ({ page }) => {
 	const otto = await kidOf(page, 'Otto');
-	await page.goto(pageUrl(otto));
 	// Past two years the module starts switched off.
 	await setModules(page, otto.id, { Milestones: true });
+	await page.goto(pageUrl(otto));
 	await expect(summaries(page)).toHaveCount(12);
 	await expect(list(page, 'By 4 years')).toHaveAttribute('open', '');
 	await expect(list(page, 'By 4 years').locator(':scope > summary')).toHaveText(

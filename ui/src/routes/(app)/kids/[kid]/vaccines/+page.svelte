@@ -9,15 +9,17 @@
 	import { Button, Input } from '@hom3lab/tenant-kit-ui';
 	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import VaccineGroup from '#lib/components/vaccines/VaccineGroup.svelte';
+	import { dayHeading, fullDate, inSentence } from '#lib/dates.js';
 	import { vaccineNewPath } from '#lib/paths.js';
 	import { pageForms } from '#lib/saved.svelte.js';
 	import type { VaccineGroup as Group } from '#lib/types.js';
-	import { antigenName, vaccineDate, windowLabel } from '#lib/vaccines.js';
+	import { antigenName, windowLabel } from '#lib/vaccines.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
+	const given = (date: string) => inSentence(dayHeading(date, data.now, data.kid.timeZone));
 	const guardian = $derived(data.kid.role === 'guardian');
 	const schema = $derived(data.chosen ? data.vaccines.schema : null);
 	const done = (g: Group) => ['given', 'dismissed', 'available'].includes(g.status);
@@ -80,6 +82,8 @@
 				catalogue={data.catalogue}
 				{guardian}
 				open={!openFirstOnly || i === 0}
+				zone={data.kid.timeZone}
+				now={data.now}
 			/>
 		{/each}
 	</div>
@@ -94,7 +98,7 @@
 		{#if schema}
 			<p class="text-[13px] [overflow-wrap:anywhere] text-muted-foreground">
 				Schedule: {schema.authority}, {schema.edition}
-				<span>(retrieved {vaccineDate(schema.retrieved)})</span>
+				<span>(retrieved {fullDate(schema.retrieved)})</span>
 			</p>
 		{/if}
 	</div>
@@ -138,6 +142,8 @@
 								catalogue={data.catalogue}
 								{guardian}
 								open={false}
+								zone={data.kid.timeZone}
+								now={data.now}
 							/>
 						{/each}
 					</div>
@@ -203,12 +209,12 @@
 										<a
 											href={edit(line.administration)}
 											data-drawer="Edit vaccination"
-											class="inline-flex min-h-11 items-center underline">Given {vaccineDate(line.givenOn)}</a
+											class="inline-flex min-h-11 items-center underline">Given {given(line.givenOn)}</a
 										>
 									{:else if line.status === 'given' && line.givenOn}
-										Given {vaccineDate(line.givenOn)}
+										Given {given(line.givenOn)}
 									{:else}
-										{windowLabel(line)}
+										{windowLabel(line, data.now, data.kid.timeZone)}
 									{/if}
 								</p>
 							</li>
@@ -234,7 +240,7 @@
 													href={edit(dose.administration)}
 													data-drawer="Edit vaccination"
 													class="inline-flex min-h-11 items-center underline"
-													>Given {vaccineDate(dose.givenOn)}</a
+													>Given {given(dose.givenOn)}</a
 												>
 											</li>
 										{/each}
@@ -259,7 +265,7 @@
 								href={edit(dose.administration)}
 								data-drawer="Edit vaccination"
 								class="inline-flex min-h-11 items-center font-medium underline"
-								>{name(dose.antigen)}, given {vaccineDate(dose.givenOn)}</a
+								>{name(dose.antigen)}, given {given(dose.givenOn)}</a
 							>
 							{#if dose.product}<p class="text-[12.5px] text-muted-foreground">
 									{dose.product}

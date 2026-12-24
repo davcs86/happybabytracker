@@ -124,16 +124,20 @@ const addVisit = (page: Page, kid: string, kind: string, at: Date, zone = 'UTC')
 		duration_min: String(DEFAULT_VISIT_DURATION_MIN)
 	});
 
-/** "Thu 3 Dec, 10:30" in a zone, computed here so the page's own helper is not what proves it. */
-const visitDay = (iso: string, timeZone: string) => {
-	const parts = new Intl.DateTimeFormat('en-US', {
-		timeZone,
-		weekday: 'short',
-		day: 'numeric',
-		month: 'short'
-	}).formatToParts(new Date(iso));
-	const part = (type: string) => parts.find((p) => p.type === type)?.value;
-	return `${part('weekday')} ${part('day')} ${part('month')}, ${clock(iso, timeZone)}`;
+/** "10:30", "yesterday 10:30", "tomorrow 10:30" or "3 Dec, 10:30" in a zone: computed here, so that the page's own
+    helper is not what proves it, and by calendar days, as a day of the clock change has 23 or 25 hours. */
+const dayAndClock = (iso: string, timeZone: string) => {
+	const ymd = (d: Date) => new Intl.DateTimeFormat('sv-SE', { timeZone }).format(d);
+	const [day, today] = [ymd(new Date(iso)), ymd(new Date())];
+	const time = clock(iso, timeZone);
+	const near = ['yesterday ', '', 'tomorrow '];
+	const away = (Date.parse(day) - Date.parse(today)) / (DAY_MIN * MS_PER_MINUTE);
+	if (Math.abs(away) <= 1) return `${near[away + 1]}${time}`;
+	const month = new Intl.DateTimeFormat('en-US', { timeZone, month: 'short' }).format(
+		new Date(iso)
+	);
+	const year = day.slice(0, 4) === today.slice(0, 4) ? '' : ` ${day.slice(0, 4)}`;
+	return `${Number(day.slice(8))} ${month}${year}, ${time}`;
 };
 
 /** A child of Cleo's that Ana sees as caregiver: past two, in Madrid. */
@@ -321,7 +325,7 @@ test.describe('as Ana', () => {
 		await addVisit(page, kid.id, 'sick', inMinutes(2 * DAY_MIN));
 		await page.goto(`/kids/${kid.id}`);
 		await expect(due(page).getByRole('listitem')).toHaveText([
-			`Dental visit, ${visitDay(instant(soon), 'UTC')}`,
+			`Dental visit, ${dayAndClock(instant(soon), 'UTC')}`,
 			...FIRST_DUE.slice(0, 2),
 			'21 more on the Vaccines page',
 			'1 more on the Visits page'
@@ -422,7 +426,7 @@ test.describe('as Ana', () => {
 		await addVisit(guardian, kid.id, 'dental', at, MADRID);
 		await addVisit(guardian, kid.id, 'sick', inMinutes(9 * DAY_MIN), MADRID);
 		await page.goto(`/kids/${kid.id}`);
-		const line = `Dental visit, ${visitDay(instant(at), MADRID)}`;
+		const line = `Dental visit, ${dayAndClock(instant(at), MADRID)}`;
 		await expect(due(page).getByRole('listitem')).toHaveText([line]);
 		const link = due(page).getByRole('link');
 		await expect(link).toHaveAccessibleName(line);
@@ -453,8 +457,8 @@ test.describe('as Ana', () => {
 		await page.goto(`/kids/${kid.id}`);
 		await expect(due(page).getByRole('listitem')).toHaveText([
 			`Vitamin D · ${hhmm(med)}`,
-			`Well-child visit, ${visitDay(instant(starts[0]), 'UTC')}`,
-			`Well-child visit, ${visitDay(instant(starts[1]), 'UTC')}`,
+			`Well-child visit, ${dayAndClock(instant(starts[0]), 'UTC')}`,
+			`Well-child visit, ${dayAndClock(instant(starts[1]), 'UTC')}`,
 			'2 more on the Visits page'
 		]);
 		await expect(
@@ -536,7 +540,9 @@ test.describe('as Ana', () => {
 		await logEntry(page, kid.id, 'sleep', { started_at: local(started, MADRID) });
 		await page.goto(`/kids/${kid.id}`);
 		await expect(
-			running(page).getByText(`Asleep since ${clock(instant(started), MADRID)}`)
+			running(page).getByText(`Asleep since ${dayAndClock(instant(started), MADRID)}`, {
+				exact: true
+			})
 		).toBeVisible();
 		await expectAccessible(page);
 	});

@@ -31,7 +31,8 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies, paren
 	setKidCookie(cookies, kid.data.id);
 	const zone = kid.data.timeZone;
 	const unit = session?.parent?.units.volume ?? 'ml';
-	const today = todayInOrUtc(zone);
+	const now = new Date();
+	const today = todayInOrUtc(zone, now);
 	const { filter, query, error } = readFilter(url.searchParams, {
 		zone,
 		today,
@@ -44,7 +45,7 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies, paren
 		timelineSearch({ ...filter, from: date, to: date, cursor: null }, null);
 	const view = {
 		week: weekR.ok
-			? weekCells(weekR.data, today, unit).map((c) => ({
+			? weekCells(weekR.data, now, zone, unit).map((c) => ({
 					...c,
 					query: day(c.date),
 					current: filter.from === c.date && filter.to === c.date

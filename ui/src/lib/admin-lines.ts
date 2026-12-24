@@ -1,4 +1,5 @@
-import { formatAgo, formatInstant } from './format';
+import { whenUtc } from './dates';
+import { formatAgo } from './format';
 import type { AdminLink, AdminParent } from './types';
 
 export function lastActiveLine(p: AdminParent, now: Date): string {
@@ -12,7 +13,7 @@ export function linkLine(link: AdminLink | null, now: Date): string {
 	const kind = link.kind === 'reset' ? 'Reset' : 'Invite';
 	const state =
 		Date.parse(link.expiresAt) > now.getTime()
-			? `Valid until ${formatInstant(link.expiresAt)}.`
+			? `Valid until ${whenUtc(link.expiresAt, now)}.`
 			: 'Expired.';
 	return `${kind} link issued ${formatAgo(link.issuedAt, now)}. ${state}`;
 }

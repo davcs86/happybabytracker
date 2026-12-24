@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { dayLabel } from '../src/lib/dates';
 import { todayIn } from '../src/lib/format';
 import { expectAccessible } from './accessible';
 import {
@@ -37,14 +38,8 @@ const IVY_BIRTH = (() => {
 	d.setUTCMonth(d.getUTCMonth() - 13);
 	return d.toISOString().slice(0, 10);
 })();
-const shortDate = (date: string) =>
-	new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', {
-		timeZone: 'UTC',
-		month: 'short',
-		day: 'numeric',
-		year: 'numeric'
-	});
-const SHORT_DATE = '[A-Z][a-z]{2} \\d{1,2}, \\d{4}';
+const shortDate = (date: string) => dayLabel(date, new Date(), 'UTC');
+const SHORT_DATE = '\\d{1,2} [A-Z][a-z]{2}( \\d{4})?';
 const WINDOW = new RegExp(`Usual window ${SHORT_DATE} – ${SHORT_DATE}`);
 const AT_TWO_MONTHS = addDays(IVY_BIRTH, 60);
 
@@ -163,7 +158,7 @@ test('a kid on a schedule sees the visits in age order with status texts', async
 			/^Schedule: Centers for Disease Control and Prevention \(CDC\), CDC Child and Adolescent Immunization Schedule by Age/
 		)
 	).toBeVisible();
-	await expect(page.getByText('(retrieved Nov 22, 2026)', { exact: true })).toBeVisible();
+	await expect(page.getByText('(retrieved 22 Nov 2026)', { exact: true })).toBeVisible();
 	await page.getByText('About this schedule', { exact: true }).click();
 	await expect(
 		page.getByText(/Public domain \(a work of the United States government\)/)
@@ -816,7 +811,7 @@ test('no schedule: a guardian gets a settings link, a caregiver a sentence; dose
 	const other = page.getByRole('region', { name: 'Other recorded vaccinations' });
 	await expect(other.getByRole('listitem')).toHaveCount(1);
 	await expect(other.getByRole('listitem')).toContainText('Typhoid');
-	await expect(other.getByRole('listitem')).toContainText('Jan 10, 2025');
+	await expect(other.getByRole('listitem')).toContainText('10 Jan 2025');
 	await expectAccessible(page);
 });
 

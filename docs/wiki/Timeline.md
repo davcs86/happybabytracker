@@ -10,7 +10,7 @@ With JavaScript, the edit form a row leads to open in a sheet over the page you 
 
 1. Open **Timeline** in the tab bar (phone) or the side navigation (wide screens).
 2. The page opens on the child's today. Both date fields hold today's date and every tracker the child uses is ticked.
-3. Entries sit under a heading such as "Tue 24 Nov 2026", newest first. Under the heading, a line of day totals sums what the day holds, for example bottles and millilitres, nursing minutes, diapers, sleep.
+3. Entries sit under a heading such as "Today", "Yesterday" or "22 Nov", newest first. Under the heading, a line of day totals sums what the day holds, for example bottles and millilitres, nursing minutes, diapers, sleep.
 
 With nothing logged, the page says "Nothing logged in this range" and offers a **Log something** button.
 

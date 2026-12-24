@@ -199,3 +199,7 @@ Phone frame 390 px wide, content height 2814 px; side-nav frame 980 px wide, con
   "Milestones is switched off for {child}", "Milestones are kept. Nothing is deleted.", and "Open modules" for a
   guardian or "A guardian can switch it on." for a caregiver. The baselines 08 and 09, which keep the lists, no longer
   hold.
+
+## Owner decision 2026-12-24: dates
+
+"Reached on 3 Dec", and "Reached on 3 Dec 2025" for an earlier year (DESIGN 9).

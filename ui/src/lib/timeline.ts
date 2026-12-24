@@ -1,3 +1,4 @@
+import { dayHeading } from './dates';
 import { localDate, temperatureText } from './entry-edit';
 import {
 	BOTTLE_CONTENT_LABEL,
@@ -155,19 +156,6 @@ export function groupByDay(items: readonly TimelineItem[], zone: string): DayGro
 	return groups;
 }
 
-// date is YYYY-MM-DD; formatted in UTC so neither the server's zone nor the locale moves it.
-export function formatDayHeading(date: string): string {
-	const parts = new Intl.DateTimeFormat('en-US', {
-		timeZone: 'UTC',
-		weekday: 'short',
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric'
-	}).formatToParts(new Date(`${date}T00:00:00Z`));
-	const part = (type: string) => parts.find((p) => p.type === type)?.value;
-	return `${part('weekday')} ${part('day')} ${part('month')} ${part('year')}`;
-}
-
 // A tracker's route kind, else a feed-only module's timeline type (visits).
 const moduleKind = (module: ModuleId): TimelineKind | undefined =>
 	TRACKER_ROUTE[module] ?? FEED_KIND[module];
@@ -300,25 +288,19 @@ function dayParts(d: DaySummary, unit: VolumeUnit): string[] {
 	].filter((p): p is string => p !== false);
 }
 
+const weekday = (date: string) =>
+	new Date(date).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+
 export function weekCells(
 	days: readonly DaySummary[],
-	today: string,
+	now: Date | number,
+	zone: string,
 	unit: VolumeUnit
 ): WeekCell[] {
 	return days.map((d) => {
 		const parts = dayParts(d, unit);
-		const heading =
-			d.date === today
-				? 'Today'
-				: d.date === addDays(today, -1)
-					? 'Yesterday'
-					: formatDayHeading(d.date);
-		const dow =
-			d.date === today
-				? 'Today'
-				: d.date === addDays(today, -1)
-					? 'Yest.'
-					: formatDayHeading(d.date).split(' ')[0];
+		const heading = dayHeading(d.date, now, zone);
+		const dow = heading === 'Today' ? heading : heading === 'Yesterday' ? 'Yest.' : weekday(d.date);
 		const segs: WeekCell['segs'] = [
 			{ type: 'bottle' as const, count: d.bottles.count },
 			{ type: 'nursing' as const, count: d.nursing.count },

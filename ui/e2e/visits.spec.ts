@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { VISIT_KIND_LABEL } from '../src/lib/constants';
+import { when } from '../src/lib/dates';
 import { instantToLocalInput } from '../src/lib/time-zone';
 import type { VisitKind } from '../src/lib/types';
-import { visitWhen, visitWhenLong } from '../src/lib/visits';
 import { expectAccessible } from './accessible';
 import {
 	asParent,
@@ -159,7 +159,7 @@ async function seedOutcome(page: Page, kid: Kid, v: Visit, o: Outcome) {
 
 // A row is named by its visible text: the kind, the date and time, then the provider and the badge.
 const rowName = (v: Pick<Visit, 'kind' | 'starts_at'>, kid: Kid) => {
-	const start = `${VISIT_KIND_LABEL[v.kind]} ${visitWhen(v.starts_at, kid.timeZone)}`;
+	const start = `${VISIT_KIND_LABEL[v.kind]} ${when(v.starts_at, new Date(), kid.timeZone)}`;
 	return new RegExp(`^${start.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`);
 };
 const group = (page: Page, name: 'Upcoming' | 'Past') =>
@@ -302,7 +302,7 @@ test('add a visit in a sheet: it closes, says so and the list shows the visit', 
 	await rowsOf(page, 'Upcoming').first().click();
 	await onVisit(page, 'Dental visit');
 	await expect(
-		page.getByText(visitWhenLong({ startsAt: at, durationMin: 30 }, kid.timeZone), { exact: true })
+		page.getByText(`${when(at, new Date(), kid.timeZone)} · 30 min`, { exact: true })
 	).toBeVisible();
 	await expect(page.getByText('Dr. Lee · 12 Main St', { exact: true })).toBeVisible();
 	await expect(page.getByText('Reason: Check-up', { exact: true })).toBeVisible();
@@ -401,7 +401,7 @@ test('the visit page shows the visit on the kid’s clock with its actions', asy
 	await onVisit(page, 'Specialist visit');
 	await expect(page.getByText('Upcoming', { exact: true })).toBeVisible();
 	await expect(
-		page.getByText(visitWhenLong({ startsAt: v.starts_at, durationMin: 45 }, LEO.timeZone), {
+		page.getByText(`${when(v.starts_at, new Date(), LEO.timeZone)} · 45 min`, {
 			exact: true
 		})
 	).toBeVisible();
@@ -452,7 +452,7 @@ test('the edit page opened directly keeps the stored start and its Cancel return
 	await save(page);
 	await expect(page).toHaveURL(visitUrl(kid, v.id));
 	await expect(
-		page.getByText(visitWhenLong({ startsAt: v.starts_at, durationMin: 30 }, kid.timeZone), {
+		page.getByText(`${when(v.starts_at, new Date(), kid.timeZone)} · 30 min`, {
 			exact: true
 		})
 	).toBeVisible();

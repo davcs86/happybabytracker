@@ -29,7 +29,8 @@ const visit = (n: number, startsAt = '2026-11-26T09:30:00Z'): HomeDueVisit => ({
 	startsAt,
 	visitKind: 'well_child'
 });
-const lines = (due: HomeDue[], max = 3) => dueLines(due, max, KID, 'UTC', '2026-11-23');
+const NOON = new Date('2026-11-23T12:00:00Z');
+const lines = (due: HomeDue[], max = 3) => dueLines(due, max, KID, 'UTC', NOON);
 const meds = (n: number) => Array.from({ length: n }, (_, i) => med(i + 1));
 const vaxes = (n: number) => Array.from({ length: n }, (_, i) => vax(i + 1));
 const visits = (n: number) => Array.from({ length: n }, (_, i) => visit(i + 1));
@@ -52,12 +53,13 @@ describe('dueLines', () => {
 
 	it('shows the time in the kid zone, with the date when it is not the kid-local today', () => {
 		const at = '2026-11-23T23:30:00Z';
-		expect(dueLines([med(1, 'due', at)], 3, KID, 'Europe/Madrid', '2026-11-23')[0].text).toBe(
-			'Med 1 · 2026-11-24 00:30'
+		expect(dueLines([med(1, 'due', at)], 3, KID, 'Europe/Madrid', NOON)[0].text).toBe(
+			'Med 1 · Tomorrow 00:30'
 		);
-		expect(dueLines([med(1, 'due', at)], 3, KID, 'Europe/Madrid', '2026-11-24')[0].text).toBe(
-			'Med 1 · 00:30'
-		);
+		expect(
+			dueLines([med(1, 'due', at)], 3, KID, 'Europe/Madrid', Date.parse('2026-11-24T12:00:00Z'))[0]
+				.text
+		).toBe('Med 1 · 00:30');
 	});
 
 	it('reads a vaccine dose as its name, where it leads and its status', () => {
@@ -144,7 +146,7 @@ describe('dueLines', () => {
 
 	it('applies no window of its own: an overdue entry from yesterday is listed', () => {
 		expect(lines([med(1, 'overdue', '2026-11-22T23:50:00Z')])[0].text).toBe(
-			'Med 1 · 2026-11-22 23:50 · overdue'
+			'Med 1 · Yesterday 23:50 · overdue'
 		);
 	});
 
@@ -158,16 +160,22 @@ describe('dueLines', () => {
 		expect(lines([visit(1)])).toEqual([
 			{
 				kind: 'visit',
-				text: 'Well-child visit, Thu 26 Nov, 09:30',
+				text: 'Well-child visit, 26 Nov, 09:30',
 				href: `/kids/${KID}/visits/v-1`
 			}
 		]);
 		const late: HomeDueVisit = { ...visit(2, '2026-11-26T23:30:00Z'), visitKind: 'dental' };
-		expect(dueLines([late], 3, KID, 'Europe/Madrid', '2026-11-25')[0].text).toBe(
-			'Dental visit, Fri 27 Nov, 00:30'
+		expect(dueLines([late], 3, KID, 'Europe/Madrid', NOON)[0].text).toBe(
+			'Dental visit, 27 Nov, 00:30'
 		);
-		expect(dueLines([late], 3, KID, 'America/Los_Angeles', '2026-11-25')[0].text).toBe(
-			'Dental visit, Thu 26 Nov, 15:30'
+		expect(dueLines([late], 3, KID, 'America/Los_Angeles', NOON)[0].text).toBe(
+			'Dental visit, 26 Nov, 15:30'
+		);
+	});
+
+	it('names a near day in the line', () => {
+		expect(lines([visit(1, '2026-11-24T09:30:00Z')])[0].text).toBe(
+			'Well-child visit, tomorrow 09:30'
 		);
 	});
 
@@ -194,7 +202,7 @@ describe('dueLines', () => {
 		expect(order([vax(1), visit(1, '2026-11-23T09:00:00Z')])[0].kind).toBe('visit');
 		expect(lines(order([med(1), vax(1), vax(2), vax(3), soon, later])).map((l) => l.text)).toEqual([
 			'Med 1 · 14:00',
-			'Well-child visit, Tue 24 Nov, 09:30',
+			'Well-child visit, tomorrow 09:30',
 			'DTaP, dose 1',
 			'2 more on the Vaccines page',
 			'1 more on the Visits page'
@@ -223,8 +231,8 @@ describe('dueLines', () => {
 	it('has no Visits line when every visit fits', () => {
 		expect(lines([med(1), ...visits(2)]).map((l) => l.text)).toEqual([
 			'Med 1 · 14:00',
-			'Well-child visit, Thu 26 Nov, 09:30',
-			'Well-child visit, Thu 26 Nov, 09:30'
+			'Well-child visit, 26 Nov, 09:30',
+			'Well-child visit, 26 Nov, 09:30'
 		]);
 	});
 });

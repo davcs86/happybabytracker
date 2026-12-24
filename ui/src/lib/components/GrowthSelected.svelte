@@ -1,24 +1,28 @@
 <script lang="ts">
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import { Button, Card } from '@hom3lab/tenant-kit-ui';
+	import { dayHeading } from '#lib/dates.js';
 	import { correctedAgeLabel, rowMeasures } from '#lib/growth.js';
 	import { growthEntryPath, growthMeasurePath } from '#lib/paths.js';
-	import { formatDayHeading } from '#lib/timeline.js';
 	import type { GrowthRow, Measure, Units } from '#lib/types.js';
 
 	let {
 		row,
 		kidId,
 		units,
-		measure
+		measure,
+		zone,
+		now
 	}: {
 		row: GrowthRow;
 		kidId: string;
 		units: Pick<Units, 'weight' | 'length'>;
 		measure: Measure;
+		zone: string;
+		now: number;
 	} = $props();
 
-	const date = $derived(formatDayHeading(row.measuredOn));
+	const date = $derived(dayHeading(row.measuredOn, now, zone));
 </script>
 
 <section aria-labelledby="selected-heading">

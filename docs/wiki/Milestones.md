@@ -4,7 +4,7 @@ The Milestones page holds the checklists of things many children do by a given a
 
 The Mark as reached, Add a milestone and Edit milestone forms open in a sheet over the Milestones page: the form's title, a **Close** button (the ×), the fields, **Save** and **Cancel**. Saving closes the sheet, the list underneath shows the change and a short message appears ([Forms in sheets](Forms-in-sheets.md)). Every form screenshot below is the open sheet. Without JavaScript, in a new tab or when you open the address directly, the same form is a page with the same steps; after a save there you land where the steps say.
 
-The app never judges development. The page states facts and the next action only: a milestone is either unmarked or it carries the line "Reached on 24 November 2026". There is no colour, icon, check, count or progress on a milestone, and the page's own words are tested to keep to this (see section 9 of the [design rules](../plans/ui-redesign/design-system/DESIGN.md)). Questions about what a list means for your child are for your clinic.
+The app never judges development. The page states facts and the next action only: a milestone is either unmarked or it carries the line "Reached on 24 Nov". There is no colour, icon, check, count or progress on a milestone, and the page's own words are tested to keep to this (see section 9 of the [design rules](../plans/ui-redesign/design-system/DESIGN.md)). Questions about what a list means for your child are for your clinic.
 
 ## Guide
 
@@ -27,11 +27,11 @@ Beside the lists (below them on a phone) the page always shows the catalogue's s
 **With one tap** (the day is today):
 
 1. Open the list and tap **Reached** on the item.
-2. The item now reads "Reached on 24 November 2026" with a pencil button to edit it.
+2. The item now reads "Reached on 24 Nov" with a pencil button to edit it.
 
 | Phone |
 |---|
-| <img src="../screenshots/milestones/03-one-tap-reached-mobile.png" alt="The 9-month list after one tap: the first item reads Reached on 24 November 2026 with a pencil button, the other three items still have Reached buttons" width="260"> |
+| <img src="../screenshots/milestones/03-one-tap-reached-mobile.png" alt="The 9-month list after one tap: the first item reads Reached on 24 Nov with a pencil button, the other three items still have Reached buttons" width="260"> |
 
 **With another date or a note** (for something that happened earlier):
 

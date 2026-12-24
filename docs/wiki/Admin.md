@@ -44,7 +44,7 @@ A new parent has no password. The admin sends them a one-time link; they open it
 - For an **Invited** parent, choose **New invite link**. The link lasts **72 hours**.
 - For an **Active** parent who forgot their password, choose **New reset link**. The link lasts **1 hour**.
 
-A window named "One-time link" opens. It says, for example: "This invite link for Eve is shown once. Copy it now and hand it over by a channel you trust. It works once and is valid for 72 hours (until 2026-11-27 10:30 UTC)." For a reset link it adds "Using it also signs the parent out everywhere." The link is in a read-only box. Choose **Copy link** to copy it; the message "Link copied" confirms it. If the browser does not allow it, the window says "Copy failed, select the link".
+A window named "One-time link" opens. It says, for example: "This invite link for Eve is shown once. Copy it now and hand it over by a channel you trust. It works once and is valid for 72 hours (until 27 Nov, 10:30 UTC)." For a reset link it adds "Using it also signs the parent out everywhere." The link is in a read-only box. Choose **Copy link** to copy it; the message "Link copied" confirms it. If the browser does not allow it, the window says "Copy failed, select the link".
 
 "Closing this window removes the link. You can issue another." Choose **Done** when you have it: it is not stored on the page. A tap beside the window does not close it. Without JavaScript the link stands in the parent's card instead, with no copy button. The pictures show the card that stood there before, with a fake link made of the letter f.
 

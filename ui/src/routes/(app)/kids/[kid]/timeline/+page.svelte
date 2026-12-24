@@ -6,8 +6,9 @@
 	import { Alert, Button, Card, Input } from '@hom3lab/tenant-kit-ui';
 	import { TIMELINE_KINDS, TIMELINE_LABEL, TIMELINE_TYPE } from '#lib/constants.js';
 	import RunningTimer, { type Timer } from '#lib/components/RunningTimer.svelte';
+	import { dayHeading } from '#lib/dates.js';
 	import { SECTION_HEADING } from '#lib/components/home.js';
-	import { formatDayHeading, sinceLast } from '#lib/timeline.js';
+	import { sinceLast } from '#lib/timeline.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { TimelineType } from '#lib/types.js';
 	import type { PageProps } from './$types';
@@ -216,7 +217,7 @@
 						<section aria-labelledby="day-{day.date}" class="flex flex-col gap-2">
 							<div>
 								<h2 id="day-{day.date}" class="text-base font-semibold">
-									{formatDayHeading(day.date)}
+									{dayHeading(day.date, now, data.kid.timeZone)}
 								</h2>
 								{#if day.totals.length > 0}
 									<ul

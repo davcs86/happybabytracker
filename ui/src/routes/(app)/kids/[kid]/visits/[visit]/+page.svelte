@@ -6,6 +6,7 @@
 	import { Alert, Badge, Button } from '@hom3lab/tenant-kit-ui';
 	import { CHOICE_CLASS } from '#lib/components/field.js';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
+	import { dayHeading, when } from '#lib/dates.js';
 	import {
 		growthEntryPath,
 		medicationEntryPath,
@@ -15,7 +16,7 @@
 		visitEditPath,
 		visitOutcomePath
 	} from '#lib/paths.js';
-	import { hasOutcome, visitRecordDate, visitRecordLines, visitWhenLong } from '#lib/visits.js';
+	import { hasOutcome, visitRecordLines } from '#lib/visits.js';
 	import { PRODUCT } from '#lib/product.js';
 	import { pageForms } from '#lib/saved.svelte.js';
 	import type { PageProps } from './$types';
@@ -33,14 +34,14 @@
 		...visit.linked.growth.map((g) => ({
 			id: g.id,
 			module: 'Growth',
-			detail: visitRecordDate(g.measuredOn),
+			detail: dayHeading(g.measuredOn, data.now, zone),
 			href: growthEntryPath(data.kid.id, g.id),
 			drawer: 'Edit measurement'
 		})),
 		...visit.linked.vaccinations.map((a) => ({
 			id: a.id,
 			module: 'Vaccines',
-			detail: visitRecordDate(a.givenOn),
+			detail: dayHeading(a.givenOn, data.now, zone),
 			href: `${vaccinesPath(data.kid.id)}/${a.id}`,
 			drawer: 'Edit vaccination'
 		})),
@@ -76,7 +77,9 @@
 			<h1>{label}</h1>
 			<Badge>{VISIT_STATUS_LABEL[visit.status]}</Badge>
 		</div>
-		<p class="text-[15px]">{visitWhenLong(visit, zone)}</p>
+		<p class="text-[15px]">
+			{when(visit.startsAt, data.now, zone)} · {visit.durationMin} min
+		</p>
 		{#if where}<p class="text-[15px] [overflow-wrap:anywhere]">{where}</p>{/if}
 		{#if visit.note}<p class="text-[15px] [overflow-wrap:anywhere]">Reason: {visit.note}</p>{/if}
 		<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">Times are in {zone}</p>
