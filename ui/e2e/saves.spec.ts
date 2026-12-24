@@ -443,6 +443,63 @@ test('a second tap on Remove access removes nobody else', async ({ page, browser
 	}
 });
 
+test('access that is gone already is said to be removed, and its Undo gives it back', async ({
+	page
+}) => {
+	const kid = await anasKid(page);
+	await share(page, kid.id, cleo.username, 'Caregiver');
+	const access = `/kids/${kid.id}/access`;
+	await page.goto(access);
+	await page.waitForLoadState('networkidle');
+	const cleos = page.getByRole('main').getByRole('listitem').filter({ hasText: cleo.username });
+	const parent_id = await cleos.locator('input[name="parent_id"]').inputValue();
+	await page.request.post(`${access}?/remove`, {
+		form: { parent_id },
+		headers: { origin: new URL(page.url()).origin }
+	});
+	await cleos.getByRole('button', { name: 'Remove Cleo’s access' }).click();
+	await expect(toast(page, 'Access removed')).toBeVisible();
+	await expect(cleos).toHaveCount(0);
+	await toast(page, 'Access removed').getByRole('button', { name: 'Undo' }).click();
+	await expect(cleos).toContainText('Caregiver');
+	// The child itself is still a page that is not found.
+	expect(
+		(
+			await page.request.post('/kids/00000000-0000-0000-0000-000000000000/access?/remove', {
+				form: { parent_id },
+				headers: { origin: new URL(page.url()).origin, accept: 'text/html' }
+			})
+		).status()
+	).toBe(404);
+});
+
+test('giving access to a person who has it changes the role or nothing, and Undo never removes them', async ({
+	page
+}) => {
+	const kid = await anasKid(page);
+	await share(page, kid.id, cleo.username, 'Caregiver');
+	await page.goto(`/kids/${kid.id}/access`);
+	await page.waitForLoadState('networkidle');
+	const cleos = page.getByRole('main').getByRole('listitem').filter({ hasText: cleo.username });
+	const give = async (role: string) => {
+		await page.getByLabel('Username').fill(` ${cleo.username.toUpperCase()}`);
+		await page.getByRole('radio', { name: role, exact: true }).check();
+		await page.getByRole('button', { name: 'Give access' }).click();
+	};
+	await give('Guardian');
+	await expect(toast(page, 'Role changed')).toBeVisible();
+	await expect(cleos).toContainText('Guardian');
+	await toast(page, 'Role changed').getByRole('button', { name: 'Undo' }).click();
+	await expect(toast(page, 'Role restored')).toBeVisible();
+	await expect(cleos).toContainText('Caregiver');
+
+	await give('Caregiver');
+	const same = toast(page, 'Cleo already has access as a caregiver');
+	await expect(same).toBeVisible();
+	await expect(same.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+	await expect(cleos).toContainText('Caregiver');
+});
+
 test('the Access sheet stays closed when its new list comes after it was closed', async ({
 	page
 }) => {

@@ -107,7 +107,9 @@ On their row in **People with access**:
 - **Make guardian** (for a caregiver) or **Make caregiver** (for a guardian) changes their role.
 - **Remove access** takes the child away from them. They get the page "We can’t find that page" for this child from then on.
 
-Both work at once, with no confirmation step.
+Both work at once, with no confirmation step; the message that says so has an **Undo**.
+
+To give access to someone who has it already changes their role, if you chose the other one ("Role changed", and **Undo** puts the earlier role back). With the role they have, nothing changes and the message says so: "Dan already has access as a caregiver".
 
 ### How do I leave a child?
 

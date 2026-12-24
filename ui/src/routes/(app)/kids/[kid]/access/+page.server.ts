@@ -39,13 +39,23 @@ export const actions: Actions = {
 	add: async ({ request, locals, params }) => {
 		const form = await request.formData();
 		const username = String(form.get('username') ?? '');
-		const r = await locals.api.setAccess(params.kid, username, readRole(form));
-		if (!r.ok) return refused(r, 'add', username);
-		// The Undo of the toast needs the id; without the list the toast offers none.
-		const grants = await locals.api.listAccess(params.kid);
 		const name = username.trim().toLowerCase();
-		const added = grants.ok ? grants.data.find((g) => g.username === name) : undefined;
-		return { action: 'add' as const, said: 'Access added', parentId: added?.parentId };
+		const role = readRole(form);
+		const list = await locals.api.listAccess(params.kid);
+		const before = list.ok ? list.data.find((g) => g.username === name) : undefined;
+		const r = await locals.api.setAccess(params.kid, username, role);
+		if (!r.ok) return refused(r, 'add', username);
+		const action = 'add' as const;
+		if (before?.role === role) {
+			return { action, said: `${before.displayName} already has access as a ${role}` };
+		}
+		if (before) {
+			return { action, said: 'Role changed', before: { username: name, role: before.role } };
+		}
+		// The Undo of the toast needs the id; without both lists the toast offers none.
+		const now = list.ok ? await locals.api.listAccess(params.kid) : list;
+		const added = now.ok ? now.data.find((g) => g.username === name) : undefined;
+		return { action, said: 'Access added', parentId: added?.parentId };
 	},
 	role: async ({ request, locals, params }) => {
 		const form = await request.formData();
@@ -65,7 +75,10 @@ export const actions: Actions = {
 			kid?.ok && kid.data.role === 'caregiver'
 				? await locals.api.leaveKid(params.kid)
 				: await locals.api.removeAccess(params.kid, parentId);
-		if (!r.ok) return refused(r, 'remove');
+		// Gone already, as after a second tap, is what was asked; without the list the child is not theirs to see.
+		const gone =
+			!r.ok && !self && r.reason === 'not_found' && (await locals.api.listAccess(params.kid)).ok;
+		if (!r.ok && !gone) return refused(r, 'remove');
 		if (self) {
 			if (cookies.get(KID_COOKIE) === params.kid) clearKidCookie(cookies);
 			redirectSaved(request, PARENT_HOME, 'You left');
