@@ -26,6 +26,8 @@ export const MEASURE_LABEL: Record<Measure, string> = {
 	head: 'Head circumference',
 	bmi: 'BMI'
 };
+// The tab's word, short enough for a quarter of a phone.
+export const MEASURE_TAB: Record<Measure, string> = { ...MEASURE_LABEL, head: 'Head' };
 
 function niceStep(span: number, target: number) {
 	const raw = span / target;

@@ -120,6 +120,17 @@ test('the Growth tab is the current entry on a child’s growth page', async ({ 
 	).toHaveAttribute('aria-current', 'page', { timeout: 2000 });
 });
 
+test('each measure link is a full target on the narrowest phone', async ({ page }) => {
+	const kid = await ivy(page);
+	await page.setViewportSize({ width: 320, height: 640 });
+	await page.goto(growthUrl(kid));
+	for (const name of ['Weight', 'Length', 'Head', 'BMI']) {
+		const box = (await measureLink(page, name).boundingBox())!;
+		expect(box.width, name).toBeGreaterThanOrEqual(44);
+		expect(box.height, name).toBeGreaterThanOrEqual(44);
+	}
+});
+
 test('the measure links switch the chart and keep the list', async ({ page }) => {
 	const kid = await ivy(page);
 	await page.goto(growthUrl(kid));
@@ -132,7 +143,7 @@ test('the measure links switch the chart and keep the list', async ({ page }) =>
 	await expect(kidPoints(page)).toHaveCount(3);
 	await expect(rows(page)).toHaveCount(3);
 
-	await measureLink(page, 'Head circumference').click();
+	await measureLink(page, 'Head').click();
 	await expect(page).toHaveURL(growthUrl(kid, 'head'));
 	await expect(kidPoints(page)).toHaveCount(1);
 	await expect(rows(page)).toHaveCount(3);

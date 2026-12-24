@@ -9,7 +9,7 @@
 	import GrowthTable from '#lib/components/GrowthTable.svelte';
 	import { Button, Card } from '@hom3lab/tenant-kit-ui';
 	import { MEASURES } from '#lib/constants.js';
-	import { lacksTable, MEASURE_LABEL } from '#lib/growth-chart.js';
+	import { lacksTable, MEASURE_LABEL, MEASURE_TAB } from '#lib/growth-chart.js';
 	import { systemOf } from '#lib/growth-units.js';
 	import { growthMeasurePath, growthNewPath } from '#lib/paths.js';
 	import { PRODUCT } from '#lib/product.js';
@@ -53,10 +53,10 @@
 				<a
 					href={growthMeasurePath(data.kid.id, m)}
 					aria-current={m === data.measure ? 'page' : undefined}
-					class="flex min-h-11 min-w-0 flex-auto items-center justify-center rounded-[9px] px-2 text-center text-sm leading-tight font-semibold [overflow-wrap:anywhere] {m ===
+					class="flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-[9px] px-2 text-center text-sm leading-tight font-semibold [overflow-wrap:anywhere] {m ===
 					data.measure
 						? 'bg-card text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.15)]'
-						: 'text-muted-foreground'}">{MEASURE_LABEL[m]}</a
+						: 'text-muted-foreground'}">{MEASURE_TAB[m]}</a
 				>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{/each}
