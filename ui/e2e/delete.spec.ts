@@ -59,9 +59,13 @@ async function records(page: Page) {
 	];
 }
 
-test('every Delete asks first, with Cancel beside its button', async ({ page, ana }) => {
+test('every Delete is one red outlined button, and asks first, with Cancel beside its button', async ({
+	page,
+	ana
+}) => {
 	test.slow();
 	await asParent(page, ana);
+	const looks = new Set<string>();
 	for (const [path, trigger, confirm] of await records(page)) {
 		await test.step(trigger, async () => {
 			await page.goto(path);
@@ -70,6 +74,13 @@ test('every Delete asks first, with Cancel beside its button', async ({ page, an
 			const yes = page.getByRole('button', { name: confirm, exact: true });
 			const cancel = page.locator('details[open]').getByRole('link', { name: 'Cancel' });
 			await expect(yes).toBeHidden();
+			looks.add(
+				await summary.evaluate((el) => {
+					const s = getComputedStyle(el);
+					const { width, height } = el.getBoundingClientRect();
+					return [s.color, s.borderColor, s.borderWidth, s.borderRadius, width, height].join(' · ');
+				})
+			);
 			await summary.click();
 			await expect(yes).toBeVisible();
 			await expectAccessible(page);
@@ -83,6 +94,9 @@ test('every Delete asks first, with Cancel beside its button', async ({ page, an
 			expect(new URL(page.url()).pathname).toBe(path);
 		});
 	}
+	expect([...looks]).toEqual([expect.stringMatching(/ · 48$/)]);
+	const [color, border] = [...looks][0].split(' · ');
+	expect(color).toBe(border);
 });
 
 test.describe('without JavaScript', () => {

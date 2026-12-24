@@ -60,7 +60,6 @@
 	</form>
 
 	<DeleteReveal
-		look="grey"
 		class="mt-[18px]"
 		trigger="Delete this measurement"
 		confirm="Yes, delete this measurement"

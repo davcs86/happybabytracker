@@ -240,7 +240,9 @@ test('an empty list invites to add a visit', async ({ page }) => {
 	const kid = await mia(page);
 	await page.goto(listUrl(kid));
 	await onList(page, kid);
-	await expect(page.getByText('No visits yet.')).toBeVisible();
+	const empty = page.locator('[data-slot=empty-state]', { hasText: 'No visits yet' });
+	await expect(empty).toHaveCSS('border-style', 'dashed');
+	await expect(empty.getByRole('link', { name: 'Add a visit' })).toBeVisible();
 	await expect(addLink(page)).toHaveCount(1);
 	await expect(addLink(page)).toHaveAttribute('data-drawer', 'Add a visit');
 	await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(0);
@@ -884,7 +886,7 @@ test('a visit with nothing recorded says the delete takes only the visit; Cancel
 	await submit(page.getByRole('button', { name: 'Yes, delete this visit' }));
 	await onList(page, kid);
 	await expect(toast(page, 'Visit deleted')).toBeVisible();
-	await expect(page.getByText('No visits yet.')).toBeVisible();
+	await expect(page.getByText('No visits yet')).toBeVisible();
 });
 
 test('an upcoming visit downloads its calendar file, without details unless chosen', async ({

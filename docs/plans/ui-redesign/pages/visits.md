@@ -39,7 +39,9 @@ Icon: lucide `Stethoscope` in a `tracker-chip`, hue `--h:235` (the hue the Due l
   `dental` "Dental visit", `emergency` "Emergency visit", `other` "Other visit".
 - Status badges: "Upcoming", "Past", "Cancelled".
 - List add action: "Add a visit" **(confirm: the visits spec says "New visit"; every designed list says "Add a …")**.
-- List groups (h2): "Upcoming", "Past". Empty: "No visits yet." + "Add a visit".
+- List groups (h2): "Upcoming", "Past", in the uppercase label of the other lists. Empty: the dashed card of the other
+  pages, "No visits yet", "Add an appointment before you go. After it, add your notes and what was measured, given or
+  prescribed." + "Add a visit" *(owner, 2026-12-24)*.
 - Row: kind label (h3), then "{EEE d MMM yyyy}, {HH:mm}" and, when set, "{provider}"; a "Cancelled" badge.
   The row is a link to the visit; its accessible name is its visible text (axe label-content-name-mismatch, WCAG 2.5.3; the timeline rows' precedent).
 - Form fields: "Date and time" (EntryTimeField), "Length (minutes)", "Kind" (RadioGroup), "Doctor or clinic

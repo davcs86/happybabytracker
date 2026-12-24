@@ -67,3 +67,7 @@ Phone frame 390 px wide, content height 1311 px; side-nav frame 980 px wide, con
 - After the overdue-minutes field: a number input "Daily tummy time goal (minutes)", 5 to 120 in steps of
   5, default 30, with the hint "WHO recommends at least 30 minutes a day for babies who aren't crawling
   yet." Error: "Enter minutes from 5 to 120, in steps of 5".
+
+## Owner decision 2026-12-24: Delete
+
+"Delete all data for {child}…": the red outlined button of Dose and Course (DESIGN 4.5), and not the look drawn here.

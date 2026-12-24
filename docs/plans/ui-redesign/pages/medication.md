@@ -118,3 +118,9 @@ Phone frame 390 px wide, content height 1666 px; side-nav frame 980 px wide, con
 The dates measured above ("Calpol, 2026-11-23 20:05") take the one form of DESIGN 9: "Calpol, Yesterday 20:05",
 "Next due tomorrow 09:00". "Last dose logged at 09:37" is for today; with a day named it is "Last dose logged
 yesterday 09:37".
+
+## Owner decision 2026-12-24: headings and empty lists
+
+"Courses" and "Recent doses" are the uppercase label of the other lists, and an empty list is the dashed card of the
+other pages: "No courses yet" with "Add a medicine with its dose and when to give it. A dose that is due shows here and
+on Home.", "No active courses", "No doses logged yet".

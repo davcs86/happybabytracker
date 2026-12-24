@@ -3,32 +3,19 @@
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '$app/forms';
 	import { page } from '$app/state';
-	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { Alert, Button, buttonVariants, cn } from '@hom3lab/tenant-kit-ui';
 	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import type { Told } from '#lib/constants.js';
 
-	// Each page keeps the trigger of its own baseline: [details, summary, form].
+	// [details, summary, form]: every delete looks alike; leaving a child is a row's action, not a delete.
 	const LOOKS = {
-		red: [
+		delete: [
 			'max-w-[448px] border-t pt-4',
-			cn(buttonVariants({ variant: 'destructive' }), 'flex w-full cursor-pointer'),
+			cn(
+				buttonVariants({ variant: 'destructive' }),
+				'flex w-full cursor-pointer whitespace-normal'
+			),
 			'gap-2.5 pt-3'
-		],
-		grey: [
-			'',
-			cn(buttonVariants({ variant: 'outline' }), 'flex w-full cursor-pointer'),
-			'mt-3 gap-3 rounded-lg border bg-card p-3'
-		],
-		card: [
-			'overflow-hidden rounded-2xl border bg-card px-3.5',
-			'flex min-h-14 cursor-pointer items-center justify-between gap-2.5 text-[15px] font-semibold',
-			'gap-3 pb-3.5'
-		],
-		all: [
-			'max-w-[448px] rounded-2xl border-[1.5px] border-destructive bg-card px-4',
-			'flex min-h-12 cursor-pointer items-center font-semibold [overflow-wrap:anywhere] text-destructive',
-			'gap-3.5 pt-1 pb-4'
 		],
 		row: [
 			'open:w-full',
@@ -38,7 +25,7 @@
 	} as const;
 
 	let {
-		look,
+		look = 'delete',
 		action = '?/delete',
 		trigger,
 		confirm,
@@ -51,7 +38,7 @@
 		class: className,
 		children
 	}: {
-		look: keyof typeof LOOKS;
+		look?: keyof typeof LOOKS;
 		action?: string;
 		trigger: string;
 		confirm: string;
@@ -82,15 +69,9 @@
 
 <!-- Two steps without JavaScript: the confirm exists only inside the opened details.
      A failure reopens it, so its message shows after a full-page POST too. -->
-<details bind:this={reveal} {id} {open} class={cn('group/delete', details, className)}>
+<details bind:this={reveal} {id} {open} class={cn(details, className)}>
 	<summary class="{summary} list-none [&::-webkit-details-marker]:hidden">
 		{trigger}
-		{#if look === 'card'}
-			<ChevronDownIcon
-				aria-hidden="true"
-				class="size-4 shrink-0 text-muted-foreground group-open/delete:rotate-180 motion-safe:transition-transform"
-			/>
-		{/if}
 	</summary>
 	<form
 		method="POST"

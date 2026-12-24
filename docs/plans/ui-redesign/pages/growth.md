@@ -114,3 +114,7 @@ Supersedes "the chart is server-built SVG; tapping a row or point is a link" for
   a plain grey line, which on the chart is the 50th percentile.
 - The vertical axis has its title above it, at the left: the measure with its unit, "Weight (kg)", as the tooltip and the
   chart data name it. The horizontal axis keeps its title.
+
+## Owner decision 2026-12-24: Delete
+
+"Delete this measurement": the red outlined button of Dose and Course (DESIGN 4.5), and not the look drawn here.

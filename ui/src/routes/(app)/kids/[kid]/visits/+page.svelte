@@ -2,7 +2,8 @@
 	import { resolve } from '$app/paths';
 	import StethoscopeIcon from '@lucide/svelte/icons/stethoscope';
 	import ModuleOff from '#lib/components/ModuleOff.svelte';
-	import { Alert, Badge, Button } from '@hom3lab/tenant-kit-ui';
+	import { SECTION_HEADING } from '#lib/components/home.js';
+	import { Alert, Badge, Button, EmptyState } from '@hom3lab/tenant-kit-ui';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
 	import { when } from '#lib/dates.js';
 	import { visitNewPath, visitPath } from '#lib/paths.js';
@@ -77,15 +78,18 @@
 	{#if data.visitsOff}
 		<ModuleOff module="Medical visits" kept="Visits" kid={data.kid} />
 	{:else if empty}
-		<section class="flex flex-col gap-3 rounded-2xl border bg-card p-3.5 xl:col-span-2">
-			<p class="text-[15px]">No visits yet.</p>
-			{@render addLink('self-start')}
-		</section>
+		<EmptyState
+			title="No visits yet"
+			description="Add an appointment before you go. After it, add your notes and what was measured, given or prescribed."
+			class="xl:col-span-2"
+		>
+			{@render addLink('')}
+		</EmptyState>
 	{:else}
 		<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 			{#if !data.paged && data.upcoming.length > 0}
 				<section aria-labelledby="upcoming-heading" class="flex flex-col gap-2.5">
-					<h2 id="upcoming-heading" class="text-lg font-semibold">
+					<h2 id="upcoming-heading" class={SECTION_HEADING}>
 						{VISIT_STATUS_LABEL.upcoming}
 					</h2>
 					{@render rows(data.upcoming, VISIT_STATUS_LABEL.upcoming)}
@@ -95,7 +99,7 @@
 		<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 			{#if data.past.length > 0 || data.paged || data.cursorError}
 				<section aria-labelledby="past-heading" class="flex flex-col gap-2.5">
-					<h2 id="past-heading" class="text-lg font-semibold">{VISIT_STATUS_LABEL.past}</h2>
+					<h2 id="past-heading" class={SECTION_HEADING}>{VISIT_STATUS_LABEL.past}</h2>
 					{#if data.cursorError}<Alert.Root variant="destructive" role="alert">
 							{data.cursorError}
 						</Alert.Root>{/if}

@@ -3,6 +3,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import SaveAlert from '#lib/components/SaveAlert.svelte';
+	import { SECTION_HEADING } from '#lib/components/home.js';
 	import { Alert, Badge, Button } from '@hom3lab/tenant-kit-ui';
 	import { CHOICE_CLASS } from '#lib/components/field.js';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
@@ -89,7 +90,7 @@
 		<div class="contents xl:col-start-2 xl:row-start-2 xl:flex xl:flex-col xl:gap-[18px]">
 			{#if visit.outcomeNotes}
 				<section aria-labelledby="after-heading" class="flex flex-col gap-2.5">
-					<h2 id="after-heading" class="text-lg font-semibold">After the visit</h2>
+					<h2 id="after-heading" class={SECTION_HEADING}>After the visit</h2>
 					<p class="text-[15px] [overflow-wrap:anywhere] whitespace-pre-line">
 						{visit.outcomeNotes}
 					</p>
@@ -97,7 +98,7 @@
 			{/if}
 			{#if records.length > 0}
 				<section aria-labelledby="recorded-heading" class="flex flex-col gap-2.5">
-					<h2 id="recorded-heading" class="text-lg font-semibold">Recorded at this visit</h2>
+					<h2 id="recorded-heading" class={SECTION_HEADING}>Recorded at this visit</h2>
 					<ul class="flex flex-col gap-2.5">
 						{#each records as record (record.id)}
 							<li>
@@ -202,7 +203,6 @@
 		{/if}
 
 		<DeleteReveal
-			look="red"
 			trigger="Delete visit"
 			confirm="Yes, delete this visit"
 			message={del?.message}

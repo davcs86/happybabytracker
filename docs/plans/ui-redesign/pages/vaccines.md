@@ -129,3 +129,7 @@ Phone frame 390 px wide, content height 2100 px; side-nav frame 980 px wide, con
 
 "Given 7 Oct", "Given yesterday", "Usual window 24 Oct – 24 Jan 2027", "Available from 24 Jun" and "(retrieved
 22 Nov 2026)": the one form of DESIGN 9.
+
+## Owner decision 2026-12-24: Delete
+
+"Delete this vaccination": the red outlined button of Dose and Course (DESIGN 4.5), and not the look drawn here.

@@ -206,8 +206,13 @@ test('the edit button of a course links to its edit page and the page offers a n
 test('a course with no doses and none at all says so', async ({ page }) => {
 	const kid = await mia(page);
 	await page.goto(pageUrl(kid));
-	await expect(page.getByText('No courses yet')).toBeVisible();
-	await expect(page.getByText('No doses logged yet')).toBeVisible();
+	const empty = page.locator('[data-slot=empty-state]');
+	await expect(empty).toHaveText([/^No courses yet Add a medicine/, 'No doses logged yet']);
+	await expect(empty.first()).toHaveCSS('border-style', 'dashed');
+	await expect(page.getByRole('heading', { level: 2, name: 'Courses' })).toHaveCSS(
+		'text-transform',
+		'uppercase'
+	);
 	await expectAccessible(page);
 });
 

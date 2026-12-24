@@ -68,7 +68,6 @@
 	</form>
 
 	<DeleteReveal
-		look="grey"
 		class="mt-[18px]"
 		trigger="Delete this vaccination"
 		confirm="Yes, delete this vaccination"

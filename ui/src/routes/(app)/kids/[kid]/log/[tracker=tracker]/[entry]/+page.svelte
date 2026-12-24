@@ -50,7 +50,6 @@
 >
 	{#snippet footer()}
 		<DeleteReveal
-			look="red"
 			class="mt-4"
 			trigger="Delete this entry"
 			confirm="Yes, delete this entry"

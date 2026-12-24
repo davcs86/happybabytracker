@@ -28,7 +28,7 @@ The list has two groups:
 
 Each row shows the kind of visit ("Well-child visit", "Sick visit", "Specialist visit", "Dental visit", "Emergency visit" or "Other visit"), the date and time, for example "27 Nov, 09:15" (a near one says "Tomorrow 09:15"), and the doctor or clinic when one was typed. A cancelled visit keeps its place in the list with a **Cancelled** badge. Tap a row to open the visit.
 
-With no visit yet, the page says "No visits yet." with an **Add a visit** button (shot `01-no-visits`).
+With no visit yet, the page says "No visits yet", what a visit holds, and has an **Add a visit** button (shot `01-no-visits`).
 
 ### How do I add a visit?
 

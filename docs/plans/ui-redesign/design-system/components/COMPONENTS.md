@@ -24,7 +24,7 @@ Rules that apply to every component:
 |---|---|---|
 | `default` (primary) | `--primary` fill, `--primary-foreground` text | the one main action per screen or sheet |
 | `outline` (secondary) | `--card` fill, 1 px `--border` | every other action |
-| `destructive` (confirm) | `--card` fill, **1.5 px** `--destructive` border and text | only the second step of a destructive action |
+| `destructive` (confirm) | `--card` fill, **1.5 px** `--destructive` border and text | a Delete at the end of a form or page *(owner, 2026-12-24)*, and the second step of every destructive action |
 | `ghost` | no fill, `--primary` text, underline on hover | inline text actions ("Older", "Show more") |
 | `icon` | 48 × 48, `outline` look | repeated row actions (Edit pencil, Choose a date) |
 | `toast` | text only, `--toast-link`, 44 px | action inside a toast |

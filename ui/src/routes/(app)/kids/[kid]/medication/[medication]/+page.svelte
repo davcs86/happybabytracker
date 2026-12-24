@@ -72,7 +72,6 @@
 	</form>
 
 	<DeleteReveal
-		look="red"
 		trigger="Delete this course"
 		confirm="Yes, delete this course"
 		message={del?.message}

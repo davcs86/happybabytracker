@@ -4,7 +4,8 @@
 	import PillIcon from '@lucide/svelte/icons/pill';
 	import CourseCard from '#lib/components/medication/CourseCard.svelte';
 	import ModuleOff from '#lib/components/ModuleOff.svelte';
-	import { Alert, Button, UndoAlert } from '@hom3lab/tenant-kit-ui';
+	import { SECTION_HEADING } from '#lib/components/home.js';
+	import { Alert, Button, EmptyState, UndoAlert } from '@hom3lab/tenant-kit-ui';
 	import { courseCurrent } from '#lib/medication.js';
 	import { when } from '#lib/dates.js';
 	import { doseEntryPath, medicationNewPath } from '#lib/paths.js';
@@ -71,11 +72,14 @@
 	{:else}
 		<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 			<section aria-labelledby="courses-heading" class="flex flex-col gap-3">
-				<h2 id="courses-heading" class="text-lg font-semibold">Courses</h2>
+				<h2 id="courses-heading" class={SECTION_HEADING}>Courses</h2>
 				{#if data.courses.length === 0}
-					<p class="text-[13.5px] text-muted-foreground">No courses yet</p>
+					<EmptyState
+						title="No courses yet"
+						description="Add a medicine with its dose and when to give it. A dose that is due shows here and on Home."
+					/>
 				{:else if current.length === 0}
-					<p class="text-[13.5px] text-muted-foreground">No active courses</p>
+					<EmptyState title="No active courses" />
 				{/if}
 				{#if current.length > 0}
 					<ul class="flex flex-col gap-3">
@@ -130,7 +134,7 @@
 				<h2
 					id="doses-heading"
 					tabindex="-1"
-					class="scroll-mt-4 text-lg font-semibold [overflow-wrap:anywhere] outline-none"
+					class="{SECTION_HEADING} scroll-mt-4 [overflow-wrap:anywhere] outline-none"
 				>
 					{data.filter ? `Doses of ${data.filter.name}` : 'Recent doses'}
 				</h2>
@@ -141,7 +145,7 @@
 					>
 				{/if}
 				{#if data.doses.length === 0}
-					<p class="text-[13.5px] text-muted-foreground">No doses logged yet</p>
+					<EmptyState title="No doses logged yet" />
 				{:else}
 					<ul class="flex flex-col gap-2.5">
 						{#each data.doses as dose (dose.id)}

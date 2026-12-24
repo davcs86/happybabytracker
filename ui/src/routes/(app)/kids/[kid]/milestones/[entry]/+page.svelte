@@ -79,8 +79,7 @@
 	</form>
 
 	<DeleteReveal
-		look="card"
-		class="mt-[18px] xl:w-[448px]"
+		class="mt-[18px]"
 		trigger={words.summary}
 		confirm={words.confirm}
 		message={del?.message}

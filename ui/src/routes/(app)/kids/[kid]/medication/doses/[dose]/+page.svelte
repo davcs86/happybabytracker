@@ -86,7 +86,6 @@
 	</form>
 
 	<DeleteReveal
-		look="red"
 		trigger="Delete this dose"
 		confirm="Yes, delete this dose"
 		message={del?.message}

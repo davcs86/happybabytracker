@@ -46,7 +46,6 @@
 	/>
 
 	<DeleteReveal
-		look="all"
 		id="delete"
 		open={!!del}
 		trigger="Delete all data for {data.kid.name}…"
