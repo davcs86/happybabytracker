@@ -799,3 +799,52 @@ test('no page of the app scrolls sideways at 360 px with the text at 200 %', asy
 	}
 	expect(wide).toEqual({});
 });
+
+test('at 360 px and 200 % text titles and tabs keep their words whole, and buttons their card', async ({
+	page,
+	browser
+}) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	await signedInParent(page);
+	const kid = await newKid(page);
+	const dan = await otherParent(browser, 'Dan');
+	await dan.page.context().close();
+	await share(page, kid.id, dan.username, 'Guardian');
+	const at = (path: string) => `/kids/${kid.id}/${path}`;
+	const open = async (path: string) => {
+		await page.goto(at(path));
+		await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+	};
+	/** The lines that each element's own text takes. */
+	const lines = (els: Element[]) =>
+		els.map((el) => {
+			const range = document.createRange();
+			range.selectNodeContents(el);
+			return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+		});
+	await open('timeline');
+	expect(await page.locator('main h1').evaluateAll(lines)).toEqual([1]);
+	await open('growth');
+	const tabs = page.getByRole('navigation', { name: 'Measures' }).getByRole('link');
+	expect(await tabs.evaluateAll(lines)).toEqual([1, 1, 1, 1]);
+	await open('access');
+	const row = page.getByRole('listitem').filter({ hasText: 'Dan' });
+	const right = (await row.boundingBox())!.x + (await row.boundingBox())!.width;
+	for (const button of await row.getByRole('button').all()) {
+		const box = (await button.boundingBox())!;
+		expect(box.x + box.width).toBeLessThanOrEqual(right + 0.5);
+	}
+	await page.goto(at('modules'));
+	await page.getByLabel('Milestones').uncheck();
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByRole('main').getByRole('status')).toHaveText('Saved');
+	await open('milestones');
+	const card = (await page
+		.locator('section', { has: page.locator('#off-heading') })
+		.boundingBox())!;
+	const button = (await page
+		.getByRole('main')
+		.getByRole('link', { name: 'Open modules' })
+		.boundingBox())!;
+	expect(button.x + button.width).toBeLessThan(card.x + card.width);
+});

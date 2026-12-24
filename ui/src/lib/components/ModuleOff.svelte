@@ -29,7 +29,7 @@
 		<Button
 			href={resolve('/(app)/kids/[kid]/modules', { kid: kid.id })}
 			variant="outline"
-			class="self-start px-5"
+			class="self-start px-5 whitespace-normal"
 		>
 			Open modules
 		</Button>

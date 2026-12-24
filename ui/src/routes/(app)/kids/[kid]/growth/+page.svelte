@@ -49,13 +49,13 @@
 	</PageHeader>
 
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
-		<nav aria-label="Measures" class="flex gap-1 rounded-xl bg-muted p-1">
+		<nav aria-label="Measures" class="flex flex-wrap gap-1 rounded-xl bg-muted p-1">
 			{#each MEASURES as m (m)}
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() renders a relative href without JavaScript, and the link keeps an absolute path -->
 				<a
 					href={growthMeasurePath(data.kid.id, m)}
 					aria-current={m === data.measure ? 'page' : undefined}
-					class="flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-[9px] px-2 text-center text-sm leading-tight font-semibold [overflow-wrap:anywhere] {m ===
+					class="flex min-h-11 flex-1 items-center justify-center rounded-[9px] px-2 text-center text-sm leading-tight font-semibold {m ===
 					data.measure
 						? 'bg-card text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.15)]'
 						: 'text-muted-foreground'}">{MEASURE_TAB[m]}</a

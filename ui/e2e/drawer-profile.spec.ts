@@ -68,6 +68,9 @@ test('Access changes update the open sheet in place', async ({ page, browser }) 
 	const { mia, profile } = await anaAndMia(page);
 	const sheet = await openSheet(page, profile, link('Manage access'), 'Access');
 	await expect(page).toHaveURL(`/kids/${mia.id}/access`);
+	// The sheet stands in the profile's document: a label must find its own element.
+	const ids = await page.locator('[id]').evaluateAll((els) => els.map((el) => el.id));
+	expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 	await sheet.getByLabel('Parent’s username').fill(dan.username);
 	await sheet.getByRole('button', { name: 'Give access', exact: true }).click();
 	const row = sheet.getByRole('listitem').filter({ hasText: 'Dan' });

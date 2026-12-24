@@ -76,8 +76,8 @@
 	{/if}
 
 	<div class="contents xl:block">
-		<section aria-labelledby="people-heading" class={CARD}>
-			<h2 id="people-heading" class="text-base font-semibold">People with access</h2>
+		<section aria-labelledby="access-people-heading" class={CARD}>
+			<h2 id="access-people-heading" class="text-base font-semibold">People with access</h2>
 			<p class="text-[13px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
 				Guardians can change who sees {data.kid.name}. Caregivers can log, view and export. A child
 				always keeps at least one active guardian.
@@ -127,7 +127,7 @@
 								>
 									<input type="hidden" name="username" value={g.username} />
 									<input type="hidden" name="role" value={target} />
-									<Button type="submit" variant="outline">
+									<Button type="submit" variant="outline" class="max-w-full whitespace-normal">
 										<span aria-hidden="true">Make {target}</span>
 										<span class="sr-only">Make {g.displayName} a {target}</span>
 									</Button>
@@ -138,7 +138,7 @@
 									use:enhance={stays({ undo: undoOf(g, 'Access restored'), again, guarded: true })}
 								>
 									<input type="hidden" name="parent_id" value={g.parentId} />
-									<Button type="submit" variant="outline">
+									<Button type="submit" variant="outline" class="max-w-full whitespace-normal">
 										<span aria-hidden="true">Remove access</span>
 										<span class="sr-only">Remove {g.displayName}’s access to {data.kid.name}</span>
 									</Button>
