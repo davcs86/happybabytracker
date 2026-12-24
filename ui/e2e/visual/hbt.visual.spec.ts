@@ -51,6 +51,8 @@ test('a parent’s pages', async ({ page }) => {
 
 test('the admin’s parents list', async ({ page }) => {
 	await asAdmin(page);
+	// Before hydration a removed row would be drawn again.
+	await page.waitForLoadState('networkidle');
 	// The list holds every parent the run made: only the screen's frame is stable.
 	await page.evaluate(() => {
 		for (const li of document.querySelectorAll('main ul > li')) li.remove();
