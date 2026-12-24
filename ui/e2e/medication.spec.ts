@@ -464,7 +464,9 @@ test('a dose whose answer was lost is not told as not saved, and the page shows 
 	});
 	await logNow(card(page, 'Calpol')).click();
 	const alert = card(page, 'Calpol').getByRole('alert');
-	await expect(alert).toHaveText('The app can’t reach its server right now');
+	await expect(alert).toHaveText(
+		"No answer. We can't tell whether it worked. Check before you try again."
+	);
 	await expect(doseLinks(page)).toHaveCount(1);
 	await expect(amountOf(card(page, 'Calpol'))).toHaveValue('2.5 ml');
 	await expect(page).toHaveURL(pageUrl(kid));

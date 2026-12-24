@@ -58,9 +58,14 @@ const ANSWERS: Record<string, object> = {
 	}
 };
 
-for (const [title, last, outcome] of [
-	['breaks once the API has the save', 'CreateBottle', 'no-answer'],
-	['is never made', 'GetKid', 'server-error']
+for (const [title, last, outcome, sentence] of [
+	[
+		'breaks once the API has the save',
+		'CreateBottle',
+		'no-answer',
+		"No answer. We can't tell whether it worked. Check before you try again."
+	],
+	['is never made', 'GetKid', 'server-error', SAVE_FAILED['server-error'].sentence]
 ] as const) {
 	test(`a save whose connection to the API ${title} is told as ${outcome}`, async ({ request }) => {
 		const calls: string[] = [];
@@ -93,7 +98,7 @@ for (const [title, last, outcome] of [
 				type: 'failure',
 				status: outcome === 'no-answer' ? 504 : 500
 			});
-			expect(answer.data).toContain(SAVE_FAILED[outcome].sentence);
+			expect(answer.data).toContain(sentence);
 		} finally {
 			api.close();
 		}

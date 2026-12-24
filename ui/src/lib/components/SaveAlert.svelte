@@ -15,6 +15,8 @@
 		{#if told.offer === 'sign-in'}
 			<!-- A new tab, so that what was typed stays here. -->
 			<Button variant="outline" href="/login" target="_blank">Sign in</Button>
+		{:else if told.offer === 'reload'}
+			<Button variant="outline" onclick={() => location.reload()}>Reload</Button>
 		{/if}
 	</Alert.Root>
 {/if}

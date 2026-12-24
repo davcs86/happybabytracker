@@ -39,7 +39,8 @@ const isSaved = (result: ActionResult) => result.type === 'success' || result.ty
 /** What the app says of an answer that is no save, no refusal and no record that is gone. */
 function failureOf(result: ActionResult, online: boolean): SaveFailure | undefined {
 	const failure = isGone(result) ? undefined : saveFailure(result, online);
-	return failure && { ...failure, ...SAVE_FAILED[failure.outcome] };
+	const own: Partial<Record<SaveFailure['outcome'], Told>> = SAVE_FAILED;
+	return failure && { ...failure, ...own[failure.outcome] };
 }
 
 /** The first refused field gets the focus, in the middle of what scrolls; without one, the alert that says why. */

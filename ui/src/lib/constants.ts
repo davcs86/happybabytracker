@@ -50,10 +50,7 @@ export const SHOWN_WITHIN_MS = 5000;
 export const UNREACHABLE = 'The app can’t reach its server right now';
 /** What an alert or a toast says of a save that did not happen, and the step it offers, if there is one. */
 export type Told = Pick<SaveFailure, 'title' | 'sentence' | 'offer'>;
-/**
- * A save that did not happen, by the kit's outcome: the words of DESIGN 8.2, and of Error.dc.html after no answer. A 409
- * of the app brings its own sentence.
- */
+/** A save that did not happen, by the kit's outcome, in the words of DESIGN 8.2. The other outcomes have the kit's own. */
 export const SAVE_FAILED = {
 	offline: {
 		title: NOT_SAVED,
@@ -63,12 +60,8 @@ export const SAVE_FAILED = {
 		title: NOT_SAVED,
 		sentence: 'Something went wrong on our side and this wasn’t saved. Try again in a moment.'
 	},
-	'too-many-attempts': { title: NOT_SAVED, sentence: 'Too many attempts, try again in a minute' },
-	'no-answer': { title: '', sentence: UNREACHABLE },
-	'signed-out': { title: NOT_SAVED, sentence: '', offer: 'sign-in' },
-	'someone-else': { title: NOT_SAVED, sentence: '', offer: undefined },
-	conflict: undefined
-} satisfies Record<SaveFailure['outcome'], Told | undefined>;
+	'too-many-attempts': { title: NOT_SAVED, sentence: 'Too many attempts, try again in a minute' }
+} satisfies Partial<Record<SaveFailure['outcome'], Told>>;
 /** What a save that goes to another page says there: without JavaScript its address names one of these (HB-27). */
 export const SAVED = [
 	'Child added',

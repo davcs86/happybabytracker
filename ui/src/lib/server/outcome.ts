@@ -1,4 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import type { SENTENCES } from '@hom3lab/tenant-kit-ui';
 import type { ApiResult } from './hbt-api';
 import { SAVE_FAILED, UNREACHABLE } from '../constants';
 import { NOT_FOUND_MESSAGE } from './constants';
@@ -14,9 +15,13 @@ export function failPage(r: ApiFailure): never {
 	error(500, 'Something went wrong');
 }
 
+// The kit's own sentence: its type, which pnpm check holds this to. Node, which runs the unit specs, cannot load the kit.
+const NO_ANSWER: (typeof SENTENCES)['noAnswer'] =
+	"No answer. We can't tell whether it worked. Check before you try again.";
+
 /** The status and the words of a save that the API did not refuse. Past its time limit it may have been stored. */
 export function saveFailed(r: ApiFailure) {
-	if (r.code === 'no_answer') return { status: 504, message: SAVE_FAILED['no-answer'].sentence };
+	if (r.code === 'no_answer') return { status: 504, message: NO_ANSWER };
 	return {
 		status: r.reason === 'unavailable' ? 503 : 500,
 		message: SAVE_FAILED['server-error'].sentence

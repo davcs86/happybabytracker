@@ -174,6 +174,9 @@ const toasts = (page: Page) => page.locator('[data-sonner-toast]');
 /** Nobody is signed in any more: that is said once, with the way to sign in beside it, and never in a toast. */
 async function expectSignedOut(page: Page) {
 	await expect(notSaved(page)).toHaveCount(1);
+	await expect(notSaved(page)).toContainText(
+		"You've been signed out, so this wasn't saved. Sign in, then save again."
+	);
 	const link = notSaved(page).getByRole('link', { name: 'Sign in' });
 	await expect(link).toHaveAttribute('href', '/login');
 	await expect(link).toHaveAttribute('target', '_blank');

@@ -181,6 +181,9 @@ Toast action colour is its own token (`--toast-link`) because the toast surface 
 | Already ended | "Someone else already ended this on another phone. It's updated now." |
 | Deleted by someone else | "Someone deleted this entry, so it can't be saved. It's been removed from your list." |
 | Rate limited | "Too many attempts, try again in a minute" |
+| Signed out | "You've been signed out, so this wasn't saved. Sign in, then save again." with the link Sign in, in a new tab *(owner, 2026-12-24)* |
+| Somebody else is signed in | "Someone else is signed in on this device." with the button Reload; nothing is sent *(owner, 2026-12-24)* |
+| No answer | "No answer. We can't tell whether it worked. Check before you try again." It is never told as not saved *(owner, 2026-12-24)* |
 
 Offline and server error MUST be distinguishable only by cause and keep the typed values. Optimistic UI is not used for writes whose refusal is possible; the control shows its busy state until the server answers.
 

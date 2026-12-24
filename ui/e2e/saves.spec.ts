@@ -29,7 +29,7 @@ test.beforeAll(async ({ browser }) => {
 	uma = await parentSession(browser, 'Uma');
 });
 
-const UNREACHABLE = 'The app can’t reach its server right now';
+const NO_ANSWER = "No answer. We can't tell whether it worked. Check before you try again.";
 const toasts = (page: Page) => page.locator('[data-sonner-toast]');
 const toast = (page: Page, text: string) => toasts(page).filter({ hasText: text });
 const action = (name: string) => (url: URL) => url.search.startsWith(`?/${name}`);
@@ -173,7 +173,7 @@ test('a timer that could not be ended keeps the page and says so in its card', a
 	const card = page.getByRole('region', { name: 'Running now' }).getByRole('listitem');
 	await page.route(action('end'), refuse);
 	await card.getByRole('button', { name: 'End sleep' }).click();
-	await expect(card.getByRole('alert')).toHaveText(UNREACHABLE);
+	await expect(card.getByRole('alert')).toHaveText(NO_ANSWER);
 	await expect(page).toHaveURL(`/kids/${kid.id}`);
 	// The same button is the retry, and the alert goes with it.
 	await page.unrouteAll();
@@ -211,7 +211,7 @@ test('a bottle whose answer was lost is not told as not saved, and is on Home on
 	const { sheet, volume, save } = await openBottle(page, kid);
 	await page.route(action('save'), lose);
 	await save.click();
-	await expect(sheet.getByRole('alert')).toHaveText(UNREACHABLE);
+	await expect(sheet.getByRole('alert')).toHaveText(NO_ANSWER);
 	await expect(volume).toHaveValue('95');
 	await sheet.getByRole('button', { name: 'Close' }).click();
 	await expect(sheet).toHaveCount(0);
@@ -267,7 +267,9 @@ test('nothing is sent once somebody else has signed in on this device', async ({
 	await page.context().addCookies(cleo.state.cookies);
 	await save.click();
 	const alert = sheet.getByRole('alert');
-	await expect(alert).toContainText("Couldn't save.");
+	await expect(alert).toHaveText(
+		/^\s*Couldn't save\.\s*Someone else is signed in on this device\.\s*Reload\s*$/
+	);
 	await expect(alert.getByRole('link')).toHaveCount(0);
 	await expect(volume).toHaveValue('95');
 	await page.context().addCookies(ana.state.cookies);
@@ -304,7 +306,7 @@ test('Undo over an open sheet leaves what is typed in it, with an answer and wit
 		if (lost) await page.route(action('save'), lose);
 		await undo.click();
 		await expect(
-			toasts(page).filter({ hasText: lost ? UNREACHABLE : 'Entry restored' })
+			toasts(page).filter({ hasText: lost ? NO_ANSWER : 'Entry restored' })
 		).toBeVisible();
 		await expect(sheet.getByLabel('Note', { exact: true })).toHaveValue('typed');
 		await page.unrouteAll();
