@@ -197,7 +197,7 @@ Wrong username or password is **one** message ("Incorrect username or password")
 The page shows "{Module} is switched off for {child}", states that data is kept, hides add controls and lists, and offers "Open modules" to a guardian only (a caregiver reads that a guardian can switch it on).
 
 ### 8.6 Last-guardian and access rules
-A child always has at least one active guardian. The check is made on the server inside the change; the UI states the rule where it would apply ("A child needs at least one guardian.") and does not offer the action to a caregiver. Leave is caregiver-only.
+A child always has at least one active guardian. The check is made on the server inside the change; the UI states the rule where it would apply ("A child needs at least one guardian.") and does not offer the action to a caregiver. A caregiver can always leave; a guardian can leave while another active guardian remains *(owner, 2026-12-24; before: caregiver-only)*. A disabled guardian does not count.
 
 ## 9. Copy and voice
 
