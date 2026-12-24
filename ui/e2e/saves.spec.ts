@@ -112,6 +112,37 @@ test('a second tap on a timer sends one start and one end, and the end says how 
 	}
 });
 
+test('two taps on a timer, 200 to 700 ms apart, start one and end one, and nobody else is named', async ({
+	page
+}) => {
+	test.slow();
+	const kid = await anasKid(page);
+	await slowly(page, 60);
+	const main = page.getByRole('main');
+	const running = page.getByRole('region', { name: 'Running now' });
+	const said: string[] = [];
+	for (const gap of [200, 300, 400, 500, 600, 700]) {
+		await openHome(page, kid);
+		await tapTwice(page, main.getByRole('button', { name: 'Sleep', exact: true }), gap);
+		await expect(running.getByRole('listitem')).toHaveCount(1);
+		await page.waitForLoadState('networkidle');
+		// Nor has the second tap ended what the first has started.
+		await page.waitForTimeout(1000);
+		await expect(running.getByRole('listitem')).toHaveCount(1);
+		said.push(...(await toasts(page).allInnerTexts()));
+		await openHome(page, kid);
+		await tapTwice(page, main.getByRole('button', { name: 'End sleep' }), gap);
+		await expect(running).toHaveCount(0);
+		await page.waitForLoadState('networkidle');
+		await page.waitForTimeout(1000);
+		await expect(running).toHaveCount(0);
+		said.push(...(await toasts(page).allInnerTexts()));
+	}
+	expect(said.map((text) => text.trim().replace(/^Slept .*/, 'Slept'))).toEqual(
+		Array.from({ length: 12 }, (_, i) => (i % 2 ? 'Slept' : 'Sleep started'))
+	);
+});
+
 test('a timer that is running or has ended already is said without naming anybody', async ({
 	page
 }) => {
@@ -369,6 +400,48 @@ for (const where of ['in its sheet', 'as a page'] as const) {
 		await expect(at.getByRole('radio', { name: 'Guardian', exact: true })).toBeChecked();
 	});
 }
+
+test('Undo of a role change puts back the role of before the tap, whatever the list shows by the answer', async ({
+	page
+}) => {
+	const kid = await anasKid(page);
+	await share(page, kid.id, cleo.username, 'Caregiver');
+	await page.goto(`/kids/${kid.id}/access`);
+	await page.waitForLoadState('networkidle');
+	const cleos = page.getByRole('main').getByRole('listitem').filter({ hasText: cleo.username });
+	const { release } = await hold(page, 'role');
+	await cleos.getByRole('button', { name: 'Make Cleo a guardian' }).click();
+	// Another change loads the list, which has the new role before its answer is here.
+	await page.getByLabel('Username').fill(uma.username);
+	await page.getByRole('button', { name: 'Give access' }).click();
+	await expect(cleos).toContainText('Guardian');
+	release();
+	await toast(page, 'Role changed').getByRole('button', { name: 'Undo' }).click();
+	await expect(toast(page, 'Role restored')).toBeVisible();
+	await expect(cleos).toContainText('Caregiver');
+	await page.reload();
+	await expect(cleos).toContainText('Caregiver');
+});
+
+test('a second tap on Remove access removes nobody else', async ({ page, browser }) => {
+	const kid = await anasKid(page);
+	for (const parent of [cleo, await otherParent(browser), await otherParent(browser)])
+		await share(page, kid.id, parent.username, 'Caregiver');
+	await slowly(page, 40);
+	const people = page.getByRole('list', { name: 'People with access' }).getByRole('listitem');
+	for (const [gap, left] of [
+		[300, 3],
+		[600, 2]
+	]) {
+		await page.goto(`/kids/${kid.id}/access`);
+		await page.waitForLoadState('networkidle');
+		await tapTwice(page, page.getByRole('button', { name: /^Remove .* access/ }).first(), gap);
+		await expect(toast(page, 'Access removed').first()).toBeVisible();
+		await page.waitForTimeout(1500);
+		await page.reload();
+		await expect(people, `${gap} ms`).toHaveCount(left);
+	}
+});
 
 test('the Access sheet stays closed when its new list comes after it was closed', async ({
 	page

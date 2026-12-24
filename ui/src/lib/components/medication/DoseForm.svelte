@@ -6,8 +6,8 @@
 	import Field from '#lib/components/entry/Field.svelte';
 	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import { doseEntryPath, loggedDose, medicationPath } from '#lib/paths.js';
-	import { pageForms, sheetOpen } from '#lib/saved.svelte.js';
-	import { Button, Input, loadAgain } from '@hom3lab/tenant-kit-ui';
+	import { pageForms, reload, sheetOpen } from '#lib/saved.svelte.js';
+	import { Button, Input } from '@hom3lab/tenant-kit-ui';
 
 	// value is what a refused submit sent back; error belongs to this course alone.
 	let {
@@ -32,7 +32,8 @@
 	const kid = page.params.kid!;
 	const logDose = forms.stays({
 		said: 'Dose logged',
-		undo: (answer) => {
+		guarded: true,
+		undo: () => (answer) => {
 			const dose = loggedDose(new URL(answer.location, location.href));
 			return dose ? { action: `${doseEntryPath(kid, dose)}?/delete` } : null;
 		},
@@ -42,10 +43,10 @@
 		again: () => {
 			const address = new URL(page.url.href);
 			const onList = address.pathname === medicationPath(kid) && !sheetOpen();
-			if (!onList || !address.searchParams.has('logged')) return loadAgain();
+			if (!onList || !address.searchParams.has('logged')) return reload();
 			// The id of a dose logged before the script ran, whose line is about that dose.
 			address.searchParams.delete('logged');
-			void goto(address, { replace: true, reset: false, refreshAll: true });
+			return goto(address, { replace: true, reset: false, refreshAll: true });
 		}
 	});
 </script>

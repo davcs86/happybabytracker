@@ -116,7 +116,7 @@
 							<form
 								method="POST"
 								action={entry.kind === 'sleep' ? '?/startSleep' : '?/startTummy'}
-								use:enhance={forms.stays()}
+								use:enhance={forms.stays({ guarded: true })}
 							>
 								<button type="submit" class={LABEL}>{entry.label}</button>
 							</form>

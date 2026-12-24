@@ -16,7 +16,9 @@ import {
 	searchOf,
 	setModules,
 	share,
+	slowly,
 	submit,
+	tapTwice,
 	untilHydrated,
 	type ParentSession
 } from './hbt';
@@ -457,6 +459,20 @@ test('the edit page opened directly keeps the stored start and its Cancel return
 	await page.goto(editUrl(kid, v.id));
 	await page.getByRole('link', { name: 'Cancel' }).click();
 	await expect(page).toHaveURL(visitUrl(kid, v.id));
+});
+
+// Restore visit comes where Cancel visit was: a second tap there would take the first one back.
+test('a second tap on Cancel visit does not restore it', async ({ page }) => {
+	const kid = await mia(page);
+	const v = await seedVisit(page, kid, { starts_at: days(3) });
+	await page.goto(visitUrl(kid, v.id));
+	await page.waitForLoadState('networkidle');
+	await slowly(page, 40);
+	await tapTwice(page, page.getByRole('button', { name: 'Cancel visit' }), 500);
+	await expect(toast(page, 'Visit cancelled')).toBeVisible();
+	await page.waitForTimeout(1500);
+	await page.reload();
+	await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
 });
 
 test('cancel and restore a visit, each with its toast', async ({ page }) => {

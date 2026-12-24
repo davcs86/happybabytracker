@@ -14,7 +14,15 @@ import {
 	toast,
 	type SaveFailure
 } from '@hom3lab/tenant-kit-ui';
-import { GONE, NOT_SAVED, SAVE_FAILED, UNDO_FAILED, type Told } from './constants';
+import {
+	GONE,
+	NOT_SAVED,
+	SAVE_FAILED,
+	SECOND_TAP_MS,
+	SHOWN_WITHIN_MS,
+	UNDO_FAILED,
+	type Told
+} from './constants';
 
 // What the app's forms do beside the kit's savedAs, once and postAction: its own words for a save that did not happen
 // (HB-84), an Undo that says what it took back, and forms that stand on a page and not in a frame or a sheet.
@@ -24,6 +32,7 @@ export type Undo = { action: string; fields?: Record<string, string>; undone?: s
 
 /** Whether a sheet is open over the page. */
 export const sheetOpen = () => (page.state as { drawer?: unknown }).drawer !== undefined;
+const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 const isGone = (result: ActionResult) => result.type === 'error' && result.status === 404;
 const isSaved = (result: ActionResult) => result.type === 'success' || result.type === 'redirect';
 
@@ -53,7 +62,7 @@ function showRefusal(form: HTMLFormElement) {
 /** once, with the app's words: told where the form is, or in a toast when its person has left it. */
 const sent = (
 	submit: SubmitFunction,
-	tell: (told: SaveFailure) => void = failedSave
+	tell: (told: SaveFailure) => unknown = failedSave
 ): SubmitFunction =>
 	once(async (input) => {
 		const here = stillAt(input.formElement);
@@ -64,7 +73,7 @@ const sent = (
 			const failure = failureOf(result, online);
 			const refused = result.type === 'failure' && !failure;
 			if (await here()) {
-				if (failure) return tell(failure);
+				if (failure) return void (await tell(failure));
 				await after?.(answer);
 				if (!refused) return;
 				await tick();
@@ -82,8 +91,22 @@ const sent = (
 		};
 	});
 
+/** loadAgain for the page's data, which tells nobody when they are here: resolves once the page has them. */
+export const reload = () =>
+	new Promise<void>((done) => {
+		const before = page.data;
+		const stop = $effect.root(() => {
+			$effect(() => {
+				if (page.data === before) return;
+				stop();
+				done();
+			});
+		});
+		loadAgain();
+	});
+
 /** The toast of a save, with the Undo that takes it back, if there is one; again loads what shows the change. */
-function say(message: string, undo: Undo | null | undefined, again: () => void = loadAgain) {
+function say(message: string, undo: Undo | null | undefined, again: () => unknown = loadAgain) {
 	if (!undo) return void toast(message);
 	const takeBack = async () => {
 		const online = navigator.onLine;
@@ -167,43 +190,54 @@ export const saved = (
 type StaysOptions = {
 	/** What a save toasts; by default the action's own `said`. Without one the page shows what it did. */
 	said?: string;
-	/** The toast offers this Undo, read from the action's data or from the address of its redirect. */
-	undo?: (answer: { data?: Record<string, any>; location: string }) => Undo | null;
-	/** Loads what shows the change: after a save and after no answer. */
-	again?: () => void;
+	/** The toast offers this Undo: called as the form is sent, then with the action's data or its redirect's address. */
+	undo?: () => (answer: { data?: Record<string, any>; location: string }) => Undo | null;
+	/** Loads what shows the change, after a save and after no answer: the button is busy until it has come. */
+	again?: () => Promise<unknown>;
+	/** A second tap would add a record, take the first tap back or meet the next row: the page moves a second later. */
+	guarded?: boolean;
 	/** A second submit sets the same values: no answer loads nothing. */
 	repeats?: boolean;
 	/** Runs once it is saved, before the load, with what was sent and what the action returned. */
-	done?: (sent: FormData, form: HTMLFormElement, data?: Record<string, any>) => void;
+	done?: (sent: FormData, form: HTMLFormElement, data?: Record<string, any>) => unknown;
 };
 
 /** The submit function of a form whose page or sheet stays: a save is toasted, and what shows it loads again. */
 export const stays = (
-	{ said, undo, again = loadAgain, repeats = false, done }: StaysOptions = {},
+	{ said, undo, again = reload, guarded = false, repeats = false, done }: StaysOptions = {},
 	tell: (told: SaveFailure) => void = failedSave
-): SubmitFunction =>
-	sent(
+): SubmitFunction => {
+	let sentAt = 0;
+	// A load that fails or hangs gives the button back all the same.
+	const shown = async () => {
+		if (guarded) await pause(sentAt + SECOND_TAP_MS - Date.now());
+		await Promise.race([again(), pause(SHOWN_WITHIN_MS)]);
+	};
+	return sent(
 		({ formData, formElement }) => {
+			sentAt = Date.now();
 			const here = stillAt(formElement);
+			const taken = undo?.();
 			return async ({ result, update }) => {
 				// An action of another page answers here too.
 				if (!isSaved(result)) return update({ reset: false, navigate: false });
 				const data = result.type === 'success' ? result.data : undefined;
 				const message = said ?? data?.said;
 				if (!message && result.type === 'redirect') return update({ reset: false });
-				if (message) say(message, undo?.(result), again);
-				if (!(await here())) return again();
-				done?.(formData, formElement, data);
+				if (message) say(message, taken?.(result), again);
+				if (!(await here())) return void again();
+				await Promise.race([done?.(formData, formElement, data), pause(SHOWN_WITHIN_MS)]);
 				// An older refusal is no longer true. As a success it would take the focus from the button.
 				await applyAction({ type: 'failure', status: 200, location: '', data: undefined });
-				again();
+				await shown();
 			};
 		},
 		(told) => {
 			tell(told);
-			if (told.outcome === 'no-answer' && !repeats) again();
+			if (told.outcome === 'no-answer' && !repeats) return shown();
 		}
 	);
+};
 
 /** A form with buttons beside Save that look something up for it: they save nothing, and keep every value. */
 export const orLooksUp = (save: SubmitFunction): SubmitFunction => {

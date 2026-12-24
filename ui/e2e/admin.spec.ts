@@ -5,13 +5,16 @@ import {
 	addParent,
 	asAdmin,
 	askDisable,
+	disableParent,
 	expectFieldError,
 	freshUsername,
 	LINK,
 	otherParent,
 	parentRow as row,
 	shownLink,
-	submit
+	slowly,
+	submit,
+	tapTwice
 } from './hbt';
 
 // The admin's parents screen (legacy admin.spec.ts) against the real API: each test makes its own parents, and a
@@ -203,6 +206,27 @@ test('disable asks in a dialog what it does; disable and enable say whom', async
 	await expect(toasts(page).filter({ hasText: 'Enabled Dan' })).toBeVisible();
 	await expect(row(page, username)).not.toContainText('Disabled');
 	await expect(row(page, username).locator('summary', { hasText: 'Disable' })).toBeVisible();
+});
+
+test('a second tap on Enable enables no other parent', async ({ page }) => {
+	test.slow();
+	await asAdmin(page);
+	const names = ['Dora', 'Emil', 'Finn'].map((name) => [freshUsername(), name] as const);
+	for (const [username, name] of names) {
+		await page.goto('/admin/parents');
+		await addParent(page, username, name);
+	}
+	for (const [username] of names) await disableParent(page, username);
+	await page.goto('/admin/parents?show=disabled');
+	await page.waitForLoadState('networkidle');
+	const enable = page.getByRole('button', { name: /^Enable / });
+	const before = await enable.count();
+	await slowly(page, 40);
+	await tapTwice(page, enable.first(), 500);
+	await expect(toasts(page).filter({ hasText: 'Enabled' }).first()).toBeVisible();
+	await page.waitForTimeout(1500);
+	await page.reload();
+	await expect(enable).toHaveCount(before - 1);
 });
 
 test('each parent says when they were last active and which link is waiting', async ({

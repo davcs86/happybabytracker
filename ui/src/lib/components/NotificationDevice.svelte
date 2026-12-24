@@ -77,7 +77,7 @@
 	method="POST"
 	action="?/remove"
 	class="flex flex-col gap-2"
-	use:enhance={forms.stays({ done: () => void onremoved?.() })}
+	use:enhance={forms.stays({ guarded: true, done: () => onremoved?.() })}
 >
 	<input type="hidden" name="device" value={device.id} />
 	<SaveAlert told={forms.told()} />

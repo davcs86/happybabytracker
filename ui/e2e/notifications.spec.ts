@@ -9,7 +9,9 @@ import {
 	share,
 	signedInParent,
 	signInParent,
+	slowly,
 	submit,
+	tapTwice,
 	untilHydrated
 } from './hbt';
 
@@ -56,14 +58,18 @@ function fakePushKeys() {
 
 type FakeState = { visible?: boolean; key?: string; endpoint?: string; noOptions?: boolean };
 
+/** How the browser ends a subscription: after ms, or not at all. */
+type Ending = { ms?: number; fails?: boolean };
+
 // A browser subscription that survives navigations (localStorage) and records the key it was made with.
-async function fakePush(context: BrowserContext, n = 'browser'): Promise<Sub> {
+async function fakePush(context: BrowserContext, n = 'browser', ending: Ending = {}): Promise<Sub> {
 	const sub = {
 		endpoint: `https://push.example/send/${n}-${randomBytes(4).toString('hex')}-endpoint-secret`,
 		keys: fakePushKeys()
 	};
 	await context.grantPermissions(['notifications']);
-	await context.addInitScript((sub: Sub) => {
+	const init = { ...sub, ending };
+	await context.addInitScript((sub: typeof init) => {
 		if (typeof PushManager === 'undefined') return;
 		// The headless shell reports 'denied' whatever the context grants: report the grant made above.
 		Object.defineProperty(Notification, 'permission', { get: () => 'granted' });
@@ -84,6 +90,8 @@ async function fakePush(context: BrowserContext, n = 'browser'): Promise<Sub> {
 					: { options: { userVisibleOnly: s.visible ?? true, applicationServerKey: key } }),
 				toJSON: () => ({ endpoint, expirationTime: null, keys: sub.keys }),
 				unsubscribe: async () => {
+					await new Promise((done) => setTimeout(done, sub.ending.ms ?? 0));
+					if (sub.ending.fails) throw new DOMException('no connection', 'NetworkError');
 					localStorage.removeItem('fake-push');
 					bump('fake-push-unsubscribed');
 					return true;
@@ -108,7 +116,7 @@ async function fakePush(context: BrowserContext, n = 'browser'): Promise<Sub> {
 			const s = read();
 			return s ? make(s) : null;
 		};
-	}, sub);
+	}, init);
 	return sub;
 }
 
@@ -319,6 +327,69 @@ test.describe('Web Push on', () => {
 		await page.reload();
 		await expect(enableButton(page)).toBeEnabled();
 		expect(sent.slice(before)).toEqual([]);
+	});
+
+	test('Turn on is offered only once the browser has ended its subscription', async ({
+		page,
+		context
+	}) => {
+		await fakePush(context, 'browser', { ms: 1500 });
+		await signedInParent(page);
+		await openHydrated(page);
+		await enable(page);
+		await region(page, 'This device')
+			.getByRole('button', { name: 'Turn off on this device' })
+			.click();
+		await expect(enableButton(page)).toBeEnabled();
+		expect(await fakeState(page)).toBeNull();
+		// On again at once: the browser keeps the new subscription, and the server has it.
+		await enable(page);
+		await page.waitForTimeout(2000);
+		expect(await fakeState(page)).toMatchObject({ visible: true });
+		await page.reload();
+		await expect(region(page, 'This device').getByLabel('Device name')).toBeVisible();
+	});
+
+	test('a second tap on Remove removes no other device', async ({ page, browser }) => {
+		test.slow();
+		const ana = await signedInParent(page, 'Ana');
+		for (const n of ['one', 'two', 'three']) {
+			const context = await browser.newContext();
+			await fakePush(context, n);
+			const phone = await context.newPage();
+			await signInParent(phone, ana);
+			await openHydrated(phone);
+			await enable(phone);
+			await context.close();
+		}
+		await open(page);
+		await page.waitForLoadState('networkidle');
+		const remove = page.getByRole('button', { name: /^Remove / });
+		await expect(remove).toHaveCount(3);
+		await slowly(page, 40);
+		await tapTwice(page, remove.first(), 500);
+		await expect(remove).toHaveCount(2);
+		await page.waitForTimeout(1500);
+		await page.reload();
+		await expect(remove).toHaveCount(2);
+	});
+
+	test('a browser that cannot end its subscription is said to, and can be turned on again', async ({
+		page,
+		context
+	}) => {
+		await fakePush(context, 'browser', { fails: true });
+		await signedInParent(page);
+		await openHydrated(page);
+		await enable(page);
+		const here = region(page, 'This device');
+		await here.getByRole('button', { name: 'Turn off on this device' }).click();
+		await expect(here.getByRole('alert')).toHaveText(
+			'Notifications are off, but this browser could not remove its own subscription. Nothing is sent to it.'
+		);
+		await expectAccessible(page);
+		await enable(page);
+		await expect(here.getByRole('alert')).toHaveCount(0);
 	});
 
 	test("another parent's device and a kid without a grant are the 404 page", async ({

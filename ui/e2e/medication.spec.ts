@@ -22,7 +22,9 @@ import {
 	searchOf,
 	setModules,
 	share,
+	slowly,
 	submit,
+	tapTwice,
 	untilHydrated,
 	type ParentSession
 } from './hbt';
@@ -247,6 +249,82 @@ test('a double tap on Log dose now logs one dose', async ({ page }) => {
 	await page.waitForLoadState('networkidle');
 	await page.reload();
 	await expect(doseLinks(page)).toHaveCount(1);
+});
+
+// dblclick() is a few milliseconds: a person's second tap comes later, around the answer and the new list.
+test('two taps on Log dose now, 200 to 700 ms apart, log one dose', async ({ page }) => {
+	test.slow();
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await slowly(page, 60);
+	const stored: number[] = [];
+	for (const gap of [200, 300, 400, 500, 600, 700]) {
+		await page.goto(pageUrl(kid));
+		await page.waitForLoadState('networkidle');
+		await tapTwice(page, logNow(card(page, 'Calpol')), gap);
+		await expect(toast(page, 'Dose logged').first()).toBeVisible();
+		await expect(logNow(card(page, 'Calpol'))).toBeEnabled();
+		await page.waitForLoadState('networkidle');
+		await page.reload();
+		stored.push(await doseLinks(page).count());
+	}
+	expect(stored).toEqual([1, 2, 3, 4, 5, 6]);
+});
+
+// A course whose missed dose is given goes down in the list, and the next one comes where the finger is.
+test('a second tap on a missed dose logs none of the medicine that comes in its place', async ({
+	page
+}) => {
+	const now = new Date();
+	const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+	test.skip(minutes < 30, 'too near midnight UTC');
+	test.slow();
+	const kid = await mia(page);
+	const times = [clock(Date.parse(minute(-10)))];
+	for (const name of ['Iron drops', 'Vitamin D', 'Zinc', 'Calpol'])
+		await seedCourse(page, kid, { name, times, start: minute(-15) });
+	await slowly(page, 40);
+	for (const [n, gap] of [300, 500, 700].entries()) {
+		await page.goto(pageUrl(kid));
+		await page.waitForLoadState('networkidle');
+		const first = page.getByRole('button', { name: /^Log dose now/ }).first();
+		await tapTwice(page, first, gap);
+		await expect(toast(page, 'Dose logged').first()).toBeVisible();
+		await page.waitForTimeout(1500);
+		await page.reload();
+		await expect(doseLinks(page), `${gap} ms`).toHaveCount(n + 1);
+	}
+});
+
+test('Log dose now stays busy until the list shows the dose, and comes free when the list does not come', async ({
+	page
+}) => {
+	test.slow();
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	const log = logNow(card(page, 'Calpol'));
+	for (const comes of [true, false]) {
+		await page.goto(pageUrl(kid));
+		await page.waitForLoadState('networkidle');
+		const before = await doseLinks(page).count();
+		let release = () => {};
+		const released = new Promise<void>((done) => (release = done));
+		await page.route(`**${pageUrl(kid)}/__data.json*`, async (route) => {
+			await released;
+			await route.continue().catch(() => {});
+		});
+		await log.click();
+		await expect(toast(page, 'Dose logged')).toBeVisible();
+		// Longer than the second that every such button waits.
+		await page.waitForTimeout(1500);
+		await expect(log).toHaveAttribute('aria-busy', 'true');
+		if (comes) release();
+		await expect(log).not.toHaveAttribute('aria-busy', { timeout: 7000 });
+		await expect(doseLinks(page)).toHaveCount(before + (comes ? 1 : 0));
+		release();
+		await expect(doseLinks(page)).toHaveCount(before + 1);
+		await page.unrouteAll({ behavior: 'wait' });
+	}
 });
 
 test('a missed dose shows on its course as it does on Home, and that course comes first', async ({

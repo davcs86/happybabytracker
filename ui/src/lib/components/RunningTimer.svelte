@@ -143,7 +143,7 @@
 				method="POST"
 				action="{actions}?/switchSide"
 				class="flex flex-1"
-				use:enhance={forms.stays()}
+				use:enhance={forms.stays({ guarded: true })}
 			>
 				<input type="hidden" name="id" value={timer.entry.id} />
 				<input type="hidden" name="side" value={other(timer.entry.side)} />
@@ -154,7 +154,7 @@
 			method="POST"
 			action="{actions}?/{END_TIMER[timer.kind].form}"
 			class="flex flex-1"
-			use:enhance={forms.stays()}
+			use:enhance={forms.stays({ guarded: true })}
 		>
 			<input type="hidden" name="id" value={timer.entry.id} />
 			<Button type="submit" class="w-full">{END_TIMER[timer.kind].label}</Button>

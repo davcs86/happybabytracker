@@ -27,6 +27,8 @@ Under the cards is one warning: "Signing out of this app does not stop notificat
 
 The card then shows **Device name** and **Reminders on this device for** with a tick for each child, a **Save** button and **Turn off on this device**. Tick the children you want reminders about and choose **Save** ("Saved"). The name can be 1 to 40 characters.
 
+After **Turn off on this device** the Turn on button is ready once the browser has ended its own subscription. If the browser cannot do that, the card says "Notifications are off, but this browser could not remove its own subscription. Nothing is sent to it." You can turn them on again.
+
 If the browser has blocked notifications for the site, the card says "Notifications are blocked for this site. Allow them in the browser's settings, then try again." Allow them there, then try again. If you close the prompt without choosing: "Notifications were not turned on. You can try again."
 
 | Phone |

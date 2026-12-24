@@ -138,7 +138,7 @@
 				<form
 					method="POST"
 					action="?/restore"
-					use:enhance={forms.stays({ said: 'Visit restored' })}
+					use:enhance={forms.stays({ said: 'Visit restored', guarded: true })}
 				>
 					<Button type="submit" variant="outline" class="px-5">Restore visit</Button>
 				</form>
@@ -146,7 +146,7 @@
 				<form
 					method="POST"
 					action="?/cancel"
-					use:enhance={forms.stays({ said: 'Visit cancelled' })}
+					use:enhance={forms.stays({ said: 'Visit cancelled', guarded: true })}
 				>
 					<Button type="submit" variant="outline" class="px-5">Cancel visit</Button>
 				</form>

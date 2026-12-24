@@ -37,16 +37,24 @@
 	let gone = false;
 	onDestroy(() => (gone = true));
 	// The list is on this form page or in its sheet; the page under it loads too, once no sheet is open.
-	function again() {
-		if (!gone) loadAgain(sheetOpen() ? reloadSheet : refreshAll);
-		loadAgain();
-	}
-	const asBefore = (g: Grant, undone: string): Undo => ({
+	const again = () =>
+		new Promise<void>((done) => {
+			const load = sheetOpen() ? reloadSheet : refreshAll;
+			if (gone) done();
+			else loadAgain(() => load().finally(done));
+			loadAgain();
+		});
+	// The role is the one before the change: the list may have loaded again by its answer.
+	const asBefore = (username: string, before: Role, undone: string): Undo => ({
 		action: action('role'),
-		fields: { username: g.username, role: g.role },
+		fields: { username, role: before },
 		undone
 	});
 	const CARD = 'flex flex-col gap-3 rounded-2xl border bg-card p-4';
+	const undoOf = (g: Grant, undone: string) => () => {
+		const back = asBefore(g.username, g.role, undone);
+		return () => back;
+	};
 </script>
 
 <FormFrame
@@ -110,7 +118,7 @@
 								<form
 									method="POST"
 									action="?/role"
-									use:enhance={stays({ undo: () => asBefore(g, 'Role restored'), again })}
+									use:enhance={stays({ undo: undoOf(g, 'Role restored'), again, guarded: true })}
 								>
 									<input type="hidden" name="username" value={g.username} />
 									<input type="hidden" name="role" value={target} />
@@ -122,7 +130,7 @@
 								<form
 									method="POST"
 									action="?/remove"
-									use:enhance={stays({ undo: () => asBefore(g, 'Access restored'), again })}
+									use:enhance={stays({ undo: undoOf(g, 'Access restored'), again, guarded: true })}
 								>
 									<input type="hidden" name="parent_id" value={g.parentId} />
 									<Button type="submit" variant="outline">
@@ -151,14 +159,18 @@
 				class="flex flex-col gap-4"
 				novalidate
 				use:enhance={stays({
-					undo: ({ data: added }) =>
-						added?.parentId
-							? {
-									action: action('remove'),
-									fields: { parent_id: added.parentId },
-									undone: 'Access removed'
-								}
-							: null,
+					undo:
+						() =>
+						({ data: given }) => {
+							if (given?.before)
+								return asBefore(given.before.username, given.before.role, 'Role restored');
+							if (!given?.parentId) return null;
+							return {
+								action: action('remove'),
+								fields: { parent_id: given.parentId },
+								undone: 'Access removed'
+							};
+						},
 					done: () => {
 						username = '';
 						role = 'caregiver';

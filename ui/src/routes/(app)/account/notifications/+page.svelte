@@ -26,6 +26,8 @@
 		'Notifications are blocked for this site. Allow them in the browser’s settings, then try again.';
 	const NOT_TURNED_ON = 'Notifications could not be turned on. Try again.';
 	const DISMISSED = 'Notifications were not turned on. You can try again.';
+	const NOT_ENDED =
+		'Notifications are off, but this browser could not remove its own subscription. Nothing is sent to it.';
 	const OTHER_KEY = 'Turn notifications off and on again on this device.';
 	const RESEND_FAILED =
 		'This device could not be checked with the server. Reload the page to try again.';
@@ -132,12 +134,18 @@
 	}
 
 	// Without this, the next visit would not know the device is gone but the browser would stay subscribed.
+	// Turned on again before it has ended, the browser would end the new subscription with the old one.
 	async function forget() {
+		problem = null;
+		busy = true;
 		try {
 			const registration = await navigator.serviceWorker.getRegistration();
 			await (await registration?.pushManager.getSubscription())?.unsubscribe();
 		} catch {
 			// The device is already removed on the server; nothing is sent to it.
+			problem = NOT_ENDED;
+		} finally {
+			busy = false;
 		}
 	}
 
@@ -196,6 +204,8 @@
 							class="whitespace-normal"
 							onclick={enable}
 						>
+							Turn on notifications on this device
+						</Button>
 					{/if}
 					<p
 						id="enable-help"
@@ -204,8 +214,6 @@
 						Turning on notifications needs JavaScript, and the browser asks for your permission.
 					</p>
 				{/if}
-							Turn on notifications on this device
-						</Button>
 				{#if problem}<Alert.Root variant="destructive" role="alert">{problem}</Alert.Root>{/if}
 			</Card.Root>
 			{#if others.length}

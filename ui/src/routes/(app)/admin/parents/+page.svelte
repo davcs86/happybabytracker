@@ -294,7 +294,7 @@
 							<form
 								method="POST"
 								action="?/enable#parent-{p.id}"
-								use:enhance={forms.stays({ at: p.id, said: SAID.enabled(p) })}
+								use:enhance={forms.stays({ at: p.id, said: SAID.enabled(p), guarded: true })}
 							>
 								<input type="hidden" name="parent_id" value={p.id} />
 								<Button type="submit" variant="outline"

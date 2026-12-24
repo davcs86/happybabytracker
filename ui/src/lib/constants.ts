@@ -43,6 +43,10 @@ export const UNDO_FAILED = 'Could not undo that';
 export const NOT_SAVED = "Couldn't save.";
 export const GONE =
 	'Someone deleted this entry, so it can’t be saved. It’s been removed from your list.';
+/** A second tap this soon after the first one is the same tap: the button stays busy and its list where it is. */
+export const SECOND_TAP_MS = 1000;
+/** How long a button waits for the list that shows its change, before it can be pressed again without it. */
+export const SHOWN_WITHIN_MS = 5000;
 export const UNREACHABLE = 'The app can’t reach its server right now';
 /** What an alert or a toast says of a save that did not happen, and the step it offers, if there is one. */
 export type Told = Pick<SaveFailure, 'title' | 'sentence' | 'offer'>;
