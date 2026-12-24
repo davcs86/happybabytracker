@@ -90,6 +90,13 @@ func insertDoses(ctx context.Context, tx *sql.Tx, a model.Administration, antige
 // CreateAdministration stores one row per antigen of a for kidID as actorID, who needs an active grant (else
 // ErrNotFound); ErrConflict when the kid already holds MaxVaccineAdministrationsPerKid. The caller validates the rest.
 func (s *Store) CreateAdministration(ctx context.Context, kidID, actorID string, a model.Administration, now time.Time) (model.Administration, error) {
+	return s.CreateAdministrationIf(ctx, kidID, actorID, a, "", nil, now)
+}
+
+// CreateAdministrationIf is CreateAdministration, or ErrStale when current, nil for no check, says no to the kid's doses
+// and its dismissals on schema. It runs under the write lock, so no other save comes between: it must not use the store.
+func (s *Store) CreateAdministrationIf(ctx context.Context, kidID, actorID string, a model.Administration, schema string,
+	current func(doses []model.VaccineDose, dismissed map[string]string) (bool, error), now time.Time) (model.Administration, error) {
 	if _, ok := canonicalAntigens(a.Antigens); !ok {
 		return model.Administration{}, ErrInvalidAntigens
 	}
@@ -97,6 +104,21 @@ func (s *Store) CreateAdministration(ctx context.Context, kidID, actorID string,
 	err := s.inTx(ctx, func(tx *sql.Tx) error {
 		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
 			return err
+		}
+		if current != nil {
+			doses, err := kidDoses(ctx, tx, kidID)
+			if err != nil {
+				return err
+			}
+			dismissed, err := dismissals(ctx, tx, kidID, schema)
+			if err != nil {
+				return err
+			}
+			if ok, err := current(doses, dismissed); err != nil {
+				return err
+			} else if !ok {
+				return ErrStale
+			}
 		}
 		var err error
 		out, err = createAdministrationTx(ctx, tx, kidID, actorID, a, nil, now)
@@ -156,7 +178,11 @@ func (s *Store) ListAdministrations(ctx context.Context, kidID string) ([]model.
 
 // Doses returns every stored row of the kid, oldest first by (given_on, administration, antigen); never nil.
 func (s *Store) Doses(ctx context.Context, kidID string) ([]model.VaccineDose, error) {
-	return queryDoses(ctx, s.r, `WHERE kid_id = ? ORDER BY given_on, administration, antigen`, kidID)
+	return kidDoses(ctx, s.r, kidID)
+}
+
+func kidDoses(ctx context.Context, q querier, kidID string) ([]model.VaccineDose, error) {
+	return queryDoses(ctx, q, `WHERE kid_id = ? ORDER BY given_on, administration, antigen`, kidID)
 }
 
 // UpdateAdministration replaces every editable field and the antigen set of a.ID, which must belong to kidID; kept

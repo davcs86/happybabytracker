@@ -54,8 +54,9 @@ var (
 	ErrHasOutcome = errors.New("store: visit has an outcome")
 	// ErrNotPast is an outcome on a visit that is upcoming or cancelled.
 	ErrNotPast = errors.New("store: visit is not past")
-	// ErrStale is an outcome sent with a revision the visit no longer has.
-	ErrStale = errors.New("store: visit revision is stale")
+	// ErrStale is a write whose form shows what is no longer so: an outcome with a revision the visit no longer has, or
+	// a vaccination with a listed line that is not open any more.
+	ErrStale = errors.New("store: the form is stale")
 	// ErrParentNotFound is an ErrNotFound naming the grant's target, not the kid or the actor.
 	ErrParentNotFound = fmt.Errorf("%w: parent", ErrNotFound)
 )

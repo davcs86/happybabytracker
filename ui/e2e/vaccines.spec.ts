@@ -300,6 +300,62 @@ test('a visit recorded on another phone meanwhile has nothing ticked under its R
 	await expect(sheet.getByRole('checkbox')).toHaveCount(0);
 });
 
+const STALE =
+	'Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open.';
+// Recorded on the other parent's phone, whose form listed the same vaccines.
+const recordElsewhere = (page: Page, kid: Kid, shots: string[]) =>
+	postRedirect(page, `${newUrl(kid)}?/save`, {
+		given_on: AT_TWO_MONTHS,
+		shots,
+		lot: '',
+		product: '',
+		note: ''
+	});
+
+test('vaccines recorded on another phone while their sheet is open are not recorded twice', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	const sheet = await openSheet(
+		page,
+		pageUrl(kid),
+		recordVisit('2 months'),
+		'Record 2 months vaccines'
+	);
+	await untilHydrated(field(page, 'Date given'));
+	await expect(sheet.getByRole('checkbox', { checked: true })).toHaveCount(5);
+	await shot(sheet, 'IPV · dose 1').uncheck();
+	await field(page, 'Date given').fill(AT_TWO_MONTHS);
+	await field(page, 'Note').fill('left thigh');
+	await recordElsewhere(page, kid, ['diphtheria,tetanus,pertussis', 'hib', 'polio']);
+	expect((await administrations(page, kid)).size).toBe(1);
+
+	// Refused for good: the form still lists what it was opened with.
+	for (let i = 0; i < 2; i++) {
+		await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(sheet.getByRole('alert')).toHaveText(STALE);
+		await expect(sheet.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+		await expect(shot(sheet, 'IPV · dose 1')).not.toBeChecked();
+		await expect(sheet.getByRole('checkbox', { checked: true })).toHaveCount(4);
+		await expect(field(page, 'Date given')).toHaveValue(AT_TWO_MONTHS);
+		await expect(field(page, 'Note')).toHaveValue('left thigh');
+		expect((await administrations(page, kid)).size).toBe(1);
+	}
+	await expectAccessible(page);
+
+	// The page under the sheet shows the other phone's save; the form opened again lists the rest.
+	await sheet.getByRole('button', { name: 'Close' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(line(page, 'Hib · dose 1').first()).toHaveAccessibleName(/Given/);
+	await recordVisit('2 months')(page).click();
+	await expect(sheet.getByRole('checkbox')).toHaveCount(2);
+	await untilHydrated(field(page, 'Date given'));
+	await field(page, 'Date given').fill(AT_TWO_MONTHS);
+	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(sheet).toBeHidden();
+	expect((await administrations(page, kid)).size).toBe(2);
+});
+
 test('Back to a visit’s form after its save has nothing ticked', async ({ page }) => {
 	const kid = await ivy(page);
 	await page.goto(`${newUrl(kid)}?visit=2m`);
@@ -984,6 +1040,28 @@ test('the page is linked from the kid home and stays reachable with the module o
 
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
+
+	test('vaccines recorded on another phone while their page is open are not recorded twice', async ({
+		page
+	}) => {
+		const kid = await ivy(page);
+		await page.goto(`${newUrl(kid)}?visit=2m`);
+		await field(page, 'Date given').fill(AT_TWO_MONTHS);
+		await field(page, 'Note').fill('left thigh');
+		await recordElsewhere(page, kid, ['hib']);
+		for (let i = 0; i < 2; i++) {
+			await save(page);
+			await expect(page.getByRole('alert')).toHaveText(STALE);
+			await expect(
+				page.getByRole('heading', { name: 'Record 2 months vaccines', level: 1 })
+			).toBeVisible();
+			await expect(shot(page, 'DTaP · dose 1')).toBeChecked();
+			await expect(field(page, HIB)).toBeChecked();
+			await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(5);
+			await expect(field(page, 'Note')).toHaveValue('left thigh');
+			expect((await administrations(page, kid)).size).toBe(1);
+		}
+	});
 
 	test('record, dismiss, undo and dismiss-before work as plain forms', async ({ page }) => {
 		const kid = await ivy(page);

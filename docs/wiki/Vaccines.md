@@ -94,6 +94,7 @@ If something is wrong, the sheet stays open, a box at the top says "Check the fi
 - "Enter a product name of up to 80 characters; Other needs one".
 - "The note is too long" (the limit is 500 characters).
 - "This child has the maximum number of recorded vaccinations".
+- "Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open." This appears when one of the listed vaccines was recorded or dismissed meanwhile, for example on the other parent's phone. Nothing is saved, so no dose is stored twice. The page behind the sheet shows the change; close the sheet and open it again.
 
 | Phone |
 |---|

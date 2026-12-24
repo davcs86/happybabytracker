@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -722,6 +723,80 @@ func TestDismissalOfACard(t *testing.T) {
 	}
 	if rec := k.do(http.MethodPut, path, ana, map[string]any{"reason": "not_needed", "lines": many}); rec.Code < 400 {
 		t.Errorf("33 lines in one call: %d", rec.Code)
+	}
+}
+
+// A form sends the lines it listed; the old UI sends none.
+func TestVaccinationOnlyWhileTheListedLinesAreOpen(t *testing.T) {
+	k := newKit(t)
+	kid, ana, cara := k.vaccineKid("us")
+	path := "/v1/kids/" + kid + "/vaccinations"
+	listed := []string{"diphtheria-1", "tetanus-1", "pertussis-1", "hib-1", "covid19-1"}
+	body := func(antigen string, lines ...string) map[string]any {
+		return map[string]any{"given_on": "2025-03-12", "antigens": []string{antigen}, "open_lines": lines}
+	}
+	recorded := func() int {
+		t.Helper()
+		return len(bodyMap(t, k.do(http.MethodGet, path, ana, nil))["vaccinations"].([]any))
+	}
+	refused := func(name string, body map[string]any) {
+		t.Helper()
+		before := recorded()
+		wantErr(t, k.do(http.MethodPost, path, ana, body), http.StatusConflict, "stale")
+		if got := recorded(); got != before {
+			t.Errorf("%s: %d vaccinations, want %d", name, got, before)
+		}
+	}
+
+	k.recordDose(ana, kid, body("hib", listed...))
+	refused("given by the save before", body("hib", listed...))
+	open := []string{"diphtheria-1", "tetanus-1", "pertussis-1", "hib-2"}
+	k.recordDose(cara, kid, map[string]any{"given_on": "2025-03-12", "antigens": []string{"tetanus"}})
+	refused("one given, another vaccine", body("hib", open...))
+	if rec := k.do(http.MethodPut, "/v1/kids/"+kid+"/vaccine-dismissals/polio-1", ana, map[string]any{"reason": "not_needed"}); rec.Code != http.StatusOK {
+		t.Fatalf("dismiss: %d %q", rec.Code, rec.Body.String())
+	}
+	refused("dismissed", body("polio", "polio-1"))
+	refused("no such line", body("polio", "no-such-line"))
+	k.recordDose(ana, kid, body("rotavirus", "rotavirus-1", "hib-2"))
+	k.recordDose(ana, kid, map[string]any{"given_on": "2025-03-12", "antigens": []string{"hib"}})
+	many := slices.Repeat([]string{"polio-2"}, 129)
+	if rec := k.do(http.MethodPost, path, ana, body("polio", many...)); rec.Code != http.StatusUnprocessableEntity && rec.Code != http.StatusBadRequest {
+		t.Errorf("129 lines: %d", rec.Code)
+	}
+
+	if rec := k.do(http.MethodPatch, "/v1/kids/"+kid, ana, map[string]any{"vaccine_schema": nil}); rec.Code != http.StatusOK {
+		t.Fatalf("no schedule: %d %q", rec.Code, rec.Body.String())
+	}
+	refused("the schedule is gone", body("polio", "polio-2"))
+}
+
+func TestVaccinationsAtTheSameMomentAreStoredOnce(t *testing.T) {
+	k := newKit(t)
+	kid, ana, cara := k.vaccineKid("us")
+	body := map[string]any{"kid_id": kid, "given_on": "2025-03-12", "antigens": map[string]any{"values": []string{"hib"}},
+		"open_lines": []string{"hib-1", "polio-1"}}
+	const saves = 12
+	codes := make([]int, saves)
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	for i := range saves {
+		wg.Go(func() {
+			<-start
+			codes[i], _ = k.call(t, "CreateVaccination", []string{ana, cara}[i%2], body)
+		})
+	}
+	close(start)
+	wg.Wait()
+	stored := 0
+	for _, code := range codes {
+		if code == http.StatusOK {
+			stored++
+		}
+	}
+	rows := bodyMap(t, k.do(http.MethodGet, "/v1/kids/"+kid+"/vaccinations", ana, nil))["vaccinations"].([]any)
+	if stored != 1 || len(rows) != 1 {
+		t.Errorf("%d saves answered as stored, %d stored, want 1 and 1: %v", stored, len(rows), codes)
 	}
 }
 

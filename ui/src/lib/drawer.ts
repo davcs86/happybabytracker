@@ -83,6 +83,8 @@ type Options = {
 	undone?: string;
 	// The form edits a stored record: in a sheet, one that is gone is said over the list it left.
 	edits?: boolean;
+	// A 409 of the form means that the page under its sheet is out of date: that page is reloaded too.
+	conflicts?: boolean;
 };
 
 // A change the toast can take back: the inverse is one more form action, posted as the page's own forms are.
@@ -152,7 +154,13 @@ export const savedAs =
 		const eager = options.restore?.(formData) ?? null;
 		const sheet = drawerState();
 		return async ({ result, update }) => {
-			const { follow = false, stay = false, inPlace = [], edits = false } = options;
+			const {
+				follow = false,
+				stay = false,
+				inPlace = [],
+				edits = false,
+				conflicts = false
+			} = options;
 			if (result.type === 'error') {
 				// Elsewhere a 404 is the Not found page, as eed1177's savedAs rendered every error result; any other
 				// failure is the kit's failedSave.
@@ -165,6 +173,9 @@ export const savedAs =
 			const open = drawerState();
 			if (result.type === 'success' && inPlace.includes(action.search.replace(/^\?\//, ''))) {
 				return update({ reset: false, invalidateAll: false });
+			}
+			if (open && conflicts && result.type === 'failure' && result.status === 409) {
+				return update({ reset: false, refreshAll: true });
 			}
 			if (!open || (result.type !== 'redirect' && result.type !== 'success')) {
 				return update({ reset: false });

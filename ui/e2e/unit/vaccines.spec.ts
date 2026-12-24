@@ -207,6 +207,10 @@ describe('openShots', () => {
 		]);
 	});
 
+	it('names the schedule lines of each shot, which its save is checked against', () => {
+		expect(openShots(groups, catalogue).map((s) => s.lines)).toEqual(['rsv-1', 'hib-1,polio-1']);
+	});
+
 	it('from a visit that is given by now or not yet due, lists nothing', () => {
 		const later = [
 			visit(2, [line('hib', '6-in-1', 1, 'given')]),

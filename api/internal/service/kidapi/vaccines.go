@@ -191,7 +191,6 @@ func (d Deps) evaluateKid(ctx context.Context, kid model.Kid, s *vaccines.Schema
 	if err != nil {
 		return vaccines.Evaluation{}, nil, "", err
 	}
-	doses := vaccines.DosesFrom(rows)
 	var (
 		schema     vaccines.Schema
 		dismissals map[string]string
@@ -202,10 +201,25 @@ func (d Deps) evaluateKid(ctx context.Context, kid model.Kid, s *vaccines.Schema
 			return vaccines.Evaluation{}, nil, "", err
 		}
 	}
+	e, today, err := evaluateOn(kid, schema, rows, dismissals, loc, now)
+	return e, rows, today, err
+}
+
+func evaluateOn(kid model.Kid, s vaccines.Schema, rows []model.VaccineDose, dismissals map[string]string, loc *time.Location,
+	now time.Time) (vaccines.Evaluation, string, error) {
 	start, _ := kidtime.DayBounds(loc, now)
 	today := start.Format(time.DateOnly)
-	e, err := vaccines.Evaluate(schema, doses, dismissals, kid.BirthDate, today, loc)
-	return e, rows, today, err
+	e, err := vaccines.Evaluate(s, vaccines.DosesFrom(rows), dismissals, kid.BirthDate, today, loc)
+	return e, today, err
+}
+
+// linesOpen reports whether every one of ids is a line of e that is neither given nor dismissed.
+func linesOpen(e vaccines.Evaluation, ids []string) bool {
+	return !slices.ContainsFunc(ids, func(id string) bool {
+		return !slices.ContainsFunc(slices.Concat(e.Lines, e.Also), func(l vaccines.LineState) bool {
+			return l.Line.ID == id && l.Status != vaccines.StatusGiven && l.Status != vaccines.StatusDismissed
+		})
+	})
 }
 
 func (d Deps) kidVaccines(w http.ResponseWriter, r *http.Request) {
@@ -266,6 +280,12 @@ type administrationInput struct {
 	Lot      optionalString  `json:"lot"`
 	Product  optionalString  `json:"product"`
 	Note     optionalString  `json:"note"`
+}
+
+// vaccinationInput is the body of POST: open_lines are the schedule's lines that its form listed as open.
+type vaccinationInput struct {
+	administrationInput
+	OpenLines []string `json:"open_lines"`
 }
 
 func tooLong(s *string, limit int) bool { return s != nil && utf8.RuneCountInString(*s) > limit }
@@ -331,11 +351,14 @@ func administrationID(w http.ResponseWriter, r *http.Request) (string, bool) {
 	return id, true
 }
 
-// administrationOK is kidWriteOK that also answers a refused antigen set and the per-kid cap.
+// administrationOK is kidWriteOK that also answers a refused antigen set, a listed line that has closed and the per-kid
+// cap.
 func administrationOK(w http.ResponseWriter, err error) bool {
 	switch {
 	case errors.Is(err, store.ErrInvalidAntigens):
 		respondInvalid(w, "antigens")
+	case errors.Is(err, store.ErrStale):
+		respondError(w, http.StatusConflict, "stale")
 	case errors.Is(err, store.ErrConflict):
 		respondError(w, http.StatusConflict, "limit")
 	default:
@@ -360,7 +383,7 @@ func (d Deps) createVaccination(w http.ResponseWriter, r *http.Request) {
 	if !schedulesLoaded(w) {
 		return
 	}
-	var in administrationInput
+	var in vaccinationInput
 	if !decodeJSON(w, r, &in) {
 		return
 	}
@@ -374,7 +397,18 @@ func (d Deps) createVaccination(w http.ResponseWriter, r *http.Request) {
 		respondInvalid(w, field)
 		return
 	}
-	a, err := d.Store.CreateAdministration(r.Context(), kid.ID, PrincipalFrom(r.Context()).ParentID, a, now)
+	actor := PrincipalFrom(r.Context()).ParentID
+	var err error
+	if len(in.OpenLines) == 0 {
+		a, err = d.Store.CreateAdministration(r.Context(), kid.ID, actor, a, now)
+	} else {
+		s, _ := kidSchema(kid)
+		a, err = d.Store.CreateAdministrationIf(r.Context(), kid.ID, actor, a, s.ID,
+			func(doses []model.VaccineDose, dismissed map[string]string) (bool, error) {
+				e, _, err := evaluateOn(kid, s, doses, dismissed, loc, now)
+				return linesOpen(e, in.OpenLines), err
+			}, now)
+	}
 	if administrationOK(w, err) {
 		respondJSON(w, http.StatusCreated, newAdministrationView(a))
 	}

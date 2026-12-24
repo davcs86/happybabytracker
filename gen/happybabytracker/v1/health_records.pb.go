@@ -6905,7 +6905,10 @@ type CreateVaccinationRequest struct {
 	Product  *string                `protobuf:"bytes,5,opt,name=product,proto3,oneof" json:"product,omitempty"`
 	Note     *string                `protobuf:"bytes,6,opt,name=note,proto3,oneof" json:"note,omitempty"`
 	// The fields set to null.
-	Clear         []string `protobuf:"bytes,7,rep,name=clear,proto3" json:"clear,omitempty"`
+	Clear []string `protobuf:"bytes,7,rep,name=clear,proto3" json:"clear,omitempty"`
+	// The schedule's lines that the form listed as open: refused as stale, storing nothing, once one of them is given or
+	// dismissed. None: no such check.
+	OpenLines     []string `protobuf:"bytes,8,rep,name=open_lines,json=openLines,proto3" json:"open_lines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -6985,6 +6988,13 @@ func (x *CreateVaccinationRequest) GetNote() string {
 func (x *CreateVaccinationRequest) GetClear() []string {
 	if x != nil {
 		return x.Clear
+	}
+	return nil
+}
+
+func (x *CreateVaccinationRequest) GetOpenLines() []string {
+	if x != nil {
+		return x.OpenLines
 	}
 	return nil
 }
@@ -9024,7 +9034,7 @@ const file_happybabytracker_v1_health_records_proto_rawDesc = "" +
 	"\x06kid_id\x18\x01 \x01(\tB$\xbaH\x18r\x162\x14^[A-Za-z0-9-]{1,64}$\x8a\xb5\x18\x05\n" +
 	"\x03kidR\x05kidId\"`\n" +
 	"\x18ListVaccinationsResponse\x12D\n" +
-	"\fvaccinations\x18\x01 \x03(\v2 .happybabytracker.v1.VaccinationR\fvaccinations\"\xa3\x03\n" +
+	"\fvaccinations\x18\x01 \x03(\v2 .happybabytracker.v1.VaccinationR\fvaccinations\"\xd4\x03\n" +
 	"\x18CreateVaccinationRequest\x12;\n" +
 	"\x06kid_id\x18\x01 \x01(\tB$\xbaH\x18r\x162\x14^[A-Za-z0-9-]{1,64}$\x8a\xb5\x18\x05\n" +
 	"\x03kidR\x05kidId\x12'\n" +
@@ -9033,7 +9043,10 @@ const file_happybabytracker_v1_health_records_proto_rawDesc = "" +
 	"\x03lot\x18\x04 \x01(\tB\t\xbaH\x06r\x04\x18\x80\x80\x01H\x01R\x03lot\x88\x01\x01\x12(\n" +
 	"\aproduct\x18\x05 \x01(\tB\t\xbaH\x06r\x04\x18\x80\x80\x01H\x02R\aproduct\x88\x01\x01\x12\"\n" +
 	"\x04note\x18\x06 \x01(\tB\t\xbaH\x06r\x04\x18\x80\x80\x01H\x03R\x04note\x88\x01\x01\x12J\n" +
-	"\x05clear\x18\a \x03(\tB4\xbaH1\x92\x01.\x10\x05\"*r(R\bgiven_onR\bantigensR\x03lotR\aproductR\x04noteR\x05clearB\v\n" +
+	"\x05clear\x18\a \x03(\tB4\xbaH1\x92\x01.\x10\x05\"*r(R\bgiven_onR\bantigensR\x03lotR\aproductR\x04noteR\x05clear\x12/\n" +
+	"\n" +
+	"open_lines\x18\b \x03(\tB\x10\xbaH\r\x92\x01\n" +
+	"\x10\x80\x01\"\x05r\x03\x18\x80\x02R\topenLinesB\v\n" +
 	"\t_given_onB\x06\n" +
 	"\x04_lotB\n" +
 	"\n" +

@@ -32,8 +32,10 @@
 				'mt-[18px] xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6 xl:gap-y-[18px]'
 		]}
 		novalidate
-		use:enhance={savedAs('Vaccination recorded')}
+		use:enhance={savedAs('Vaccination recorded', { conflicts: true })}
 	>
+		<!-- What the form listed when it was opened, also after a refusal: the API refuses the save once one has closed. -->
+		<input type="hidden" name="open_lines" value={values.open_lines ?? ''} />
 		{#if form && !form.field && form.message}
 			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
 				{form.message}

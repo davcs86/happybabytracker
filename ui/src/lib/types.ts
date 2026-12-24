@@ -468,8 +468,10 @@ export type Administration = {
 	product: string | null;
 	note: string | null;
 };
-// The JSON body of a create or update, in the API's names; on update null clears lot, product or note.
+// The JSON body of a create or update, in the API's names; on update null clears lot, product or note. open_lines, on
+// create only, are the schedule lines that the form listed: the API refuses the save once one of them is not open.
 export type AdministrationInput = {
+	open_lines?: string[];
 	given_on?: string;
 	antigens?: string[];
 	lot?: string | null;

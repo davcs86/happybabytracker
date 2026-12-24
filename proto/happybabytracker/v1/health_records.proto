@@ -832,6 +832,9 @@ message CreateVaccinationRequest {
   optional string note = 6 [(buf.validate.field).string.max_len = 16384];
   // The fields set to null.
   repeated string clear = 7 [(buf.validate.field).repeated = {max_items: 5, items: {string: {in: ["given_on", "antigens", "lot", "product", "note"]}}}];
+  // The schedule's lines that the form listed as open: refused as stale, storing nothing, once one of them is given or
+  // dismissed. None: no such check.
+  repeated string open_lines = 8 [(buf.validate.field).repeated = {max_items: 128, items: {string: {max_len: 256}}}];
 }
 
 message CreateVaccinationResponse {

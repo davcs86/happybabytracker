@@ -26,11 +26,14 @@ const MAX_LEN: Record<Text, number> = {
 const KEPT = ['given_on', 'antigens', ...TEXTS] as const;
 type Original = `${(typeof KEPT)[number]}_original`;
 
-// antigens_original is the stored set joined by commas; each of shots is a ticked shot's antigens, joined so too.
-export type VaccineFormValues = { given_on: string; antigens: string[]; shots?: string[] } & Record<
-	Text,
-	string
-> &
+// antigens_original is the stored set joined by commas; each of shots is a ticked shot's antigens, joined so too, and
+// open_lines are the lines of all the listed ones.
+export type VaccineFormValues = {
+	given_on: string;
+	antigens: string[];
+	shots?: string[];
+	open_lines?: string;
+} & Record<Text, string> &
 	Partial<Record<Original, string>>;
 export type VaccineMode = { kind: 'create' } | { kind: 'edit' };
 
@@ -109,6 +112,7 @@ function build(v: VaccineFormValues, mode: VaccineMode): Outcome {
 		if (given.length === 0 || !ok) return { field: 'antigens' };
 		input.antigens = given.sort();
 	}
+	if (v.open_lines) input.open_lines = v.open_lines.split(',');
 
 	for (const t of TEXTS) {
 		const original = v[`${t}_original`];
@@ -137,7 +141,9 @@ export function readVaccineForm(
 	const values: VaccineFormValues = {
 		given_on: text('given_on'),
 		antigens: form.getAll(`${prefix}antigens`).map(String),
-		...(mode.kind === 'create' ? { shots: form.getAll(`${prefix}shots`).map(String) } : {}),
+		...(mode.kind === 'create'
+			? { shots: form.getAll(`${prefix}shots`).map(String), open_lines: text('open_lines') }
+			: {}),
 		lot: text('lot'),
 		product: text('product'),
 		note: text('note')
@@ -188,6 +194,8 @@ export function readDismissBeforeForm(
 }
 
 export const VACCINE_LIMIT_MESSAGE = 'This child has the maximum number of recorded vaccinations';
+export const VACCINE_STALE_MESSAGE =
+	'Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open.';
 export const DISMISS_REFUSED_MESSAGE = 'Only a guardian can dismiss vaccines';
 
 export function vaccineFieldFailure<T extends object>(
@@ -199,7 +207,8 @@ export function vaccineFieldFailure<T extends object>(
 	return fail(422, { ...extra, values, field, message: message ?? VACCINE_FIELD_MESSAGES[field] });
 }
 
-// A refused field lands on its input, the dose cap on the form, anything else as failAction decides.
+// A refused field lands on its input, the dose cap and a listed shot that is not open any more on the form, anything
+// else as failAction decides.
 export function vaccineApiFailure<T extends object>(
 	values: VaccineFormValues,
 	r: ApiFailure,
@@ -208,12 +217,12 @@ export function vaccineApiFailure<T extends object>(
 	if (r.reason === 'invalid' && r.field && Object.hasOwn(VACCINE_FIELD_MESSAGES, r.field)) {
 		return vaccineFieldFailure(values, r.field, extra);
 	}
-	if (r.reason === 'conflict' && r.code === 'limit') {
+	if (r.reason === 'conflict' && (r.code === 'limit' || r.code === 'stale')) {
 		return fail(409, {
 			...extra,
 			values,
 			field: null as string | null,
-			message: VACCINE_LIMIT_MESSAGE
+			message: r.code === 'limit' ? VACCINE_LIMIT_MESSAGE : VACCINE_STALE_MESSAGE
 		});
 	}
 	return failAction(r, { ...extra, values, field: null as string | null });
@@ -230,8 +239,8 @@ export function dismissApiFailure<T extends object>(r: ApiFailure, extra: T) {
 	return failAction(r, { ...extra, field: null as string | null });
 }
 
-/** The record form for the visit an address names, or for none: its title, its shots (null without a schedule) and
- * the ones ticked at first. The child's schedule as it is now decides, never the address. */
+/** The record form for the visit an address names, or for none: its title, its shots (null without a schedule), their
+ * lines and the ones ticked at first. The child's schedule as it is now decides, never the address. */
 export function recordForm(vaccines: Vaccines, catalogue: VaccineCatalogue, asked: string | null) {
 	const visit = vaccines.groups.find((g) => visitKey(g) === asked);
 	const shots = vaccines.schema ? openShots(vaccines.groups, catalogue, visit) : null;
@@ -239,6 +248,7 @@ export function recordForm(vaccines: Vaccines, catalogue: VaccineCatalogue, aske
 		title: visit ? recordTitle(visit) : 'Record a vaccination',
 		visit: visit ? visitKey(visit) : null,
 		shots,
+		openLines: (shots ?? []).map((s) => s.lines).join(','),
 		ticked: (shots ?? []).filter((s) => s.ticked).map((s) => s.antigens)
 	};
 }

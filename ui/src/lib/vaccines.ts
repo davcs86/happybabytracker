@@ -97,8 +97,14 @@ export function cardAntigens(card: VaccineCard, catalogue: VaccineCatalogue): st
 		.join(', ');
 }
 
-// antigens are joined by commas: a shot is one checkbox.
-export type VaccineShot = { title: string; detail: string; antigens: string; ticked: boolean };
+// antigens and lines, the schedule's, are joined by commas: a shot is one checkbox.
+export type VaccineShot = {
+	title: string;
+	detail: string;
+	antigens: string;
+	lines: string;
+	ticked: boolean;
+};
 
 // The shots a dose recorded now can fill: the API gives a dose to its antigen's first open line. From a visit, its own
 // and those its antigens wait for; ticked are its due and overdue ones of which no antigen waits.
@@ -124,6 +130,7 @@ export function openShots(
 					title: card.title,
 					detail: `${visitName(g.from)} · ${cardAntigens(card, catalogue)}`,
 					antigens: antigens.join(','),
+					lines: card.lines.map((l) => l.id).join(','),
 					ticked: g === visit && card.status !== 'available' && waiting.length === 0
 				}
 			];

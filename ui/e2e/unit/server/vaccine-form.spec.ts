@@ -6,6 +6,7 @@ import {
 	dismissApiFailure,
 	vaccineApiFailure,
 	VACCINE_LIMIT_MESSAGE,
+	VACCINE_STALE_MESSAGE,
 	readDismissBeforeForm,
 	readDismissForm,
 	readVaccineForm,
@@ -85,6 +86,13 @@ describe('readVaccineForm create', () => {
 			input: null,
 			field: 'antigens'
 		});
+	});
+
+	it('sends the lines that the form listed, and shows them again; an empty list is not sent', () => {
+		const r = create({ open_lines: 'hib-1,polio-1' });
+		expect(r.input?.open_lines).toEqual(['hib-1', 'polio-1']);
+		expect(r.values.open_lines).toBe('hib-1,polio-1');
+		expect(create({ open_lines: '' }).input).toEqual(base);
 	});
 
 	it('sends the date, the antigens sorted, and leaves blank optional texts out', () => {
@@ -264,6 +272,12 @@ describe('vaccineApiFailure and dismissApiFailure', () => {
 			'This child has the maximum number of recorded vaccinations'
 		);
 		expect(
+			vaccineApiFailure(values, { ok: false, status: 409, reason: 'conflict', code: 'stale' }, {})
+		).toMatchObject({ status: 409, data: { values, field: null, message: VACCINE_STALE_MESSAGE } });
+		expect(VACCINE_STALE_MESSAGE).toBe(
+			'Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open.'
+		);
+		expect(
 			vaccineApiFailure(values, { ok: false, status: 503, reason: 'unavailable' }, {})
 		).toMatchObject({ status: 503, data: { values, field: null } });
 	});
@@ -339,6 +353,16 @@ describe('recordForm', () => {
 			listed: [],
 			ticked: []
 		});
+	});
+
+	it('names every line that it lists, of the ticked shots and the others', () => {
+		const lines = (asked: string | null) => recordForm(vaccines, catalogue, asked).openLines;
+		expect(lines('2m')).toBe('hib-2');
+		expect(lines(null)).toBe('hib-2');
+		expect(lines('4m')).toBe('');
+		expect(recordForm({ ...vaccines, schema: null, groups: [] }, catalogue, null).openLines).toBe(
+			''
+		);
 	});
 
 	it('ticks nothing without a visit of the child’s schedule', () => {

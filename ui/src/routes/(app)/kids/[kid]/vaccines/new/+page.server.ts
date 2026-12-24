@@ -23,7 +23,7 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies }) => 
 	if (!catalogue.ok) failPage(catalogue);
 	setKidCookie(cookies, kid.data.id);
 	const today = todayInOrUtc(kid.data.timeZone);
-	const { ticked, ...record } = recordForm(
+	const { ticked, openLines, ...record } = recordForm(
 		vaccines.data,
 		catalogue.data,
 		url.searchParams.get('visit')
@@ -33,7 +33,7 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies }) => 
 		today,
 		catalogue: catalogue.data,
 		...record,
-		values: { ...vaccineCreateValues(today), shots: ticked }
+		values: { ...vaccineCreateValues(today), shots: ticked, open_lines: openLines }
 	};
 };
 
