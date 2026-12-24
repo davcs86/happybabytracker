@@ -141,7 +141,7 @@ test('single sign-on finishes the invite: a fresh sign-in at the provider, then 
 
 	await page.goto('/account');
 	const current = page
-		.getByRole('list', { name: 'Sessions' })
+		.getByRole('list', { name: 'Signed-in devices' })
 		.getByRole('listitem')
 		.filter({ hasText: 'Active now' });
 	expect(await current.innerText()).toMatch(/^Chrome on Linux\b/);
@@ -150,7 +150,7 @@ test('single sign-on finishes the invite: a fresh sign-in at the provider, then 
 	await page.context().clearCookies();
 	await atProvider(who);
 	await page.goto('/login');
-	await page.getByRole('button', { name: 'Sign in with SSO' }).click();
+	await page.getByRole('button', { name: 'Sign in with single sign-on' }).click();
 	await expectLanding(page, { welcome: 'Bo' });
 });
 
@@ -189,7 +189,9 @@ test("the provider's answer opens once: a second visit to the confirm page compl
 	expect((await session(page))?.value).toBe(first?.value);
 	expect(await claimsCookie(page)).toBeUndefined();
 	await page.goto('/account');
-	await expect(page.getByRole('list', { name: 'Sessions' }).getByRole('listitem')).toHaveCount(1);
+	await expect(
+		page.getByRole('list', { name: 'Signed-in devices' }).getByRole('listitem')
+	).toHaveCount(1);
 });
 
 test('Cancel returns to the invite page, which is still valid', async ({ page, browser }) => {

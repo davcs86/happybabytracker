@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { Alert, Button, Field, Input, SetPasswordForm } from '@hom3lab/tenant-kit-ui';
+	import {
+		Alert,
+		Button,
+		Field,
+		Input,
+		SetPasswordForm,
+		type PasswordProblem
+	} from '@hom3lab/tenant-kit-ui';
 	import { MIN_PASSWORD_LEN } from '../constants.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { SetPasswordPage } from '../set-password.js';
@@ -18,8 +25,8 @@
 		/** How long this kind of link lasts, in words. */
 		lifetime: string;
 		page: SetPasswordPage;
-		/** The action's answer: a refusal's message, or a link that turned out invalid. */
-		form: { message?: string; invalid?: boolean } | null;
+		/** The action's answer: a refusal's message, of a field or of none, or a link that turned out invalid. */
+		form: { message?: string; problems?: PasswordProblem[]; invalid?: boolean } | null;
 		/** Where the password form posts; the page's default action without it. */
 		action?: string;
 	} = $props();
@@ -77,7 +84,13 @@
 				</form>
 			{:else}
 				{@render usernameField()}
-				<SetPasswordForm action={action ?? ''} minLength={MIN_PASSWORD_LEN} error={form?.message} />
+				<SetPasswordForm
+					action={action ?? ''}
+					minLength={MIN_PASSWORD_LEN}
+					error={form?.message}
+					errors={form?.problems}
+					labels={{ confirm: 'Confirm password' }}
+				/>
 			{/if}
 		</div>
 		{#if !invalid && page.finishBy === 'both'}
