@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import StethoscopeIcon from '@lucide/svelte/icons/stethoscope';
+	import ModuleOff from '#lib/components/ModuleOff.svelte';
 	import { Alert, Badge, Button } from '@hom3lab/tenant-kit-ui';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
 	import { visitNewPath, visitPath } from '#lib/paths.js';
@@ -72,24 +73,7 @@
 	</div>
 
 	{#if data.visitsOff}
-		<section
-			aria-labelledby="off-heading"
-			class="flex flex-col gap-3 rounded-2xl border bg-card p-3.5 xl:col-span-2"
-		>
-			<h2 id="off-heading" class="text-[17px] font-semibold [overflow-wrap:anywhere]">
-				Medical visits is switched off for {data.kid.name}
-			</h2>
-			<p class="text-[13.5px] text-muted-foreground">Visits are kept. Nothing is deleted.</p>
-			{#if data.kid.role === 'guardian'}
-				<Button
-					href={resolve('/(app)/kids/[kid]/modules', { kid: data.kid.id })}
-					variant="outline"
-					class="self-start px-5">Open modules</Button
-				>
-			{:else}
-				<p class="text-[13.5px] text-muted-foreground">A guardian can switch it on.</p>
-			{/if}
-		</section>
+		<ModuleOff module="Medical visits" kept="Visits" kid={data.kid} />
 	{:else if empty}
 		<section class="flex flex-col gap-3 rounded-2xl border bg-card p-3.5 xl:col-span-2">
 			<p class="text-[15px]">No visits yet.</p>

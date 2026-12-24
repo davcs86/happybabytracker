@@ -192,3 +192,10 @@ Phone frame 390 px wide, content height 2814 px; side-nav frame 980 px wide, con
 - axe clean per state; targets ≥ 44 px; no horizontal scroll at 390 px and 200 % zoom; at ≥ 1280 px the content block is 920 px wide and the left column precedes the right in the DOM (`DESIGN.md` §2.1).
 - Accessible names equal the `Name` column (or are listed in `IMPLEMENTATION.md` section 6).
 - The no-JS path in the notes above works with JavaScript disabled.
+
+## Owner decision 2026-12-24: the page with Milestones off
+
+- With Milestones off the page has the card of DESIGN 8.5 and nothing else, as Medication and Medical visits have:
+  "Milestones is switched off for {child}", "Milestones are kept. Nothing is deleted.", and "Open modules" for a
+  guardian or "A guardian can switch it on." for a caregiver. The baselines 08 and 09, which keep the lists, no longer
+  hold.

@@ -96,13 +96,11 @@ For a child born early the child switcher in the header shows both ages, for exa
 
 ### What if the Milestones module is switched off?
 
-A guardian can switch Milestones off for a child on the Modules page. The Milestones entry then leaves the navigation, but the page still opens when you go to it. At the top it says "Milestones are off for Sami." A guardian also sees the link **Turn it on in Modules**. A caregiver sees only the sentence.
-
-In the captured states the lists are still shown under that sentence. The end-to-end test then marks an item: the sentence disappears and Milestones is back on the child's Home page.
+A guardian can switch Milestones off for a child on the Modules page. The Milestones entry then leaves the navigation, but the page still opens when you go to it. It says "Milestones is switched off for Sami" and "Milestones are kept. Nothing is deleted.", without the lists. A guardian also sees the button **Open modules**. A caregiver reads "A guardian can switch it on."
 
 | Guardian | Caregiver |
 |---|---|
-| <img src="../screenshots/milestones/08-sami-off-guardian-mobile.png" alt="Milestones for Sami, 2 years 6 months, as a guardian: the sentence Milestones are off for Sami with the link Turn it on in Modules, then the lists with By 30 months open" width="260"> | <img src="../screenshots/milestones/09-sami-off-caregiver-mobile.png" alt="The same page as a caregiver: the sentence Milestones are off for Sami without a link, then the same lists" width="260"> |
+| <img src="../screenshots/milestones/08-sami-off-guardian-mobile.png" alt="Milestones for Sami, 2 years 6 months, as a guardian: a card with Milestones is switched off for Sami, the sentence that milestones are kept, and the button Open modules" width="260"> | <img src="../screenshots/milestones/09-sami-off-caregiver-mobile.png" alt="The same page as a caregiver: the same card with the sentence A guardian can switch it on in place of the button" width="260"> |
 
 ### Can a caregiver use Milestones?
 
@@ -126,7 +124,7 @@ Yes. A caregiver can mark, edit, undo and add milestones.
 - **Marking**: one tap records today in the child's calendar; the date form accepts a date from the birth date to today. An item already marked says "Already marked as reached" in its row.
 - **Custom milestones**: text of up to 200 characters, a date and an optional note. Messages: "Enter a milestone of up to 200 characters", "Enter a date that is not in the future and not before the birth date", "The note is too long", "This milestone is no longer in the list", "This child has the maximum number of recorded milestones".
 - **Edit**: a list item can change only its date and note; its text comes from the catalogue. Removing a list item's mark is called "Undo reached"; removing a custom milestone is "Delete this milestone". Both are two steps.
-- **Module off**: the sentence "Milestones are off for {child}." with a Modules link for a guardian only. The page is reachable by address, and the Milestones entry leaves the navigation.
+- **Module off**: the card "Milestones is switched off for {child}" and nothing else, with a button to Modules for a guardian only. The page is reachable by address, and the Milestones entry leaves the navigation.
 - **Without JavaScript**: every list is a disclosure, Reached is a form post, and the calendar button is a link to the Mark as reached page.
 
 ### Not built yet

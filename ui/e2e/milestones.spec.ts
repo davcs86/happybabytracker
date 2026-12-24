@@ -54,7 +54,7 @@ const TITLES = [
 	'By 5 years'
 ];
 const CURRENT = 'Current list for this age';
-const NOTE_OFF = (name: string) => `Milestones are off for ${name}.`;
+const NOTE_OFF = (name: string) => `Milestones is switched off for ${name}`;
 const DENYLIST = [
 	'late',
 	'behind',
@@ -350,6 +350,8 @@ test('a refused one-tap mark shows its message in the item’s row', async ({ pa
 test('a kid at 4 years 11 months: 4 years current, 5 years reachable', async ({ page }) => {
 	const otto = await kidOf(page, 'Otto');
 	await page.goto(pageUrl(otto));
+	// Past two years the module starts switched off.
+	await setModules(page, otto.id, { Milestones: true });
 	await expect(summaries(page)).toHaveCount(12);
 	await expect(list(page, 'By 4 years')).toHaveAttribute('open', '');
 	await expect(list(page, 'By 4 years').locator(':scope > summary')).toHaveText(
@@ -433,7 +435,7 @@ test('the 32-week kid at 5 months has the 2-month list current by corrected age'
 	);
 });
 
-test('a 30-month kid with the module off: the page loads from the kid links, the tile follows the first mark', async ({
+test('a 30-month kid with the module off: the page has no lists, and the tile and the lists follow the first mark', async ({
 	page
 }) => {
 	const sami = await kidOf(page, 'Sami');
@@ -450,14 +452,17 @@ test('a 30-month kid with the module off: the page loads from the kid links, the
 	await page.goto(pageUrl(sami));
 	await onPage(page, sami);
 	await expect(page.getByText(NOTE_OFF(sami.name))).toBeVisible();
-	await expect(summaries(page)).toHaveCount(12);
-	await expect(list(page, 'By 30 months')).toHaveAttribute('open', '');
+	await expect(page.getByText('Milestones are kept. Nothing is deleted.')).toBeVisible();
+	await expect(summaries(page)).toHaveCount(0);
+	await expect(page.getByRole('button', { name: /^Reached/ })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Add a milestone' })).toHaveCount(0);
 	await page.goto(`/kids/${sami.id}/modules`);
 	await expect(page.getByLabel('Milestones', { exact: true })).not.toBeChecked();
 
+	await seed(page, sami, { item: ITEM.mp30 });
 	await page.goto(pageUrl(sami));
-	await submit(reachButton(page, ITEM.mp30));
-	await onItem(page, sami, ITEM.mp30);
+	await expect(summaries(page)).toHaveCount(12);
+	await expect(list(page, 'By 30 months')).toHaveAttribute('open', '');
 	await expect(item(page, ITEM.mp30)).toContainText(reachedLabel(TODAY));
 	await expect(page.getByText(NOTE_OFF(sami.name))).toHaveCount(0);
 	await page.goto(`/kids/${sami.id}`);
@@ -470,7 +475,7 @@ for (const [role, guardian] of [
 	['guardian', true],
 	['caregiver', false]
 ] as const) {
-	test(`with the module off a ${role} sees the note ${guardian ? 'with' : 'without'} the Modules link`, async ({
+	test(`with the module off a ${role} sees the card ${guardian ? 'with' : 'without'} the Modules link`, async ({
 		page
 	}) => {
 		const sami = await kidOf(page, 'Sami');
@@ -479,13 +484,9 @@ for (const [role, guardian] of [
 		await page.goto(pageUrl(sami));
 		await onPage(page, sami);
 		await expect(page.getByText(NOTE_OFF(sami.name))).toBeVisible();
-		const link = page.getByRole('link', { name: 'Turn it on in Modules' });
+		const link = page.getByRole('link', { name: 'Open modules' });
 		await expect(link).toHaveCount(guardian ? 1 : 0);
-		if (guardian) {
-			// A line of its own under the sentence, which it does not stretch.
-			const note = (await page.getByText(NOTE_OFF(sami.name)).boundingBox())!;
-			expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual(note.y + note.height);
-		}
+		await expect(page.getByText('A guardian can switch it on.')).toHaveCount(guardian ? 0 : 1);
 		await expect(page.locator('main')).not.toContainText(/remind/i);
 		await expectAccessible(page);
 		if (guardian) {
@@ -495,12 +496,12 @@ for (const [role, guardian] of [
 	});
 }
 
-test('the page has no off note while the module is on', async ({ page }) => {
+test('the page has no switched-off card while the module is on', async ({ page }) => {
 	const nell = await kidOf(page, 'Nell');
 	await page.goto(pageUrl(nell));
 	await onPage(page, nell);
-	await expect(page.getByText(/Milestones are off/)).toHaveCount(0);
-	await expect(page.getByRole('link', { name: 'Turn it on in Modules' })).toHaveCount(0);
+	await expect(page.getByText('is switched off for')).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Open modules' })).toHaveCount(0);
 });
 
 test('a chosen past date is stored, read back and edited; the edit keeps the rest', async ({
@@ -855,12 +856,12 @@ test.describe('without JavaScript', () => {
 		await expect(item(page, ITEM.mp36).getByRole('alert')).toBeInViewport();
 	});
 
-	test('the off note and its link are rendered by the server', async ({ page }) => {
+	test('the switched-off card and its link are rendered by the server', async ({ page }) => {
 		const sami = await kidOf(page, 'Sami');
 		await setModules(page, sami.id, { Milestones: false });
 		await page.goto(pageUrl(sami));
 		await expect(page.getByText(NOTE_OFF(sami.name))).toBeVisible();
-		await page.getByRole('link', { name: 'Turn it on in Modules' }).click();
+		await page.getByRole('link', { name: 'Open modules' }).click();
 		await expect(page).toHaveURL(`/kids/${sami.id}/modules`);
 	});
 });

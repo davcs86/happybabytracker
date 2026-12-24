@@ -24,7 +24,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies, url }) => 
 		kid: kid.data,
 		milestones: milestones.data,
 		open: readOpenItem(url),
-		// The off note is advisory: a failed modules call shows no note.
+		// A failed modules call shows the page as it is when the module is on.
 		milestonesOff: modules.ok && modules.data.some((m) => m.module === 'milestones' && !m.enabled)
 	};
 };

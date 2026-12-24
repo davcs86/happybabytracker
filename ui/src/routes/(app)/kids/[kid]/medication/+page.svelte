@@ -3,6 +3,7 @@
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import PillIcon from '@lucide/svelte/icons/pill';
 	import CourseCard from '#lib/components/medication/CourseCard.svelte';
+	import ModuleOff from '#lib/components/ModuleOff.svelte';
 	import { Alert, Button, UndoAlert } from '@hom3lab/tenant-kit-ui';
 	import { courseCurrent, whenLabel } from '#lib/medication.js';
 	import { doseEntryPath, medicationNewPath } from '#lib/paths.js';
@@ -65,26 +66,7 @@
 	{/if}
 
 	{#if data.medicationOff}
-		<section
-			aria-labelledby="off-heading"
-			class="flex flex-col gap-3 rounded-2xl border bg-card p-3.5"
-		>
-			<h2 id="off-heading" class="text-[17px] font-semibold [overflow-wrap:anywhere]">
-				Medication is switched off for {data.kid.name}
-			</h2>
-			<p class="text-[13.5px] text-muted-foreground">
-				Courses and doses are kept. Nothing is deleted.
-			</p>
-			{#if data.kid.role === 'guardian'}
-				<Button
-					href={resolve('/(app)/kids/[kid]/modules', { kid: data.kid.id })}
-					variant="outline"
-					class="self-start px-5">Open modules</Button
-				>
-			{:else}
-				<p class="text-[13.5px] text-muted-foreground">A guardian can switch it on.</p>
-			{/if}
-		</section>
+		<ModuleOff module="Medication" kept="Courses and doses" kid={data.kid} />
 	{:else}
 		<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 			<section aria-labelledby="courses-heading" class="flex flex-col gap-3">

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import Checklist from '#lib/components/milestones/Checklist.svelte';
+	import ModuleOff from '#lib/components/ModuleOff.svelte';
 	import { Alert, Button } from '@hom3lab/tenant-kit-ui';
 	import { checklistTitle, domainLabel, openChecklist, reachedLabel } from '#lib/milestones.js';
 	import { milestoneEntryPath, milestoneNewPath } from '#lib/paths.js';
@@ -66,105 +66,102 @@
 	</div>
 
 	{#if data.milestonesOff}
-		<div
-			class="rounded-xl border bg-card px-3 py-2.5 text-[13.5px] leading-[1.5] [overflow-wrap:anywhere] xl:col-span-2"
-		>
-			<p>Milestones are off for {data.kid.name}.</p>
-			{#if data.kid.role === 'guardian'}
-				<a
-					href={resolve('/(app)/kids/[kid]/modules', { kid: data.kid.id })}
-					class="inline-flex min-h-11 items-center underline">Turn it on in Modules</a
-				>
+		<ModuleOff module="Milestones" kept="Milestones" kid={data.kid} />
+	{:else}
+		{#if mark?.message && !failed}
+			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
+				{mark.message}
+			</Alert.Root>
+		{/if}
+
+		<div class={COLUMN}>
+			{#if m.catalogShown}
+				{#if shown}
+					<a
+						href="#list-{shown.ageMonths}"
+						class="inline-flex min-h-11 items-center self-start text-sm underline"
+					>
+						{current ? 'Go to the current list' : 'Go to the next list'}
+					</a>
+				{/if}
+				<section aria-labelledby="lists-heading" class="flex flex-col gap-2">
+					<h2 id="lists-heading" class={LABEL}>Milestone checklists</h2>
+					<div class="flex flex-col gap-3">
+						<!-- Keyed by kid too: each list's open state belongs to one kid's page. -->
+						{#each m.checklists as checklist (`${data.kid.id}:${checklist.ageMonths}`)}
+							<Checklist
+								kidId={data.kid.id}
+								{checklist}
+								marker={marker(checklist.ageMonths)}
+								target={failed?.item ?? data.open}
+								{failed}
+							/>
+						{/each}
+					</div>
+				</section>
+			{:else}
+				<section aria-labelledby="reached-heading" class="flex flex-col gap-2">
+					<h2 id="reached-heading" class={LABEL}>Reached</h2>
+					{#if m.reached.length === 0}
+						<p class="text-[13px] text-muted-foreground">No milestones recorded</p>
+					{:else}
+						<ul class="flex flex-col gap-2">
+							{#each m.reached as r (r.id)}
+								{@render row(
+									r.text,
+									r.id,
+									r.reachedOn,
+									`${checklistTitle(r.ageMonths)} · ${domainLabel(r.domain)}`
+								)}
+							{/each}
+						</ul>
+					{/if}
+				</section>
+			{/if}
+
+			{#if m.retired.length > 0}
+				<section aria-labelledby="retired-heading" class="flex flex-col gap-2">
+					<h2 id="retired-heading" class={LABEL}>Reached, no longer in the lists</h2>
+					<ul class="flex flex-col gap-2">
+						{#each m.retired as r (r.id)}
+							{@render row(r.text, r.id, r.reachedOn)}
+						{/each}
+					</ul>
+				</section>
 			{/if}
 		</div>
-	{/if}
 
-	{#if mark?.message && !failed}
-		<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">{mark.message}</Alert.Root>
-	{/if}
+		<div class={COLUMN}>
+			<!-- The catalog's terms of reuse: shown in full, beside the lists, never folded away. -->
+			<div
+				class="flex flex-col gap-2 text-[13px] leading-[1.5] [overflow-wrap:anywhere] text-muted-foreground"
+			>
+				<p>{m.catalog.screeningNote}</p>
+				<p>{m.catalog.attribution}</p>
+			</div>
 
-	<div class={COLUMN}>
-		{#if m.catalogShown}
-			{#if shown}
-				<a
-					href="#list-{shown.ageMonths}"
-					class="inline-flex min-h-11 items-center self-start text-sm underline"
-					>{current ? 'Go to the current list' : 'Go to the next list'}</a
-				>
-			{/if}
-			<section aria-labelledby="lists-heading" class="flex flex-col gap-2">
-				<h2 id="lists-heading" class={LABEL}>Milestone checklists</h2>
-				<div class="flex flex-col gap-3">
-					<!-- Keyed by kid too: each list's open state belongs to one kid's page. -->
-					{#each m.checklists as checklist (`${data.kid.id}:${checklist.ageMonths}`)}
-						<Checklist
-							kidId={data.kid.id}
-							{checklist}
-							marker={marker(checklist.ageMonths)}
-							target={failed?.item ?? data.open}
-							{failed}
-						/>
-					{/each}
+			<section aria-labelledby="custom-heading" class="flex flex-col gap-2">
+				<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+					<h2 id="custom-heading" class="text-base font-semibold">Your milestones</h2>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() renders a relative href without JavaScript, and the link keeps an absolute path -->
+					<Button
+						href={milestoneNewPath(data.kid.id)}
+						data-drawer="Add a milestone"
+						variant="outline"
+					>
+						Add a milestone
+					</Button>
 				</div>
-			</section>
-		{:else}
-			<section aria-labelledby="reached-heading" class="flex flex-col gap-2">
-				<h2 id="reached-heading" class={LABEL}>Reached</h2>
-				{#if m.reached.length === 0}
-					<p class="text-[13px] text-muted-foreground">No milestones recorded</p>
+				{#if m.custom.length === 0}
+					<p class="text-[13px] text-muted-foreground">No milestones added</p>
 				{:else}
 					<ul class="flex flex-col gap-2">
-						{#each m.reached as r (r.id)}
-							{@render row(
-								r.text,
-								r.id,
-								r.reachedOn,
-								`${checklistTitle(r.ageMonths)} · ${domainLabel(r.domain)}`
-							)}
+						{#each m.custom as c (c.id)}
+							{@render row(c.text, c.id, c.reachedOn)}
 						{/each}
 					</ul>
 				{/if}
 			</section>
-		{/if}
-
-		{#if m.retired.length > 0}
-			<section aria-labelledby="retired-heading" class="flex flex-col gap-2">
-				<h2 id="retired-heading" class={LABEL}>Reached, no longer in the lists</h2>
-				<ul class="flex flex-col gap-2">
-					{#each m.retired as r (r.id)}
-						{@render row(r.text, r.id, r.reachedOn)}
-					{/each}
-				</ul>
-			</section>
-		{/if}
-	</div>
-
-	<div class={COLUMN}>
-		<!-- The catalog's terms of reuse: shown in full, beside the lists, never folded away. -->
-		<div
-			class="flex flex-col gap-2 text-[13px] leading-[1.5] [overflow-wrap:anywhere] text-muted-foreground"
-		>
-			<p>{m.catalog.screeningNote}</p>
-			<p>{m.catalog.attribution}</p>
 		</div>
-
-		<section aria-labelledby="custom-heading" class="flex flex-col gap-2">
-			<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-				<h2 id="custom-heading" class="text-base font-semibold">Your milestones</h2>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() renders a relative href without JavaScript, and the link keeps an absolute path -->
-				<Button href={milestoneNewPath(data.kid.id)} data-drawer="Add a milestone" variant="outline"
-					>Add a milestone</Button
-				>
-			</div>
-			{#if m.custom.length === 0}
-				<p class="text-[13px] text-muted-foreground">No milestones added</p>
-			{:else}
-				<ul class="flex flex-col gap-2">
-					{#each m.custom as c (c.id)}
-						{@render row(c.text, c.id, c.reachedOn)}
-					{/each}
-				</ul>
-			{/if}
-		</section>
-	</div>
+	{/if}
 </div>
