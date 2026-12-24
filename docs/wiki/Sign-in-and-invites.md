@@ -85,18 +85,18 @@ The page never says which of the causes it was, and nothing about your single si
 A guardian or the administrator gives you a link. It works once and lasts 72 hours.
 
 1. Open the link. The page is titled **Set your password** and shows your username (read-only, for example "bo") above two empty password fields.
-2. Type a password of at least 12 characters in **New password**, and the same password in **Confirm password**.
+2. Type a password of at least 12 characters in **New password**, and the same password in **Repeat the password**.
 3. Press **Set password**. You are signed in and land on the app. A parent with no child yet sees the welcome page, "Welcome, Bo", with an **Add your first child** button.
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/auth/05-invite-valid-mobile.png" alt="Set your password on a phone: the heading, the sentence Choose a password to finish setting up your account, a read-only username field showing bo, a New password field with the hint At least 12 characters, a Confirm password field and a Set password button" width="260"> | <img src="../screenshots/auth/05-invite-valid-desktop.png" alt="The same Set your password page on a desktop, in the same centred column" width="460"> |
+| <img src="../screenshots/auth/05-invite-valid-mobile.png" alt="Set your password on a phone: the heading, the sentence Choose a password to finish setting up your account, a read-only username field showing bo, a New password field with the hint At least 12 characters, a Repeat the password field and a Set password button" width="260"> | <img src="../screenshots/auth/05-invite-valid-desktop.png" alt="The same Set your password page on a desktop, in the same centred column" width="460"> |
 
 The password rules, checked in the browser before anything is sent:
 
 - "Use at least 12 characters" for a shorter password (an 11-character password is refused).
 - "Use at most 256 characters" for a longer one. Characters are counted as you see them, so an emoji counts as one.
-- "The passwords do not match" under **Confirm password** if the two differ.
+- "The passwords do not match" under **Repeat the password** if the two differ.
 
 | Phone |
 |---|
@@ -167,12 +167,12 @@ The page gives one answer for every cause: the link was already used, it expired
 A guardian or the administrator issues you a reset link. It lasts 1 hour, so use it soon after you get it.
 
 1. Open the link. The page is titled **Set a new password** and says "Choose a new password. Your other devices will be signed out." Your username is shown, read-only.
-2. Fill in **New password** and **Confirm password** with the same rules as above (at least 12 characters, both the same).
+2. Fill in **New password** and **Repeat the password** with the same rules as above (at least 12 characters, both the same).
 3. Press **Set password**. You are signed in on this device and land on your child's home. The page has already told you that your other devices will be signed out.
 
 | Phone |
 |---|
-| <img src="../screenshots/auth/11-reset-valid-mobile.png" alt="Set a new password on a phone: the sentence Choose a new password. Your other devices will be signed out., a read-only username field showing ana, New password and Confirm password fields and a Set password button" width="260"> |
+| <img src="../screenshots/auth/11-reset-valid-mobile.png" alt="Set a new password on a phone: the sentence Choose a new password. Your other devices will be signed out., a read-only username field showing ana, New password and Repeat the password fields and a Set password button" width="260"> |
 
 An expired or already used reset link gives the same message as the invite, with "This kind of link lasts 1 hour." and the heading **Set a new password** (`auth/13-reset-invalid`). A short password is refused on the field (`auth/12-reset-too-short`).
 

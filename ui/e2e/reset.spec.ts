@@ -30,7 +30,7 @@ test('a reset link sets a new password that then signs in', async ({ page, brows
 	await expect(page.getByLabel('Username')).toHaveValue(ana.username);
 	await expectAccessible(page);
 	await page.getByLabel('New password').fill(NEW_PASSWORD);
-	await page.getByLabel('Confirm password').fill(NEW_PASSWORD);
+	await page.getByLabel('Repeat the password').fill(NEW_PASSWORD);
 	await page.getByRole('button', { name: 'Set password' }).click();
 	await expectLanding(page, { welcome: 'Ana' });
 
@@ -49,13 +49,13 @@ test('the reset form refuses a short password and a mismatch', async ({ page, br
 
 	await page.goto(link);
 	await page.getByLabel('New password').fill('x'.repeat(15));
-	await page.getByLabel('Confirm password').fill('x'.repeat(15));
+	await page.getByLabel('Repeat the password').fill('x'.repeat(15));
 	await page.getByRole('button', { name: 'Set password' }).click();
 	await expectFieldError(page.getByLabel('New password'), 'Use at least 16 characters');
 	await page.getByLabel('New password').fill(NEW_PASSWORD);
-	await page.getByLabel('Confirm password').fill(`${NEW_PASSWORD}!`);
+	await page.getByLabel('Repeat the password').fill(`${NEW_PASSWORD}!`);
 	await page.getByRole('button', { name: 'Set password' }).click();
-	await expectFieldError(page.getByLabel('Confirm password'), 'The passwords do not match');
+	await expectFieldError(page.getByLabel('Repeat the password'), 'The passwords do not match');
 	await expectAccessible(page);
 });
 
@@ -72,7 +72,7 @@ test('a reset link that is spent is no longer valid', async ({ page, browser }) 
 	await spender.goto(link);
 	const password = randomBytes(12).toString('hex');
 	await spender.getByLabel('New password').fill(password);
-	await spender.getByLabel('Confirm password').fill(password);
+	await spender.getByLabel('Repeat the password').fill(password);
 	await spender.getByRole('button', { name: 'Set password' }).click();
 	await spender.waitForURL((u) => !u.pathname.startsWith('/reset/'));
 	await spender.context().close();

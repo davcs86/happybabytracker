@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Field from '#lib/components/entry/Field.svelte';
-	import { CHOICE_CLASS, ERROR_CLASS, SELECT_CLASS } from '#lib/components/field.js';
+	import { CHOICE_CLASS, ERROR_CLASS, LEGEND_CLASS, SELECT_CLASS } from '#lib/components/field.js';
 	import { Input } from '@hom3lab/tenant-kit-ui';
 	import { BOTTLE_CONTENTS, BOTTLE_CONTENT_LABEL, VOLUME_UNITS } from '#lib/constants.js';
 	import type { EntryValues } from '#lib/entry-edit.js';
@@ -41,7 +41,7 @@
 <!-- Each box carries the error: a plain group has no invalid state of its own. CSS shows the volume
      of a ticked box, so this works without JavaScript. -->
 <fieldset class="flex flex-col gap-1.5">
-	<legend class="mb-0.5 text-[13px] leading-4 text-muted-foreground">Contents</legend>
+	<legend class={LEGEND_CLASS}>Contents</legend>
 	<p class="mb-1 text-[12.5px] leading-normal text-muted-foreground">
 		Tick each source and enter its volume
 	</p>

@@ -3,7 +3,7 @@
 	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
-	import { ERROR_CLASS } from '#lib/components/field.js';
+	import { ERROR_CLASS, LEGEND_CLASS } from '#lib/components/field.js';
 	import { Alert, Badge, Button, FormFrame, Input, Label, loadAgain } from '@hom3lab/tenant-kit-ui';
 	import { leaveText } from '#lib/constants.js';
 	import { reloadSheet } from '#lib/drawer.js';
@@ -206,9 +206,7 @@
 					aria-invalid={fieldError('role') ? 'true' : undefined}
 					aria-describedby={fieldError('role') ? 'add-role-error' : undefined}
 				>
-					<legend id="add-role-legend" class="mb-1 p-0 text-[13px] text-muted-foreground"
-						>Role</legend
-					>
+					<legend id="add-role-legend" class={LEGEND_CLASS}>Role</legend>
 					{#each ROLES as [value, label] (value)}
 						<label class="flex min-h-11 items-center gap-3 text-[15px]">
 							<input

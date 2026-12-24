@@ -183,7 +183,7 @@ test('a session made by redeeming a link carries the device label a sign-in gets
 	await page.goto(link);
 	const password = 'another password, long enough';
 	await page.getByLabel('New password').fill(password);
-	await page.getByLabel('Confirm password').fill(password);
+	await page.getByLabel('Repeat the password').fill(password);
 	await page.getByRole('button', { name: 'Set password' }).click();
 	await page.waitForURL((u) => !u.pathname.startsWith('/reset/'));
 	await page.goto('/account');

@@ -5,7 +5,7 @@
 	import CourseCard from '#lib/components/medication/CourseCard.svelte';
 	import ModuleOff from '#lib/components/ModuleOff.svelte';
 	import { SECTION_HEADING } from '#lib/components/home.js';
-	import { Alert, Button, EmptyState, UndoAlert } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Button, EmptyState, PageHeader, UndoAlert } from '@hom3lab/tenant-kit-ui';
 	import { courseCurrent } from '#lib/medication.js';
 	import { when } from '#lib/dates.js';
 	import { doseEntryPath, medicationNewPath } from '#lib/paths.js';
@@ -35,25 +35,26 @@
 	<title>Medication · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
+{#snippet addCourse()}
+	<Button
+		href={medicationNewPath(data.kid.id)}
+		data-drawer="Add a course"
+		variant="outline"
+		class="px-5"
+	>
+		Add a course
+	</Button>
+{/snippet}
+
 <div
 	class="flex max-w-[720px] flex-col gap-[18px] xl:mx-auto xl:grid xl:w-[920px] xl:max-w-none xl:grid-cols-[448px_448px] xl:items-start xl:gap-x-6"
 >
-	<div class="mt-5 flex flex-wrap items-start gap-x-3 gap-y-1.5 xl:col-span-2">
-		<div class="flex min-w-0 flex-1 flex-col gap-1.5">
-			<h1>Medication</h1>
-		</div>
-		{#if !data.medicationOff}
-			<Button
-				href={medicationNewPath(data.kid.id)}
-				data-drawer="Add a course"
-				variant="outline"
-				class="shrink-0 px-5">Add a course</Button
-			>
-		{/if}
-		<p class="w-full text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">
-			Times are in {zone}
-		</p>
-	</div>
+	<PageHeader
+		title="Medication"
+		description="Times are in {zone}"
+		class="{data.medicationOff ? 'mt-5' : 'mt-3.5'} mb-0 xl:col-span-2"
+		actions={data.medicationOff ? undefined : addCourse}
+	/>
 
 	{#if topMessage}
 		<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere] xl:col-span-2">

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Field from '#lib/components/entry/Field.svelte';
-	import { ERROR_CLASS, SELECT_CLASS } from '#lib/components/field.js';
+	import { ERROR_CLASS, LEGEND_CLASS, SELECT_CLASS } from '#lib/components/field.js';
 	import { Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { LENGTH_UNITS, WEIGHT_UNITS } from '#lib/constants.js';
 
@@ -61,7 +61,7 @@
 	</Field>
 
 	<fieldset class="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
-		<legend class="mb-2 p-0 text-xs text-muted-foreground">Measurements · fill at least one</legend>
+		<legend class={LEGEND_CLASS}>Measurements · fill at least one</legend>
 		{#if error('measurements')}
 			<p id={MEASUREMENTS_ERROR} class={ERROR_CLASS} role="alert">
 				{error('measurements')}

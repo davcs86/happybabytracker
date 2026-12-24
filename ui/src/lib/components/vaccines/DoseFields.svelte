@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import Field from '#lib/components/entry/Field.svelte';
-	import { ERROR_CLASS, SELECT_CLASS } from '#lib/components/field.js';
+	import { ERROR_CLASS, LEGEND_CLASS, SELECT_CLASS } from '#lib/components/field.js';
 	import { Input } from '@hom3lab/tenant-kit-ui';
 	import type { VaccineCatalogue } from '#lib/types.js';
 	import type { VaccineShot } from '#lib/vaccines.js';
@@ -138,11 +138,9 @@
 		class="flex flex-col gap-2"
 		aria-describedby={error('antigens') ? ANTIGENS_ERROR : undefined}
 	>
-		<legend class="mb-1.5 text-[13px] text-muted-foreground"
-			>Vaccines given{shots ? ' · one row per shot' : ''}{shotsTicked
-				? ', ticked when open'
-				: ''}</legend
-		>
+		<legend class={LEGEND_CLASS}>
+			Vaccines given{shots ? ' · one row per shot' : ''}{shotsTicked ? ', ticked when open' : ''}
+		</legend>
 		{#if error('antigens')}
 			<p id={ANTIGENS_ERROR} class={ERROR_CLASS} role="alert">{error('antigens')}</p>
 		{/if}
@@ -184,7 +182,7 @@
 		</p>
 	{:else if shots}
 		<fieldset class="flex flex-col gap-2">
-			<legend class="mb-1.5 text-[13px] text-muted-foreground">Other vaccines</legend>
+			<legend class={LEGEND_CLASS}>Other vaccines</legend>
 			{@render antigenRows()}
 		</fieldset>
 	{/if}

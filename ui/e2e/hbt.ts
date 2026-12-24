@@ -96,7 +96,7 @@ export async function signedInParent(
 	await page.context().setExtraHTTPHeaders(ownAddress(`redeem ${parent.username}`));
 	await page.goto(parent.link);
 	await page.getByLabel('New password').fill(password);
-	await page.getByLabel('Confirm password').fill(password);
+	await page.getByLabel('Repeat the password').fill(password);
 	await page.getByRole('button', { name: 'Set password' }).click();
 	await page.waitForURL((u) => !u.pathname.startsWith('/invite/'));
 	return { ...parent, password };

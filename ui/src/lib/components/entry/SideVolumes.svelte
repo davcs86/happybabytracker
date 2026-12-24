@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Field from '#lib/components/entry/Field.svelte';
-	import { ERROR_CLASS, SELECT_CLASS } from '#lib/components/field.js';
+	import { ERROR_CLASS, LEGEND_CLASS, SELECT_CLASS } from '#lib/components/field.js';
 	import { Input } from '@hom3lab/tenant-kit-ui';
 	import { NURSING_SIDES, VOLUME_UNITS } from '#lib/constants.js';
 	import type { EntryValues } from '#lib/entry-edit.js';
@@ -39,7 +39,7 @@
 	{/snippet}
 </Field>
 <fieldset class="flex flex-col gap-3.5">
-	<legend class="mb-0.5 text-[13px] leading-4 text-muted-foreground">Volume per side</legend>
+	<legend class={LEGEND_CLASS}>Volume per side</legend>
 	<p class="text-[12.5px] leading-normal text-muted-foreground">
 		Enter at least one side; leave the other blank
 	</p>

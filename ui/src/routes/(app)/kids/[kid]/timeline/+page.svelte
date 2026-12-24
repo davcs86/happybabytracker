@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import Field from '#lib/components/entry/Field.svelte';
 	import TimelineRow, { TIMELINE_VISUAL } from '#lib/components/TimelineRow.svelte';
-	import { Alert, Button, Card, Input } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Button, Card, Input, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import { TIMELINE_KINDS, TIMELINE_LABEL, TIMELINE_TYPE } from '#lib/constants.js';
 	import RunningTimer, { type Timer } from '#lib/components/RunningTimer.svelte';
 	import { dayHeading } from '#lib/dates.js';
@@ -53,12 +53,9 @@
 <div
 	class="flex flex-col gap-[18px] md:max-w-[720px] xl:mx-auto xl:grid xl:w-[920px] xl:max-w-none xl:grid-cols-[448px_448px] xl:items-start xl:gap-x-6"
 >
-	<div class="mt-3.5 flex items-center gap-2.5 xl:col-span-2">
-		<div class="min-w-0 flex-1">
-			<h1>Timeline</h1>
-		</div>
-		<Button href={home} class="flex-none">Log something</Button>
-	</div>
+	<PageHeader title="Timeline" class="mt-3.5 mb-0 xl:col-span-2">
+		{#snippet actions()}<Button href={home}>Log something</Button>{/snippet}
+	</PageHeader>
 
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 		{#if since.length > 0}

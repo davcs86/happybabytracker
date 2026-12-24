@@ -161,7 +161,7 @@ test('both are offered; the password path still works', async ({ page, browser }
 	await expect(page.getByRole('button', { name: SSO })).toBeVisible();
 	const password = randomBytes(12).toString('hex');
 	await page.getByLabel('New password').fill(password);
-	await page.getByLabel('Confirm password').fill(password);
+	await page.getByLabel('Repeat the password').fill(password);
 	await page.getByRole('button', { name: 'Set password' }).click();
 	await expectLanding(page, { welcome: 'Bo' });
 });
@@ -310,7 +310,7 @@ test.describe('the invite changes between the start and Confirm', () => {
 			await otherPage.goto(bo.link);
 			const password = randomBytes(12).toString('hex');
 			await otherPage.getByLabel('New password').fill(password);
-			await otherPage.getByLabel('Confirm password').fill(password);
+			await otherPage.getByLabel('Repeat the password').fill(password);
 			await otherPage.getByRole('button', { name: 'Set password' }).click();
 			await expectLanding(otherPage, { welcome: 'Bo' });
 			await other.close();

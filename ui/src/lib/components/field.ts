@@ -6,6 +6,10 @@ export const ERROR_CLASS = 'text-[12.5px] leading-snug font-semibold text-destru
 
 export const END_RUNNING_HINT = 'Set the end to end the timer';
 
+// A group's legend looks as a field's Label does (the kit's Fieldset).
+export const LEGEND_CLASS =
+	'mb-1.5 p-0 text-(length:--font-size-secondary-sm) leading-tight font-(--control-weight)';
+
 // Native radio and checkbox: 20 px, drawn by the browser in the primary colour.
 export const CHOICE_CLASS = 'size-5 shrink-0 accent-primary';
 

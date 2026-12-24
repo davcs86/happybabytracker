@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ERROR_CLASS, SELECT_CLASS } from '#lib/components/field.js';
+	import { ERROR_CLASS, LEGEND_CLASS, SELECT_CLASS } from '#lib/components/field.js';
 	import { Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { WEIGHT_UNITS } from '#lib/constants.js';
 	import type { EntryValues } from '#lib/entry-edit.js';
@@ -20,7 +20,7 @@
 
 <!-- CSS shows the texts the chosen unit uses, so this works without JavaScript. -->
 <fieldset class="group/weight flex flex-col gap-1.5">
-	<legend class="mb-0.5 text-[13px] leading-4 text-muted-foreground">{label}</legend>
+	<legend class={LEGEND_CLASS}>{label}</legend>
 	<div class="flex items-end gap-2">
 		<div
 			class="hidden min-w-0 flex-1 flex-col gap-1.5 group-has-[option[value=kg]:checked]/weight:flex"

@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { Alert, Button, FormCancel, Input, Label, isEmbed } from '@hom3lab/tenant-kit-ui';
-	import { ERROR_CLASS, fieldErrors, SELECT_CLASS } from '#lib/components/field.js';
+	import { ERROR_CLASS, fieldErrors, LEGEND_CLASS, SELECT_CLASS } from '#lib/components/field.js';
 	import { saved } from '#lib/saved.svelte.js';
 	import {
 		GESTATION_DAYS,
@@ -182,7 +182,7 @@
 			aria-invalid={invalid('sex')}
 			aria-describedby={describedBy('sex')}
 		>
-			<legend id="kid-sex-legend" class="mb-1 p-0 text-[13px] text-muted-foreground">Sex</legend>
+			<legend id="kid-sex-legend" class={LEGEND_CLASS}>Sex</legend>
 			{#each [['female', 'Female'], ['male', 'Male']] as [value, label] (value)}
 				<label class={CHOICE}>
 					<input

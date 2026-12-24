@@ -3,6 +3,7 @@
 	import { enhance } from '$app/forms';
 	import NotificationDevice from '#lib/components/NotificationDevice.svelte';
 	import SaveAlert from '#lib/components/SaveAlert.svelte';
+	import { LEGEND_CLASS } from '#lib/components/field.js';
 	import { Alert, Button, buttonVariants, Card, loadAgain } from '@hom3lab/tenant-kit-ui';
 	import { PUSH_OFF_MESSAGE } from '#lib/constants.js';
 	import { notificationsSubscribePath } from '#lib/paths.js';
@@ -282,9 +283,7 @@
 						use:enhance={forms.stays({ at: 'kids', repeats: true })}
 					>
 						<fieldset class="flex flex-col">
-							<legend class="mb-1 text-[13px] text-muted-foreground"
-								>Reminders through ntfy for</legend
-							>
+							<legend class={LEGEND_CLASS}>Reminders through ntfy for</legend>
 							{#each data.kids as kid (kid.id)}
 								<label
 									class="flex min-h-11 items-center gap-3 text-[15px] [overflow-wrap:anywhere]"
@@ -298,11 +297,11 @@
 									/>{kid.name}
 								</label>
 							{/each}
+						</fieldset>
 						<!-- CSS shows it while no box is ticked, so this works without JavaScript. -->
 						<p class="text-[13.5px] leading-normal group-has-checked/kids:hidden">
 							No child is chosen, so no reminders are sent.
 						</p>
-						</fieldset>
 						<SaveAlert told={forms.told('kids')} />
 						<Button type="submit">Save</Button>
 					</form>

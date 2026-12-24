@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { ERROR_CLASS } from '#lib/components/field.js';
+	import { ERROR_CLASS, LEGEND_CLASS } from '#lib/components/field.js';
 	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import { Button, Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { PUSH_LABEL_MAX_LEN } from '#lib/constants.js';
@@ -51,7 +51,7 @@
 			{/if}
 		</div>
 		<fieldset class="flex flex-col">
-			<legend class="mb-1 text-[13px] text-muted-foreground">Reminders on this device for</legend>
+			<legend class={LEGEND_CLASS}>Reminders on this device for</legend>
 			{#each kids as kid (kid.id)}
 				<label class="flex min-h-11 items-center gap-3 text-[15px] [overflow-wrap:anywhere]">
 					<input

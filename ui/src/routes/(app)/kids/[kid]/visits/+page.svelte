@@ -3,7 +3,7 @@
 	import StethoscopeIcon from '@lucide/svelte/icons/stethoscope';
 	import ModuleOff from '#lib/components/ModuleOff.svelte';
 	import { SECTION_HEADING } from '#lib/components/home.js';
-	import { Alert, Badge, Button, EmptyState } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Badge, Button, EmptyState, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
 	import { when } from '#lib/dates.js';
 	import { visitNewPath, visitPath } from '#lib/paths.js';
@@ -24,13 +24,10 @@
 	<title>Medical visits · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
-{#snippet addLink(className: string)}
-	<Button
-		href={visitNewPath(data.kid.id)}
-		data-drawer="Add a visit"
-		variant="outline"
-		class="{className} px-5">Add a visit</Button
-	>
+{#snippet addVisit()}
+	<Button href={visitNewPath(data.kid.id)} data-drawer="Add a visit" variant="outline" class="px-5">
+		Add a visit
+	</Button>
 {/snippet}
 
 {#snippet rows(visits: VisitRow[], label: string)}
@@ -65,15 +62,12 @@
 <div
 	class="flex max-w-[720px] flex-col gap-[18px] xl:mx-auto xl:grid xl:w-[920px] xl:max-w-none xl:grid-cols-[448px_448px] xl:items-start xl:gap-x-6"
 >
-	<div class="mt-5 flex flex-wrap items-start gap-x-3 gap-y-1.5 xl:col-span-2">
-		<div class="flex min-w-0 flex-1 flex-col gap-1.5">
-			<h1>Medical visits</h1>
-		</div>
-		{#if !data.visitsOff && !empty}{@render addLink('shrink-0')}{/if}
-		<p class="w-full text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">
-			Times are in {zone}
-		</p>
-	</div>
+	<PageHeader
+		title="Medical visits"
+		description="Times are in {zone}"
+		class="{data.visitsOff || empty ? 'mt-5' : 'mt-3.5'} mb-0 xl:col-span-2"
+		actions={data.visitsOff || empty ? undefined : addVisit}
+	/>
 
 	{#if data.visitsOff}
 		<ModuleOff module="Medical visits" kept="Visits" kid={data.kid} />
@@ -83,7 +77,7 @@
 			description="Add an appointment before you go. After it, add your notes and what was measured, given or prescribed."
 			class="xl:col-span-2"
 		>
-			{@render addLink('')}
+			{@render addVisit()}
 		</EmptyState>
 	{:else}
 		<div class="contents xl:flex xl:flex-col xl:gap-[18px]">

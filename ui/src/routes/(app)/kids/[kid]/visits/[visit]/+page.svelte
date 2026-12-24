@@ -5,7 +5,7 @@
 	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import { SECTION_HEADING } from '#lib/components/home.js';
 	import { Alert, Badge, Button } from '@hom3lab/tenant-kit-ui';
-	import { CHOICE_CLASS } from '#lib/components/field.js';
+	import { CHOICE_CLASS, LEGEND_CLASS } from '#lib/components/field.js';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
 	import { dayHeading, when } from '#lib/dates.js';
 	import {
@@ -173,9 +173,7 @@
 				class="flex flex-col gap-2.5"
 			>
 				<fieldset role="radiogroup" aria-labelledby="calendar-legend" class="flex flex-col gap-1">
-					<legend id="calendar-legend" class="mb-1 p-0 text-[13px] text-muted-foreground"
-						>Add to calendar</legend
-					>
+					<legend id="calendar-legend" class={LEGEND_CLASS}>Add to calendar</legend>
 					{#each CALENDAR as [value, label, description] (value)}
 						<div class="flex flex-col">
 							<label class="flex min-h-11 items-center gap-3 text-[15px]">

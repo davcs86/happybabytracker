@@ -89,7 +89,6 @@
 					minLength={MIN_PASSWORD_LEN}
 					error={form?.message}
 					errors={form?.problems}
-					labels={{ confirm: 'Confirm password' }}
 				/>
 			{/if}
 		</div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ERROR_CLASS, CHOICE_CLASS } from '#lib/components/field.js';
+	import { ERROR_CLASS, CHOICE_CLASS, LEGEND_CLASS } from '#lib/components/field.js';
 	import type { EntryValues } from '#lib/entry-edit.js';
 
 	let {
@@ -45,9 +45,7 @@
 	aria-invalid={error(name) ? 'true' : undefined}
 	aria-describedby={describedBy}
 >
-	<legend id="{id}-legend" class="mb-0.5 text-[13px] leading-4 text-muted-foreground"
-		>{legend}</legend
-	>
+	<legend id="{id}-legend" class={LEGEND_CLASS}>{legend}</legend>
 	<div class="flex flex-col gap-0.5">
 		{#each options as option (option)}
 			{@const description = descriptions?.[option]}
