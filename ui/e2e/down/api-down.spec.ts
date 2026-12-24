@@ -10,17 +10,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
 		baseURL
 	}) => {
 		await page.emulateMedia({ colorScheme });
-		await page
-			.context()
-			.addCookies([
-				{ name: sessionCookie, value: `${'S'.repeat(42)}A`, url: baseURL!, secure: true }
-			]);
+		const cookie = { name: sessionCookie, value: `${'S'.repeat(42)}A`, path: '/', secure: true };
+		await page.context().addCookies([{ ...cookie, domain: new URL(baseURL!).hostname }]);
 		const response = await page.goto('/kids');
 		expect(response?.status()).toBe(503);
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(
 			'The app can’t reach its server right now'
 		);
-		await expect(page.getByText('Error 503')).toBeVisible();
+		await expect(page.getByText('Error 503').filter({ visible: true })).toHaveCount(1);
 		const again = page.getByRole('link', { name: 'Try again' });
 		expect((await again.boundingBox())!.height).toBe(52);
 		await expect(page.locator('main')).toHaveCSS('display', 'flex');
