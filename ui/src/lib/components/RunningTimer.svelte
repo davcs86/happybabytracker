@@ -73,7 +73,7 @@
 </script>
 
 <li class="flex flex-col gap-3 rounded-2xl border-[1.5px] border-primary bg-card p-3.5">
-	<div class="flex items-center gap-3">
+	<div class="flex flex-wrap items-center gap-3">
 		<span class="tracker-chip size-11 tracker-{timer.kind}">
 			{#if timer.kind === 'sleep'}
 				<MoonIcon aria-hidden="true" class="size-5" />
@@ -83,7 +83,7 @@
 				<HeartIcon aria-hidden="true" class="size-5" />
 			{/if}
 		</span>
-		<div class="min-w-0 flex-1">
+		<div class="flex-1">
 			{#if timer.kind === 'sleep'}
 				<p class="text-[15px] font-semibold">
 					Asleep since {formatClock(timer.entry.startedAt, zone)}
@@ -137,7 +137,7 @@
 		<p class={ERROR_CLASS} role="alert">{refusal.message}</p>
 	{/if}
 	<SaveAlert told={forms.told()} />
-	<div class="flex gap-2">
+	<div class="flex flex-wrap gap-2">
 		{#if timer.kind === 'nursing' && timer.entry.side}
 			<form
 				method="POST"

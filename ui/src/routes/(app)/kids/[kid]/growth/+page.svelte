@@ -40,13 +40,17 @@
 <div
 	class="flex flex-col gap-[18px] md:max-w-[720px] xl:mx-auto xl:grid xl:w-[920px] xl:max-w-none xl:grid-cols-[448px_448px] xl:items-start xl:gap-x-6"
 >
-	<div class="mt-3.5 flex items-end gap-2.5 xl:col-span-2">
-		<div class="min-w-0 flex-1">
+	<div class="mt-3.5 flex flex-wrap items-end gap-2.5 xl:col-span-2">
+		<div class="flex-1">
 			<h1>Growth</h1>
 		</div>
-		<Button href={growthNewPath(data.kid.id)} data-drawer="Add a measurement" class="flex-none"
-			>Add measurement</Button
+		<Button
+			href={growthNewPath(data.kid.id)}
+			data-drawer="Add a measurement"
+			class="shrink whitespace-normal"
 		>
+			Add measurement
+		</Button>
 	</div>
 
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">

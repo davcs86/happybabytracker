@@ -3,10 +3,13 @@ import { formatAge, todayIn } from '../src/lib/format';
 import { expectAccessible } from './accessible';
 import {
 	addKid,
+	daysAgo,
 	expectFieldError,
 	expectLanding,
 	expectNotFoundPage,
+	newKid,
 	otherParent,
+	postRedirect,
 	share,
 	signedInParent,
 	submit,
@@ -726,4 +729,73 @@ test('the delete list counts the entries and the people, and offers the PDF firs
 		`/kids/${mia.id}/export`
 	);
 	await expectAccessible(page);
+});
+
+test('no page of the app scrolls sideways at 360 px with the text at 200 %', async ({ page }) => {
+	test.slow();
+	await page.setViewportSize({ width: 360, height: 800 });
+	await signedInParent(page);
+	const kid = await newKid(page, {
+		name: 'Maximiliana Alexandrina',
+		birthDate: daysAgo(400),
+		vaccineSchema: 'us'
+	});
+	const at = `/kids/${kid.id}`;
+	await postRedirect(page, `${at}/log/sleep?/save`, { started_at: '', ended_at: '' });
+	await postRedirect(page, `${at}/log/nursing?/save`, { side: 'left' });
+	await postRedirect(page, `${at}/medication/new?/save`, {
+		name: 'Calpol',
+		dose: '2.5 ml',
+		kind: 'none',
+		active: 'on'
+	});
+	await page.goto(`${at}/vaccines`);
+	const dismiss = await page
+		.getByRole('main')
+		.locator('a[href*="/vaccines/dismiss"]')
+		.first()
+		.evaluate((a) => (a as HTMLAnchorElement).href);
+	const wide: Record<string, unknown> = {};
+	for (const path of [
+		'/kids/new',
+		at,
+		`${at}/timeline`,
+		`${at}/growth`,
+		`${at}/growth/new`,
+		`${at}/medication`,
+		`${at}/medication/new`,
+		`${at}/milestones`,
+		`${at}/vaccines`,
+		`${at}/vaccines/new`,
+		dismiss,
+		`${at}/visits`,
+		`${at}/visits/new`,
+		`${at}/modules`,
+		`${at}/profile`,
+		`${at}/settings`,
+		`${at}/access`,
+		`${at}/export`,
+		...['bottles', 'diapers', 'meals', 'nursing', 'pumping', 'sleep', 'symptoms', 'tummy'].map(
+			(kind) => `${at}/log/${kind}`
+		),
+		'/account',
+		'/account/notifications'
+	]) {
+		await page.goto(path);
+		await page.waitForLoadState('networkidle');
+		await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+		const over = await page.evaluate(() => {
+			const out = (el: Element) =>
+				el.checkVisibility() && el.getBoundingClientRect().right > innerWidth + 0.5;
+			const past = [...document.body.querySelectorAll('*')].filter(out);
+			return {
+				by: document.scrollingElement!.scrollWidth - innerWidth,
+				past: past
+					.filter((el) => !past.some((other) => other !== el && el.contains(other)))
+					.map((el) => `${el.tagName} ${el.className} ${el.textContent!.trim().slice(0, 40)}`)
+			};
+		});
+		if (over.by > 0) wide[path.replace(kid.id, ':kid')] = over;
+	}
+	expect(wide).toEqual({});
 });

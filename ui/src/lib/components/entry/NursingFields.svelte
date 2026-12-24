@@ -38,7 +38,7 @@
 	{/if}
 	<!-- A running session shows no minutes: its seconds are credited by the timer, never typed. -->
 	{#if stage === 'new'}
-		<fieldset class="flex flex-col gap-3.5 rounded-xl border p-3.5">
+		<fieldset class="flex min-w-0 flex-col gap-3.5 rounded-xl border p-3.5">
 			<legend class="px-1 text-[13px] leading-4 text-muted-foreground">
 				Or record a finished session
 			</legend>

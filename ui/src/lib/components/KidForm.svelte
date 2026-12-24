@@ -358,7 +358,7 @@
 			</div>
 		{/if}
 	</div>
-	<div class="flex gap-2">
+	<div class="flex flex-wrap gap-2">
 		<Button type="submit" size={embed ? 'lg' : 'default'} class="flex-1">{submitLabel}</Button>
 		<FormCancel href={cancelHref} size="default" class="" />
 	</div>

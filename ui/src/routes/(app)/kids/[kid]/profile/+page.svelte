@@ -77,7 +77,7 @@
 
 	<div class={COLUMN}>
 		<section aria-labelledby="details-heading" class={CARD}>
-			<div class="flex items-center justify-between gap-3">
+			<div class="flex flex-wrap items-center justify-between gap-3">
 				<h2 id="details-heading" class="text-base font-semibold">Details</h2>
 				<Button href={settingsHref} data-drawer="Edit details" variant="outline"
 					>Edit details</Button

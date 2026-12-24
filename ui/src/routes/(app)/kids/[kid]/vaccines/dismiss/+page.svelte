@@ -58,7 +58,7 @@
 				</label>
 			{/each}
 		</fieldset>
-		<div class="flex gap-2">
+		<div class="flex flex-wrap gap-2">
 			<Button type="submit" class="flex-1">Dismiss</Button>
 			<FormCancel href={vaccines} size="default" class="" />
 		</div>

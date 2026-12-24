@@ -189,8 +189,12 @@
 					<p class="text-[14.5px] leading-normal">This browser cannot receive notifications.</p>
 				{:else if support !== 'ios'}
 					{#if support === 'ready'}
-						<Button type="button" disabled={busy} aria-describedby="enable-help" onclick={enable}
-							>Turn on notifications on this device</Button
+						<Button
+							type="button"
+							disabled={busy}
+							aria-describedby="enable-help"
+							class="whitespace-normal"
+							onclick={enable}
 						>
 					{/if}
 					<p
@@ -200,6 +204,8 @@
 						Turning on notifications needs JavaScript, and the browser asks for your permission.
 					</p>
 				{/if}
+							Turn on notifications on this device
+						</Button>
 				{#if problem}<Alert.Root variant="destructive" role="alert">{problem}</Alert.Root>{/if}
 			</Card.Root>
 			{#if others.length}

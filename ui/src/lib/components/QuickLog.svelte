@@ -80,7 +80,7 @@
 
 	// The link or button holds the label only; its ::after stretches the target over the whole tile.
 	const TILE =
-		'relative flex h-full min-h-24 flex-col items-start gap-2.5 rounded-xl border bg-card p-3 hover:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary';
+		'relative flex h-full min-h-24 flex-col items-start gap-2.5 rounded-xl border bg-card p-3 hover:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary [overflow-wrap:anywhere]';
 	const LABEL =
 		'block text-left text-[15px] leading-tight font-semibold outline-none after:absolute after:inset-0';
 </script>

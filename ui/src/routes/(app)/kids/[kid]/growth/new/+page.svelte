@@ -42,7 +42,7 @@
 			</Alert.Root>
 		{/if}
 		<MeasurementFields {values} {error} birthDate={data.kid.birthDate} today={data.today} />
-		<div class="flex gap-2">
+		<div class="flex flex-wrap gap-2">
 			<Button type="submit" size="lg" class="flex-1">Save</Button>
 			<FormCancel href={growth} />
 		</div>
