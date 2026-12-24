@@ -7,11 +7,14 @@ import {
 	GROWTH_FIELD_MESSAGES,
 	GROWTH_LIMIT_MESSAGE,
 	growthRangeMessage,
-	readGrowthForm
+	readGrowthForm,
+	type GrowthMode
 } from '../../../src/lib/server/growth-form';
 
 const CREATE = { kind: 'create' } as const;
 const EDIT = { kind: 'edit' } as const;
+const readForm = (data: FormData, mode: GrowthMode, options: { prefix?: string } = {}) =>
+	readGrowthForm(data, mode, { today: '2026-11-30', ...options });
 const form = (fields: Record<string, string>) => {
 	const data = new FormData();
 	for (const [k, v] of Object.entries(fields)) data.append(k, v);
@@ -42,8 +45,7 @@ const loaded = (shown: Record<string, string>) => {
 	return { ...all, ...originals };
 };
 
-const create = (fields: Record<string, string>) =>
-	readGrowthForm(form({ ...blank, ...fields }), CREATE);
+const create = (fields: Record<string, string>) => readForm(form({ ...blank, ...fields }), CREATE);
 
 describe('growthCreateValues', () => {
 	it('prefills today and the units from the preference; head follows the length unit', () => {
@@ -240,8 +242,7 @@ describe('readGrowthForm edit', () => {
 		weight_kg: '3.2',
 		length: '49.5'
 	});
-	const edit = (fields: Record<string, string>) =>
-		readGrowthForm(form({ ...stored, ...fields }), EDIT);
+	const edit = (fields: Record<string, string>) => readForm(form({ ...stored, ...fields }), EDIT);
 
 	it('sends no measure and no date when nothing changed; the note always goes', () => {
 		expect(edit({ note: 'seen' })).toMatchObject({
@@ -315,7 +316,7 @@ describe('readGrowthForm edit', () => {
 	])('fails closed without %s', (missing, field) => {
 		const fields: Record<string, string> = { ...stored };
 		delete fields[missing];
-		expect(readGrowthForm(form(fields), EDIT)).toMatchObject({ input: null, field });
+		expect(readForm(form(fields), EDIT)).toMatchObject({ input: null, field });
 	});
 
 	it('fails closed on an original unit it does not know', () => {
@@ -348,7 +349,25 @@ const METRIC = { weight: 'kg', length: 'cm' } as const;
 const IMPERIAL = { weight: 'lb', length: 'in' } as const;
 // What the edit page posts back untouched, with the given fields changed.
 const posted = (values: Record<string, string>, changed: Record<string, string> = {}) =>
-	readGrowthForm(form({ ...values, ...changed }), EDIT);
+	readForm(form({ ...values, ...changed }), EDIT);
+
+describe('every refused field at once', () => {
+	it('names the date and each measurement', () => {
+		const r = readForm(
+			form({ ...blank, measured_on: '2026-12-01', weight_kg: '900', head: 'x' }),
+			CREATE
+		);
+		expect(r).toMatchObject({ input: null, field: 'measured_on' });
+		expect(Object.keys(r.fields)).toEqual(['measured_on', 'weight', 'head']);
+		expect(r.fields.measured_on).toBe(GROWTH_FIELD_MESSAGES.measured_on);
+	});
+
+	it('takes the child’s own today, and no later day', () => {
+		expect(
+			readForm(form({ ...blank, measured_on: '2026-11-30', head: '40' }), CREATE).fields
+		).toEqual({});
+	});
+});
 
 describe('growthEditValues', () => {
 	it('shows each typed value in its typed unit, the other weight unit pre-filled from its column', () => {
@@ -479,12 +498,12 @@ describe('readGrowthForm with a prefix', () => {
 
 	it('reads the names behind the prefix, originals included, and ignores the unprefixed ones', () => {
 		const block = { ...loaded({ weight_kg: '3.2', length: '49.5' }), weight_kg: '3.4' };
-		const r = readGrowthForm(form({ ...blank, weight_kg: '9', ...behind(block) }), EDIT, {
+		const r = readForm(form({ ...blank, weight_kg: '9', ...behind(block) }), EDIT, {
 			prefix: 'v1.'
 		});
-		expect(r).toEqual(readGrowthForm(form(block), EDIT));
+		expect(r).toEqual(readForm(form(block), EDIT));
 		expect(r.input).toEqual({ weight: { unit: 'kg', amount: 3400 }, note: null });
-		expect(readGrowthForm(form(behind(blank)), CREATE, { prefix: 'v1.' })).toMatchObject({
+		expect(readForm(form(behind(blank)), CREATE, { prefix: 'v1.' })).toMatchObject({
 			field: 'measurements'
 		});
 	});

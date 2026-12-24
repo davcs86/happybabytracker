@@ -47,7 +47,8 @@ describe('readMilestoneForm create', () => {
 			values: { item: '9m-se-stub-1', reached_on: '', note: '' },
 			input: { item: '9m-se-stub-1', reached_on: '2026-11-24' },
 			field: null,
-			message: null
+			message: null,
+			fields: {}
 		});
 		expect(create({ item: '9m-se-stub-1', reached_on: '  ' }, 'Pacific/Auckland').input).toEqual({
 			item: '9m-se-stub-1',
@@ -75,7 +76,7 @@ describe('readMilestoneForm create', () => {
 		expect(create({ text })).toMatchObject({
 			input: null,
 			field: 'text',
-			message: MILESTONE_FIELD_MESSAGES.text
+			fields: { text: MILESTONE_FIELD_MESSAGES.text }
 		});
 	});
 
@@ -95,7 +96,7 @@ describe('readMilestoneForm create', () => {
 		expect(create({ item: '9m-se-stub-1', reached_on: '2026-11-25' })).toMatchObject({
 			input: null,
 			field: 'reached_on',
-			message: MILESTONE_FIELD_MESSAGES.reached_on
+			fields: { reached_on: MILESTONE_FIELD_MESSAGES.reached_on }
 		});
 		expect(
 			create({ item: '9m-se-stub-1', reached_on: '2026-11-25' }, 'Pacific/Auckland').input
@@ -128,6 +129,14 @@ describe('readMilestoneForm create', () => {
 		expect(create({ text: 'ok', reached_on: 'x', note: 'n'.repeat(501) }).field).toBe('reached_on');
 	});
 
+	it('names every refused field at once', () => {
+		expect(create({ text: ' ', reached_on: 'x', note: 'n'.repeat(501) }).fields).toEqual({
+			text: MILESTONE_FIELD_MESSAGES.text,
+			reached_on: MILESTONE_FIELD_MESSAGES.reached_on,
+			note: MILESTONE_FIELD_MESSAGES.note
+		});
+	});
+
 	it('never puts a typed value in a message', () => {
 		const typed = 'Secret 2099-01-01 <script>';
 		const cases: Record<string, string>[] = [
@@ -140,8 +149,8 @@ describe('readMilestoneForm create', () => {
 		for (const fields of cases) {
 			const r = create(fields);
 			expect(r.field).not.toBeNull();
-			expect(r.message).toBe(MILESTONE_FIELD_MESSAGES[r.field as string]);
-			expect(r.message).not.toMatch(/Secret|2099|script/);
+			expect(r.fields).toEqual({ [r.field!]: MILESTONE_FIELD_MESSAGES[r.field!] });
+			expect(JSON.stringify(r.fields)).not.toMatch(/Secret|2099|script/);
 		}
 	});
 });

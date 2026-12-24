@@ -15,6 +15,7 @@ import type {
 import { openShots, recordTitle, visitKey } from '../vaccines';
 import { ANTIGEN_PATTERN } from './constants';
 import { failAction, type ApiFailure } from './outcome';
+import { fieldsFailure, readResult, type Refusal } from './refused';
 
 const TEXTS = ['lot', 'product', 'note'] as const;
 type Text = (typeof TEXTS)[number];
@@ -87,56 +88,49 @@ function validDate(s: string): boolean {
 const sameSet = (a: string[], b: string[]) =>
 	a.length === b.length && [...a].sort().every((v, i) => v === [...b].sort()[i]);
 
-type Outcome = { input: AdministrationInput } | { field: string };
-
 // Fields are checked in the API's order: given_on, antigens, lot, product, note. An edit sends only what
 // differs from its hidden _original, and fails closed when one is missing.
-function build(v: VaccineFormValues, mode: VaccineMode): Outcome {
+function build(v: VaccineFormValues, mode: VaccineMode) {
 	const edit = mode.kind === 'edit';
 	const input: AdministrationInput = {};
+	const refusals: Refusal[] = [];
 
 	const date = v.given_on.trim();
-	if (edit && v.given_on_original === undefined) return { field: 'given_on' };
 	if (!edit || date !== v.given_on_original?.trim()) {
-		if (!validDate(date)) return { field: 'given_on' };
+		if (!validDate(date) || (edit && v.given_on_original === undefined))
+			refusals.push({ field: 'given_on' });
 		input.given_on = date;
 	}
 
-	if (edit && v.antigens_original === undefined) return { field: 'antigens' };
 	const stored = (v.antigens_original ?? '').split(',').filter((a) => a !== '');
 	// Two shots may share an antigen, which one administration holds once.
 	const inShots = new Set((v.shots ?? []).flatMap((s) => s.split(',')));
 	const given = [...v.antigens, ...[...inShots].filter((a) => !v.antigens.includes(a))];
-	if (!edit || !sameSet(given, stored)) {
+	if (edit && v.antigens_original === undefined) refusals.push({ field: 'antigens' });
+	else if (!edit || !sameSet(given, stored)) {
 		const ok = given.every((a, i) => ANTIGEN_PATTERN.test(a) && !given.includes(a, i + 1));
-		if (given.length === 0 || !ok) return { field: 'antigens' };
+		if (given.length === 0 || !ok) refusals.push({ field: 'antigens' });
 		input.antigens = given.sort();
 	}
 	if (v.open_lines) input.open_lines = v.open_lines.split(',');
 
 	for (const t of TEXTS) {
 		const original = v[`${t}_original`];
-		if (edit && original === undefined) return { field: t };
 		const text = v[t].trim();
 		if (edit && text === original?.trim()) continue;
-		if ([...text].length > MAX_LEN[t]) return { field: t };
+		if ([...text].length > MAX_LEN[t] || (edit && original === undefined))
+			refusals.push({ field: t });
 		if (text !== '') input[t] = text;
 		else if (edit) input[t] = null;
 	}
-	return { input };
+	return { input, refusals };
 }
 
-// message is null when the field's own message (VACCINE_FIELD_MESSAGES) applies.
 export function readVaccineForm(
 	form: FormData,
 	mode: VaccineMode,
 	{ prefix = '' }: { prefix?: string } = {}
-): {
-	values: VaccineFormValues;
-	input: AdministrationInput | null;
-	field: string | null;
-	message: string | null;
-} {
+) {
 	const text = (k: string) => String(form.get(`${prefix}${k}`) ?? '');
 	const values: VaccineFormValues = {
 		given_on: text('given_on'),
@@ -154,10 +148,8 @@ export function readVaccineForm(
 			if (o !== null) values[`${k}_original`] = String(o);
 		}
 	}
-	const r = build(values, mode);
-	return 'field' in r
-		? { values, input: null, field: r.field, message: null }
-		: { values, input: r.input, field: null, message: null };
+	const { input, refusals } = build(values, mode);
+	return readResult(values, input, refusals, VACCINE_FIELD_MESSAGES);
 }
 
 const isReason = (v: string): v is VaccineDismissReason =>
@@ -204,7 +196,7 @@ export function vaccineFieldFailure<T extends object>(
 	extra: T,
 	message: string | null = null
 ) {
-	return fail(422, { ...extra, values, field, message: message ?? VACCINE_FIELD_MESSAGES[field] });
+	return fieldsFailure(values, { [field]: message ?? VACCINE_FIELD_MESSAGES[field] }, extra);
 }
 
 // A refused field lands on its input, the dose cap and a listed shot that is not open any more on the form, anything

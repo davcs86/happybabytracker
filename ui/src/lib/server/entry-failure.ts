@@ -12,6 +12,7 @@ import type { EntryValues } from '../entry-edit';
 import type { TimerKind } from '../types';
 import { GROWTH_FIELD_MESSAGES } from './growth-form';
 import { failAction, type ApiFailure } from './outcome';
+import { fieldsFailure } from './refused';
 
 const TIME = 'Enter a time that is not in the future and not before the birth date';
 
@@ -82,7 +83,7 @@ export function entryFieldFailure<T extends object>(
 	extra: T,
 	message: string | null = null
 ) {
-	return fail(422, { ...extra, values, field, message: message ?? ENTRY_FIELD_MESSAGES[field] });
+	return fieldsFailure(values, { [field]: message ?? ENTRY_FIELD_MESSAGES[field] }, extra);
 }
 
 // A refused field lands on its input, a second timer on the page, anything else on the form.

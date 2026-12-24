@@ -17,9 +17,10 @@ import {
 } from '../constants';
 import { floorMinutes, volumeAmount, WEIGHT_NAMES } from '../entry-edit';
 import { formatVolume } from '../format';
-import { zonedLocalToInstant } from '../time-zone';
+import { isAhead, zonedLocalToInstant } from '../time-zone';
 import type { EntryBody, TrackerKind, VolumeUnit } from '../types';
 import {
+	ENTRY_FIELD_MESSAGES,
 	FINISHED_SIDE_MESSAGE,
 	REOPEN_MESSAGE,
 	sourcesTotalMessage,
@@ -30,6 +31,7 @@ import {
 	type VolumeKind
 } from './entry-failure';
 import { weight as readWeight } from './growth-form';
+import { readResult, type Refusal } from './refused';
 
 export type EntryFormValues = Record<string, string | string[]>;
 
@@ -91,9 +93,6 @@ export type EntryMode = { kind: 'create' } | { kind: 'edit'; running: boolean };
 
 export { floorMinutes };
 
-// message is null when the field's own message (ENTRY_FIELD_MESSAGES) applies.
-type Outcome = { input: EntryBody } | { field: string; message: string | null };
-
 const includes = <T extends string>(list: readonly T[], v: string): v is T =>
 	(list as readonly string[]).includes(v);
 
@@ -102,7 +101,7 @@ function putTime(input: EntryBody, key: string, text: string, zone: string): boo
 	const t = text.trim();
 	if (t === '') return true;
 	const instant = zonedLocalToInstant(t, zone);
-	if (instant === null) return false;
+	if (instant === null || isAhead(instant)) return false;
 	input[key] = instant;
 	return true;
 }
@@ -149,7 +148,6 @@ function volumeRange(kind: VolumeKind, vol: { unit: VolumeUnit; amount: number }
 
 type Sources = { unit: VolumeUnit; amounts: Record<string, number> };
 type Sides = Sources;
-type Refusal = { field: string; message: string | null };
 
 // The advanced bottle: one amount per ticked source in one unit. A source typed for an unticked box is not read.
 // An edit sends the set only if a ticked text, the set of boxes or the unit differs from what was loaded.
@@ -159,10 +157,7 @@ function readSources(
 	edit: boolean
 ): { send: Sources | null } | Refusal {
 	const text = (k: string) => v[k] as string | undefined;
-	const refuse = (field = 'sources', message: string | null = null): Refusal => ({
-		field,
-		message
-	});
+	const refuse = (field = 'sources', message?: string): Refusal => ({ field, message });
 	const unit = text('volume_unit') ?? '';
 	if (!includes(VOLUME_UNITS, unit)) return refuse();
 	const amounts: Record<string, number> = {};
@@ -208,10 +203,7 @@ function readSources(
 // set only if a side's text, the set of sides or the unit differs from what was loaded.
 function readSides(v: EntryFormValues, edit: boolean): { send: Sides | null } | Refusal {
 	const text = (k: string) => v[k] as string | undefined;
-	const refuse = (field = 'sides', message: string | null = null): Refusal => ({
-		field,
-		message
-	});
+	const refuse = (field = 'sides', message?: string): Refusal => ({ field, message });
 	const unit = text('volume_unit') ?? '';
 	if (!includes(VOLUME_UNITS, unit)) return refuse();
 	const amounts: Record<string, number> = {};
@@ -282,9 +274,9 @@ function readWeighIn(
 	if (edit) {
 		const shown = activeTexts(o('unit') ?? '');
 		if (WEIGHT_PARTS.some((p) => o(p) === undefined) || shown === null) {
-			return { field: name, message: null };
+			return { field: name };
 		}
-		if (!includes(WEIGHT_UNITS, t('unit'))) return { field: name, message: null };
+		if (!includes(WEIGHT_UNITS, t('unit'))) return { field: name };
 		wasFilled = shown.some((p) => o(p) !== '');
 		const active = activeTexts(t('unit')) ?? [];
 		if (t('unit') === o('unit') && active.every((p) => t(p) === o(p))) return {};
@@ -302,33 +294,33 @@ function readWeighIn(
 
 // Only what the chosen symptom uses is read; an edit sends a field only if it changed, and leaving fever or other
 // sends null for what the new symptom has no place for. A missing original is refused, never guessed.
-function readSymptom(v: EntryFormValues, edit: boolean): { send: EntryBody } | Refusal {
+function readSymptom(v: EntryFormValues, edit: boolean, bad: (field: string) => void): EntryBody {
 	const text = (k: string) => (v[k] as string).trim();
 	const kept = (k: string) => (v[`${k}_original`] as string | undefined)?.trim();
-	const refuse = (field: string): Refusal => ({ field, message: null });
+	const send: EntryBody = {};
 	const symptom = text('symptom');
-	if (!includes(SYMPTOMS, symptom)) return refuse('symptom');
 	const was = kept('symptom');
+	// The fields under a symptom that is not one cannot be told.
 	if (
-		edit &&
-		(SYMPTOM_PARTS.some((k) => kept(k) === undefined) || !includes(SYMPTOMS, was ?? ''))
+		!includes(SYMPTOMS, symptom) ||
+		(edit && (SYMPTOM_PARTS.some((k) => kept(k) === undefined) || !includes(SYMPTOMS, was ?? '')))
 	) {
-		return refuse('symptom');
+		bad('symptom');
+		return send;
 	}
 	const wasFever = edit && was === 'fever';
 	const wasOther = edit && was === 'other';
-	const send: EntryBody = {};
 	if (!edit || symptom !== was) send.symptom = symptom;
 
 	const severity = text('severity');
-	if (severity !== '' && !includes(SEVERITIES, severity)) return refuse('severity');
+	if (severity !== '' && !includes(SEVERITIES, severity)) bad('severity');
 	if (edit ? severity !== kept('severity') : severity !== '') {
 		send.severity = severity === '' ? null : severity;
 	}
 
 	if (symptom === 'other') {
 		const other = text('other_text');
-		if (other === '' || [...other].length > SYMPTOM_OTHER_MAX_LEN) return refuse('other_text');
+		if (other === '' || [...other].length > SYMPTOM_OTHER_MAX_LEN) bad('other_text');
 		if (!wasOther || other !== kept('other_text')) send.other_text = other;
 	} else if (wasOther) {
 		send.other_text = null;
@@ -336,22 +328,19 @@ function readSymptom(v: EntryFormValues, edit: boolean): { send: EntryBody } | R
 
 	if (symptom === 'fever') {
 		const unit = text('temperature_unit');
-		if (!includes(TEMP_UNITS, unit)) return refuse('temperature');
 		const same =
 			wasFever && text('temperature') === kept('temperature') && unit === kept('temperature_unit');
-		if (!same) {
-			const amount = degrees(text('temperature'));
-			if (amount === null) return refuse('temperature');
-			send.temperature = { unit, amount };
-		}
+		const amount = same ? null : degrees(text('temperature'));
+		if (!includes(TEMP_UNITS, unit) || (!same && amount === null)) bad('temperature');
+		if (!same) send.temperature = { unit, amount };
 		const method = text('method');
-		if (!includes(TEMP_METHODS, method)) return refuse('method');
+		if (!includes(TEMP_METHODS, method)) bad('method');
 		if (!wasFever || method !== kept('method')) send.method = method;
 	} else if (wasFever) {
 		send.temperature = null;
 		send.method = null;
 	}
-	return { send };
+	return send;
 }
 
 type BuildContext = {
@@ -360,106 +349,93 @@ type BuildContext = {
 	input: EntryBody;
 	zone: string;
 	mode: EntryMode;
-	bad: (field: string, message?: string | null) => Refusal;
+	bad: (field: string, message?: string | null) => void;
 	reopened: () => boolean;
 };
 
-const timerFields = ({ s, input, zone, bad, reopened }: BuildContext): Refusal | null => {
-	if (reopened()) return bad('ended_at', REOPEN_MESSAGE);
-	if (!putTime(input, 'ended_at', s('ended_at'), zone)) return bad('ended_at');
-	return null;
+const timerFields = ({ s, input, zone, bad, reopened }: BuildContext) => {
+	if (reopened()) bad('ended_at', REOPEN_MESSAGE);
+	else if (!putTime(input, 'ended_at', s('ended_at'), zone)) bad('ended_at');
 };
 
-// Each tracker's fields after its time, or the refusal; a missing tracker is a type error here.
+// Each tracker's fields after its time, with bad for each refused one; a missing tracker is a type error here.
 const BUILD = {
 	bottles: ({ v, s, input, mode, bad }) => {
 		const contents = v.contents as string[];
-		if (contents.length === 0 || !contents.every((c) => includes(BOTTLE_CONTENTS, c))) {
-			return bad('contents');
-		}
+		const known = contents.length > 0 && contents.every((c) => includes(BOTTLE_CONTENTS, c));
+		if (!known) bad('contents');
 		if (s('advanced') === '1') {
+			// The boxes say which amounts count.
+			if (!known) return;
 			const r = readSources(v, contents, mode.kind === 'edit');
-			if ('field' in r) return r;
-			if (r.send) input.sources = r.send;
-			return null;
+			if ('field' in r) bad(r.field, r.message);
+			else if (r.send) input.sources = r.send;
+			return;
 		}
 		const vol = volume(s('volume_unit'), s('volume'));
-		if (!vol) return bad('volume');
-		const range = volumeRange('bottles', vol);
-		if (range) return bad('volume', range);
+		const range = vol && volumeRange('bottles', vol);
+		if (!vol || range) bad('volume', range);
 		Object.assign(input, { contents, volume: vol });
-		return null;
 	},
 	diapers: ({ s, input, bad }) => {
-		if (!includes(DIAPER_KINDS, s('kind'))) return bad('kind');
+		if (!includes(DIAPER_KINDS, s('kind'))) bad('kind');
 		input.kind = s('kind');
-		return null;
 	},
 	meals: ({ s, input, bad }) => {
 		const what = s('what').trim();
-		if (what === '') return bad('what', WHAT_MISSING_MESSAGE);
-		if ([...what].length > MEAL_TEXT_MAX_LEN) return bad('what', WHAT_TOO_LONG_MESSAGE);
+		if (what === '') bad('what', WHAT_MISSING_MESSAGE);
+		if ([...what].length > MEAL_TEXT_MAX_LEN) bad('what', WHAT_TOO_LONG_MESSAGE);
 		Object.assign(input, { what, reaction: orNull(s('reaction')) });
-		return null;
 	},
-	symptoms: ({ v, input, mode }) => {
-		const r = readSymptom(v, mode.kind === 'edit');
-		if ('field' in r) return r;
-		Object.assign(input, r.send);
-		return null;
+	symptoms: ({ v, input, mode, bad }) => {
+		Object.assign(input, readSymptom(v, mode.kind === 'edit', bad));
 	},
 	pumping: ({ v, s, input, mode, bad }) => {
 		const duration = seconds(s('duration_minutes'), false);
-		if (duration === null) return bad('duration_seconds');
+		if (duration === null) bad('duration_seconds');
+		input.duration_seconds = duration;
 		if (s('advanced') === '1') {
 			const r = readSides(v, mode.kind === 'edit');
-			if ('field' in r) return r;
-			input.duration_seconds = duration;
-			if (r.send) input.sides = r.send;
-			return null;
+			if ('field' in r) bad(r.field, r.message);
+			else if (r.send) input.sides = r.send;
+			return;
 		}
 		const vol = volume(s('volume_unit'), s('volume'));
-		if (!vol) return bad('volume');
-		const range = volumeRange('pumping', vol);
-		if (range) return bad('volume', range);
-		if (!includes(PUMPING_SIDES, s('side'))) return bad('side');
-		Object.assign(input, { duration_seconds: duration, volume: vol, side: s('side') });
-		return null;
+		const range = vol && volumeRange('pumping', vol);
+		if (!vol || range) bad('volume', range);
+		if (!includes(PUMPING_SIDES, s('side'))) bad('side');
+		Object.assign(input, { volume: vol, side: s('side') });
 	},
 	sleep: timerFields,
 	tummy: timerFields,
-	nursing: ({ v, s, input, zone, mode, bad, reopened }) => {
-		if (reopened()) return bad('ended_at', REOPEN_MESSAGE);
-		if (!putTime(input, 'ended_at', s('ended_at'), zone)) return bad('ended_at');
+	nursing: (context) => {
+		const { v, s, input, mode, bad } = context;
+		timerFields(context);
+		const ended = s('ended_at').trim() !== '';
 		// A running edit never sends seconds; a finished edit sends a side's only once its minutes changed.
-		const finishedCreate = mode.kind === 'create' && input.ended_at !== undefined;
+		const finishedCreate = mode.kind === 'create' && ended;
 		const finishedEdit = mode.kind === 'edit' && !mode.running;
 		for (const side of finishedCreate || finishedEdit ? (['left', 'right'] as const) : []) {
 			const typed = seconds(s(`${side}_minutes`), true);
-			if (typed === null) return bad(`${side}_seconds`);
-			if (finishedCreate) {
+			const stored = finishedCreate ? 0 : storedSeconds(s(`${side}_seconds_original`));
+			if (typed === null || stored === null) bad(`${side}_seconds`);
+			else if (finishedCreate || typed !== floorMinutes(stored) * SECONDS_PER_MINUTE)
 				input[`${side}_seconds`] = typed;
-				continue;
-			}
-			const stored = storedSeconds(s(`${side}_seconds_original`));
-			if (stored === null) return bad(`${side}_seconds`);
-			if (typed !== floorMinutes(stored) * SECONDS_PER_MINUTE) input[`${side}_seconds`] = typed;
 		}
 		if (s('side') !== '') {
-			if (!includes(NURSING_SIDES, s('side'))) return bad('side');
-			if (input.ended_at !== undefined) return bad('side', FINISHED_SIDE_MESSAGE);
+			if (!includes(NURSING_SIDES, s('side'))) bad('side');
+			else if (ended) bad('side', FINISHED_SIDE_MESSAGE);
 			input.side = s('side');
 		}
 		for (const name of s('advanced') === '1' ? WEIGHT_NAMES : []) {
 			const r = readWeighIn(v, name, mode.kind === 'edit');
-			if ('field' in r) return r;
-			if (r.send !== undefined) input[name] = r.send;
+			if ('field' in r) bad(r.field, r.message);
+			else if (r.send !== undefined) input[name] = r.send;
 		}
-		return null;
 	}
-} satisfies Record<TrackerKind, (c: BuildContext) => Refusal | null>;
+} satisfies Record<TrackerKind, (c: BuildContext) => void>;
 
-// Fields are checked in the API's order, so the one named is the one the API would name. endShown is true when
+// Fields are checked in the API's order, so the first one refused is the one the API would name. endShown is true when
 // the form was loaded with an end time, which a blank one would silently keep.
 function build(
 	kind: TrackerKind,
@@ -467,35 +443,25 @@ function build(
 	zone: string,
 	mode: EntryMode,
 	endShown: boolean
-): Outcome {
+): { input: EntryBody; refusals: Refusal[] } {
 	const s = (k: string) => v[k] as string;
 	const input: EntryBody = {};
-	const bad = (field: string, message: string | null = null): Refusal => ({ field, message });
+	const refusals: Refusal[] = [];
+	const bad = (field: string, message?: string | null) => void refusals.push({ field, message });
 	const reopened = () => mode.kind === 'edit' && endShown && s('ended_at').trim() === '';
 	const timeKey =
 		kind === 'bottles' || kind === 'diapers' || kind === 'meals' || kind === 'symptoms'
 			? 'at'
 			: 'started_at';
-	if (!putTime(input, timeKey, s(timeKey), zone)) return bad(timeKey);
-	const refused = BUILD[kind]({ v, s, input, zone, mode, bad, reopened });
-	if (refused) return refused;
+	if (!putTime(input, timeKey, s(timeKey), zone)) bad(timeKey);
+	BUILD[kind]({ v, s, input, zone, mode, bad, reopened });
 	input.note = orNull(s('note'));
-	return { input };
+	return { input, refusals };
 }
 
 // Form names follow the API's, except durations, typed in minutes as duration_minutes, left_minutes and
 // right_minutes; a refused field is named as the API names it (duration_seconds, left_seconds, right_seconds).
-export function readEntryForm(
-	kind: TrackerKind,
-	form: FormData,
-	zone: string,
-	mode: EntryMode
-): {
-	values: EntryFormValues;
-	input: EntryBody | null;
-	field: string | null;
-	message: string | null;
-} {
+export function readEntryForm(kind: TrackerKind, form: FormData, zone: string, mode: EntryMode) {
 	const values: EntryFormValues = Object.fromEntries(
 		TEXT_FIELDS[kind].map((k) => [k, String(form.get(k) ?? '')])
 	);
@@ -516,8 +482,6 @@ export function readEntryForm(
 		}
 	}
 	const endShown = String(form.get('ended_at_original') ?? '').trim() !== '';
-	const r = build(kind, values, zone, mode, endShown);
-	return 'field' in r
-		? { values, input: null, field: r.field, message: r.message }
-		: { values, input: r.input, field: null, message: null };
+	const { input, refusals } = build(kind, values, zone, mode, endShown);
+	return readResult(values, input, refusals, ENTRY_FIELD_MESSAGES);
 }

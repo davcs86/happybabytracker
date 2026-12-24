@@ -9,6 +9,32 @@ const form = (fields: Record<string, string>) => {
 };
 const kid = { name: 'Mia', birth_date: '2026-07-08', sex: 'female', time_zone: 'UTC' };
 
+describe('readKidForm: every refused field', () => {
+	it('names the name, the birth date and the sex of an empty form', () => {
+		const r = readKidForm(form({ name: '  ', birth_date: '', time_zone: 'UTC' }));
+		expect(r).toMatchObject({ input: null, field: 'name' });
+		expect(r.fields).toEqual({
+			name: KID_FIELD_MESSAGES.name,
+			birth_date: KID_FIELD_MESSAGES.birth_date,
+			sex: KID_FIELD_MESSAGES.sex
+		});
+	});
+
+	it('refuses a birth date that is no date, too early or after today, beside other faults', () => {
+		const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+		for (const birth_date of ['2026-02-30', '1899-12-31', tomorrow, 'x']) {
+			const r = readKidForm(form({ ...kid, birth_date, born_early: 'on', gestation_days: '2' }));
+			expect(Object.keys(r.fields), birth_date).toEqual(['birth_date', 'gestation_weeks']);
+		}
+		expect(readKidForm(form({ ...kid, birth_date: '1900-01-01' })).field).toBeNull();
+	});
+
+	it('takes a name of 64 characters, not bytes', () => {
+		expect(readKidForm(form({ ...kid, name: ` ${'é'.repeat(64)} ` })).field).toBeNull();
+		expect(readKidForm(form({ ...kid, name: 'é'.repeat(65) })).field).toBe('name');
+	});
+});
+
 describe('readKidForm growth source', () => {
 	it('sends the chosen source as typed; the API names an unknown one', () => {
 		expect(readKidForm(form({ ...kid, growth_source: 'cdc' })).input).toMatchObject({

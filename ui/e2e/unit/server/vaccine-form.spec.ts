@@ -151,6 +151,11 @@ describe('readVaccineForm create', () => {
 		const r = create({ given_on: 'nope', lot: 'L', antigens: ['hib'] });
 		expect(r.values).toMatchObject({ given_on: 'nope', lot: 'L', antigens: ['hib'] });
 	});
+
+	it('names every refused field at once', () => {
+		const r = create({ given_on: 'nope', antigens: [], lot: 'x'.repeat(200) });
+		expect(Object.keys(r.fields)).toEqual(['given_on', 'antigens', 'lot']);
+	});
 });
 
 describe('readVaccineForm edit', () => {
@@ -159,7 +164,8 @@ describe('readVaccineForm edit', () => {
 			values: expect.any(Object),
 			input: {},
 			field: null,
-			message: null
+			message: null,
+			fields: {}
 		});
 	});
 

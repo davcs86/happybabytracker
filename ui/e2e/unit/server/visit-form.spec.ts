@@ -235,9 +235,21 @@ describe('visitEditValues', () => {
 	});
 });
 
+describe('readVisitForm: every refused field', () => {
+	it('names each one with its own message', () => {
+		const r = create({ ...filled, starts_at: '', kind: '', provider: 'x'.repeat(500) });
+		expect(r).toMatchObject({ input: null, field: 'starts_at' });
+		expect(r.fields).toEqual({
+			starts_at: VISIT_FIELD_MESSAGES.starts_at,
+			kind: VISIT_FIELD_MESSAGES.kind,
+			provider: VISIT_FIELD_MESSAGES.provider
+		});
+	});
+});
+
 describe('readVisitForm: edit', () => {
 	it('sends nothing when nothing changed, even with spaces around', () => {
-		expect(edit({})).toEqual({ values: expect.anything(), input: {}, field: null });
+		expect(edit({})).toMatchObject({ input: {}, field: null, fields: {} });
 		expect(edit({ provider: ' Dr. Lee ' }).input).toEqual({});
 	});
 

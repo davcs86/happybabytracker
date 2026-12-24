@@ -4,13 +4,11 @@ export const SELECT_CLASS =
 
 export const ERROR_CLASS = 'text-[12.5px] leading-snug font-semibold text-destructive';
 
-// Keeps the fields after an enhanced submit: the reloaded page data is what they show.
-export const keepValues = () => {
-	return async ({ update }: { update: (o?: { reset?: boolean }) => Promise<void> }) =>
-		update({ reset: false });
-};
-
 export const END_RUNNING_HINT = 'Set the end to end the timer';
 
 // Native radio and checkbox: 20 px, drawn by the browser in the primary colour.
 export const CHOICE_CLASS = 'size-5 shrink-0 accent-primary';
+
+/** Reads the message of each refused field from the answer to a form. */
+export const fieldErrors = (answer: unknown) => (name: string) =>
+	(answer as { fields?: Record<string, string> } | null | undefined)?.fields?.[name] ?? null;
