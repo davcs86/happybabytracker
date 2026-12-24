@@ -616,6 +616,7 @@ describe('weekCells', () => {
 		tummy: { count: 0, seconds: 0 },
 		meals: { count: 0 },
 		symptoms: { count: 0 },
+		visits: { count: 0 },
 		...over
 	});
 	const days = [
@@ -635,7 +636,7 @@ describe('weekCells', () => {
 			'Yesterday: 2 bottles (250 ml) · 1 nursing (26 min) · 3 diapers · sleep 1 h 30 min'
 		);
 		expect(cells[0].label).toBe('Mon 23 Nov 2026: nothing logged');
-		expect(cells[2].label).toBe('Today: 1 meal');
+		expect(cells[2].label).toBe('Today: 1 solids');
 		expect(cells[1].segs).toEqual([
 			{ type: 'bottle', count: 2 },
 			{ type: 'nursing', count: 1 },
@@ -662,6 +663,17 @@ describe('weekCells', () => {
 		expect(cell.segs).toEqual([{ type: 'symptom', count: 3 }]);
 		expect(cell.total).toBe(3);
 		expect(cell.label).toBe('Today: sleep 6 h · 3 symptoms');
+	});
+	it('counts a visit, so a day with nothing else is not said to be empty', () => {
+		const [cell] = weekCells([day('2026-11-25', { visits: { count: 1 } })], '2026-11-25', 'ml');
+		expect(cell.segs).toEqual([{ type: 'visit', count: 1 }]);
+		expect(cell.total).toBe(1);
+		expect(cell.label).toBe('Today: 1 visit');
+	});
+	it('counts no visits for an API that does not', () => {
+		const [cell] = weekCells([day('2026-11-25', { visits: { count: null } })], '2026-11-25', 'ml');
+		expect(cell.segs).toEqual([]);
+		expect(cell.label).toBe('Today: nothing logged');
 	});
 	it('shows one sleep for an API that does not count them', () => {
 		const [cell] = weekCells(

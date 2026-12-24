@@ -4,7 +4,7 @@
 	import Field from '#lib/components/entry/Field.svelte';
 	import TimelineRow, { TIMELINE_VISUAL } from '#lib/components/TimelineRow.svelte';
 	import { Alert, Button, Card, Input } from '@hom3lab/tenant-kit-ui';
-	import { TIMELINE_KINDS, TIMELINE_LABEL, TIMELINE_TYPE, TRACKER_KINDS } from '#lib/constants.js';
+	import { TIMELINE_KINDS, TIMELINE_LABEL, TIMELINE_TYPE } from '#lib/constants.js';
 	import RunningTimer, { type Timer } from '#lib/components/RunningTimer.svelte';
 	import { SECTION_HEADING } from '#lib/components/home.js';
 	import { formatDayHeading, sinceLast } from '#lib/timeline.js';
@@ -25,7 +25,7 @@
 		...(data.running?.nursing ? [{ kind: 'nursing' as const, entry: data.running.nursing }] : []),
 		...(data.running?.tummy ? [{ kind: 'tummy' as const, entry: data.running.tummy }] : [])
 	]);
-	const SEGMENT: Partial<Record<TimelineType, string>> = {
+	const SEGMENT: Record<TimelineType, string> = {
 		bottle: 'tracker-bottle',
 		nursing: 'tracker-nursing',
 		pumping: 'tracker-pumping',
@@ -33,7 +33,8 @@
 		tummy: 'tracker-tummy',
 		diaper: 'tracker-diaper',
 		meal: 'tracker-solids',
-		symptom: 'tracker-symptom'
+		symptom: 'tracker-symptom',
+		visit: 'tracker-visit'
 	};
 	const SEGMENT_PX = 5;
 	const SEGMENT_MAX_PX = 26;
@@ -121,7 +122,7 @@
 					aria-label="Colors"
 					class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"
 				>
-					{#each TRACKER_KINDS as kind (kind)}
+					{#each TIMELINE_KINDS as kind (kind)}
 						<li class="inline-flex items-center gap-1">
 							<span
 								aria-hidden="true"

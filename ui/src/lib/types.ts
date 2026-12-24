@@ -325,6 +325,8 @@ export type DaySummary = {
 	tummy: { count: number; seconds: number };
 	meals: { count: number };
 	symptoms: { count: number };
+	// Visits that start this day, cancelled ones too; null from an API that does not count them.
+	visits: { count: number | null };
 };
 
 export type Home = {

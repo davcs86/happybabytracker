@@ -569,7 +569,8 @@ function toDaySummary(v: unknown): DaySummary {
 		sleep: { seconds: int(sleep.seconds), count: intOrNull(sleep.count ?? null) },
 		tummy: { count: int(object(o.tummy).count), seconds: int(object(o.tummy).seconds) },
 		meals: { count: int(object(o.meals).count) },
-		symptoms: { count: o.symptoms ? int(object(o.symptoms).count) : 0 }
+		symptoms: { count: o.symptoms ? int(object(o.symptoms).count) : 0 },
+		visits: { count: o.visits ? int(object(o.visits).count) : null }
 	};
 }
 

@@ -12,7 +12,8 @@ const day: DaySummary = {
 	sleep: { seconds: 9 * 3600 + 20 * 60, count: 1 },
 	tummy: { count: 0, seconds: 0 },
 	meals: { count: 0 },
-	symptoms: { count: 0 }
+	symptoms: { count: 0 },
+	visits: { count: 0 }
 };
 const all = new Set<ModuleId>(MODULES);
 

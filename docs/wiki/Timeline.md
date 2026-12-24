@@ -22,7 +22,7 @@ The timeline of an empty day. The **Log something** button at the top and in the
 
 ### What does the Last 7 days strip show?
 
-One column for each day, with today at the right. Each tracker has a colored block that is taller the more entries the day has, and the number under the blocks is how many entries the day has. An entry counts on the day it started. **Colors** under the strip says which tracker has which color. Press a day to see that day alone, and **Show all days** to go back.
+One column for each day, with today at the right. Each tracker has a colored block that is taller the more entries the day has, and the number under the blocks is how many entries the day has. An entry counts on the day it started, and a medical visit counts too, cancelled or not. **Colors** under the strip says which tracker has which color. Press a day to see that day alone, and **Show all days** to go back.
 
 ### How do I read an entry?
 

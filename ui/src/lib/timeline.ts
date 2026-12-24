@@ -281,6 +281,7 @@ export type WeekCell = {
 	total: number;
 };
 
+const visitsOf = (d: DaySummary) => d.visits.count ?? 0;
 const countOf = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 // What a day's summary says happened, for the strip's accessible name; volumes in the parent's unit.
@@ -291,10 +292,11 @@ function dayParts(d: DaySummary, unit: VolumeUnit): string[] {
 		d.nursing.count > 0 && `${d.nursing.count} nursing (${formatDuration(d.nursing.seconds)})`,
 		d.pumping.count > 0 && `${d.pumping.count} pumping (${formatVolume(d.pumping, unit)})`,
 		d.diapers.total > 0 && countOf(d.diapers.total, 'diaper', 'diapers'),
-		d.meals.count > 0 && countOf(d.meals.count, 'meal', 'meals'),
+		d.meals.count > 0 && `${d.meals.count} solids`,
 		d.sleep.seconds > 0 && `sleep ${formatDuration(d.sleep.seconds)}`,
 		d.tummy.count > 0 && `tummy time ${formatDuration(d.tummy.seconds)}`,
-		d.symptoms.count > 0 && countOf(d.symptoms.count, 'symptom', 'symptoms')
+		d.symptoms.count > 0 && countOf(d.symptoms.count, 'symptom', 'symptoms'),
+		visitsOf(d) > 0 && countOf(visitsOf(d), 'visit', 'visits')
 	].filter((p): p is string => p !== false);
 }
 
@@ -325,7 +327,8 @@ export function weekCells(
 			{ type: 'tummy' as const, count: d.tummy.count },
 			{ type: 'diaper' as const, count: d.diapers.total },
 			{ type: 'meal' as const, count: d.meals.count },
-			{ type: 'symptom' as const, count: d.symptoms.count }
+			{ type: 'symptom' as const, count: d.symptoms.count },
+			{ type: 'visit' as const, count: visitsOf(d) }
 		].filter((s) => s.count > 0);
 		return {
 			date: d.date,

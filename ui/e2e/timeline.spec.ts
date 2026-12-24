@@ -606,7 +606,8 @@ test.describe('as Ana', () => {
 			/^\s*Tummy time\s*$/,
 			/^\s*Diaper\s*$/,
 			/^\s*Solids\s*$/,
-			/^\s*Symptom\s*$/
+			/^\s*Symptom\s*$/,
+			/^\s*Visits\s*$/
 		]);
 		const color = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
 		expect(await color(key.filter({ hasText: 'Diaper' }).locator('.tracker-bar'))).toBe(
@@ -624,6 +625,21 @@ test.describe('as Ana', () => {
 		await strip.getByRole('link', { name: 'Show all days' }).click();
 		await expect(todayCell).not.toHaveAttribute('aria-current', 'date');
 		await expect(page.getByRole('link', { name: 'Show all days' })).toHaveCount(1);
+	});
+
+	test('the week strip counts a visit, as the list has it', async ({ page }) => {
+		const kid = await addKid(page);
+		await postRedirect(page, `/kids/${kid.id}/visits/new?/save`, {
+			kind: 'sick',
+			starts_at: `${todayIn('UTC')}T10:00`,
+			duration_min: String(DEFAULT_VISIT_DURATION_MIN)
+		});
+		await page.goto(`/kids/${kid.id}/timeline`);
+		await expect(page.getByRole('link', { name: SICK })).toBeVisible();
+		const strip = page.getByRole('region', { name: 'Last 7 days' });
+		const today = strip.getByRole('link', { name: /^Today: 1 visit$/ });
+		await expect(today.getByText('1', { exact: true })).toBeVisible();
+		await expect(today.locator('.tracker-visit')).toHaveCount(1);
 	});
 
 	test('one or two figures of Since last fill the card', async ({ page }) => {
