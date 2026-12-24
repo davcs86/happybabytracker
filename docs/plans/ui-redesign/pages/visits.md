@@ -60,8 +60,8 @@ Icon: lucide `Stethoscope` in a `tracker-chip`, hue `--h:235` (the hue the Due l
   ("Growth", "Vaccines", "Medication"; each a link to the record), and the same link renamed "Add more from
   the visit".
 - Refusals (fixed): `has_outcome` "This visit has notes or records from the visit. Remove them first, or delete
-  the visit."; `not_past` "This visit hasn’t happened yet."; `stale` "Someone changed this visit on another
-  phone. It’s shown now; your entries are kept."; `limit` "This child has the most visits the app keeps (2,000)."
+  the visit."; `not_past` "This visit hasn’t happened yet."; `stale` "This visit was changed after you
+  opened it. It’s shown now; your entries are kept." (owner, 2026-12-24); `limit` "This child has the most visits the app keeps (2,000)."
 
 ## After the visit (outcome form)
 

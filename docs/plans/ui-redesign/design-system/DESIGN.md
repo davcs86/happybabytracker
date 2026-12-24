@@ -177,8 +177,9 @@ Toast action colour is its own token (`--toast-link`) because the toast surface 
 |---|---|
 | Offline | "No connection, so this wasn't saved. Try again when you're back online." |
 | Server error | "Something went wrong on our side and this wasn't saved. Try again in a moment." |
-| Already running (another phone started it) | "Someone else already started this on another phone. It's shown now." |
-| Already ended | "Someone else already ended this on another phone. It's updated now." |
+| Already running | "This was already started. It's shown now." It may be the same person's second tap, so no one is named *(owner, 2026-12-24)* |
+| Already ended | "This was already ended. It's updated now." *(owner, 2026-12-24)* |
+| A visit changed in the meantime | "This visit was changed after you opened it. It's shown now; your entries are kept." *(owner, 2026-12-24)* |
 | Deleted by someone else | "Someone deleted this entry, so it can't be saved. It's been removed from your list." |
 | Rate limited | "Too many attempts, try again in a minute" |
 | Signed out | "You've been signed out, so this wasn't saved. Sign in, then save again." with the link Sign in, in a new tab *(owner, 2026-12-24)* |

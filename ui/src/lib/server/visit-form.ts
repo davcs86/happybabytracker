@@ -49,7 +49,7 @@ export const VISIT_REFUSALS: Record<string, string> = {
 	has_outcome:
 		'This visit has notes or records from the visit. Remove them first, or delete the visit.',
 	not_past: 'This visit hasn’t happened yet.',
-	stale: 'Someone changed this visit on another phone. It’s shown now; your entries are kept.',
+	stale: 'This visit was changed after you opened it. It’s shown now; your entries are kept.',
 	limit: `This child has the most visits the app keeps (${MAX_VISITS_PER_KID.toLocaleString('en-US')}).`
 };
 

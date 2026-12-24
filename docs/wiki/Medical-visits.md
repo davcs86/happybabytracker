@@ -131,7 +131,7 @@ Choose **Download .ics** and open the file with your calendar. The file names th
 |---|
 | <img src="../screenshots/visits/06-visit-cancelled-mobile.png" alt="A Specialist visit on a phone with a Cancelled badge: Thursday 3 December 2026, 11:00 · 30 min, Dr Okafor · Children's Hospital, outpatients, Reason: Hip scan, Edit visit and Restore visit, Add to calendar and Download .ics, then Delete visit" width="260"> |
 
-A visit that has notes or records from the visit cannot be cancelled, or moved to a date that has not come yet. Both are refused with "This visit has notes or records from the visit. Remove them first, or delete the visit." If someone changed the visit on another phone while you had it open, the save shows "Someone changed this visit on another phone. It’s shown now; your entries are kept."
+A visit that has notes or records from the visit cannot be cancelled, or moved to a date that has not come yet. Both are refused with "This visit has notes or records from the visit. Remove them first, or delete the visit." If the visit was changed after you opened it, the save shows "This visit was changed after you opened it. It’s shown now; your entries are kept."
 
 ### How do I record what happened at the visit?
 

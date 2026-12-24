@@ -97,8 +97,7 @@ export const SAVED = [
 	'You left'
 ] as const;
 export type Saved = (typeof SAVED)[number];
-// The API does not tell who was first, and it may be the same person's second tap: DESIGN 8.2's words without "someone
-// else" and "another phone".
+// DESIGN 8.2 names no one: the API does not tell who was first, and it may be the same person's second tap.
 export const ALREADY_STARTED = 'This was already started. It’s shown now.';
 export const ALREADY_ENDED = 'This was already ended. It’s updated now.';
 // The kit's local identity floor (MinPasswordLen), a parent's too since B8 (owner, 2026-12-16): a password set

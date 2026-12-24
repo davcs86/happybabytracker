@@ -85,7 +85,7 @@ const save = (where: Page | Locator) =>
 const recordLink = (page: Page) => page.getByRole('link', { name: 'Record the visit' });
 const toast = (page: Page, text: string) =>
 	page.locator('[data-sonner-toast]').filter({ hasText: text });
-const STALE = 'Someone changed this visit on another phone. It’s shown now; your entries are kept.';
+const STALE = 'This visit was changed after you opened it. It’s shown now; your entries are kept.';
 const recorded = (page: Page) => page.getByRole('main');
 
 test('record growth, two vaccines and a course in the sheet; the module pages show them', async ({
