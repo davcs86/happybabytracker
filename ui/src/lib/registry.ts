@@ -82,10 +82,10 @@ export const MODULE_REGISTRY = [
 	},
 	{ id: 'milestones', label: 'Milestones' },
 	{ id: 'growth', label: 'Growth' },
-	{ id: 'vaccination', label: 'Vaccination' },
+	{ id: 'vaccination', label: 'Vaccines' },
 	{
 		id: 'sickness',
-		label: 'Sickness',
+		label: 'Symptoms',
 		timeline: 'symptom',
 		tracker: {
 			kind: 'symptoms',

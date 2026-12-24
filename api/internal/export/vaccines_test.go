@@ -69,7 +69,7 @@ func TestVaccinationSection(t *testing.T) {
 	strs := renderSnap(t, snap, "2026-11-20", "vaccination")
 	text := joined(strs)
 
-	wantIn(t, "schedule", text, "Vaccination", "Schedule: "+us.Authority+", "+us.Edition, us.Attribution,
+	wantIn(t, "schedule", text, "Vaccines", "Schedule: "+us.Authority+", "+us.Edition, us.Attribution,
 		"Birth", "Hepatitis B, dose 1", "Given 2026-03-04",
 		"1-month vaccines", "Hepatitis B, dose 2", "Due from 2026-04-04 · overdue from 2026-06-04",
 		"Rotavirus, dose 1", "Dismissed: not needed",
@@ -89,12 +89,12 @@ func TestVaccinationSection(t *testing.T) {
 
 	none := vaccineSnap(nil, map[string]string{}, hepB, travel)
 	text = joined(renderSnap(t, none, "2026-11-20", "vaccination"))
-	wantIn(t, "no schedule", text, "Vaccination", noSchedule, "2026-03-04", "Hepatitis B", "Engerix-B", "LOT-77", "left thigh",
+	wantIn(t, "no schedule", text, "Vaccines", noSchedule, "2026-03-04", "Hepatitis B", "Engerix-B", "LOT-77", "left thigh",
 		"2026-10-02", "Other (product name required)", "Travel jab")
 	wantNotIn(t, "no schedule", text, "Schedule: ", "Overdue", "Given 2026-03-04", us.Attribution)
 
 	empty := joined(renderSnap(t, vaccineSnap(nil, map[string]string{}), "2026-11-20", "vaccination"))
-	wantIn(t, "empty", empty, "Vaccination "+noSchedule+" "+noVaccinations)
+	wantIn(t, "empty", empty, "Vaccines "+noSchedule+" "+noVaccinations)
 }
 
 func TestRecordSectionsUpToTo(t *testing.T) {

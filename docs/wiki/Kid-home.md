@@ -29,7 +29,7 @@ Nothing logged yet: the tiles and a Today card that says "None yet" for Bottles,
 
 1. Press a tile in **Quick log**.
 2. Most tiles open a form for that entry; fill it in and press **Save** ([Logging trackers](Logging-trackers.md)). **Sleep** and **Tummy time** are different: one press starts the timer at once, with no form.
-3. Some tiles open a page instead of a form: **Growth** opens the form for a new measurement, **Vaccination** opens the vaccine schedule, **Medication** opens the medication page, **Milestones** opens the milestone checklist.
+3. Some tiles open a page instead of a form: **Growth** opens the form for a new measurement, **Vaccines** opens the vaccine schedule, **Medication** opens the medication page, **Milestones** opens the milestone checklist.
 
 The small line under a tile says how long ago it was last used, for example "40 min ago". With nothing logged yet, the Bottle, Nursing, Diaper, Sleep, Tummy time, Pumping and Solids tiles say "None yet", and the others say where they go: "Add a measurement", "Open Vaccines", "Log a symptom", "Log a dose" or "Add a visit". The Milestones tile names the list that is open for the child's age, for example "By 6 months".
 
@@ -37,10 +37,10 @@ The small line under a tile says how long ago it was last used, for example "40 
 |---|---|
 | Bottle, Nursing, Diaper, Pumping | the form to log that entry |
 | Solids | the form "Log solids" |
-| Sickness | the form "Log a symptom" |
+| Symptoms | the form "Log a symptom" |
 | Sleep, Tummy time | nothing to fill in: starts a timer now |
 | Growth | the form for a new measurement ([Growth](Growth.md)) |
-| Vaccination | the vaccine schedule ([Vaccines](Vaccines.md)) |
+| Vaccines | the vaccine schedule ([Vaccines](Vaccines.md)) |
 | Medication | the medication page ([Medication](Medication.md)) |
 | Medical visits | the form "Add a visit" ([Medical visits](Medical-visits.md)) |
 | Milestones | the milestone checklist ([Milestones](Milestones.md)) |
@@ -51,19 +51,19 @@ The first four tiles follow the child's age; the other tiles that are switched o
 
 | Age | First tiles | Then |
 |---|---|---|
-| Under 12 months | Bottle, Nursing, Diaper, Sleep, Tummy time | Pumping, Solids, Milestones, Growth, Vaccination, Sickness, Medication, Medical visits |
-| 12 to 23 months | Solids, Bottle, Sleep, Diaper | Nursing, Pumping, Milestones, Growth, Vaccination, Sickness, Medication, Medical visits |
-| 24 months and older | Sickness, Medication, Growth, Vaccination | Medical visits, and Milestones when it is switched on |
+| Under 12 months | Bottle, Nursing, Diaper, Sleep, Tummy time | Pumping, Solids, Milestones, Growth, Vaccines, Symptoms, Medication, Medical visits |
+| 12 to 23 months | Solids, Bottle, Sleep, Diaper | Nursing, Pumping, Milestones, Growth, Vaccines, Symptoms, Medication, Medical visits |
+| 24 months and older | Symptoms, Medication, Growth, Vaccines | Medical visits, and Milestones when it is switched on |
 
 For a child past two years the baby trackers (bottle, nursing, diaper, sleep and so on) start switched off, so the grid is short and there is no Today card ([Roles, layouts and conventions](Roles-and-layouts.md)). A guardian can switch modules on and off ([Children and access](Children-and-access.md)).
 
 | Phone |
 |---|
-| <img src="../screenshots/home/07-due-many-mobile.png" alt="Ivy's home on a phone, 13 months old: the Quick log grid starts with Feeding, Bottle, Sleep, Diaper, then Nursing and Pumping, followed by Milestones, Growth, Vaccination, Sickness and Medication; below it a Due list and a Today card" width="260"> |
+| <img src="../screenshots/home/07-due-many-mobile.png" alt="Ivy's home on a phone, 13 months old: the Quick log grid starts with Feeding, Bottle, Sleep, Diaper, then Nursing and Pumping, followed by Milestones, Growth, Vaccines, Symptoms and Medication; below it a Due list and a Today card" width="260"> |
 
 A 13-month-old (Ivy): Solids leads the grid. The Due list under it is explained further down.
 
-For a 10-day-old (`home/05-newborn`) and a 9-month-old (`home/12-nell-9-months`) the grid is the under-12-months one. A 4-year-11-month-old (`home/14-otto-4-years-11-months`) and a child on the 5th birthday (`home/15-pia-5th-birthday`) get Sickness, Medication, Growth, Vaccination and then Milestones, which is on for them, and no Today card.
+For a 10-day-old (`home/05-newborn`) and a 9-month-old (`home/12-nell-9-months`) the grid is the under-12-months one. A 4-year-11-month-old (`home/14-otto-4-years-11-months`) and a child on the 5th birthday (`home/15-pia-5th-birthday`) get Symptoms, Medication, Growth, Vaccines and then Milestones, which is on for them, and no Today card.
 
 ### What are the running timers?
 
@@ -87,7 +87,7 @@ If you press **End sleep** or **End nursing** on a timer that has run for more t
 
 Only three lines are shown. If more are due, a link follows for each kind that has more, for example "2 more on the Vaccines page", "2 more on the Medication page" or "2 more on the Visits page".
 
-When the Vaccination, Medication or Medical visits module is switched off for the child, its lines are not listed. With nothing due, the Due heading is not shown.
+When the Vaccines, Medication or Medical visits module is switched off for the child, its lines are not listed. With nothing due, the Due heading is not shown.
 
 | Phone |
 |---|
@@ -117,7 +117,7 @@ A caregiver logs and views like a guardian. The differences are:
 
 | Phone |
 |---|
-| <img src="../screenshots/home/08-leo-caregiver-mobile.png" alt="Leo's home on a phone, seen by a caregiver: the badge reads Caregiver, four Quick log tiles (Sickness, Medication, Growth, Vaccination) and a collapsed Leave this child card with an arrow" width="260"> |
+| <img src="../screenshots/home/08-leo-caregiver-mobile.png" alt="Leo's home on a phone, seen by a caregiver: the badge reads Caregiver, four Quick log tiles (Symptoms, Medication, Growth, Vaccines) and a collapsed Leave this child card with an arrow" width="260"> |
 
 Leo is over two years old, so only four tiles show and there is no Today card.
 
@@ -149,11 +149,11 @@ If the due date is still ahead, the second line reads "Before expected term" wit
 
 ### What if a module is switched off?
 
-A switched-off module has no tile in Quick log, no entry in More or the side navigation (Vaccines, Medication, Visits, Milestones), and, for Vaccination, Medication and Medical visits, no lines in Due. Its entries are not deleted. In the capture below a guardian switched off Pumping and Solids for Mia, so the grid goes straight from Diaper and Sleep to Milestones. Sami (30 months, Milestones off by default) has no Milestones tile (`home/16-sami-30-months-milestones-off`).
+A switched-off module has no tile in Quick log, no entry in More or the side navigation (Vaccines, Medication, Visits, Milestones), and, for Vaccines, Medication and Medical visits, no lines in Due. Its entries are not deleted. In the capture below a guardian switched off Pumping and Solids for Mia, so the grid goes straight from Diaper and Sleep to Milestones. Sami (30 months, Milestones off by default) has no Milestones tile (`home/16-sami-30-months-milestones-off`).
 
 | Phone |
 |---|
-| <img src="../screenshots/kid-admin/03-home-with-modules-off-mobile.png" alt="Mia's home on a phone with the Pumping and Feeding tiles missing: Bottle, Nursing, Diaper, Sleep, Milestones, Growth, Vaccination, Sickness and Medication, then the Today card" width="260"> |
+| <img src="../screenshots/kid-admin/03-home-with-modules-off-mobile.png" alt="Mia's home on a phone with the Pumping and Feeding tiles missing: Bottle, Nursing, Diaper, Sleep, Milestones, Growth, Vaccines, Symptoms and Medication, then the Today card" width="260"> |
 
 ## Screens
 

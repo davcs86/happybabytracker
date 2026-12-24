@@ -22,7 +22,7 @@ A module is a tracker or record type, such as Bottle, Pumping or Medication.
 2. Tick the modules you want and untick the ones you do not. Under each name the page says whether it is "On by default for this age" or "Off by default for this age".
 3. Choose **Save**. A box says "Saved".
 
-A module you turn off leaves the home screen and the menu. Its entries stay and come back when you turn it on. For Mia (4 months) every module is on to begin with. For Leo (2 years 3 months) the baby trackers (Bottle, Nursing, Pumping, Diaper, Sleep, Solids) and Milestones are off by default (Tummy time is off from 12 months), and Growth, Vaccination, Sickness, Medication and Medical visits are on.
+A module you turn off leaves the home screen and the menu. Its entries stay and come back when you turn it on. For Mia (4 months) every module is on to begin with. For Leo (2 years 3 months) the baby trackers (Bottle, Nursing, Pumping, Diaper, Sleep, Solids) and Milestones are off by default (Tummy time is off from 12 months), and Growth, Vaccines, Symptoms, Medication and Medical visits are on.
 
 | Phone | Desktop |
 |---|---|
@@ -35,7 +35,7 @@ After Pumping and Solids were unticked and saved (shot `02-modules-saved-two-off
 Open **Child profile**. It has four cards:
 
 - **Details**: Name, Born, Weeks at birth (only if the child was born early), Sex and Time zone, with an **Edit details** button.
-- **Settings for** the child: shortcuts to Trackers (the Modules page), Growth chart source, Vaccination schedule and the overdue minutes (for example "60 minutes").
+- **Settings for** the child: shortcuts to Modules, Growth chart source, Vaccination schedule and the overdue minutes (for example "60 minutes").
 - **People with access**: each person with a "Guardian" or "Caregiver" badge, a "You" badge on your own row, and their username, with a **Manage access** button.
 - **Delete all data for** the child, which leads to the delete steps below.
 

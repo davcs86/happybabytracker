@@ -33,8 +33,8 @@ var Registry = []ModuleInfo{
 	{ID: "feeding", Title: "Feeding", DefaultBands: under24, Table: "meals", TimeCol: "at", Route: "meals", TimelineType: "meal"},
 	{ID: "milestones", Title: "Milestones", DefaultBands: under24, Table: "milestones_reached", TimeCol: "created_at"},
 	{ID: "growth", Title: "Growth", DefaultBands: everyBand},
-	{ID: "vaccination", Title: "Vaccination", DefaultBands: everyBand},
-	{ID: "sickness", Title: "Sickness", DefaultBands: everyBand, Table: "symptoms", TimeCol: "at", Route: "symptoms", TimelineType: "symptom"},
+	{ID: "vaccination", Title: "Vaccines", DefaultBands: everyBand},
+	{ID: "sickness", Title: "Symptoms", DefaultBands: everyBand, Table: "symptoms", TimeCol: "at", Route: "symptoms", TimelineType: "symptom"},
 	{ID: "medication", Title: "Medication", DefaultBands: everyBand},
 	{ID: "visits", Title: "Medical visits", DefaultBands: everyBand, TimelineType: "visit", FeedOnly: true},
 }

@@ -28,7 +28,7 @@ const (
 	notice      = "Some characters cannot be shown in this PDF and appear as ?"
 )
 
-var sectionTitles = []string{"Bottles", "Nursing", "Pumping", "Diapers", "Sleep", "Tummy time", "Feeding", "Milestones", "Growth", "Vaccination", "Sickness", "Medication", "Medical visits"}
+var sectionTitles = []string{"Bottles", "Nursing", "Pumping", "Diapers", "Sleep", "Tummy time", "Feeding", "Milestones", "Growth", "Vaccines", "Symptoms", "Medication", "Medical visits"}
 
 func exportBody(from, to string, modules ...string) map[string]any {
 	return map[string]any{"from": from, "to": to, "modules": modules}
@@ -506,10 +506,10 @@ func TestExportEmptyKid(t *testing.T) {
 	}
 	wantStrings(t, "profile", strs, "Profile", testKidName, "2026-03-04", "Female", "Europe/Madrid", "8 months 16 days",
 		"2026-11-01 to 2026-11-20", "Bottles, Nursing, Pumping, Diapers, Sleep, Tummy time, Feeding, Milestones, Growth,",
-		"Vaccination, Sickness, Medication, Medical visits",
+		"Vaccines, Symptoms, Medication, Medical visits",
 		"No schedule chosen", "WHO Child Growth Standards (2006) and Growth Reference (2007)",
-		"Generated 2026-11-20 13:00 (Europe/Madrid) by happybabytracker · Page 1 of 2",
-		"Generated 2026-11-20 13:00 (Europe/Madrid) by happybabytracker · Page 2 of 2")
+		"Generated 2026-11-20 13:00 (Europe/Madrid) by Happy baby · Page 1 of 2",
+		"Generated 2026-11-20 13:00 (Europe/Madrid) by Happy baby · Page 2 of 2")
 	wantNoSubstring(t, "empty", strs, notice, "Day total")
 }
 
@@ -612,7 +612,7 @@ func TestExportDST(t *testing.T) {
 	}
 	strs, _ := pdfStrings(t, k.exportRange(ana, kid, "2026-11-01", "2026-11-01", "bottles"))
 	wantStrings(t, "fall back", strs, "2026-11-01 00:30", "2026-11-01 01:30 -04:00", "2026-11-01 01:30 -05:00", "2026-11-01 02:30",
-		"4 · 400 ml", "Generated 2026-11-20 07:00 (America/New_York) by happybabytracker · Page 1 of 1")
+		"4 · 400 ml", "Generated 2026-11-20 07:00 (America/New_York) by Happy baby · Page 1 of 1")
 	if got := withPrefix(strs, "2026-11-01 "); len(got) != 5 || got[0] != "2026-11-01 to 2026-11-01" {
 		t.Errorf("times = %q, want the range and the four bottles once each", got)
 	}
@@ -738,7 +738,7 @@ func TestExportNoJudgement(t *testing.T) {
 	course := k.createMedication(ana, kid, medBody(nil))["id"].(string)
 	k.createDose(ana, kid, doseBody(course, nil))
 	strs, _ = pdfStrings(t, k.exportPDF(ana, kid, constants.ExportModules...))
-	i := slices.Index(strs, "Sickness")
+	i := slices.Index(strs, "Symptoms")
 	if i < 0 || !slices.Contains(strs[i:], "Medication") {
 		t.Fatalf("no sickness and medication sections in %q", strs)
 	}

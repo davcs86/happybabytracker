@@ -33,7 +33,7 @@ What the list holds depends on your role for the child you are looking at, and o
 
 | Entry | Guardian | Caregiver |
 |---|---|---|
-| Vaccines | yes, unless the Vaccination module is off | same |
+| Vaccines | yes, unless the Vaccines module is off | same |
 | Medication | yes, unless the Medication module is off | same |
 | Visits | yes, unless the Medical visits module is off | same |
 | Milestones | yes, unless the Milestones module is off | same |

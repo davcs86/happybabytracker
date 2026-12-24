@@ -509,16 +509,16 @@ test('a preterm kid before the due date says before expected term, never a zero 
 	await expectAccessible(page);
 });
 
-test('the Growth tile follows Sickness and Medication in the 24+ band and is gone with the module off', async ({
+test('the Growth tile follows Symptoms and Medication in the 24+ band and is gone with the module off', async ({
 	page
 }) => {
 	const kid = await leo(page, cleo);
 	await page.goto(`/kids/${kid.id}`);
 	await expect(quickLog(page).getByRole('listitem')).toHaveText([
-		/^\s*Sickness/,
+		/^\s*Symptoms/,
 		/^\s*Medication/,
 		/^\s*Growth/,
-		/^\s*Vaccination/,
+		/^\s*Vaccines/,
 		/^\s*Medical visits/
 	]);
 	await expect(quickLog(page).getByRole('link', { name: 'Growth', exact: true })).toHaveAttribute(
@@ -531,9 +531,9 @@ test('the Growth tile follows Sickness and Medication in the 24+ band and is gon
 	await page.goto(`/kids/${kid.id}`);
 	await expect(page.getByRole('heading', { name: kid.name, level: 1 })).toBeVisible();
 	await expect(quickLog(page).getByRole('listitem')).toHaveText([
-		/^\s*Sickness/,
+		/^\s*Symptoms/,
 		/^\s*Medication/,
-		/^\s*Vaccination/,
+		/^\s*Vaccines/,
 		/^\s*Medical visits/
 	]);
 });

@@ -210,6 +210,7 @@ A child always has at least one active guardian. The check is made on the server
 6. Typographic apostrophes (’) in prose; straight only in code.
 7. Numbers: age as "4 months 13 days" (corrected age on the next line, "Corrected age 3 months 11 days · born 35w 2d"); times in the child's time zone, stated once on the page ("Times are in America/Los_Angeles").
 8. Names of people and children are user data: they wrap anywhere, never truncate except the switcher button.
+9. **One name for one thing** *(owner, 2026-12-24)*: "Symptoms", "Vaccines" and "Modules", on Home, in the menu, on the Timeline, on Child profile and in the PDF, and "Happy baby" for the product. "Sickness", "Vaccination" and "Trackers" name no module any more; one entry stays "a symptom" and one record "a vaccination". Addresses keep their words.
 
 ## 10. Accessibility contract
 

@@ -49,12 +49,12 @@ The range can be at most 93 days. If **To** is before **From**, the page shows "
 
 ### How do I show only some kinds of entry?
 
-The **Show** row has one chip per tracker: Bottle, Nursing, Pumping, Sleep, Diaper, Solids, Symptom and Visits. A ticked chip has a check mark and a coloured border.
+The **Show** row has one chip per tracker: Bottle, Nursing, Pumping, Sleep, Diaper, Solids, Symptoms and Visits. A ticked chip has a check mark and a coloured border.
 
 1. Tap a chip to tick or untick it.
 2. Press **Show**.
 
-For example, with only Symptom ticked the page lists the fever, cough and other symptoms of the range (shot `04-symptoms-only`), and with Bottle, Nursing and Pumping ticked it lists the feeds (shot `05-feeding-only`). The day totals follow the chips: only the trackers you show are summed.
+For example, with only Symptoms ticked the page lists the fever, cough and other symptoms of the range (shot `04-symptoms-only`), and with Bottle, Nursing and Pumping ticked it lists the feeds (shot `05-feeding-only`). The day totals follow the chips: only the trackers you show are summed.
 
 If you untick every chip and press **Show**, the page goes back to the trackers the child uses.
 
@@ -72,7 +72,7 @@ A guardian can switch a tracker off for a child. Its chip then starts unticked a
 
 | Phone |
 |---|
-| <img src="../screenshots/timeline/12-module-off-unticked-mobile.png" alt="Timeline for Leo, a caregiver view: Bottle, Nursing, Pumping, Sleep and Diaper unticked, Solids, Symptom and Visits ticked, listing a meal and a rash" width="260"> |
+| <img src="../screenshots/timeline/12-module-off-unticked-mobile.png" alt="Timeline for Leo, a caregiver view: Bottle, Nursing, Pumping, Sleep and Diaper unticked, Solids, Symptoms and Visits ticked, listing a meal and a rash" width="260"> |
 
 In this example Diapers has been switched off for Leo. His diaper entry from the earlier screenshot (`11-caregiver`) is gone from the list, and nothing was deleted.
 
@@ -109,7 +109,7 @@ Yes. A caregiver reads and opens the entries of the children they were added to,
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/timeline/11-caregiver-mobile.png" alt="Timeline for Leo with the role badge Caregiver: Diaper, Solids, Symptom and Visits ticked, three entries: a dirty diaper, toast and banana, a mild rash" width="260"> | <img src="../screenshots/timeline/11-caregiver-desktop.png" alt="The same caregiver view on a wide screen, filter on the left and the three entries on the right" width="460"> |
+| <img src="../screenshots/timeline/11-caregiver-mobile.png" alt="Timeline for Leo with the role badge Caregiver: Diaper, Solids, Symptoms and Visits ticked, three entries: a dirty diaper, toast and banana, a mild rash" width="260"> | <img src="../screenshots/timeline/11-caregiver-desktop.png" alt="The same caregiver view on a wide screen, filter on the left and the three entries on the right" width="460"> |
 
 ## Screens
 
@@ -124,7 +124,7 @@ Yes. A caregiver reads and opens the entries of the children they were added to,
 - **Query**: the filter is a plain form (`from`, `to`, repeated `types`) so it works without JavaScript, and **Older** and **Back to newest** are plain links.
 - **Order and paging**: newest first, 50 entries per page. Totals per day come from a separate summary of the whole range and cover the trackers shown.
 - **Validation messages**: "Enter a valid date" (a date that cannot be read), "The end date is before the start date" (on **To**), "Pick at most 93 days" (on **To**), "That page link no longer works" (an Older link the API refuses, with **Back to newest**). None of them is an error page.
-- **Filter chips**: Bottle, Nursing, Pumping, Sleep, Diaper, Solids, Symptom, Visits. With no chip ticked, the child's enabled trackers apply. A switched-off module starts unticked.
+- **Filter chips**: Bottle, Nursing, Pumping, Sleep, Diaper, Solids, Symptoms, Visits. With no chip ticked, the child's enabled trackers apply. A switched-off module starts unticked.
 - **Sleep**: shows `start–end`, plus `+N day` when it ends on a later day, and "Sleep since HH:MM" while it runs. It sits under the day it started.
 - **Units**: the viewer's own units for volume, weight and temperature.
 - **Long text**: a 200-character meal or note wraps inside its card (shot `09-first-page-older`, phone width).

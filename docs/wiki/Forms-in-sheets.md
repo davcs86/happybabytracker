@@ -66,7 +66,7 @@ Every sheet is also an ordinary page, so nothing depends on it. Without JavaScri
 | Log and edit a tracker entry, including a symptom | Home quick-log tiles, Timeline rows, a running timer's "set the end time" link | `/kids/[kid]/log/[tracker]`, `/kids/[kid]/log/[tracker]/[entry]` | guardian, caregiver | `sheets/07-bottle-log`, `08-symptom-log`; every `trackers/` shot except `25-sleep-new-empty` and `28-sleep-second-timer` (Log sleep, which no link opens, is only a page) |
 | Mark as reached, Add a milestone, Edit milestone | Milestones | `/kids/[kid]/milestones/new`, `/kids/[kid]/milestones/[entry]` | guardian, caregiver | `sheets/09-milestone-mark`, `10-milestone-add`; `milestones/11-mark-with-date` to `17-edit-custom-delete-confirm` |
 | Edit details | Child profile: Edit details and the settings rows | `/kids/[kid]/settings` | guardian | `sheets/11-edit-details` |
-| Modules for a child | Child profile: Trackers | `/kids/[kid]/modules` | guardian | `sheets/12-modules` |
+| Modules for a child | Child profile: Modules | `/kids/[kid]/modules` | guardian | `sheets/12-modules` |
 | Access | Child profile: Manage access | `/kids/[kid]/access` | guardian | `sheets/13-access`, `14-access-added` |
 | Add a child | Switch child sheet, Choose a child, Home with no child | `/kids/new` | guardian | `sheets/15-add-child` |
 

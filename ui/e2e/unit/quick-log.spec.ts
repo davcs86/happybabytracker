@@ -26,8 +26,8 @@ describe('quickLog', () => {
 			'Solids',
 			'Milestones',
 			'Growth',
-			'Vaccination',
-			'Sickness',
+			'Vaccines',
+			'Symptoms',
 			'Medication',
 			'Medical visits'
 		]);
@@ -44,8 +44,8 @@ describe('quickLog', () => {
 			'Tummy time',
 			'Milestones',
 			'Growth',
-			'Vaccination',
-			'Sickness',
+			'Vaccines',
+			'Symptoms',
 			'Medication',
 			'Medical visits'
 		]);
@@ -53,10 +53,10 @@ describe('quickLog', () => {
 
 	it('24+ months: sickness, medication, growth, vaccination, then the rest in module order', () => {
 		expect(labels('24+')).toEqual([
-			'Sickness',
+			'Symptoms',
 			'Medication',
 			'Growth',
-			'Vaccination',
+			'Vaccines',
 			'Bottle',
 			'Nursing',
 			'Pumping',
@@ -69,11 +69,11 @@ describe('quickLog', () => {
 		]);
 		expect(labels('24+', ['vaccination', 'growth', 'sleep', 'bottles'])).toEqual([
 			'Growth',
-			'Vaccination',
+			'Vaccines',
 			'Bottle',
 			'Sleep'
 		]);
-		expect(labels('24+', ['medication', 'sickness'])).toEqual(['Sickness', 'Medication']);
+		expect(labels('24+', ['medication', 'sickness'])).toEqual(['Symptoms', 'Medication']);
 	});
 
 	it('leaves out a disabled module and keeps the order of the rest', () => {
@@ -164,8 +164,8 @@ describe('quickLog', () => {
 			'Solids',
 			'Milestones',
 			'Growth',
-			'Vaccination',
-			'Sickness',
+			'Vaccines',
+			'Symptoms',
 			'Medication',
 			'Medical visits'
 		]);

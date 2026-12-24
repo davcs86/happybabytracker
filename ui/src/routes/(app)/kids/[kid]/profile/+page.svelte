@@ -35,9 +35,9 @@
 	]);
 	const settings = $derived([
 		{
-			title: 'Trackers',
+			title: 'Modules',
 			drawer: `Modules for ${kid.name}`,
-			note: 'Choose which trackers show on Home',
+			note: 'Choose which modules show on Home',
 			href: resolve('/(app)/kids/[kid]/modules', { kid: kid.id })
 		},
 		{

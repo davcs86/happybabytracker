@@ -8,7 +8,7 @@ export function deleteConsequences(c: { entries: number | null; people: number |
 			? `Every logged entry, ${who}`
 			: `${plural(c.entries, 'logged entry', 'logged entries')}: feeds, sleep, diapers, solids and pumping, ${who}`,
 		'Growth measurements and vaccination records',
-		'Notes, the trackers you chose, and the details on this page',
+		'Notes, the modules you chose, and the details on this page',
 		c.people === null
 			? 'Access for everyone who has it'
 			: `Access for ${plural(c.people, 'person', 'people')}`

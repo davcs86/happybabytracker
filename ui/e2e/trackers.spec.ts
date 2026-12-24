@@ -587,14 +587,14 @@ test.describe('as Ana', () => {
 		await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 	});
 
-	test('the Sickness tile of a kid over 24 months opens the symptom form, not another', async ({
+	test('the Symptoms tile of a kid over 24 months opens the symptom form, not another', async ({
 		page
 	}) => {
 		const kid = await addKid(page, { name: 'Leo', birthDate: daysAgo(800) });
 		await openSheet(
 			page,
 			`/kids/${kid.id}`,
-			(p) => p.getByRole('link', { name: 'Sickness', exact: true }),
+			(p) => p.getByRole('link', { name: 'Symptoms', exact: true }),
 			'Log a symptom'
 		);
 		await expect(page).toHaveURL(`/kids/${kid.id}/log/symptoms`);

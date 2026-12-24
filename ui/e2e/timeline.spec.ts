@@ -251,7 +251,7 @@ test.describe('as Ana', () => {
 			'Sleep',
 			'Diaper',
 			'Solids',
-			'Symptom',
+			'Symptoms',
 			'Visits'
 		]) {
 			await expect(box(page, name)).toBeChecked();
@@ -532,7 +532,7 @@ test.describe('as Ana', () => {
 		const kid = await addKid(page);
 		await seedSymptoms(page, kid.id);
 		await page.goto(timelineUrl(kid.id, `${RANGE}&types=symptom`));
-		await expect(box(page, 'Symptom')).toBeChecked();
+		await expect(box(page, 'Symptoms')).toBeChecked();
 		await expect(box(page, 'Diaper')).not.toBeChecked();
 		await expect
 			.poll(() => entryNames(page, DAY1))
@@ -544,10 +544,10 @@ test.describe('as Ana', () => {
 
 		await page.goto(timelineUrl(kid.id, RANGE));
 		await untilHydrated(page.getByLabel('From', { exact: true }));
-		await box(page, 'Symptom').uncheck();
+		await box(page, 'Symptoms').uncheck();
 		await show(page);
 		await page.waitForURL(/types=/);
-		await expect(box(page, 'Symptom')).not.toBeChecked();
+		await expect(box(page, 'Symptoms')).not.toBeChecked();
 		await expect.poll(() => entryNames(page, DAY1)).toEqual(['11:30 Diaper wet']);
 	});
 
@@ -606,7 +606,7 @@ test.describe('as Ana', () => {
 			/^\s*Tummy time\s*$/,
 			/^\s*Diaper\s*$/,
 			/^\s*Solids\s*$/,
-			/^\s*Symptom\s*$/,
+			/^\s*Symptoms\s*$/,
 			/^\s*Visits\s*$/
 		]);
 		const color = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);

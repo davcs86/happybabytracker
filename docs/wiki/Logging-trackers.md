@@ -9,7 +9,7 @@ The log and edit forms of every tracker open in a sheet over the page you were o
 ### How do I open a log form?
 
 1. Open the child's home ([Kid home](Kid-home.md)).
-2. Press a tile in **Quick log**: **Bottle**, **Nursing**, **Pumping**, **Diaper**, **Solids** (what the child ate) or **Sickness** (the symptom form). **Sleep** and **Tummy time** are different: they start a timer at once and open no form (see [Sleep](#sleep) and [Tummy time](#tummy-time)).
+2. Press a tile in **Quick log**: **Bottle**, **Nursing**, **Pumping**, **Diaper**, **Solids** (what the child ate) or **Symptoms** (the symptom form). **Sleep** and **Tummy time** are different: they start a timer at once and open no form (see [Sleep](#sleep) and [Tummy time](#tummy-time)).
 3. Fill in the form and press **Save**. The sheet closes, you stay on the child's home and a message says what was logged, for example "Bottle logged · 120 ml" or "Diaper logged · wet". Without JavaScript you land on the [Timeline](Timeline.md) for the day of the entry, where the new entry is the newest. **Cancel** closes the sheet (on the page, it returns to the child's home).
 
 | Phone | Desktop |
@@ -154,7 +154,7 @@ A very long word with no spaces stays inside its field: the capture `trackers/33
 
 ### Symptom
 
-1. Open the **Sickness** tile. The form is **Log a symptom**.
+1. Open the **Symptoms** tile. The form is **Log a symptom**.
 2. Choose the **Symptom** from the list: Congestion, Cough, Fever, Vomiting, Diarrhea, Constipation, Rash, Ear pain, Sore throat, Poor appetite, Unusually sleepy or Other.
 3. Optionally choose the **Severity**: Mild, Moderate or Severe. It starts on **Not set**.
 4. For **Fever**, two more fields appear and both are required: **Temperature** (with **°C** or **°F**) and **Method** (Oral, Rectal, Armpit, Ear, Forehead or Other). For **Other**, a field **Other symptom** appears and is required, up to 80 characters.

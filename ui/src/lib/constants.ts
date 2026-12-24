@@ -385,7 +385,11 @@ export const TRACKER_TITLE = Object.fromEntries(
 export const TRACKER_LABEL = Object.fromEntries(
 	TRACKER_MODULES.map((m) => [m.tracker.kind, m.tracker.label])
 ) as Record<TrackerKind, string>;
-export const TIMELINE_LABEL: Record<TimelineKind, string> = { ...TRACKER_LABEL, visit: 'Visits' };
+export const TIMELINE_LABEL: Record<TimelineKind, string> = {
+	...TRACKER_LABEL,
+	symptoms: 'Symptoms',
+	visit: 'Visits'
+};
 // Longest range the summary endpoint answers (SummaryMaxDays), so a longer timeline range is refused here.
 export const SUMMARY_MAX_DAYS = 93;
 export const VOLUME_UNITS = ['ml', 'floz'] as const satisfies readonly VolumeUnit[];

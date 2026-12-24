@@ -182,7 +182,7 @@ The forms that open in a bottom sheet over the page they were opened from: recor
 | `05-course-add` | Add a course, over the Medication page | [mobile](sheets/05-course-add-mobile.png) | [desktop](sheets/05-course-add-desktop.png) |
 | `06-course-edit` | Edit course: the stored course and, below the form, the two-step delete | [mobile](sheets/06-course-edit-mobile.png) | [desktop](sheets/06-course-edit-desktop.png) |
 | `07-bottle-log` | Log a bottle, opened from the Home quick-log tile | [mobile](sheets/07-bottle-log-mobile.png) | [desktop](sheets/07-bottle-log-desktop.png) |
-| `08-symptom-log` | Log a symptom, opened from the Sickness tile | [mobile](sheets/08-symptom-log-mobile.png) | [desktop](sheets/08-symptom-log-desktop.png) |
+| `08-symptom-log` | Log a symptom, opened from the Symptoms tile | [mobile](sheets/08-symptom-log-mobile.png) | [desktop](sheets/08-symptom-log-desktop.png) |
 | `09-milestone-mark` | Mark as reached: the milestone text and the date it was reached | [mobile](sheets/09-milestone-mark-mobile.png) | [desktop](sheets/09-milestone-mark-desktop.png) |
 | `10-milestone-add` | Add a milestone of your own | [mobile](sheets/10-milestone-add-mobile.png) | [desktop](sheets/10-milestone-add-desktop.png) |
 | `11-edit-details` | Edit details, over the Child profile | [mobile](sheets/11-edit-details-mobile.png) | [desktop](sheets/11-edit-details-desktop.png) |

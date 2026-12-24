@@ -20,11 +20,11 @@ What a parent can do so far:
 - Modules: a guardian switches any module off or on per kid; its entries stay.
 - Growth: measurements of weight, length/height and head circumference, each scored as a z-score and a
   percentile against the kid's growth source and drawn on charts (see "Growth" below).
-- Vaccination: recorded doses shown against a national schedule a guardian chooses for the kid, with a
-  soft "Due" list on the home (see "Vaccination" below).
-- Sickness and medication: symptoms (a fever with its temperature) on the timeline, medication courses
+- Vaccines: recorded doses shown against a national schedule a guardian chooses for the kid, with a
+  soft "Due" list on the home (see "Vaccines" below).
+- Symptoms and medication: symptoms (a fever with its temperature) on the timeline, medication courses
   with a schedule, logged doses, and reminders on the home's Due list and, when the server has a channel
-  configured, on opted-in devices (see "Sickness, medication and reminders" below).
+  configured, on opted-in devices (see "Symptoms, medication and reminders" below).
 - Medical visits: appointments with a private-by-default calendar file, and after a visit its notes and
   the growth, vaccines and medication recorded there; visits show on the home's Due list, the timeline and
   the PDF (see the [Medical visits](docs/wiki/Medical-visits.md) wiki page).
@@ -119,7 +119,7 @@ expected term", unscored and not plotted.
 The app records and displays; it never interprets a percentile and says nothing like "normal" or "low".
 The tables and their licences are under "Third-party data" below.
 
-## Vaccination
+## Vaccines
 
 A guardian chooses the kid's schedule in the kid's settings; a new kid has none, and the Vaccines page
 asks for one. Shipped schedules:
@@ -205,7 +205,7 @@ An after weight below the before weight is stored as typed, with no estimate and
 Weigh-ins are not growth measurements: they stay with their session and never reach the Growth page, a
 score or a chart. The app records and displays; it never interprets a weight, a gain or a loss.
 
-## Sickness, medication and reminders
+## Symptoms, medication and reminders
 
 - Symptoms (module `sickness`): congestion, cough, fever, vomiting, diarrhea, constipation, rash, ear pain,
   sore throat, poor appetite, unusually sleepy, or other with a short text, each with an optional severity.
@@ -280,11 +280,11 @@ The PDF holds the kid's profile, the chosen sections in module order and a foote
 The daily trackers print their entries and daily totals for the range. Growth, vaccination and milestones are
 records: they print the kid's whole record up to the last date of the range. Growth lists each measurement with
 its score and percentile under the kid's source and a chart per measure, with the source's attribution and
-licence name and, for WHO, its adaptation disclaimer. Vaccination prints the schedule's attribution, each line's
+licence name and, for WHO, its adaptation disclaimer. Vaccines prints the schedule's attribution, each line's
 status as of the last date of the range ("Statuses as of <date>.", never later than today; a dismissal counts
 only if it was made by the end of that date) and the doses given.
 Milestones print CDC's attribution and no-endorsement sentence and what was marked, never what was not.
-Sickness prints the symptoms in the range and medication the courses that touch it with their doses. Values are
+Symptoms prints the symptoms in the range and medication the courses that touch it with their doses. Values are
 in the requesting parent's units and times in the kid's time zone. A section stops at 3000 rows and the whole
 file at 6000, and a section cut short ends with a line "N more entries in this range are not shown. Export a
 shorter range to see them." ("1 more entry in this range is not shown. Export a shorter range to see it." for

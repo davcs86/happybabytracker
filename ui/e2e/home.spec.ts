@@ -67,8 +67,8 @@ const BABY_TILES = [
 	'Solids',
 	'Milestones',
 	'Growth',
-	'Vaccination',
-	'Sickness',
+	'Vaccines',
+	'Symptoms',
 	'Medication',
 	'Medical visits'
 ];
@@ -186,8 +186,8 @@ test.describe('as Ana', () => {
 				'Pumping',
 				'Milestones',
 				'Growth',
-				'Vaccination',
-				'Sickness',
+				'Vaccines',
+				'Symptoms',
 				'Medication',
 				'Medical visits'
 			])
@@ -203,7 +203,7 @@ test.describe('as Ana', () => {
 		await expect(main.getByRole('button', { name: /Sleep|Nursing/ })).toHaveCount(0);
 		await expect(main.getByRole('link', { name: /Sleep|Nursing/ })).toHaveCount(0);
 		await expect(quickLog(page).getByRole('listitem')).toHaveText(
-			tiles(['Sickness', 'Medication', 'Growth', 'Vaccination', 'Medical visits'])
+			tiles(['Symptoms', 'Medication', 'Growth', 'Vaccines', 'Medical visits'])
 		);
 		for (const heading of ['Due', 'Running now', 'Today']) {
 			await expect(page.getByRole('heading', { name: heading })).toHaveCount(0);
@@ -211,7 +211,7 @@ test.describe('as Ana', () => {
 		await expectAccessible(page);
 	});
 
-	test('the Vaccination tile opens the Vaccines page in every band and hides with the module off', async ({
+	test('the Vaccines tile opens the Vaccines page in every band and hides with the module off', async ({
 		page
 	}) => {
 		const kids = [
@@ -223,18 +223,18 @@ test.describe('as Ana', () => {
 			await page.goto(`/kids/${kid.id}`);
 			await expect(page.getByRole('heading', { name: kid.name, level: 1 })).toBeVisible();
 			await expect(
-				quickLog(page).getByRole('link', { name: 'Vaccination', exact: true })
+				quickLog(page).getByRole('link', { name: 'Vaccines', exact: true })
 			).toHaveAttribute('href', `/kids/${kid.id}/vaccines`);
 		}
 		await expectAccessible(page);
-		await quickLog(page).getByRole('link', { name: 'Vaccination', exact: true }).click();
+		await quickLog(page).getByRole('link', { name: 'Vaccines', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Vaccines', level: 1 })).toBeVisible();
 
 		const mia = kids[0];
-		await setModules(page, mia.id, { Vaccination: false });
+		await setModules(page, mia.id, { Vaccines: false });
 		await page.goto(`/kids/${mia.id}`);
 		await expect(quickLog(page).getByRole('listitem')).toHaveText(
-			tiles(BABY_TILES.filter((t) => t !== 'Vaccination'))
+			tiles(BABY_TILES.filter((t) => t !== 'Vaccines'))
 		);
 	});
 
@@ -251,9 +251,7 @@ test.describe('as Ana', () => {
 
 		await setModules(page, kid.id, { Milestones: false });
 		await page.goto(`/kids/${kid.id}`);
-		await expect(
-			quickLog(page).getByRole('link', { name: 'Vaccination', exact: true })
-		).toBeVisible();
+		await expect(quickLog(page).getByRole('link', { name: 'Vaccines', exact: true })).toBeVisible();
 		await expect(tile).toHaveCount(0);
 	});
 
@@ -279,11 +277,11 @@ test.describe('as Ana', () => {
 		await links.first().click();
 		await expect(page.getByRole('heading', { name: 'Vaccines', level: 1 })).toBeVisible();
 
-		await setModules(page, kid.id, { Vaccination: false });
+		await setModules(page, kid.id, { Vaccines: false });
 		await page.goto(`/kids/${kid.id}`);
 		await expect(page.getByRole('heading', { name: kid.name, level: 1 })).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Due' })).toHaveCount(0);
-		await expect(quickLog(page).getByRole('link', { name: 'Vaccination' })).toHaveCount(0);
+		await expect(quickLog(page).getByRole('link', { name: 'Vaccines' })).toHaveCount(0);
 	});
 
 	test('with a timer running, Due sits between Running now and Today', async ({ page }) => {
@@ -633,8 +631,8 @@ test.describe('as Ana', () => {
 			// The list that the Milestones page opens for this age.
 			/^\s*Milestones\s*By 6 months\s*$/,
 			/^\s*Growth\s*Add a measurement\s*$/,
-			/^\s*Vaccination\s*Open Vaccines\s*$/,
-			/^\s*Sickness\s*Log a symptom\s*$/,
+			/^\s*Vaccines\s*Open Vaccines\s*$/,
+			/^\s*Symptoms\s*Log a symptom\s*$/,
 			/^\s*Medication\s*Log a dose\s*$/,
 			/^\s*Medical visits\s*Add a visit\s*$/
 		]);
@@ -829,9 +827,9 @@ test.describe('as Ana', () => {
 			headers: { origin }
 		});
 		expect(response.status()).toBe(404);
-		// Sickness is on for a kid this age and was not posted: it must not have been switched off.
+		// Symptoms is on for a kid this age and was not posted: it must not have been switched off.
 		await guardian.goto(`/kids/${kid.id}/modules`);
-		await expect(guardian.getByRole('checkbox', { name: 'Sickness', exact: true })).toBeChecked();
+		await expect(guardian.getByRole('checkbox', { name: 'Symptoms', exact: true })).toBeChecked();
 		await guardian.context().close();
 	});
 

@@ -101,8 +101,8 @@ describe('the module registry', () => {
 			feeding: 'Solids',
 			milestones: 'Milestones',
 			growth: 'Growth',
-			vaccination: 'Vaccination',
-			sickness: 'Sickness',
+			vaccination: 'Vaccines',
+			sickness: 'Symptoms',
 			medication: 'Medication',
 			visits: 'Medical visits'
 		});

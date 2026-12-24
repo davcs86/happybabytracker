@@ -54,7 +54,7 @@ test('a settings row opens Edit details with its field focused', async ({ page }
 
 test('Modules opens in a sheet and saves', async ({ page }) => {
 	const { mia, profile } = await anaAndMia(page);
-	const sheet = await openSheet(page, profile, link(/^Trackers/), `Modules for ${mia.name}`);
+	const sheet = await openSheet(page, profile, link(/^Modules Choose/), `Modules for ${mia.name}`);
 	await expect(page).toHaveURL(`/kids/${mia.id}/modules`);
 	await expectAccessible(page);
 	await sheet.getByRole('button', { name: 'Save', exact: true }).click();

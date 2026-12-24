@@ -62,12 +62,12 @@ test('a guardian sees the details, the settings, the people and the delete entry
 
 	const settings = region(page, `Settings for ${leo.name}`);
 	await expect(settings.getByRole('link')).toHaveText([
-		/^Trackers/,
+		/^Modules/,
 		/^Growth chart source/,
 		/^Vaccination schedule/,
 		/^Show a missed dose as overdue for \(minutes\)/
 	]);
-	await expect(settings.getByRole('link', { name: /^Trackers/ })).toHaveAttribute(
+	await expect(settings.getByRole('link', { name: /^Modules/ })).toHaveAttribute(
 		'href',
 		`/kids/${leo.id}/modules`
 	);
