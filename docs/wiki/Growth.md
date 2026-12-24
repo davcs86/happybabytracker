@@ -11,7 +11,7 @@ The Add a measurement and Edit measurement forms open in a sheet over the Growth
 1. Open **Growth** in the tab bar (phone) or the side navigation (wide screens).
 2. Under the title you see the child's age, for example "1 year 1 month".
 3. Pick a measure with the tabs: **Weight**, **Length**, **Head** (head circumference) or **BMI**. The chart changes; the list of measurements stays.
-4. The chart shows the reference percentile lines (dashed and dotted, labelled 3rd to 97th for WHO) and your child's measurements as a line with dots. The legend under the chart names the source.
+4. The chart shows the reference percentile lines (dashed and dotted, labelled 3rd to 97th for WHO) and your child's measurements as a coloured line with dots. Each axis has its title: the measure with its unit above the chart, the age under it. The legend under the chart shows your child's line as it is drawn and names the source.
 5. Under **Measurements**, each card is one visit: the date, the age, and one line per measure with its z-score and percentile, for example "Weight 9.5 kg: z 0.83, percentile 80.4". The measure you are looking at is in bold. A note you typed shows at the bottom of the card.
 
 BMI is worked out from the weight and length of the same visit. You never type it, and it has no unit setting.

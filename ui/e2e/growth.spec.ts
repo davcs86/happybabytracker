@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { todayIn } from '../src/lib/format';
 import { formatDayHeading } from '../src/lib/timeline';
 import { expectAccessible } from './accessible';
@@ -499,6 +499,50 @@ test('a young baby’s chart opens on six months; zooming out reaches two years 
 	await expect.poll(xTicks).toEqual(['0', '5', '10', '15', '20', 'Age, months']);
 	await page.getByRole('button', { name: 'Reset zoom', exact: true }).click();
 	await expect.poll(xTicks).toEqual(SIX);
+});
+
+test('the vertical axis has its title, and the key shows the child as the chart draws it', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	const styleOf = (at: Locator) =>
+		at.evaluate((el) => [getComputedStyle(el).stroke, getComputedStyle(el).fill]);
+	for (const [measure, name] of [
+		['head', 'Head circumference (cm)'],
+		['weight', 'Weight (kg)']
+	]) {
+		await page.goto(growthUrl(kid, measure));
+		await expect(chart(page)).not.toHaveAttribute('viewBox');
+		const title = page.locator('figure').getByText(name, { exact: true });
+		const tickText = chart(page).locator('g > text[text-anchor="end"]').last();
+		for (const text of ['200%', '100%']) {
+			await page.evaluate((size) => (document.documentElement.style.fontSize = size), text);
+			// The chart measures itself again after the page did.
+			await expect(async () => {
+				const [box, svg, tick] = await Promise.all(
+					[title, chart(page), tickText].map(async (at) => (await at.boundingBox())!)
+				);
+				// A drawing cuts off what stands above it.
+				const top = await title.evaluate(
+					(el) => (el.closest('svg') ?? el).getBoundingClientRect().top
+				);
+				expect(box.width).toBeGreaterThan(40);
+				expect(box.x).toBeGreaterThanOrEqual(svg.x);
+				expect(box.y).toBeGreaterThanOrEqual(top);
+				expect(box.y + box.height).toBeLessThanOrEqual(tick.y + 1);
+			}).toPass({ timeout: 5_000 });
+		}
+	}
+	const key = page.locator('svg[data-key="kid"]');
+	const line = chart(page).locator('path.stroke-primary');
+	expect((await styleOf(key.locator('line')))[0]).toBe((await styleOf(line))[0]);
+	expect((await styleOf(key.locator('circle')))[1]).toBe(
+		(await styleOf(kidPoints(page).first()))[1]
+	);
+	expect((await styleOf(chart(page).locator('[data-line="50"]')))[0]).not.toBe(
+		(await styleOf(key.locator('line')))[0]
+	);
+	await expectAccessible(page);
 });
 
 test('a chart with one measurement draws it and the controls still work', async ({ page }) => {

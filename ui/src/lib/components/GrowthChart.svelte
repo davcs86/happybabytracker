@@ -112,6 +112,9 @@
 			>
 		</div>
 	{/if}
+	<!-- Above the axis and not along it, so the plot keeps its width on a phone. It lies over the chart's top
+	     padding by 24px, and by less with larger text: the top tick label grows towards it. -->
+	<p class="mb-[calc(0.25rem-28px)] pl-[2px] text-xs text-muted-foreground">{chart.yLabel}</p>
 	<div class="relative aspect-[340/250] w-full">
 		{#key `${measure} ${first.max}`}
 			<Chart
@@ -281,9 +284,14 @@
 	</div>
 	<p class="flex flex-wrap gap-x-3.5 gap-y-1.5 px-2 pb-1 text-xs text-muted-foreground">
 		<span class="inline-flex items-center gap-1.5">
-			<svg width="22" height="8" aria-hidden="true"
-				><line x1="0" y1="4" x2="22" y2="4" stroke="currentColor" stroke-width="2.2" /></svg
-			>{kidName}
+			<svg width="22" height="8" aria-hidden="true" data-key="kid">
+				<line x1="0" y1="4" x2="22" y2="4" class="stroke-primary" stroke-width="2" /><circle
+					cx="11"
+					cy="4"
+					r="3"
+					class="fill-primary"
+				/>
+			</svg>{kidName}
 		</span>
 		{#if chart.series.length > 0}
 			<span class="inline-flex items-center gap-1.5">
