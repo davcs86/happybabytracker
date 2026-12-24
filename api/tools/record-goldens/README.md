@@ -49,6 +49,8 @@ the kit's schema, which `checkVersion` refuses, so only the commit `testdata/gol
   `<case>.pdf`.
 - `ui/service-worker.js` and `ui/manifest.webmanifest`: the built files, the worker normalised as below. The manifest's
   `name` and `short_name` were changed by hand after the recording (UX audit, 2026-12-23, HB-46).
+- `pdf/*.pdf` were replaced by the replay's answers on 2026-12-24, when the owner chose "Vaccines", "Symptoms", "Happy baby"
+  and "2-month vaccines" for the app and the PDF alike; nothing else in them changed.
 - `SOURCE`: the commit, how it was recorded, and `T0`.
 
 `.gitattributes` marks `testdata/**` `-text`, so git never converts a line end.
