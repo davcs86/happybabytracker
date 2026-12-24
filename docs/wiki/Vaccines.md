@@ -68,7 +68,7 @@ Another schedule gives another list for the same child and doses (shot `06-uk-sc
 
 ### How do I record a vaccination?
 
-1. On **Vaccines**, tap **Record a vaccination**. Or open a visit and tap **Record 1 year vaccines**: the sheet then lists that visit's open vaccines, already ticked.
+1. On **Vaccines**, tap **Record a vaccination**. Or open a visit and tap **Record 1 year vaccines**: the sheet then has that name and lists that visit's open vaccines, the due and overdue ones ticked. A dose that waits for an earlier one is listed as the earlier dose, not ticked. A visit under **Coming up** has no such button.
 2. Check **Date given**. It starts as today and cannot be in the future or before the birth date.
 3. Tick every vaccine given. The sheet has one row for each injection that is open now ("6-in-1 · dose 2", with its visit and its vaccines). A dose is counted to the first open one of its kind, so a later dose is listed once the earlier one is recorded or dismissed. **Product shortcut** ticks the vaccines a product covers for you, for example a 6-in-1; without JavaScript, tick them yourself. For a vaccine that is not listed, tap **Open “Other vaccines” on the full form**: the page there has the open ones first and then the whole list. A child with no schedule gets the whole list in the sheet.
 4. Optionally fill **Lot number**, **Product name** and **Note**. If you tick **Other (product name required)**, the product name is needed.
@@ -153,7 +153,7 @@ A caregiver sees the same schedule and can record doses. There is no **Dismiss**
 | Screen | Route | Who can open it | States captured |
 |---|---|---|---|
 | Vaccines | `/kids/[kid]/vaccines` | Guardian, caregiver. Admin: sent to `/admin/parents`. Signed out: sent to the sign-in page. No grant: the 404 page, identical to an unknown child | `01-no-schedule-guardian`, `02-us-schedule`, `03-us-schedule-about-open`, `04-line-dismissed`, `05-dismiss-before-result`, `06-uk-schedule`, `07-retired-schedule`, `08-no-schedule-caregiver`, `09-caregiver-on-schedule`, `15-long-product-on-page`, `17-completed-open` |
-| Record a vaccination (sheet over Vaccines; a page without JavaScript) | `/kids/[kid]/vaccines/new` (optional `?antigens=a,b` from a visit's Record button) | Guardian, caregiver | `10-new-dose-empty`, `11-new-dose-errors`, `12-new-dose-from-record-link` |
+| Record a vaccination (sheet over Vaccines; a page without JavaScript) | `/kids/[kid]/vaccines/new` (optional `?visit=12m` from a visit's Record button) | Guardian, caregiver | `10-new-dose-empty`, `11-new-dose-errors`, `12-new-dose-from-record-link` |
 | Edit vaccination (sheet over Vaccines; a page without JavaScript) | `/kids/[kid]/vaccines/[administration]` | Guardian, caregiver. No grant, an unknown dose and another child's dose are the same 404 page | `13-edit-administration`, `14-edit-delete-confirm`, `16-long-note-edit` |
 
 ### Rules the screens show

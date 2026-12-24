@@ -28,6 +28,9 @@ export const groupTitle = ({ from }: Pick<VaccineGroup, 'from'>) => `${visitName
 export const recordTitle = (group: Pick<VaccineGroup, 'from'>) =>
 	`Record ${group.from.n === 0 ? 'birth vaccines' : groupTitle(group)}`;
 
+/** A visit in an address: its age, "2m", which no two visits of a schedule share. */
+export const visitKey = ({ from }: Pick<VaccineGroup, 'from'>) => `${from.n}${from.unit}`;
+
 export const statusLabel = (status: VaccineStatus) => VACCINE_STATUS_LABEL[status];
 
 export const vaccineDate = (date: string) =>
@@ -84,31 +87,33 @@ export function cardAntigens(card: VaccineCard, catalogue: VaccineCatalogue): st
 		.join(', ');
 }
 
-// antigens are joined by commas: a shot is one checkbox. optional: one that may not be needed, past its window.
-export type VaccineShot = { title: string; detail: string; antigens: string; optional: boolean };
+// antigens are joined by commas: a shot is one checkbox.
+export type VaccineShot = { title: string; detail: string; antigens: string; ticked: boolean };
 
-// The shots a dose recorded now can fill, only those that asked names if given. The API gives a dose to its antigen's
-// first open line, so no later one is listed; an upcoming one only when asked names it.
+// The shots a dose recorded now can fill: the API gives a dose to its antigen's first open line, so a later one is not
+// listed. From a visit, only its own and those its antigens wait for; its due and overdue ones alone are ticked.
 export function openShots(
 	groups: VaccineGroup[],
 	catalogue: VaccineCatalogue,
-	asked: string[] = []
+	visit?: VaccineGroup
 ): VaccineShot[] {
+	const wanted = visit?.lines
+		.filter((l) => isOpen(l.status) && l.status !== 'upcoming')
+		.map((l) => l.antigen);
 	const seen = new Set<string>();
-	return groups.flatMap((g) =>
+	return groups.slice(0, visit ? groups.indexOf(visit) + 1 : undefined).flatMap((g) =>
 		vaccineCards(g.lines).flatMap((card): VaccineShot[] => {
 			const antigens = card.lines.map((l) => l.antigen);
 			if (!isOpen(card.status) || antigens.every((a) => seen.has(a))) return [];
 			antigens.forEach((a) => seen.add(a));
-			const listed =
-				asked.length > 0 ? antigens.every((a) => asked.includes(a)) : card.status !== 'upcoming';
-			if (!listed) return [];
+			if (card.status === 'upcoming') return [];
+			if (wanted && !antigens.some((a) => wanted.includes(a))) return [];
 			return [
 				{
 					title: card.title,
 					detail: `${visitName(g.from)} · ${cardAntigens(card, catalogue)}`,
 					antigens: antigens.join(','),
-					optional: card.status === 'available'
+					ticked: g === visit && card.status !== 'available'
 				}
 			];
 		})

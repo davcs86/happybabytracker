@@ -14,6 +14,7 @@
 		recordTitle,
 		vaccineCards,
 		vaccineDate,
+		visitKey,
 		windowLabel
 	} from '#lib/vaccines.js';
 
@@ -38,9 +39,10 @@
 
 	const title = $derived(groupTitle(group));
 	const headingId = $derived(`vgroup-${group.fromDate}`);
-	const openAntigens = $derived([
-		...new Set(group.lines.filter((l) => isOpen(l.status)).map((l) => l.antigen))
-	]);
+	// Vaccines.dc.html: a visit that is still coming up has nothing to record.
+	const canRecord = $derived(
+		group.status !== 'upcoming' && group.lines.some((l) => isOpen(l.status))
+	);
 	const cards = $derived(vaccineCards(group.lines));
 
 	const undoDismissal: SubmitFunction =
@@ -155,11 +157,11 @@
 					</li>
 				{/each}
 			</ul>
-			{#if openAntigens.length > 0}
+			{#if canRecord}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the query has no resolve() form, and the link keeps an absolute path -->
 				<Button
-					href={vaccineNewPath(kidId, openAntigens)}
-					data-drawer="Record a vaccination"
+					href={vaccineNewPath(kidId, visitKey(group))}
+					data-drawer={recordTitle(group)}
 					variant="outline"
 					class="w-full">{recordTitle(group)}</Button
 				>

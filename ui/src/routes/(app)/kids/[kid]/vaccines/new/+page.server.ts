@@ -4,7 +4,6 @@ import { todayInOrUtc } from '#lib/time-zone.js';
 import { setKidCookie } from '#lib/server/cookie.js';
 import { failPage } from '#lib/server/outcome.js';
 import {
-	prefillAntigens,
 	readVaccineForm,
 	recordForm,
 	vaccineApiFailure,
@@ -24,15 +23,17 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies }) => 
 	if (!catalogue.ok) failPage(catalogue);
 	setKidCookie(cookies, kid.data.id);
 	const today = todayInOrUtc(kid.data.timeZone);
-	const asked = prefillAntigens(url.searchParams.get('antigens'), catalogue.data);
-	const { shots, ticked } = recordForm(vaccines.data, catalogue.data, asked);
+	const { ticked, ...record } = recordForm(
+		vaccines.data,
+		catalogue.data,
+		url.searchParams.get('visit')
+	);
 	return {
 		kid: kid.data,
 		today,
 		catalogue: catalogue.data,
-		shots,
-		fromVisit: asked.length > 0,
-		values: { ...vaccineCreateValues(today), ...ticked }
+		...record,
+		values: { ...vaccineCreateValues(today), shots: ticked }
 	};
 };
 

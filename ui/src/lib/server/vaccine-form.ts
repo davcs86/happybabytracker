@@ -12,7 +12,7 @@ import type {
 	VaccineDismissReason,
 	Vaccines
 } from '../types';
-import { openShots } from '../vaccines';
+import { openShots, recordTitle, visitKey } from '../vaccines';
 import { ANTIGEN_PATTERN } from './constants';
 import { failAction, type ApiFailure } from './outcome';
 
@@ -226,23 +226,15 @@ export function dismissApiFailure<T extends object>(r: ApiFailure, extra: T) {
 	return failAction(r, { ...extra, field: null as string | null });
 }
 
-/** The record form's shots (null without a schedule) and what is ticked at first: only what a visit's link asks for. */
-export function recordForm(vaccines: Vaccines, catalogue: VaccineCatalogue, asked: string[]) {
-	if (!vaccines.schema) return { shots: null, ticked: { antigens: asked } };
-	const shots = openShots(vaccines.groups, catalogue, asked);
-	const listed = shots.flatMap((s) => s.antigens.split(','));
+/** The record form for the visit an address names, or for none: its title, its shots (null without a schedule) and
+ * the ones ticked at first. The child's schedule as it is now decides, never the address. */
+export function recordForm(vaccines: Vaccines, catalogue: VaccineCatalogue, asked: string | null) {
+	const visit = vaccines.groups.find((g) => visitKey(g) === asked);
+	const shots = vaccines.schema ? openShots(vaccines.groups, catalogue, visit) : null;
 	return {
+		title: visit ? recordTitle(visit) : 'Record a vaccination',
+		visit: visit ? visitKey(visit) : null,
 		shots,
-		ticked: {
-			antigens: asked.filter((a) => !listed.includes(a)),
-			shots: asked.length > 0 ? shots.filter((s) => !s.optional).map((s) => s.antigens) : []
-		}
+		ticked: (shots ?? []).filter((s) => s.ticked).map((s) => s.antigens)
 	};
-}
-
-// The Record shortcut's ?antigens=a,b: catalogue ids only, each once.
-export function prefillAntigens(query: string | null, catalogue: VaccineCatalogue): string[] {
-	const known = new Set(catalogue.antigens.map((a) => a.id));
-	const ids = (query ?? '').split(',').filter((a) => ANTIGEN_PATTERN.test(a) && known.has(a));
-	return [...new Set(ids)];
 }

@@ -8,6 +8,7 @@ import {
 	statusLabel,
 	vaccineCards,
 	vaccineDate,
+	visitKey,
 	windowLabel
 } from '../../src/lib/vaccines';
 import type { VaccineLine, VaccineSchemaInfo } from '../../src/lib/types';
@@ -165,20 +166,35 @@ describe('openShots', () => {
 			line('rotavirus', 'Rotavirus', 2, 'upcoming')
 		])
 	];
-	const shown = (asked?: string[]) =>
-		openShots(groups, catalogue, asked).map((s) => `${s.title} | ${s.detail} | ${s.antigens}`);
+	const shown = (from?: string) =>
+		openShots(
+			groups,
+			catalogue,
+			groups.find((g) => visitKey(g) === from)
+		).map((s) => `${s.ticked ? 'x' : '-'} ${s.title} | ${s.detail} | ${s.antigens}`);
 
-	it('lists the open shots a dose recorded now fills: not a later dose, not an upcoming one', () => {
+	it('lists the open shots a dose recorded now fills: not a later dose, not an upcoming one, none ticked', () => {
 		expect(shown()).toEqual([
-			'RSV · dose 1 | Birth · RSV | rsv',
-			'6-in-1 · dose 1 | 2 months · Polio, Hib | hib,polio'
+			'- RSV · dose 1 | Birth · RSV | rsv',
+			'- 6-in-1 · dose 1 | 2 months · Polio, Hib | hib,polio'
 		]);
-		expect(openShots(groups, catalogue).map((s) => s.optional)).toEqual([true, false]);
 	});
 
-	it('lists only the shots a visit asks for, an upcoming one too', () => {
-		expect(shown(['rotavirus'])).toEqual(['Rotavirus · dose 2 | 4 months · Rotavirus | rotavirus']);
-		expect(shown(['hib'])).toEqual([]);
+	it('from a visit, ticks that visit’s due and overdue shots, and lists what else its vaccines wait for', () => {
+		expect(shown('2m')).toEqual(['x 6-in-1 · dose 1 | 2 months · Polio, Hib | hib,polio']);
+		expect(shown('4m')).toEqual(['- 6-in-1 · dose 1 | 2 months · Polio, Hib | hib,polio']);
+		// One that may not be needed is offered, not ticked.
+		expect(shown('0m')).toEqual(['- RSV · dose 1 | Birth · RSV | rsv']);
+	});
+
+	it('from a visit that is given by now or not yet due, lists nothing', () => {
+		const later = [
+			visit(2, [line('hib', '6-in-1', 1, 'given')]),
+			visit(4, [line('hib', '6-in-1', 2, 'due')]),
+			visit(6, [line('polio', '6-in-1', 1, 'upcoming')])
+		];
+		expect(openShots(later, catalogue, later[0])).toEqual([]);
+		expect(openShots(later, catalogue, later[2])).toEqual([]);
 	});
 });
 

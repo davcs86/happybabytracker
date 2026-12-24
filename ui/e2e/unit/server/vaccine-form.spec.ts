@@ -4,12 +4,12 @@ import {
 	DISMISS_FIELD_MESSAGES,
 	DISMISS_REFUSED_MESSAGE,
 	dismissApiFailure,
-	prefillAntigens,
 	vaccineApiFailure,
 	VACCINE_LIMIT_MESSAGE,
 	readDismissBeforeForm,
 	readDismissForm,
 	readVaccineForm,
+	recordForm,
 	VACCINE_FIELD_MESSAGES,
 	vaccineCreateValues,
 	vaccineEditValues
@@ -279,18 +279,72 @@ describe('vaccineApiFailure and dismissApiFailure', () => {
 	});
 });
 
-describe('prefillAntigens', () => {
+describe('recordForm', () => {
 	const catalogue = {
 		antigens: [
-			{ id: 'measles', name: 'Measles' },
-			{ id: 'hib', name: 'Hib' }
+			{ id: 'hib', name: 'Hib' },
+			{ id: 'polio', name: 'Polio' }
 		],
 		products: []
 	};
-	it('keeps catalogue ids once, in order', () => {
-		expect(prefillAntigens('hib,measles,hib', catalogue)).toEqual(['hib', 'measles']);
-		expect(prefillAntigens('measles,BAD,nope,../x,', catalogue)).toEqual(['measles']);
-		expect(prefillAntigens(null, catalogue)).toEqual([]);
+	const visit = (n: number, antigen: string, status: 'given' | 'due' | 'upcoming') => ({
+		from: { n, unit: 'm' as const },
+		fromDate: `m${n}`,
+		status,
+		lines: [
+			{
+				id: `${antigen}-${n}`,
+				group: antigen,
+				antigen,
+				series: 1,
+				kind: 'routine' as const,
+				status,
+				fromDate: '',
+				untilDate: '',
+				givenOn: null,
+				administration: null,
+				dismissal: null,
+				note: ''
+			}
+		]
+	});
+	const vaccines = {
+		schema: {} as never,
+		today: '2026-12-24',
+		groups: [visit(2, 'hib', 'due'), visit(4, 'polio', 'upcoming')],
+		also: [],
+		recurring: [],
+		other: []
+	};
+	const read = (asked: string | null, of: Parameters<typeof recordForm>[0] = vaccines) => {
+		const { title, visit, shots, ticked } = recordForm(of, catalogue, asked);
+		return { title, visit, listed: shots?.map((s) => s.antigens), ticked };
+	};
+
+	it('is titled by the visit that the address names, whose due shots are ticked', () => {
+		expect(read('2m')).toEqual({
+			title: 'Record 2 months vaccines',
+			visit: '2m',
+			listed: ['hib'],
+			ticked: ['hib']
+		});
+		expect(read('4m')).toEqual({
+			title: 'Record 4 months vaccines',
+			visit: '4m',
+			listed: [],
+			ticked: []
+		});
+	});
+
+	it('ticks nothing without a visit of the child’s schedule', () => {
+		const general = { title: 'Record a vaccination', visit: null, ticked: [] };
+		for (const asked of [null, '', '3m', '2', 'hib']) {
+			expect(read(asked), String(asked)).toEqual({ ...general, listed: ['hib'] });
+		}
+		expect(read('2m', { ...vaccines, schema: null, groups: [] })).toEqual({
+			...general,
+			listed: undefined
+		});
 	});
 });
 

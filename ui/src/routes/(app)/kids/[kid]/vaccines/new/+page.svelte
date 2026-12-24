@@ -15,16 +15,17 @@
 	const vaccines = $derived(resolve('/(app)/kids/[kid]/vaccines', { kid: data.kid.id }));
 </script>
 
-<FormFrame documentTitle="Record a vaccination · {data.kid.name} · {PRODUCT}">
+<FormFrame documentTitle="{data.title} · {data.kid.name} · {PRODUCT}">
 	{#snippet chrome()}
-		<a href={vaccines} class="inline-flex min-h-11 items-center gap-1.5 text-sm underline"
-			><span aria-hidden="true">‹</span>Vaccines for {data.kid.name}</a
-		>
-		<h1 class="mt-2">Record a vaccination</h1>
+		<a href={vaccines} class="inline-flex min-h-11 items-center gap-1.5 text-sm underline">
+			<span aria-hidden="true">‹</span>Vaccines for {data.kid.name}
+		</a>
+		<h1 class="mt-2">{data.title}</h1>
 	{/snippet}
+	<!-- The visit stays in the address, so a refused form without JavaScript is still that visit's. -->
 	<form
 		method="POST"
-		action="?/save"
+		action="?/save{data.visit ? `&visit=${data.visit}` : ''}"
 		class={[
 			'flex flex-col gap-3.5',
 			!embed &&
@@ -47,7 +48,7 @@
 			{error}
 			catalogue={data.catalogue}
 			shots={data.shots}
-			shotsTicked={data.fromVisit}
+			shotsTicked={data.visit !== null}
 			fullForm={embed ? vaccines + '/new' : null}
 			birthDate={data.kid.birthDate}
 			today={data.today}

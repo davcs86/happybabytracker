@@ -208,36 +208,110 @@ test('a kid on a schedule sees the visits in age order with status texts', async
 	await expectAccessible(page);
 });
 
-test('a Record link opens the form with its visit’s outstanding antigens ticked', async ({
+const recordVisit = (visit: string) => (p: Page) =>
+	group(p, `${visit} vaccines`).getByRole('link', { name: `Record ${visit} vaccines` });
+const NOTHING_OPEN = 'Nothing is open right now.';
+
+test('a Record link opens the form of its visit with that visit’s open shots ticked', async ({
 	page
 }) => {
 	const kid = await ivy(page);
 	await page.goto(pageUrl(kid));
-	const twelve = 'hepatitis_a,hib,measles,mumps,rubella,pneumococcus,varicella';
-	const record = group(page, '1 year vaccines').getByRole('link', { name: /^Record/ });
-	expect(await href(record)).toBe(`${origin}${newUrl(kid)}?antigens=${twelve}`);
-	await openSheet(
+	expect(await href(recordVisit('1 year')(page))).toBe(`${origin}${newUrl(kid)}?visit=12m`);
+	const sheet = await openSheet(
 		page,
 		pageUrl(kid),
-		(p) => group(p, '1 year vaccines').getByRole('link', { name: /^Record/ }),
-		'Record a vaccination'
+		recordVisit('1 year'),
+		'Record 1 year vaccines'
 	);
-	await expect(page).toHaveURL(`${newUrl(kid)}?antigens=${twelve}`);
-	const sheet = page.getByRole('dialog');
+	await expect(page).toHaveURL(`${newUrl(kid)}?visit=12m`);
 	await expect(
 		sheet.getByText('Vaccines given · one row per shot, ticked when open', { exact: true })
 	).toBeVisible();
 	await expect(shot(sheet, 'MMR · dose 1')).toBeChecked();
 	await expect(shot(sheet, 'Varicella · dose 1')).toBeChecked();
-	// Hib dose 4 and PCV dose 4 are this visit's, but the next dose recorded fills dose 1, so that is what the row says.
-	await expect(shot(sheet, 'Hib · dose 1')).toBeChecked();
-	await expect(shot(sheet, 'PCV · dose 1')).toBeChecked();
+	await expect(shot(sheet, 'Hepatitis A · dose 1')).toBeChecked();
+	// Hib dose 4 and PCV dose 4 are this visit's, but a dose recorded now fills dose 1: it is offered, not ticked.
+	await expect(shot(sheet, 'Hib · dose 1')).not.toBeChecked();
+	await expect(shot(sheet, 'PCV · dose 1')).not.toBeChecked();
 	await expect(sheet.getByRole('checkbox')).toHaveCount(5);
-	await expect(sheet.getByRole('checkbox', { checked: true })).toHaveCount(5);
+	await expectAccessible(page);
+	// A refused form is still that visit's sheet, with its ticks.
+	await untilHydrated(field(page, 'Date given'));
+	await shot(sheet, 'MMR · dose 1').uncheck();
+	await field(page, 'Date given').fill(addDays(TODAY, 1));
+	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(sheet.getByText('Check the fields with a message.')).toBeVisible();
+	await expect(shot(sheet, 'MMR · dose 1')).not.toBeChecked();
+	await expect(sheet.getByRole('checkbox', { checked: true })).toHaveCount(2);
 
-	await page.goto(`${newUrl(kid)}?antigens=measles,BAD,nope,../x`);
-	await expect(field(page, 'Measles')).toBeChecked();
-	await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(1);
+	// As a page: its own heading, and nothing ticked for an address that names no visit.
+	await page.goto(`${newUrl(kid)}?visit=12m`);
+	await expect(
+		page.getByRole('heading', { name: 'Record 1 year vaccines', level: 1 })
+	).toBeVisible();
+	await expect(page).toHaveTitle(/^Record 1 year vaccines · Ivy · /);
+	for (const other of ['?visit=5m', '?visit=../x', '?antigens=measles', '']) {
+		await page.goto(`${newUrl(kid)}${other}`);
+		await expect(
+			page.getByRole('heading', { name: 'Record a vaccination', level: 1 })
+		).toBeVisible();
+		await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
+	}
+});
+
+test('a visit recorded on another phone meanwhile has nothing ticked under its Record link', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	await page.goto(pageUrl(kid));
+	await page.waitForLoadState('networkidle');
+	// The other parent records the visit's five shots while this page is open.
+	const shots = ['diphtheria,tetanus,pertussis', 'hib', 'pneumococcus', 'polio', 'rotavirus'];
+	await postRedirect(page, `${newUrl(kid)}?/save`, {
+		given_on: AT_TWO_MONTHS,
+		shots,
+		lot: '',
+		product: '',
+		note: ''
+	});
+	await recordVisit('2 months')(page).click();
+	const sheet = page.getByRole('dialog', { name: 'Record 2 months vaccines' });
+	await expect(sheet.getByText(NOTHING_OPEN)).toBeVisible();
+	await expect(sheet.getByRole('checkbox', { checked: true })).toHaveCount(0);
+	await expect(sheet.getByRole('checkbox')).toHaveCount(0);
+});
+
+test('Back to a visit’s form after its save has nothing ticked', async ({ page }) => {
+	const kid = await ivy(page);
+	await page.goto(`${newUrl(kid)}?visit=2m`);
+	await untilHydrated(field(page, 'Date given'));
+	await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(5);
+	await field(page, 'Date given').fill(AT_TWO_MONTHS);
+	await save(page);
+	await onPage(page, kid);
+	await page.goBack();
+	await expect(
+		page.getByRole('heading', { name: 'Record 2 months vaccines', level: 1 })
+	).toBeVisible();
+	await expect(page.getByText(NOTHING_OPEN)).toBeVisible();
+	await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
+});
+
+test('a visit that is coming up has no Record button, and its address ticks nothing', async ({
+	page
+}) => {
+	await asParent(page, ana);
+	const born = addDays(TODAY, -65);
+	const kid = await newKid(page, { name: 'Noa', birthDate: born, vaccineSchema: 'us' });
+	await page.goto(pageUrl(kid));
+	await expect(recordVisit('2 months')(page)).toHaveCount(1);
+	const next = group(page, '4 months vaccines');
+	await openGroup(next);
+	await expect(line(next, 'DTaP · dose 2')).toHaveAccessibleName('DTaP · dose 2 Upcoming');
+	await expect(next.getByRole('link', { name: /^Record/ })).toHaveCount(0);
+	await page.goto(`${newUrl(kid)}?visit=4m`);
+	await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
 });
 
 test('the Record sheet lists only the open shots, and links the full form for the rest', async ({
