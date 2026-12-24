@@ -21,13 +21,12 @@ type DaySummary struct {
 	Tummy    struct{ Count, Seconds int64 }
 	Meals    struct{ Count int64 }
 	Symptoms struct{ Count int64 }
-	Visits   struct{ Count int64 }
+	Visits   struct{ Count int64 } // cancelled ones too, as the timeline lists them
 }
 
 // Summaries returns one DaySummary per local date from from to to inclusive in loc, ErrSummaryRange past SummaryMaxDays
 // days. Sessions count on the day they start, except sleep, which is clipped to each day and a running one at now;
-// a running tummy session counts to now on its start day. A sleep's Count is on its start day, as its row is. A visit
-// counts on the day it starts, cancelled or not, as the timeline lists it.
+// a running tummy session counts to now on its start day. A sleep's Count is on its start day, as its row is.
 func (s *Store) Summaries(ctx context.Context, kidID string, loc *time.Location, from, to, now time.Time) ([]DaySummary, error) {
 	return summaries(ctx, s.r, kidID, loc, from, to, now, TimelineFeedTypes)
 }
