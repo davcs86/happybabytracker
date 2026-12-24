@@ -176,7 +176,7 @@ message NextDue {
   string due_at = 1;
 }
 
-// OverdueDose is a missed dose, for as long as the kid's Due list has it.
+// OverdueDose is a missed dose, until a dose is given or the next one is due.
 message OverdueDose {
   string due_at = 1;
 }

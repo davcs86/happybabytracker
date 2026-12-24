@@ -299,8 +299,8 @@ func readMedications(ctx context.Context, q querier, kidID, id string, now time.
 	return out, nil
 }
 
-// readOverdue fills in the missed dose that the kid's Due list has for each course of list at now; at is a course's
-// place in list.
+// readOverdue fills in each course's missed dose at now: while the kid's Due list has it, and after that until a dose is
+// given or the next one is due. at is a course's place in list, which has its last doses already.
 func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medication, at map[string]int, now time.Time) error {
 	var (
 		zone    string
@@ -313,12 +313,17 @@ func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medi
 	if err != nil {
 		return err
 	}
-	due, err := dueEntries(ctx, q, kidID, loc, time.Duration(minutes)*time.Minute, now, now.Add(time.Second))
+	due, err := dueEntries(ctx, q, kidID, loc, time.Time{}, now, now.Add(time.Second))
 	if err != nil {
 		return err
 	}
+	listed := now.Add(-time.Duration(minutes) * time.Minute)
 	for _, e := range due {
-		if i, ok := at[e.MedicationID]; ok {
+		i, ok := at[e.MedicationID]
+		if !ok {
+			continue
+		}
+		if last := list[i].LastDose; e.DueAt.After(listed) || last == nil || last.GivenAt.Before(e.DueAt) {
 			list[i].Overdue = &e.DueAt
 		}
 	}

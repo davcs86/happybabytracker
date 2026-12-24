@@ -1554,7 +1554,7 @@ func (x *NextDue) GetDueAt() string {
 	return ""
 }
 
-// OverdueDose is a missed dose, for as long as the kid's Due list has it.
+// OverdueDose is a missed dose, until a dose is given or the next one is due.
 type OverdueDose struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	DueAt         string                 `protobuf:"bytes,1,opt,name=due_at,json=dueAt,proto3" json:"due_at,omitempty"`

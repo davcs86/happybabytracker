@@ -763,7 +763,7 @@ export const NextDueSchema: GenMessage<NextDue> = /*@__PURE__*/
   messageDesc(file_happybabytracker_v1_health_records, 20);
 
 /**
- * OverdueDose is a missed dose, for as long as the kid's Due list has it.
+ * OverdueDose is a missed dose, until a dose is given or the next one is due.
  *
  * @generated from message happybabytracker.v1.OverdueDose
  */

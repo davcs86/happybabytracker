@@ -747,7 +747,8 @@ object; the timeline filtered to sickness shows the course **(call)**.
   **(call)**. The home screen's "Due" list and each course's "next due" read the same `reminders`
   rows, so the list and the pushes never disagree. A missed dose stays `overdue` on the Due list until
   its due time plus the kid's `reminder_overdue_minutes` (a guardian's kid setting, 5 to 1440, default
-  60) or the course's next occurrence, whichever comes first **(owner, 2026-11-23)**.
+  60) or the course's next occurrence, whichever comes first **(owner, 2026-11-23)**. On the Medication
+  screen it stays until a dose is logged or the next one is due **(owner, 2026-12-24)**.
 - On iOS the settings screen explains that notifications need the app added to the home screen.
 - The service worker handles install, push and notificationclick only, with no fetch handler **(owner,
   2026-11-23)**. It caches no kid data **(owner: online-only)**. The offline page planned here is

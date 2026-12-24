@@ -775,7 +775,8 @@ func TestNoopEditRewritesNoRowInTheLookback(t *testing.T) {
 	}
 }
 
-// A course's overdue dose is what the Due list shows for it at the same moment, but for a course that has ended.
+// A course's overdue dose is what the Due list shows for it at the same moment, and stays when the list drops it: until a
+// dose is given or the next one is due.
 func TestMedicationOverdue(t *testing.T) {
 	at := func(d time.Time) *time.Time { return &d }
 	expired := func(t *testing.T, s *Store, now time.Time) {
@@ -791,15 +792,34 @@ func TestMedicationOverdue(t *testing.T) {
 		setup   func(t *testing.T, s *Store, kid, actor string, v model.Medication)
 		now     time.Time
 		want    *time.Time
+		// The Due list no longer has it.
+		dropped bool
 	}{
 		"just due":                    {times: []string{"10:06"}, now: clock(10, 6), want: at(clock(10, 6))},
 		"missed":                      {times: []string{"10:06"}, now: clock(10, 50), want: at(clock(10, 6))},
-		"the window is over":          {times: []string{"10:06"}, now: clock(11, 6)},
+		"the window is over":          {times: []string{"10:06"}, now: clock(11, 6), want: at(clock(10, 6)), dropped: true},
+		"just before the next one":    {times: []string{"10:06"}, now: clock(34, 5), want: at(clock(10, 6)), dropped: true},
+		"the next one is due":         {times: []string{"10:06"}, now: clock(34, 6), want: at(clock(34, 6))},
 		"the last minute of a window": {times: []string{"10:06"}, now: clock(11, 5), want: at(clock(10, 6))},
 		"a longer window":             {times: []string{"10:06"}, minutes: 120, now: clock(12, 5), want: at(clock(10, 6))},
 		"two missed: the later one":   {times: []string{"12:00", "13:00"}, minutes: 1440, now: clock(13, 10), want: at(clock(13, 0))},
 		"given": {times: []string{"10:06"}, now: clock(10, 50), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
 			mustDose(t, s, kid, actor, doseOf(v.ID, clock(10, 40)), clock(10, 40))
+		}},
+		"given after the window": {times: []string{"10:06"}, now: clock(11, 30), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			mustDose(t, s, kid, actor, doseOf(v.ID, clock(11, 20)), clock(11, 20))
+		}},
+		"given early for the next one": {times: []string{"10:06", "12:00"}, now: clock(11, 50), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			mustDose(t, s, kid, actor, doseOf(v.ID, clock(11, 40)), clock(11, 40))
+		}},
+		"given before it was due": {times: []string{"10:06"}, now: clock(11, 30), want: at(clock(10, 6)), dropped: true, setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			mustDose(t, s, kid, actor, doseOf(v.ID, clock(9, 20)), clock(10, 2))
+		}},
+		"the last one of a course that is over": {times: []string{"23:30"}, now: clock(80, 0), want: at(clock(23, 30)), dropped: true, setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			v.EndOn = strp("2026-11-20")
+			if _, err := s.UpdateMedication(ctx, kid, actor, v, clock(10, 40)); err != nil {
+				t.Fatal(err)
+			}
 		}},
 		"given, after one that was missed": {times: []string{"10:06", "12:00"}, minutes: 1440, now: clock(12, 10), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
 			mustDose(t, s, kid, actor, doseOf(v.ID, clock(12, 5)), clock(12, 5))
@@ -850,7 +870,7 @@ func TestMedicationOverdue(t *testing.T) {
 				}
 			}
 			v := mustCourse(t, s, k.ID, ana.ID, timesCourse(clock(9, 0), tc.times...), clock(10, 0))
-			other := mustCourse(t, s, k.ID, ana.ID, timesCourse(clock(30, 0), "06:00"), clock(9, 30))
+			other := mustCourse(t, s, k.ID, ana.ID, timesCourse(clock(100, 0), "06:00"), clock(9, 30))
 			for h := clock(10, 0); !h.After(tc.now); h = h.Add(10 * time.Minute) {
 				if tc.setup == nil || h.Before(clock(12, 1)) {
 					expired(t, s, h)
@@ -892,8 +912,8 @@ func TestMedicationOverdue(t *testing.T) {
 					home = &e.DueAt
 				}
 			}
-			if (home == nil) != (one.Overdue == nil) || (home != nil && !home.Equal(*one.Overdue)) {
-				t.Errorf("the Due list has %v, the course %v", home, one.Overdue)
+			if want := tc.want != nil && !tc.dropped; (home != nil) != want || (home != nil && !home.Equal(*tc.want)) {
+				t.Errorf("the Due list has %v, the course %v; dropped %v", home, one.Overdue, tc.dropped)
 			}
 		})
 	}

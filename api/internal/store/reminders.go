@@ -383,8 +383,6 @@ type DueEntry struct {
 	model.Reminder
 	Name string
 	Next time.Time
-	// covered is false for a row that its course no longer has, which still counts as the course's latest.
-	covered bool
 }
 
 // prependScanner scans its leading columns into head, the rest into the caller's destinations.
@@ -404,7 +402,7 @@ func (s *Store) DueEntries(ctx context.Context, kidID string, overdue time.Durat
 		if err != nil {
 			return err
 		}
-		out, err = dueEntries(ctx, q, kidID, loc, overdue, now, dayEnd)
+		out, err = dueEntries(ctx, q, kidID, loc, now.Add(-overdue), now, dayEnd)
 		return err
 	})
 	if err != nil {
@@ -413,14 +411,14 @@ func (s *Store) DueEntries(ctx context.Context, kidID string, overdue time.Durat
 	return out, nil
 }
 
-// dueEntries is DueEntries through q, for a kid whose zone is loc.
-func dueEntries(ctx context.Context, q querier, kidID string, loc *time.Location, overdue time.Duration, now, dayEnd time.Time) ([]DueEntry, error) {
-	var rows []DueEntry
-	latest := map[string]int{}
+// dueEntries is DueEntries through q, for a kid whose zone is loc and for past reminders due after since.
+func dueEntries(ctx context.Context, q querier, kidID string, loc *time.Location, since, now, dayEnd time.Time) ([]DueEntry, error) {
+	out := []DueEntry{}
 	err := eachRow(ctx, q, `SELECT r.id, r.due_at, r.state, `+prefixed("m.", medicationColumns)+`
 		FROM reminders r JOIN medications m ON m.id = r.medication_id
 		WHERE r.kid_id = ? AND m.active = 1 AND r.due_at < ? AND r.due_at > ?
-		ORDER BY r.due_at, m.id`, []any{kidID, dayEnd.Unix(), now.Add(-overdue).Unix()}, func(row rowScanner) error {
+			AND r.due_at >= COALESCE((SELECT MAX(p.due_at) FROM reminders p WHERE p.medication_id = m.id AND p.due_at <= ?), 0)
+		ORDER BY r.due_at, m.id`, []any{kidID, dayEnd.Unix(), since.Unix(), now.Unix()}, func(row rowScanner) error {
 		var (
 			e   DueEntry
 			due int64
@@ -430,27 +428,17 @@ func dueEntries(ctx context.Context, q querier, kidID string, loc *time.Location
 			return err
 		}
 		e.KidID, e.MedicationID, e.DueAt, e.Name = v.KidID, v.ID, unixTime(due), v.Name
-		e.covered = timingOf(v).covers(e.DueAt, loc)
 		if next, ok := schedule.Next(timingOf(v).course(), loc, e.DueAt); ok {
 			e.Next = next
 		}
-		if !now.Before(e.DueAt) {
-			latest[e.MedicationID] = len(rows)
+		open := timingOf(v).covers(e.DueAt, loc) && (e.State == "pending" || e.State == "expired")
+		if open && (now.Before(e.DueAt) || e.Next.IsZero() || now.Before(e.Next)) {
+			out = append(out, e)
 		}
-		rows = append(rows, e)
 		return nil
 	})
 	if err != nil {
 		return nil, err
-	}
-	out := []DueEntry{}
-	for i, e := range rows {
-		if !e.covered || e.State != "pending" && e.State != "expired" {
-			continue
-		}
-		if now.Before(e.DueAt) || (latest[e.MedicationID] == i && (e.Next.IsZero() || now.Before(e.Next))) {
-			out = append(out, e)
-		}
 	}
 	return out, nil
 }
