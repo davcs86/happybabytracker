@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-	import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
+	import PillIcon from '@lucide/svelte/icons/pill';
 	import CourseCard from '#lib/components/medication/CourseCard.svelte';
 	import { Alert, Button, UndoAlert } from '@hom3lab/tenant-kit-ui';
 	import { courseCurrent, whenLabel } from '#lib/medication.js';
@@ -177,7 +177,7 @@
 										aria-hidden="true"
 										class="row-span-3 grid size-10 shrink-0 place-items-center self-center rounded-xl bg-accent text-primary-ink"
 									>
-										<NotebookPenIcon class="size-5" />
+										<PillIcon class="size-5" />
 									</span>
 									<span class="text-[15px] font-semibold">{nameOf(dose.medication)}</span>
 									<span class="text-sm text-muted-foreground">{when}</span>

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
+	import PillIcon from '@lucide/svelte/icons/pill';
 	import DoseForm from '#lib/components/medication/DoseForm.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { Button } from '@hom3lab/tenant-kit-ui';
@@ -36,7 +36,7 @@
 			aria-hidden="true"
 			class="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary-ink"
 		>
-			<NotebookPenIcon class="size-[22px]" />
+			<PillIcon class="size-[22px]" />
 		</span>
 		<div class="flex min-w-0 flex-1 flex-col gap-0.5">
 			<h3 class="text-[17px] font-semibold">{course.name}</h3>

@@ -32,7 +32,8 @@ If a lucide release draws an icon slightly differently from these files (older a
 | `turtle` | tummy time (owner decision 2026-12-02) | `turtle.svg` |
 | `zoom-in` | zoom in (growth chart, owner decision 2026-12-02) | `zoom-in.svg` |
 | `zoom-out` | zoom out (growth chart, owner decision 2026-12-02) | `zoom-out.svg` |
-| `notebook-pen` | medication, sickness, symptom | `notebook-pen.svg` |
+| `notebook-pen` | symptoms | `notebook-pen.svg` |
+| `pill` | medication (owner, 2026-12-24; before: notebook-pen, as symptoms) | `pill.svg` |
 | `stethoscope` | medical visits (owner decision 2026-12-02: Quick log tile, hue 350) | `stethoscope.svg` |
 | `pencil` | pencil | `pencil.svg` |
 | `plus` | plus | `plus.svg` |

@@ -8,6 +8,7 @@
 	import MilkIcon from '@lucide/svelte/icons/milk';
 	import MoonIcon from '@lucide/svelte/icons/moon';
 	import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
+	import PillIcon from '@lucide/svelte/icons/pill';
 	import StethoscopeIcon from '@lucide/svelte/icons/stethoscope';
 	import SyringeIcon from '@lucide/svelte/icons/syringe';
 	import TurtleIcon from '@lucide/svelte/icons/turtle';
@@ -63,7 +64,7 @@
 		pumping: { icon: ArrowUpIcon, hue: 'tracker-pumping' },
 		feeding: { icon: UtensilsIcon, hue: 'tracker-solids' },
 		sickness: { icon: NotebookPenIcon, hue: 'tracker-symptom' },
-		medication: { icon: NotebookPenIcon, hue: 'tracker-symptom' },
+		medication: { icon: PillIcon, hue: 'tracker-symptom' },
 		milestones: { icon: FlagIcon, hue: '[--h:170]' },
 		growth: { icon: ChartLineIcon, hue: '[--h:200]' },
 		vaccination: { icon: SyringeIcon, hue: '[--h:235]' },

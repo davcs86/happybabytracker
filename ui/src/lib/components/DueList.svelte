@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
-	import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
+	import PillIcon from '@lucide/svelte/icons/pill';
 	import StethoscopeIcon from '@lucide/svelte/icons/stethoscope';
 	import SyringeIcon from '@lucide/svelte/icons/syringe';
 	import { SECTION_HEADING } from '#lib/components/home.js';
@@ -10,7 +10,7 @@
 	let { lines }: { lines: DueLine[] } = $props();
 
 	const VISUAL: Record<DueLine['kind'], { chip: string; icon: Component }> = {
-		medication: { chip: 'tracker-symptom', icon: NotebookPenIcon },
+		medication: { chip: 'tracker-symptom', icon: PillIcon },
 		vaccine: { chip: '[--h:235]', icon: SyringeIcon },
 		visit: { chip: 'tracker-visit', icon: StethoscopeIcon }
 	};
