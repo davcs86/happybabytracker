@@ -62,6 +62,10 @@ message SymptomTotals {
   int32 count = 1;
 }
 
+message VisitTotals {
+  int32 count = 1;
+}
+
 // DaySummary totals one kid-local day.
 message DaySummary {
   string date = 1;
@@ -73,6 +77,8 @@ message DaySummary {
   DurationTotals tummy = 7;
   MealTotals meals = 8;
   SymptomTotals symptoms = 9;
+  // Visits that start this day, cancelled ones too; an API that does not count them leaves it unset.
+  VisitTotals visits = 10;
 }
 
 message RunningTimers {

@@ -39,6 +39,7 @@ func TestSummaryShapeAndZeroDays(t *testing.T) {
 		"tummy":    map[string]any{"count": 0, "seconds": 0},
 		"meals":    map[string]any{"count": 0},
 		"symptoms": map[string]any{"count": 0},
+		"visits":   map[string]any{"count": 0},
 	}
 	if !equalJSON(days[0], zero) {
 		t.Errorf("empty day = %v, want %v", days[0], zero)

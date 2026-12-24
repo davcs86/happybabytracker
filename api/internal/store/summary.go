@@ -21,16 +21,18 @@ type DaySummary struct {
 	Tummy    struct{ Count, Seconds int64 }
 	Meals    struct{ Count int64 }
 	Symptoms struct{ Count int64 }
+	Visits   struct{ Count int64 }
 }
 
 // Summaries returns one DaySummary per local date from from to to inclusive in loc, ErrSummaryRange past SummaryMaxDays
 // days. Sessions count on the day they start, except sleep, which is clipped to each day and a running one at now;
-// a running tummy session counts to now on its start day. A sleep's Count is on its start day, as its row is.
+// a running tummy session counts to now on its start day. A sleep's Count is on its start day, as its row is. A visit
+// counts on the day it starts, cancelled or not, as the timeline lists it.
 func (s *Store) Summaries(ctx context.Context, kidID string, loc *time.Location, from, to, now time.Time) ([]DaySummary, error) {
-	return summaries(ctx, s.r, kidID, loc, from, to, now, TimelineTypes)
+	return summaries(ctx, s.r, kidID, loc, from, to, now, TimelineFeedTypes)
 }
 
-// summaries is Summaries on q, running only the aggregates of the trackers named in types (TimelineTypes names).
+// summaries is Summaries on q, running only the aggregates named in types (TimelineFeedTypes names).
 func summaries(ctx context.Context, q querier, kidID string, loc *time.Location, from, to, now time.Time, types []string) ([]DaySummary, error) {
 	last := to.In(loc).Format(time.DateOnly)
 	y, m, d := from.In(loc).Date()
@@ -66,7 +68,7 @@ func summaries(ctx context.Context, q querier, kidID string, loc *time.Location,
 	return out, nil
 }
 
-// summaryQuery is one tracker's daily aggregate; typ is its TimelineTypes name.
+// summaryQuery is one type's daily aggregate; typ is its TimelineFeedTypes name.
 type summaryQuery struct {
 	typ, aggs, join string
 	args            []any
@@ -100,6 +102,8 @@ func summaryQueries(now time.Time) []summaryQuery {
 			func(v *DaySummary, n []int64) { v.Meals.Count = n[0] }},
 		{"symptom", `COUNT(*)`, `symptoms t ON t.kid_id = ? AND t.at >= d.s AND t.at < d.e`, nil,
 			func(v *DaySummary, n []int64) { v.Symptoms.Count = n[0] }},
+		{"visit", `COUNT(*)`, `visits t ON t.kid_id = ? AND t.starts_at >= d.s AND t.starts_at < d.e`, nil,
+			func(v *DaySummary, n []int64) { v.Visits.Count = n[0] }},
 	}
 }
 

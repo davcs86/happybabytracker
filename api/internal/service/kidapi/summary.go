@@ -19,6 +19,7 @@ type daySummaryView struct {
 	Tummy    nursingTotals `json:"tummy"`
 	Meals    mealTotals    `json:"meals"`
 	Symptoms symptomTotals `json:"symptoms"`
+	Visits   visitTotals   `json:"visits"`
 }
 
 type volumeTotals struct {
@@ -53,6 +54,10 @@ type symptomTotals struct {
 	Count int64 `json:"count"`
 }
 
+type visitTotals struct {
+	Count int64 `json:"count"`
+}
+
 func newDaySummaryView(s store.DaySummary) daySummaryView {
 	return daySummaryView{
 		Date:     s.Date,
@@ -64,6 +69,7 @@ func newDaySummaryView(s store.DaySummary) daySummaryView {
 		Tummy:    nursingTotals(s.Tummy),
 		Meals:    mealTotals(s.Meals),
 		Symptoms: symptomTotals(s.Symptoms),
+		Visits:   visitTotals(s.Visits),
 	}
 }
 

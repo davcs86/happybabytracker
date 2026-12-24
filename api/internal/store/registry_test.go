@@ -68,13 +68,13 @@ func TestEveryTimelineTypeHasASummary(t *testing.T) {
 	for _, q := range summaryQueries(t0) {
 		types = append(types, q.typ)
 	}
-	for _, typ := range TimelineTypes {
+	for _, typ := range TimelineFeedTypes {
 		if !slices.Contains(types, typ) {
 			t.Errorf("timeline type %q has no summary aggregate", typ)
 		}
 	}
 	for _, typ := range types {
-		if !slices.Contains(TimelineTypes, typ) {
+		if !slices.Contains(TimelineFeedTypes, typ) {
 			t.Errorf("summary aggregate %q names no timeline type", typ)
 		}
 	}

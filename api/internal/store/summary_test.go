@@ -121,6 +121,14 @@ func TestSummaryCountsAndSums(t *testing.T) {
 	}
 	mustMeal(t, s, k.ID, ana.ID, model.Meal{At: day, What: "pear"})
 	mustSymptom(t, s, k.ID, ana.ID, model.Symptom{At: day, Symptom: "cough"})
+	// The day's list has a cancelled visit too, so both count.
+	mustVisit(t, s, k.ID, ana.ID, newVisit(day))
+	off := mustVisit(t, s, k.ID, ana.ID, newVisit(day.Add(time.Hour)))
+	at := t0
+	off.CancelledAt = &at
+	if _, err := s.UpdateVisit(ctx, k.ID, ana.ID, off.ID, t0, set(off)); err != nil {
+		t.Fatal(err)
+	}
 	p1 := mustPumping(t, s, k.ID, ana.ID, newPumping(t, day))
 	p2 := newPumping(t, day.Add(time.Hour))
 	p2.Volume = mustVolume(t, units.UnitFlOz, 250)
@@ -138,6 +146,7 @@ func TestSummaryCountsAndSums(t *testing.T) {
 	mustMeal(t, s, other.ID, ana.ID, model.Meal{At: day, What: "apple"})
 	mustPumping(t, s, other.ID, ana.ID, newPumping(t, day))
 	mustSymptom(t, s, other.ID, ana.ID, model.Symptom{At: day, Symptom: "cough"})
+	mustVisit(t, s, other.ID, ana.ID, newVisit(day))
 	mustNursing(t, s, other.ID, ana.ID, finishedNursing(day, day.Add(time.Hour), 60, 60))
 	otherEnd := day.Add(time.Hour)
 	mustSleep(t, s, other.ID, ana.ID, model.SleepSession{StartedAt: day, EndedAt: &otherEnd})
@@ -154,7 +163,7 @@ func TestSummaryCountsAndSums(t *testing.T) {
 	d.Bottles.Count, d.Bottles.ML, d.Bottles.FlOzHundredths = 2, ml.Volume.ML+oz.Volume.ML, ml.Volume.FlOzHundredths+oz.Volume.FlOzHundredths
 	d.Pumping.Count, d.Pumping.ML, d.Pumping.FlOzHundredths = 2, p1.Volume.ML+p2.Volume.ML, p1.Volume.FlOzHundredths+p2.Volume.FlOzHundredths
 	d.Diapers.Total, d.Diapers.Wet, d.Diapers.Dirty, d.Diapers.Both, d.Diapers.Dry = 5, 2, 1, 1, 1
-	d.Meals.Count, d.Symptoms.Count = 1, 1
+	d.Meals.Count, d.Symptoms.Count, d.Visits.Count = 1, 1, 2
 	d.Nursing.Count, d.Nursing.Seconds = 1, 1500
 	want[3].Nursing.Count, want[3].Nursing.Seconds = 1, int64(running.LeftSeconds+running.RightSeconds)
 	if running.LeftSeconds != 300 {
