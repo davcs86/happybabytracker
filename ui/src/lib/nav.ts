@@ -59,7 +59,7 @@ export function parentNav(i: ParentNavInput): AppNavEntry[] {
 	];
 }
 
-/** The admin's entries: the parents' list; the kit's own follow. */
+/** The admin's entries: the parents' list, a tab on a phone; the kit's own follow. */
 export const adminNav = (): AppNavEntry[] => [
-	{ id: 'admin-parents', href: '/admin/parents', label: 'Parents', note: 'Open' }
+	{ id: 'admin-parents', href: '/admin/parents', label: 'Parents', note: 'Open', primary: true }
 ];

@@ -5,11 +5,6 @@ import type { ParentLink } from '#lib/types.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const USERNAME_MESSAGE = `Use ${USERNAME_MIN_LEN} to ${USERNAME_MAX_LEN} characters: a–z, 0–9, dot, underscore or hyphen`;
-const SOLE_GUARDIAN =
-	'This parent is the only guardian of at least one child. Another guardian must be added first.';
-const GONE = 'That parent no longer exists';
-const UNLINKED = 'Single sign-on unlinked. Their sessions and notification devices were removed.';
-
 export const load: PageServerLoad = async ({ locals }) => {
 	const [r, orphans] = await Promise.all([
 		locals.api.listParents(),
@@ -20,13 +15,18 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return { parents: r.data, kidsWithoutGuardian: orphans.ok ? orphans.data : null };
 };
 
-// The link lives only in this response's data: never a cookie, a URL or a log.
-const shown = (username: string, link: ParentLink) => ({ link: { username, ...link } });
+// The answer names the parent by id: the page has the name. The link lives only in this response's data: never a
+// cookie, a URL or a log.
+const shown = (id: string, link: ParentLink) => ({ id, link });
 
-function parentFailure(r: ApiFailure) {
-	if (r.reason === 'not_found') return fail(404, { field: null, message: GONE });
-	return failAction(r, { field: null });
+function parentFailure(r: ApiFailure, id: string) {
+	if (r.code === 'sole_guardian') return fail(409, { id, code: r.code });
+	if (r.reason === 'not_found') return fail(404, { id, code: 'gone' });
+	return failAction(r, { id });
 }
+
+const parentId = async (request: Request) =>
+	String((await request.formData()).get('parent_id') ?? '');
 
 export const actions: Actions = {
 	create: async ({ request, locals }) => {
@@ -35,7 +35,7 @@ export const actions: Actions = {
 		const displayName = String(form.get('display_name') ?? '');
 		const values = { username, displayName };
 		const r = await locals.api.createParent(username, displayName);
-		if (r.ok) return shown(r.data.parent.username, r.data.link);
+		if (r.ok) return { created: true, ...shown(r.data.parent.id, r.data.link) };
 		if (r.code === 'username_taken') {
 			return fail(409, { values, field: 'username', message: 'That username is already taken' });
 		}
@@ -52,30 +52,23 @@ export const actions: Actions = {
 		return failAction(r, { values, field: null });
 	},
 	link: async ({ request, locals }) => {
-		const form = await request.formData();
-		const r = await locals.api.parentLink(String(form.get('parent_id') ?? ''));
-		return r.ok ? shown(String(form.get('username') ?? ''), r.data) : parentFailure(r);
+		const id = await parentId(request);
+		const r = await locals.api.parentLink(id);
+		return r.ok ? shown(id, r.data) : parentFailure(r, id);
 	},
 	disable: async ({ request, locals }) => {
-		const r = await locals.api.setParentDisabled(
-			String((await request.formData()).get('parent_id') ?? ''),
-			true
-		);
-		if (r.ok) return { done: true };
-		if (r.code === 'sole_guardian') return fail(409, { field: null, message: SOLE_GUARDIAN });
-		return parentFailure(r);
+		const id = await parentId(request);
+		const r = await locals.api.setParentDisabled(id, true);
+		return r.ok ? { id, done: 'disabled' as const } : parentFailure(r, id);
 	},
 	enable: async ({ request, locals }) => {
-		const r = await locals.api.setParentDisabled(
-			String((await request.formData()).get('parent_id') ?? ''),
-			false
-		);
-		return r.ok ? { done: true } : parentFailure(r);
+		const id = await parentId(request);
+		const r = await locals.api.setParentDisabled(id, false);
+		return r.ok ? { id, done: 'enabled' as const } : parentFailure(r, id);
 	},
 	unlink: async ({ request, locals }) => {
-		const r = await locals.api.unlinkParentSso(
-			String((await request.formData()).get('parent_id') ?? '')
-		);
-		return r.ok ? { status: UNLINKED } : parentFailure(r);
+		const id = await parentId(request);
+		const r = await locals.api.unlinkParentSso(id);
+		return r.ok ? { id, done: 'unlinked' as const } : parentFailure(r, id);
 	}
 };

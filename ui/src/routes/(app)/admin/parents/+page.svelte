@@ -1,37 +1,49 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import CheckIcon from '@lucide/svelte/icons/check';
+	import Consequences from '#lib/components/admin/Consequences.svelte';
+	import DisableDialog from '#lib/components/admin/DisableDialog.svelte';
+	import LinkFields, { type NamedLink } from '#lib/components/admin/LinkFields.svelte';
+	import LinkSheet from '#lib/components/admin/LinkSheet.svelte';
 	import { ERROR_CLASS } from '#lib/components/field.js';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import { Alert, Badge, Button, buttonVariants, Card, Input, Label } from '@hom3lab/tenant-kit-ui';
-	import {
-		DISPLAY_NAME_MAX_LEN,
-		INVITE_VALIDITY,
-		RESET_VALIDITY,
-		USERNAME_MAX_LEN,
-		USERNAME_MIN_LEN
-	} from '#lib/constants.js';
+	import { DISPLAY_NAME_MAX_LEN, USERNAME_MAX_LEN, USERNAME_MIN_LEN } from '#lib/constants.js';
 	import { lastActiveLine, linkLine } from '#lib/admin-lines.js';
 	import { PRODUCT } from '#lib/product.js';
-	import type { AdminParent } from '#lib/types.js';
+	import { pageForms } from '#lib/saved.svelte.js';
+	import type { AdminParent, ParentLink } from '#lib/types.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
-	// The copy button is an enhancement: without JavaScript the link text is selectable.
-	let canCopy = $state(false);
-	let copied = $state<'yes' | 'no' | null>(null);
-	onMount(() => (canCopy = 'clipboard' in navigator));
+	const forms = pageForms();
+	// The answer that the page came with, to a form sent without JavaScript: later ones to Disable are in its dialog.
+	const first = untrack(() => form);
+	let creating = $state(untrack(() => !!form?.values));
+	let link = $state.raw<NamedLink>();
+	let disabling = $state.raw<AdminParent>();
 
-	const link = $derived(form && 'link' in form ? form.link : null);
-	const fieldError = (f: string) =>
-		form && 'field' in form && form.field === f ? form.message : null;
-	const pageError = $derived(
-		form && 'field' in form && !form.field && 'message' in form ? form.message : null
-	);
-	const values = $derived(form && 'values' in form ? form.values : null);
-	const done = $derived(form && 'status' in form ? form.status : null);
+	const fieldError = (f: string) => (form?.field === f ? form.message : null);
+	const createError = $derived(form && form.field === null && form.message ? form.message : null);
+	const values = $derived(form?.values ?? null);
+	const nameOf = (id: string) => data.parents.find((p) => p.id === id)?.displayName ?? '';
+	/** The answer to one of p's own forms. */
+	const answerFor = (p: AdminParent) => (form?.id === p.id && !form.created ? form : null);
+	function refusalFor(p: AdminParent) {
+		const answer = answerFor(p);
+		if (answer?.code === 'sole_guardian')
+			return `${p.displayName} is the only guardian of at least one child. Another guardian must be added first.`;
+		return answer?.code === 'gone' ? 'That parent no longer exists' : (answer?.message ?? null);
+	}
+	const UNLINKED = 'Single sign-on unlinked. Their sessions and notification devices were removed.';
+	const SAID = {
+		disabled: (p: AdminParent) => `Disabled ${p.displayName}`,
+		enabled: (p: AdminParent) => `Enabled ${p.displayName}`,
+		unlinked: () => UNLINKED
+	};
 	type Status = 'active' | 'invited' | 'disabled';
 	const STATUS_LABEL: Record<Status, string> = {
 		active: 'Active',
@@ -62,24 +74,30 @@
 		return FILTERS.some(([k]) => k === f) ? f : 'all';
 	});
 	const rows = $derived(data.parents.filter((p) => shown === 'all' || status(p) === shown));
-
-	async function copy(url: string) {
-		try {
-			await navigator.clipboard.writeText(url);
-			copied = 'yes';
-		} catch {
-			copied = 'no';
-		}
-	}
-	$effect(() => {
-		void link;
-		copied = null;
-	});
 </script>
 
 <svelte:head>
 	<title>Parents · {PRODUCT}</title>
 </svelte:head>
+
+{#snippet shownOnce(link: ParentLink, name: string)}
+	<div
+		role="region"
+		aria-label="One-time link"
+		class="flex basis-full flex-col gap-3 rounded-xl border bg-card p-4"
+	>
+		<LinkFields link={{ ...link, name }} />
+	</div>
+{/snippet}
+
+<LinkSheet {link} onclose={() => (link = undefined)} />
+{#if disabling}
+	<DisableDialog
+		parent={disabling}
+		refusal={refusalFor(disabling)}
+		onclose={() => (disabling = undefined)}
+	/>
+{/if}
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- the filter is a query on this page -->
 <div
@@ -87,7 +105,7 @@
 >
 	<div class="flex flex-wrap items-center gap-x-2 gap-y-3.5 xl:col-span-2">
 		<h1 class="min-w-0 flex-1">Parents</h1>
-		<details class="peer" open={!!values}>
+		<details class="peer" bind:open={creating}>
 			<summary
 				class="{buttonVariants()} cursor-pointer list-none [&::-webkit-details-marker]:hidden"
 				>Create parent</summary
@@ -98,7 +116,14 @@
 			action="?/create"
 			class="hidden basis-full flex-col gap-3 rounded-2xl border bg-card p-4 peer-open:flex"
 			novalidate
-			use:enhance
+			use:enhance={forms.stays({
+				at: 'create',
+				done: (sent, element, data) => {
+					link = { ...data?.link, name: String(sent.get('display_name')).trim() };
+					element.reset();
+					creating = false;
+				}
+			})}
 		>
 			{#if fieldError('username') || fieldError('display_name')}
 				<Alert.Root variant="destructive" role="alert">Check the fields with a message.</Alert.Root>
@@ -143,8 +168,13 @@
 					<p id="display_name-error" class={ERROR_CLASS}>{fieldError('display_name')}</p>
 				{/if}
 			</div>
+			{#if createError}
+				<Alert.Root variant="destructive" role="alert">{createError}</Alert.Root>
+			{/if}
+			<SaveAlert told={forms.told('create')} />
 			<Button type="submit">Create parent</Button>
 		</form>
+		{#if form?.created && form.link}{@render shownOnce(form.link, nameOf(form.id))}{/if}
 	</div>
 
 	<div class="-mt-1.5 flex flex-col gap-1.5 xl:col-span-2">
@@ -166,46 +196,6 @@
 		</p>
 	</Alert.Root>
 
-	{#if pageError}<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
-			{pageError}
-		</Alert.Root>{/if}
-	{#if done}<Alert.Root role="status" class="xl:col-span-2">{done}</Alert.Root>{/if}
-
-	{#if link}
-		<Card.Root role="region" aria-labelledby="link-heading" class="gap-3 p-4 xl:col-span-2">
-			<h2 id="link-heading" class="text-[18px] font-semibold [overflow-wrap:anywhere]">
-				{link.kind === 'invite' ? 'Invite' : 'Reset'} link for {link.username}
-			</h2>
-			<p class="text-sm leading-normal">
-				Send this link to the parent. It works once and expires in {link.kind === 'invite'
-					? INVITE_VALIDITY
-					: RESET_VALIDITY}. Copy it now and hand it over by a channel you trust; it is shown only
-				once.
-			</p>
-			<div class="flex flex-col gap-1.5">
-				<Label for="one-time-link" class="text-xs">One-time link</Label>
-				<Input
-					id="one-time-link"
-					readonly
-					value={link.url}
-					autocomplete="off"
-					spellcheck={false}
-					data-testid="parent-link"
-					class="font-mono text-[13px]"
-					onfocus={(e) => e.currentTarget.select()}
-				/>
-			</div>
-			{#if canCopy}
-				<div class="flex items-center gap-2">
-					<Button type="button" variant="outline" onclick={() => copy(link.url)}>Copy link</Button>
-					<span aria-live="polite" class="text-sm">
-						{copied === 'yes' ? 'Copied' : copied === 'no' ? 'Copy failed, select the link' : ''}
-					</span>
-				</div>
-			{/if}
-		</Card.Root>
-	{/if}
-
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 		<div role="group" aria-label="Show" class="flex flex-wrap gap-2">
 			{#each FILTERS as [key, label] (key)}
@@ -226,7 +216,9 @@
 		<ul class="flex flex-col gap-3.5 xl:gap-[18px]">
 			{#each rows as p (p.id)}
 				{@const s = status(p)}
-				<li class="flex flex-col gap-2 rounded-2xl border bg-card p-4">
+				{@const answer = answerFor(p)}
+				{@const refusal = refusalFor(p)}
+				<li id="parent-{p.id}" class="flex flex-col gap-2 rounded-2xl border bg-card p-4">
 					<div class="flex flex-wrap items-center gap-2">
 						<p class="text-base font-semibold [overflow-wrap:anywhere]">{p.displayName}</p>
 						<Badge
@@ -245,44 +237,65 @@
 							{linkLine(p.link, now)}
 						</p>
 					{/if}
+					{#if answer?.done}
+						<Alert.Root role="status">{SAID[answer.done](p)}</Alert.Root>
+					{/if}
+					{#if answer?.link}{@render shownOnce(answer.link, p.displayName)}{/if}
+					{#if refusal && !disabling}
+						<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
+							{refusal}
+						</Alert.Root>
+					{/if}
+					<SaveAlert told={forms.told(p.id)} />
 					<div class="flex flex-wrap items-start gap-2">
 						{#if s !== 'disabled'}
-							<form method="POST" action="?/link" use:enhance>
+							<form
+								method="POST"
+								action="?/link#parent-{p.id}"
+								use:enhance={forms.stays({
+									at: p.id,
+									done: (_sent, _form, data) => (link = { ...data?.link, name: p.displayName })
+								})}
+							>
 								<input type="hidden" name="parent_id" value={p.id} />
-								<input type="hidden" name="username" value={p.username} />
-								<Button type="submit" variant="outline"
-									>New {s === 'invited' ? 'invite' : 'reset'} link<span class="sr-only">
-										for {p.displayName}</span
-									></Button
-								>
+								<Button type="submit" variant="outline">
+									New {s === 'invited' ? 'invite' : 'reset'} link<span class="sr-only">
+										for {p.displayName}
+									</span>
+								</Button>
 							</form>
 							<!-- Two steps without JavaScript: the button exists only inside the opened details. -->
-							<details class="open:w-full">
+							<details
+								class="open:w-full"
+								open={form === first && answer?.code === 'sole_guardian'}
+							>
 								<summary
+									aria-haspopup="dialog"
 									class="{buttonVariants({
 										variant: 'outline'
 									})} w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden"
-									>Disable<span class="sr-only"> {p.displayName}</span></summary
+									onclick={(e) => {
+										e.preventDefault();
+										disabling = p;
+									}}
+								>Disable<span class="sr-only"> {p.displayName}</span></summary
 								>
 								<form
 									method="POST"
-									action="?/disable"
+									action="?/disable#parent-{p.id}"
 									class="mt-2 flex flex-col gap-3 rounded-xl border-[1.5px] border-destructive bg-card p-3"
-									use:enhance
 								>
 									<input type="hidden" name="parent_id" value={p.id} />
-									<ul class="list-disc pl-5 text-sm leading-relaxed [overflow-wrap:anywhere]">
-										<li>{p.displayName} is signed out everywhere and can’t sign in.</li>
-										<li>Entries they logged stay and keep their name.</li>
-										<li>You can enable the account again any time.</li>
-									</ul>
-									<Button type="submit" variant="destructive"
-										>Disable<span class="sr-only"> {p.displayName}</span></Button
-									>
+									<Consequences name={p.displayName} />
+									<Button type="submit" variant="destructive">Disable {p.displayName}</Button>
 								</form>
 							</details>
 						{:else}
-							<form method="POST" action="?/enable" use:enhance>
+							<form
+								method="POST"
+								action="?/enable#parent-{p.id}"
+								use:enhance={forms.stays({ at: p.id, said: SAID.enabled(p) })}
+							>
 								<input type="hidden" name="parent_id" value={p.id} />
 								<Button type="submit" variant="outline"
 									>Enable<span class="sr-only"> {p.displayName}</span></Button
@@ -299,9 +312,9 @@
 								>
 								<form
 									method="POST"
-									action="?/unlink"
+									action="?/unlink#parent-{p.id}"
 									class="mt-2 flex flex-col gap-3 rounded-xl border-[1.5px] border-destructive bg-card p-3"
-									use:enhance
+									use:enhance={forms.stays({ at: p.id, said: UNLINKED })}
 								>
 									<input type="hidden" name="parent_id" value={p.id} />
 									<ul class="list-disc pl-5 text-sm leading-relaxed [overflow-wrap:anywhere]">
