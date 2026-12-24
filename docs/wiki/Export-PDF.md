@@ -73,9 +73,9 @@ A caregiver can export, the same as a guardian. The picture shows Leo (2 years 3
 |---|
 | <img src="../screenshots/export/07-caregiver-mobile.png" alt="Export PDF for Leo on a phone with the Caregiver badge: Diaper, Growth, Vaccination, Sickness, Medication and Medical visits ticked, and Bottle, Nursing, Pumping, Sleep, Tummy time, Feeding and Milestones unticked under Switched off for this child" width="260"> |
 
-### What if I get Not found?
+### What if I get "We can’t find that page"?
 
-A parent who has no access to the child gets the same "Not found" page as for a child that does not exist. See [Error pages](Error-pages.md).
+A parent who has no access to the child gets the same "We can’t find that page" page as for a child that does not exist. See [Error pages](Error-pages.md).
 
 | Phone |
 |---|
@@ -86,7 +86,7 @@ A parent who has no access to the child gets the same "Not found" page as for a 
 | Screen | Route | Who can open it | States captured |
 |---|---|---|---|
 | Export PDF | `/kids/[kid]/export` | guardian, caregiver | `01-default`, `02-module-switched-off`, `03-no-module-error`, `04-range-too-long`, `05-from-error`, `06-busy`, `07-caregiver` |
-| Not found | the same route | a parent with no grant on the child | `08-no-grant-404` |
+| We can’t find that page | the same route | a parent with no grant on the child | `08-no-grant-404` |
 | The PDF | `POST /kids/[kid]/export/pdf` | guardian, caregiver | not captured: a download, not a page |
 
 All the shots are in the [screenshot catalogue](../screenshots/README.md#export). The admin never sees a child.

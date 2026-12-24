@@ -20,7 +20,7 @@ The line under the title summarises your access, for example "Guardian for 2 chi
 ### How do I change my display name?
 
 1. In **Details**, edit **Display name** (1 to 64 characters).
-2. Choose **Save**. A box above the field says "Saved".
+2. Choose **Save**. A message says "Saved". Without JavaScript it is a line at the top of the page.
 
 Your **Username** is shown below it, with the note "Your username is permanent." It cannot be changed.
 
@@ -39,7 +39,7 @@ In **Details**, four lists set how measurements are shown to you:
 - **Volume**: ml or fl oz
 - **Temperature**: °C or °F
 
-Choose the units, then **Save**. In the picture the four are set to lb, in, fl oz and °F and the page says "Saved". The setting belongs to you, not to the child: two parents can read the same child in different units. If a unit is not one of the listed values, the message is "Choose one of the listed units".
+Choose the units, then **Save**. In the picture the four are set to lb, in, fl oz and °F and a message says "Saved" (the picture shows the box that stood there before). The setting belongs to you, not to the child: two parents can read the same child in different units. If a unit is not one of the listed values, the message is "Choose one of the listed units".
 
 | Phone |
 |---|
@@ -109,7 +109,10 @@ Confirming twice links once; the second press shows "Single sign-on did not comp
 
 ### How do I sign out another device?
 
-**Signed-in devices** says "Each row is a device or browser where you're signed in. Signing one out ends that session only." Each row shows "This device" or "Another device" and when it was signed in and last seen. On another device, choose **Sign out** on its row. Your own device has no button here; use **Sign out** in the menu.
+**Signed-in devices** says "Each row is a device or browser where you're signed in." Each row names the browser and the system, for example "Chrome on Android", and says when it was last active. Your own is marked "This device" and has no button here; use **Sign out** in the menu.
+
+- To sign one out, choose **Sign out** on its row. A message says "Signed out Chrome on Android".
+- To sign out all the others, choose **Sign out all other devices**. The app asks "Sign out all other devices?" and says how many; choose **Sign out 2 devices** (the number is yours) to confirm.
 
 If no other device is signed in the card says "No other devices are signed in."
 
@@ -140,6 +143,6 @@ All the shots are in the [screenshot catalogue](../screenshots/README.md#account
 
 ### Not built yet
 
-The design shows separate sheets for editing the name and changing the password, "last changed N days ago", device names and places, and "sign out all other devices". The forms are on the page instead and the others do not exist: see [Not built yet](Not-built-yet.md).
+The design shows separate sheets for editing the name and changing the password, and the places of the devices. The forms are on the page instead and the places do not exist: see [Not built yet](Not-built-yet.md).
 
 Back to the [wiki home](Home.md).

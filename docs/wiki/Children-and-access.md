@@ -4,7 +4,7 @@ Everything about one child's setup: which trackers are on (Modules), the Child p
 
 With JavaScript, Edit details, Modules, Access and Add a child open in a sheet over the page you were on, and saving closes the sheet and shows a short message ([Forms in sheets](Forms-in-sheets.md)). The steps are the same. The form screenshots below show the same form as a page, which is what you get without JavaScript, in a new tab or when you open the address directly; after a save on the page you land where the steps say.
 
-Modules, Child profile, Edit details and Access are **guardian** pages. A caregiver does not see them in the menu, and if a caregiver opens one by its address they get the same "Not found" page as for a child that does not exist (see [Error pages](Error-pages.md)). Adding a child is open to every signed-in parent.
+Modules, Child profile, Edit details and Access are **guardian** pages. A caregiver does not see them in the menu, and if a caregiver opens one by its address they get the same "We can’t find that page" page as for a child that does not exist (see [Error pages](Error-pages.md)). Adding a child is open to every signed-in parent.
 
 ## Guide
 
@@ -79,7 +79,7 @@ Deleting is permanent and immediate, and removes the child and everything logged
 1. Choose **Delete all data for** the child's name (the button at the bottom of the page, or the same button on the Child profile). The section opens and lists what goes: every logged entry (including entries other people logged), growth measurements and vaccination records, notes, the chosen trackers and these details, and access for everyone.
 2. Type the child's exact name in "Type Mia to confirm", tick **I understand this is permanent and immediate**, then choose the red button **Delete all data for Mia**.
 
-The button stays disabled until the box is ticked. If the typed name is not the child's name, the page says "The name does not match" and nothing is deleted. In the picture "Mila" was typed for Mia. After a delete you land on your home page, and the child is gone for everyone: opening it gives the Not found page.
+The button stays disabled until the box is ticked. If the typed name is not the child's name, the page says "The name does not match" and nothing is deleted. In the picture "Mila" was typed for Mia. After a delete you land on your home page, and the child is gone for everyone: opening it gives the page "We can’t find that page".
 
 | Phone |
 |---|
@@ -94,7 +94,7 @@ The person needs an account. Accounts are created by the admin (see [Admin](Admi
 3. Choose a **Role**: **Caregiver** (the default, who can log, view and export) or **Guardian** (who can also change settings and access).
 4. Choose **Give access**.
 
-The person appears under **People with access**. If no active account has that username, or the account is disabled, the page says "No active account has that username." under the field and nothing changes. If no role is chosen it says "Choose guardian or caregiver". After a person is added the Role choice is empty again, as the picture shows: pick one again for the next person.
+The person appears under **People with access**. If no active account has that username, or the account is disabled, the page says "No active account has that username." under the field and nothing changes. If no role is chosen it says "Choose guardian or caregiver". After a person is added the username is empty and the Role choice is Caregiver again, for the next person (the picture is from before that).
 
 | Phone |
 |---|
@@ -105,7 +105,7 @@ The person appears under **People with access**. If no active account has that u
 On their row in **People with access**:
 
 - **Make guardian** (for a caregiver) or **Make caregiver** (for a guardian) changes their role.
-- **Remove access** takes the child away from them. They get the Not found page for this child from then on.
+- **Remove access** takes the child away from them. They get the page "We can’t find that page" for this child from then on.
 
 Both work at once, with no confirmation step.
 
@@ -153,7 +153,7 @@ A name can be 64 characters. This is a known defect: with a 64-character name wi
 | Edit details | `/kids/[kid]/settings` | guardian | `06-settings`, `07-settings-overdue-out-of-range`, `08-settings-delete-name-mismatch`, `10-settings-born-early` |
 | Access | `/kids/[kid]/access` | guardian | `11-access-sole-guardian`, `12-access-last-guardian`, `13-access-unknown-username`, `14-access-caregiver-added`, `16-access-guardian-and-caregiver` |
 | Add a child | `/kids/new` | any signed-in parent (not the admin) | `17-new-kid-empty`, `18-new-kid-errors`, `19-new-kid-born-early` |
-| Not found on a guardian page | the routes above | caregiver, or a parent with no grant | `04-modules-caregiver-404`, `09-settings-caregiver-404`, `15-access-caregiver-404`, `22-profile-caregiver-404` |
+| We can’t find that page, on a guardian page | the routes above | caregiver, or a parent with no grant | `04-modules-caregiver-404`, `09-settings-caregiver-404`, `15-access-caregiver-404`, `22-profile-caregiver-404` |
 | Long name (defect) | `/kids/[kid]` | any role | `20-long-kid-name-home` |
 
 The shots are in the [screenshot catalogue](../screenshots/README.md#kid-admin). Delete itself lands on a page already shown: only the confirm step is captured.

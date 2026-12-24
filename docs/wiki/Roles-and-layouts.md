@@ -7,7 +7,7 @@ Facts that hold on every screen. The other pages assume them.
 | Role | What they can do | What they cannot |
 |---|---|---|
 | **Guardian** | Everything for a child: log, view, export, change settings and modules, add or remove people, delete the child. | Leave when they are the child's only guardian. |
-| **Caregiver** | Log, view and export for a child. Leave a child they were added to. | Open guardian pages (Modules, Child profile, Edit details, Access). They get the same "Not found" page as for a child that does not exist. |
+| **Caregiver** | Log, view and export for a child. Leave a child they were added to. | Open guardian pages (Modules, Child profile, Edit details, Access). They get the same "We can’t find that page" page as for a child that does not exist. |
 | **Admin** | Create parents, issue invite and reset links, disable and enable accounts, on `/admin/parents` only. | Everything else. The admin never sees a child, a child's name or a count of children. |
 
 Three rules the screens show repeatedly:

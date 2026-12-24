@@ -29,7 +29,7 @@ The admin's menu has two entries, **Parents** and **Account**. On a desktop they
 3. Type the **Display name**: 1 to 64 characters.
 4. Choose **Create parent** in the form.
 
-The page then shows the invite link (next section). The new parent appears in the list as **Invited**.
+A window then shows the invite link (next section), and the form is empty and closed again. The new parent appears in the list as **Invited**.
 
 If the username is malformed, the page keeps what you typed, shows "Check the fields with a message." and the message "Use 3 to 32 characters: a–z, 0–9, dot, underscore or hyphen" under the username. If another parent already has it: "That username is already taken". An empty or too long display name gives "Use 1 to 64 characters".
 
@@ -44,9 +44,9 @@ A new parent has no password. The admin sends them a one-time link; they open it
 - For an **Invited** parent, choose **New invite link**. The link lasts **72 hours**.
 - For an **Active** parent who forgot their password, choose **New reset link**. The link lasts **1 hour**.
 
-The page shows a card, for example "Invite link for eve", that says: "Send this link to the parent. It works once and expires in 72 hours. Copy it now and hand it over by a channel you trust; it is shown only once." The link is in a read-only box. Choose **Copy link** to copy it (the button needs JavaScript; without it, select the text in the box). The message "Copied" confirms it.
+A window named "One-time link" opens. It says, for example: "This invite link for Eve is shown once. Copy it now and hand it over by a channel you trust. It works once and is valid for 72 hours (until 2026-11-27 10:30 UTC)." For a reset link it adds "Using it also signs the parent out everywhere." The link is in a read-only box. Choose **Copy link** to copy it; the message "Link copied" confirms it. If the browser does not allow it, the window says "Copy failed, select the link".
 
-The link is shown only once. It is not stored on the page: if you leave the page or do something else, you cannot see it again; make a new link instead. The pictures show a fake link made of the letter f.
+"Closing this window removes the link. You can issue another." Choose **Done** when you have it: it is not stored on the page. A tap beside the window does not close it. Without JavaScript the link stands in the parent's card instead, with no copy button. The pictures show the card that stood there before, with a fake link made of the letter f.
 
 | Phone | Phone |
 |---|---|
@@ -54,20 +54,22 @@ The link is shown only once. It is not stored on the page: if you leave the page
 
 ### How do I disable or enable a parent?
 
-1. On the parent's card choose **Disable**. A red box opens with three lines: "Ana is signed out everywhere and can't sign in.", "Entries they logged stay and keep their name." and "You can enable the account again any time."
-2. Choose **Disable** in the box to confirm.
+1. On the parent's card choose **Disable**. A window asks "Disable Ana?" and says what it does: "Ana is signed out everywhere and can’t sign in.", "Entries they logged stay and keep their name." and "You can enable the account again any time."
+2. Choose **Disable Ana** to confirm, or **Cancel**. A message says "Disabled Ana".
 
-A disabled parent shows **Enable** and no link buttons. Choose **Enable** to give the account back.
+Without JavaScript the same three lines and the button open in the parent's card.
+
+A disabled parent shows **Enable** and no link buttons. Choose **Enable** to give the account back. A message says "Enabled Ana".
 
 | Phone |
 |---|
 | <img src="../screenshots/admin/07-parent-disabled-mobile.png" alt="Parents page on a phone after disabling Dan: the count reads 6 parents, 2 active, 2 invited, 2 disabled; Dan and Dee show a dashed Disabled badge with an Enable button; Ana's card still has its red Disable confirmation box open from the previous step" width="260"> |
 
-The open box on Ana's card is left over from the earlier step of the capture.
+The picture is from before the window; the open box on Ana's card is left over from an earlier step of the capture.
 
 ### Why can't I disable a parent?
 
-A child always keeps at least one active guardian. If the parent is the only guardian of at least one child, disabling is refused with "This parent is the only guardian of at least one child. Another guardian must be added first." The page does not say which child. A guardian of that child must first give another person guardian access (see [Children and access](Children-and-access.md)); then you can disable.
+A child always keeps at least one active guardian. If the parent is the only guardian of at least one child, disabling is refused, in the window, with for example "Ana is the only guardian of at least one child. Another guardian must be added first." It does not say which child. A guardian of that child must first give another person guardian access (see [Children and access](Children-and-access.md)); then you can disable.
 
 | Phone |
 |---|
@@ -107,7 +109,7 @@ Choose **Sign out of admin** at the bottom of Parents. The page also says: "The 
 | Parents | `/admin/parents` | admin only | `01-parents`, `02-add-malformed-username`, `03-add-duplicate-username`, `04-invite-link`, `05-reset-link`, `06-disable-sole-guardian-refused`, `07-parent-disabled`, `08-unlink-confirm`, `09-unlinked` |
 | Account | `/admin/account` | admin only | `sso/14-admin-account` |
 | Link single sign-on | `/admin/account/link-sso` (the card's form; also its page without JavaScript) | admin only | the parent's version is `sso/12-link-sso-wrong-password` |
-| Not found | any `/admin/*` page | a parent (guardian or caregiver) | see [Error pages](Error-pages.md), shot `errors/03-404-parent-on-admin` |
+| We can’t find that page | any `/admin/*` page | a parent (guardian or caregiver) | see [Error pages](Error-pages.md), shot `errors/03-404-parent-on-admin` |
 
 The shots are in the [screenshot catalogue](../screenshots/README.md#admin). The admin is refused by every route outside `/admin/*`, the sign-in page and the single sign-on pages: asking for a child's page sends the admin back to `/admin/parents`.
 

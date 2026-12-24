@@ -104,7 +104,7 @@ The password rules, checked in the browser before anything is sent:
 
 An 11-character password is refused on the field. The mismatch case (`auth/06-invite-mismatch`) puts "The passwords do not match" under the second field instead. Both fields keep what you typed.
 
-If the server limits the attempts, a message at the top of the form says "Too many attempts, try again in a minute" and both password fields are emptied (`auth/08-invite-rate-limited`). If the server cannot be reached the message is "The app cannot reach its server, try again soon".
+If the server limits the attempts, a message at the top of the form says "Too many attempts, try again in a minute" and both password fields are emptied (`auth/08-invite-rate-limited`). If the server cannot be reached the message is "Something went wrong on our side and this wasn’t saved. Try again in a moment."
 
 | Phone | Desktop |
 |---|---|
@@ -198,7 +198,7 @@ A reset link sets a password, so it works only while password sign-in is on: wit
 
 - **Accounts come only from a link.** The sign-in page carries a sentence about it and no link to an invite page. The wording is fixed: "No account yet? A guardian or the administrator sends you a one-time link."
 - **One generic failure.** A wrong password and an unknown username both read "Incorrect username or password". The username is kept and the password is cleared. Blank fields are refused on the field ("Enter your username", "Enter your password") and no sign-in is sent.
-- **Rate limit and server-down have their own sentences:** "Too many attempts, try again in a minute" and "The app cannot reach its server, try again soon". The same two sentences appear on the set-password forms.
+- **Rate limit and server-down have their own sentences:** "Too many attempts, try again in a minute" and "The app cannot reach its server, try again soon". On the set-password forms the second one is "Something went wrong on our side and this wasn’t saved. Try again in a moment."
 - **Password length** is 12 to 256 characters, counted as characters, not bytes. The form checks length and match in the browser; the server checks them again, so the page also works without JavaScript. A server refusal of the length reads "Use 12 to 256 characters".
 - **Link lifetimes** are 72 hours for an invite and 1 hour for a reset, and the invalid-link message names the lifetime of the link kind that was opened. A link works once. The two kinds are not interchangeable: an invite opened under `/reset/` (or the reverse) shows as invalid.
 - **One answer for every bad link:** used, expired, unknown, malformed, for a disabled account, or of the other kind. The heading stays that of the page that was opened ("Set your password" or "Set a new password").

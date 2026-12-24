@@ -70,20 +70,22 @@ Every sheet is also an ordinary page, so nothing depends on it. Without JavaScri
 | Access | Child profile: Manage access | `/kids/[kid]/access` | guardian | `sheets/13-access`, `14-access-added` |
 | Add a child | Switch child sheet, Choose a child, Home with no child | `/kids/new` | guardian | `sheets/15-add-child` |
 
-A caregiver gets the same "Not found" page as for an unknown child on the guardian pages, as before ([Error pages](Error-pages.md)).
+A caregiver gets the same "We can’t find that page" page as for an unknown child on the guardian pages, as before ([Error pages](Error-pages.md)).
 
 The rules the sheets show:
 
 - Title, **Close**, **Save** and **Cancel** are in every sheet. The sheet's name is the title of the page it also is (for example "Add a measurement").
-- A refused save shows "Check the fields with a message." and the field messages, and keeps the values.
+- A refused save shows "Check the fields with a message." and a message at every field that has a fault, keeps the values, and puts you in the first of those fields.
+- A save that did not work keeps the sheet or the page and what you typed. The message says "Couldn't save." and why: no connection, or something went wrong on the server. If your session has ended it has a **Sign in** link, which opens in a new tab; sign in there and press Save again. If somebody else has signed in on the device, nothing is sent. If no answer came, it says only "The app can’t reach its server right now", because the entry may have been stored: close the sheet and the list shows it if it was.
+- While a save is on its way a second tap on its button sends nothing.
 - Deleting asks first: the button opens a second step in the sheet, with the red confirm button and **Cancel**.
-- Saving a record that another person has deleted closes the sheet, reloads the list and says for nine seconds: "Someone deleted this entry, so it can’t be saved. It’s been removed from your list." If the child or the access is gone too, the Not found page opens.
-- A save that works shows one of these messages for about six seconds: Measurement added, saved or deleted; Vaccination recorded, saved or deleted; Dismissed; Course added, saved or deleted; Dose saved or deleted; Visit added, saved or recorded; Entry saved or deleted, and for a new entry what was logged, for example "Bottle logged · 120 ml"; Milestone saved or removed; Details saved; Modules saved; Access added; Role changed; Access removed; Child added; Child deleted; You left.
+- Saving a record that another person has deleted closes the sheet, reloads the list and says: "Someone deleted this entry, so it can’t be saved. It’s been removed from your list." If the child or the access is gone too, the page "We can’t find that page" opens.
+- A save that works shows one of these messages for a few seconds: Measurement added, saved or deleted; Vaccination recorded, saved or deleted; Dismissed; Course added, saved or deleted; Dose saved or deleted; Visit added, saved or recorded; Entry saved or deleted, and for a new entry what was logged, for example "Bottle logged · 120 ml"; Milestone saved or removed; Details saved; Modules saved; Access added; Role changed; Access removed; Child added; Child deleted; You left.
 - Not every message is captured: the screenshots show Measurement added, Access added and the refused save.
 - The Edit details sheet carries the delete-all-data section at its foot, as the page does. Deleting a child from the sheet has not been captured in a screenshot.
 - The **Modules** entry in More and in the side navigation, and **Child profile**, open their pages, not sheets.
 
-Not built yet: Undo in these messages, and the message after a save without JavaScript. See [Not built yet](Not-built-yet.md).
+Deleting a tracker entry, removing a milestone, dismissing a vaccine and changing or removing an access offer **Undo** in the message. Without JavaScript the page that the save leads to shows the message as a line at its top.
 
 The full list of captures is in the [screenshot catalogue](../screenshots/README.md).
 

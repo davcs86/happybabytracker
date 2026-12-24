@@ -127,13 +127,13 @@ You can leave a child you were added to as a caregiver. You lose access until a 
 
 1. Press **Leave this child**. The card opens.
 2. Read the sentence: "You will lose access to Leo. A guardian has to add you again."
-3. Press **Yes, leave Leo**. You land on Home, which opens your next child, or the welcome page if you have none.
+3. Press **Yes, leave Leo**. A message says "You left" and you land on Home, which opens your next child, or the welcome page if you have none.
 
 | Phone |
 |---|
 | <img src="../screenshots/home/09-leo-caregiver-leave-confirm-mobile.png" alt="The Leave this child card opened: the sentence You will lose access to Leo. A guardian has to add you again. and a red outlined button Yes, leave Leo" width="260"> |
 
-If the app cannot reach its server, the card stays open with the message "The app cannot reach its server, try again soon" above the sentence (`home/10-leo-leave-refused`), and nothing changes.
+If the app cannot reach its server, the card stays open with the message "Couldn't save. Something went wrong on our side and this wasn’t saved. Try again in a moment." (`home/10-leo-leave-refused` shows older words), and nothing changes.
 
 A guardian does not see this card. A guardian cannot leave as the child's only guardian; guardians manage who has access on the Access page ([Children and access](Children-and-access.md)).
 
@@ -159,7 +159,7 @@ A switched-off module has no tile in Quick log, no entry in More or the side nav
 
 | Screen | Route | Who can open it | States captured |
 |---|---|---|---|
-| Kid home | `/kids/[kid]` | Guardian, caregiver. No grant, or an unknown child, is the "Not found" page (`errors/01-404-unknown-kid`). The admin cannot open it. | `home/01-mia-nothing-logged`, `home/02-mia-busy-day`, `home/03-mia-busy-day-imperial`, `home/04-sleep-timer-overrun`, `home/05-newborn`, `home/06-ivy-13-months`, `home/07-due-many`, `home/08-leo-caregiver`, `home/09-leo-caregiver-leave-confirm`, `home/10-leo-leave-refused`, `home/11-leo-guardian-24-plus`, `home/12-nell-9-months`, `home/13-remy-preterm-corrected-age`, `home/14-otto-4-years-11-months`, `home/15-pia-5th-birthday`, `home/16-sami-30-months-milestones-off`, `kid-admin/03-home-with-modules-off` |
+| Kid home | `/kids/[kid]` | Guardian, caregiver. No grant, or an unknown child, is the "We can’t find that page" page (`errors/01-404-unknown-kid`). The admin cannot open it. | `home/01-mia-nothing-logged`, `home/02-mia-busy-day`, `home/03-mia-busy-day-imperial`, `home/04-sleep-timer-overrun`, `home/05-newborn`, `home/06-ivy-13-months`, `home/07-due-many`, `home/08-leo-caregiver`, `home/09-leo-caregiver-leave-confirm`, `home/10-leo-leave-refused`, `home/11-leo-guardian-24-plus`, `home/12-nell-9-months`, `home/13-remy-preterm-corrected-age`, `home/14-otto-4-years-11-months`, `home/15-pia-5th-birthday`, `home/16-sami-30-months-milestones-off`, `kid-admin/03-home-with-modules-off` |
 | Home entry point | `/` | Any parent. Redirects (303) to the remembered child, else the first child; with no child it shows the welcome page ([Navigation and shell](Navigation-and-shell.md)). | `shell/01-no-kids-welcome` |
 
 ### Rules the screens show

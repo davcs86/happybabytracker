@@ -133,7 +133,7 @@ At the bottom of the page (right column on a wide screen), **Dismiss older vacci
 
 1. Pick a date in **Due before**.
 2. Choose a **Reason**.
-3. Tap **Dismiss older vaccines**. The page says how many cards it dismissed, for example "Dismissed 1 vaccine." or "Dismissed 12 vaccines." (shot `05-dismiss-before-result`).
+3. Tap **Dismiss older vaccines**. The page says how many cards it dismissed, for example "Dismissed 1 vaccine" or "Dismissed 12 vaccines" (shot `05-dismiss-before-result`).
 
 Without a date, or with one in the future, the field says "Enter a date that is not in the future and not before the birth date". Open **Completed** to find them and undo any of them.
 
@@ -169,6 +169,6 @@ A caregiver sees the same schedule and can record doses. There is no **Dismiss**
 - **Recording limits**: lot up to 40 characters, product up to 80 characters, note up to 500 characters; the date between the birth date and today; at least one vaccine; "Other" needs a product name.
 - **Delete**: two steps, with "This removes the dose for everyone with access to {child}."
 - **Vaccination module switched off**: the page, the form and the edit page still open when addressed directly; the Vaccines link is hidden from the child's home and navigation (end-to-end test "stays reachable with the module off").
-- **Without JavaScript**: each visit is a disclosure, Dismiss and Undo are form posts that land on the Vaccines page with "Dismissed 1 vaccine." or "Dismissal undone" at its top, and the product shortcut does nothing (tick the vaccines by hand).
+- **Without JavaScript**: each visit is a disclosure, Dismiss and Undo are form posts that land on the Vaccines page with "Dismissed" or "Dismissal undone" at its top, and the product shortcut does nothing (tick the vaccines by hand).
 
 Back to the [wiki home](Home.md).
