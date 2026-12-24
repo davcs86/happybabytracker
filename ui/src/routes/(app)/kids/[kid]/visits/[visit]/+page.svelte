@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '$app/forms';
+	import { MediaQuery } from 'svelte/reactivity';
 	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import { Alert, Badge, Button, failedSave, toast } from '@hom3lab/tenant-kit-ui';
 	import { CHOICE_CLASS } from '#lib/components/field.js';
@@ -26,6 +27,8 @@
 	const label = $derived(VISIT_KIND_LABEL[visit.kind]);
 	const where = $derived([visit.provider, visit.location].filter(Boolean).join(' · '));
 	const outcome = $derived(hasOutcome(visit));
+	// The keyboard's order is the page's: notes before the buttons, but the left column first on a wide screen.
+	const wide = new MediaQuery('min-width: 1280px');
 	const records = $derived([
 		...visit.linked.growth.map((g) => ({
 			id: g.id,
@@ -90,7 +93,7 @@
 		<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">Times are in {zone}</p>
 	</div>
 
-	{#if outcome}
+	{#snippet afterVisit()}
 		<div class="contents xl:col-start-2 xl:row-start-2 xl:flex xl:flex-col xl:gap-[18px]">
 			{#if visit.outcomeNotes}
 				<section aria-labelledby="after-heading" class="flex flex-col gap-2.5">
@@ -124,7 +127,9 @@
 				</section>
 			{/if}
 		</div>
-	{/if}
+	{/snippet}
+
+	{#if outcome && !wide.current}{@render afterVisit()}{/if}
 
 	<div class="contents xl:col-start-1 xl:row-start-2 xl:flex xl:flex-col xl:gap-[18px]">
 		{#if form?.form === 'status' && form.message}
@@ -230,5 +235,7 @@
 			{/if}
 		</DeleteReveal>
 	</div>
+
+	{#if outcome && wide.current}{@render afterVisit()}{/if}
 </div>
 <!-- eslint-enable svelte/no-navigation-without-resolve -->

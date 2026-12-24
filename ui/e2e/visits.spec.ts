@@ -725,12 +725,48 @@ test('a visit’s notes and records come before its buttons on a phone, beside t
 	await expectAccessible(page);
 
 	await page.setViewportSize({ width: 1280, height: 800 });
-	const [title, notes, records, edit, remove] = await boxes();
-	expect(edit.x).toBe(title.x);
-	expect(remove.x).toBe(title.x);
-	expect(notes.x).toBeGreaterThan(edit.x + edit.width);
-	expect(records.x).toBe(notes.x);
-	expect(Math.abs(notes.y - edit.y)).toBeLessThan(24);
+	// The notes move in the page as the window grows, so the boxes are read again until they stand still.
+	await expect(async () => {
+		const [title, notes, records, edit, remove] = await boxes();
+		expect(edit.x).toBe(title.x);
+		expect(remove.x).toBe(title.x);
+		expect(notes.x).toBeGreaterThan(edit.x + edit.width);
+		expect(records.x).toBe(notes.x);
+		expect(Math.abs(notes.y - edit.y)).toBeLessThan(24);
+	}).toPass();
+});
+
+test('the keyboard reaches a visit’s records before its buttons on a phone, after them on a wide screen', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	const v = await seedVisit(page, kid, { starts_at: days(-2), kind: 'sick' });
+	await seedOutcome(page, kid, v, { notes: 'Ears are clear.', kg: '6.4' });
+	const record = page.getByRole('main').getByRole('link', { name: /^Growth/ });
+	const removal = confirmOf(page).locator('summary');
+	// The three in the order that Tab reaches them, from the heading on.
+	const order = async () => {
+		await page.goto(visitUrl(kid, v.id));
+		await page.waitForLoadState('networkidle');
+		await page.getByRole('heading', { level: 1 }).click();
+		const seen: string[] = [];
+		for (let i = 0; i < 8 && seen.length < 3; i++) {
+			await page.keyboard.press('Tab');
+			for (const [name, l] of [
+				['Edit', editLink(page)],
+				['record', record],
+				['Delete', removal]
+			] as const) {
+				if (await l.evaluate((e) => e === document.activeElement)) seen.push(name);
+			}
+		}
+		return seen;
+	};
+	await page.setViewportSize({ width: 390, height: 844 });
+	expect(await order()).toEqual(['record', 'Edit', 'Delete']);
+	await page.setViewportSize({ width: 1280, height: 800 });
+	expect(await order()).toEqual(['Edit', 'Delete', 'record']);
+	await expect(record).toHaveCount(1);
 });
 
 test('restoring a visit right after cancelling it shows one toast', async ({ page }) => {
