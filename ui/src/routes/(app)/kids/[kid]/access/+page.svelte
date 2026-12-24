@@ -2,6 +2,7 @@
 	import { onDestroy, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
+	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import { ERROR_CLASS } from '#lib/components/field.js';
 	import { Alert, Badge, Button, FormFrame, Input, Label, loadAgain } from '@hom3lab/tenant-kit-ui';
 	import { reloadSheet } from '#lib/drawer.js';
@@ -50,11 +51,11 @@
 		fields: { username, role: before },
 		undone
 	});
-	const CARD = 'flex flex-col gap-3 rounded-2xl border bg-card p-4';
 	const undoOf = (g: Grant, undone: string) => () => {
 		const back = asBefore(g.username, g.role, undone);
 		return () => back;
 	};
+	const CARD = 'flex flex-col gap-3 rounded-2xl border bg-card p-4';
 </script>
 
 <FormFrame
@@ -104,14 +105,20 @@
 									access before you leave or change your role.
 								</p>
 							{:else}
-								<form
-									method="POST"
+								<DeleteReveal
+									look="row"
 									action="?/remove"
-									use:enhance={saved('You left', { follow: true })}
+									trigger="Leave"
+									confirm="Leave {data.kid.name}"
+									message={null}
+									submit={saved('You left', { follow: true })}
 								>
 									<input type="hidden" name="parent_id" value={g.parentId} />
-									<Button type="submit" variant="outline">Leave</Button>
-								</form>
+									<p>
+										You will stop seeing {data.kid.name}. Entries stay for everyone else, and a
+										guardian can invite you again.
+									</p>
+								</DeleteReveal>
 							{/if}
 						{:else}
 							<div class="flex flex-wrap gap-2">

@@ -29,11 +29,17 @@
 			'max-w-[448px] rounded-2xl border-[1.5px] border-destructive bg-card px-4',
 			'flex min-h-12 cursor-pointer items-center font-semibold [overflow-wrap:anywhere] text-destructive',
 			'gap-3.5 pt-1 pb-4'
+		],
+		row: [
+			'open:w-full',
+			cn(buttonVariants({ variant: 'outline' }), 'flex w-fit cursor-pointer'),
+			'mt-2 gap-3 rounded-xl border-[1.5px] border-destructive bg-card p-3'
 		]
 	} as const;
 
 	let {
 		look,
+		action = '?/delete',
 		trigger,
 		confirm,
 		message,
@@ -46,6 +52,7 @@
 		children
 	}: {
 		look: keyof typeof LOOKS;
+		action?: string;
 		trigger: string;
 		confirm: string;
 		message: string | null | undefined;
@@ -87,7 +94,7 @@
 	</summary>
 	<form
 		method="POST"
-		action="?/delete"
+		{action}
 		novalidate
 		class="flex flex-col text-[13.5px] leading-normal [overflow-wrap:anywhere] {form}"
 		use:enhance={submit}

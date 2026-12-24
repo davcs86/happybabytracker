@@ -500,6 +500,31 @@ test('giving access to a person who has it changes the role or nothing, and Undo
 	await expect(cleos).toContainText('Caregiver');
 });
 
+test('Leave on Access asks first, with what it costs before its button', async ({ page }) => {
+	const kid = await anasKid(page, { name: 'Leo' });
+	await share(page, kid.id, cleo.username, 'Guardian');
+	await page.goto(`/kids/${kid.id}/access`);
+	await page.waitForLoadState('networkidle');
+	const own = page.getByRole('main').getByRole('listitem').filter({ hasText: ana.username });
+	const yes = own.getByRole('button', { name: 'Leave Leo', exact: true });
+	const leave = own.getByText('Leave', { exact: true });
+	const cost =
+		'You will stop seeing Leo. Entries stay for everyone else, and a guardian can invite you again.';
+	await expect(yes).toBeHidden();
+	await leave.click();
+	await expect(page).toHaveURL(`/kids/${kid.id}/access`);
+	await expect(own.getByText(cost)).toBeVisible();
+	await expect(yes).toBeVisible();
+	await expectAccessible(page);
+	await own.getByRole('link', { name: 'Cancel' }).click();
+	await expect(yes).toBeHidden();
+	await expect(leave).toBeFocused();
+	await leave.click();
+	await yes.click();
+	await expect(toast(page, 'You left')).toBeVisible();
+	await expect(page).not.toHaveURL(new RegExp(kid.id));
+});
+
 test('the Access sheet stays closed when its new list comes after it was closed', async ({
 	page
 }) => {

@@ -113,10 +113,10 @@ To give access to someone who has it already changes their role, if you chose th
 
 ### How do I leave a child?
 
-- A **guardian** chooses **Leave** on their own row in **People with access**. The button is there only while another active guardian remains. You land on your home page and the child is no longer in your list.
+- A **guardian** chooses **Leave** on their own row in **People with access**. The button is there only while another active guardian remains. A box opens: "You will stop seeing Mia. Entries stay for everyone else, and a guardian can invite you again." Choose **Leave Mia**, or **Cancel** to stay. You land on your home page and the child is no longer in your list.
 - A **caregiver** has no Access page. A caregiver leaves from the child's home with "Leave this child" and then "Yes, leave" and the child's name; see [Kid home](Kid-home.md).
 
-A child always keeps at least one guardian. If you are the only guardian the page says "You are Mia's only active guardian. Give another person guardian access before you leave or change your role." and there is no **Leave** button. A guardian whose account is disabled does not count. If the other guardian left after you opened the page, **Leave** is refused with "A child needs at least one guardian." The same refusal applies to removing the last guardian or making them a caregiver. Give another person guardian access first.
+A child always keeps at least one guardian. If you are the only guardian the page says "You are Mia's only active guardian. Give another person guardian access before you leave or change your role." and there is no **Leave** button. A guardian whose account is disabled does not count. If the other guardian left after you opened the page, leaving is refused with "A child needs at least one guardian." The same refusal applies to removing the last guardian or making them a caregiver. Give another person guardian access first.
 
 | Phone |
 |---|
