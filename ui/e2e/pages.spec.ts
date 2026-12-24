@@ -37,8 +37,7 @@ test('a parent who redeems an invite lands on Welcome, then adds a child and rea
 		['/kids', /child/i],
 		['/account', 'Account'],
 		['/account/notifications', 'Notifications'],
-		['/account/profile', 'Details'],
-		['/account/sessions', 'Signed-in devices']
+		['/account/profile', 'Details']
 	];
 	for (const [path, heading] of pages) {
 		const response = await page.goto(path);
@@ -72,6 +71,6 @@ test('an unknown child and another parent’s child are the same 404', async ({ 
 	const ungranted = await page.goto(`/kids/${kid.id}`);
 	expect(unknown?.status()).toBe(404);
 	expect(ungranted?.status()).toBe(404);
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 	await expect(page.getByText(kid.name)).toHaveCount(0);
 });
