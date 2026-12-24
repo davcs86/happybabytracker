@@ -1,5 +1,6 @@
 <script lang="ts">
 	import CheckIcon from '@lucide/svelte/icons/check';
+	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { resolve } from '$app/paths';
 	import Field from '#lib/components/entry/Field.svelte';
 	import TimelineRow, { TIMELINE_VISUAL } from '#lib/components/TimelineRow.svelte';
@@ -135,49 +136,65 @@
 				</ul>
 			</section>
 		{/if}
-		<form method="GET" action={path} class="flex flex-col gap-[18px]">
-			<div class="grid grid-cols-2 gap-3">
-				<Field id="timeline-from" label="From" error={error('from')}>
-					{#snippet children(control)}
-						<Input {...control} type="date" name="from" value={data.filter.from} required />
-					{/snippet}
-				</Field>
-				<Field id="timeline-to" label="To" error={error('to')}>
-					{#snippet children(control)}
-						<Input {...control} type="date" name="to" value={data.filter.to} required />
-					{/snippet}
-				</Field>
-			</div>
-			<fieldset class="m-0 min-w-0 border-0 p-0">
-				<legend
-					class="mb-2 p-0 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase"
-					>Show</legend
-				>
-				<div class="flex flex-wrap gap-2">
-					{#each TIMELINE_KINDS as kind (kind)}
-						{@const Icon = TIMELINE_VISUAL[kind].icon}
-						<label
-							class="relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm border bg-card px-3.5 text-sm font-medium has-checked:border-primary has-checked:bg-accent has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
-						>
-							<input
-								type="checkbox"
-								name="types"
-								value={TIMELINE_TYPE[kind]}
-								checked={data.filter.kinds.includes(kind)}
-								class="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0"
-							/>
-							<CheckIcon
-								aria-hidden="true"
-								class="hidden size-3.5 text-primary peer-checked:block"
-							/>
-							<Icon aria-hidden="true" class="size-4" />
-							{TIMELINE_LABEL[kind]}
-						</label>
-					{/each}
+		<!-- Folded on a phone and a tablet only: from 1280 px the form shows whether the details are open or not. -->
+		<details
+			class="group xl:[&::details-content]:[content-visibility:visible]"
+			open={data.fold.open}
+		>
+			<summary
+				class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2.5 rounded-xl border bg-card px-3.5 py-2 text-sm font-semibold [overflow-wrap:anywhere] xl:supports-[selector(::details-content)]:hidden [&::-webkit-details-marker]:hidden"
+			>
+				{data.fold.label}
+				<ChevronDownIcon
+					aria-hidden="true"
+					class="size-4 shrink-0 group-open:rotate-180 motion-safe:transition-transform"
+				/>
+			</summary>
+			<form method="GET" action={path} class="mt-3.5 flex flex-col gap-[18px] xl:mt-0">
+				<div class="grid grid-cols-2 gap-3">
+					<Field id="timeline-from" label="From" error={error('from')}>
+						{#snippet children(control)}
+							<Input {...control} type="date" name="from" value={data.filter.from} required />
+						{/snippet}
+					</Field>
+					<Field id="timeline-to" label="To" error={error('to')}>
+						{#snippet children(control)}
+							<Input {...control} type="date" name="to" value={data.filter.to} required />
+						{/snippet}
+					</Field>
 				</div>
-			</fieldset>
-			<Button type="submit" variant="outline" class="self-start">Show</Button>
-		</form>
+				<fieldset class="m-0 min-w-0 border-0 p-0">
+					<legend
+						class="mb-2 p-0 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase"
+					>
+						Show
+					</legend>
+					<div class="flex flex-wrap gap-2">
+						{#each TIMELINE_KINDS as kind (kind)}
+							{@const Icon = TIMELINE_VISUAL[kind].icon}
+							<label
+								class="relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm border bg-card px-3.5 text-sm font-medium has-checked:border-primary has-checked:bg-accent has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+							>
+								<input
+									type="checkbox"
+									name="types"
+									value={TIMELINE_TYPE[kind]}
+									checked={data.filter.narrowed && data.filter.kinds.includes(kind)}
+									class="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0"
+								/>
+								<CheckIcon
+									aria-hidden="true"
+									class="hidden size-3.5 text-primary peer-checked:block"
+								/>
+								<Icon aria-hidden="true" class="size-4" />
+								{TIMELINE_LABEL[kind]}
+							</label>
+						{/each}
+					</div>
+				</fieldset>
+				<Button type="submit" variant="outline" class="self-start">Show</Button>
+			</form>
+		</details>
 	</div>
 
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">

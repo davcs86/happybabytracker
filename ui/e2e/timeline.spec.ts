@@ -241,7 +241,7 @@ test.describe('as Ana', () => {
 		await expectAccessible(page);
 	});
 
-	test('the filter form shows the kid’s dates and every enabled tracker, ticked', async ({
+	test('the filter form shows the kid’s dates and every tracker, none pressed', async ({
 		page
 	}) => {
 		const kid = await addKid(page);
@@ -258,7 +258,7 @@ test.describe('as Ana', () => {
 			'Symptoms',
 			'Visits'
 		]) {
-			await expect(box(page, name)).toBeChecked();
+			await expect(box(page, name)).not.toBeChecked();
 		}
 		await expect(page.getByText('Nothing logged in this range')).toBeVisible();
 		await expectAccessible(page);
@@ -281,7 +281,7 @@ test.describe('as Ana', () => {
 		await expect(link(page, /Diaper wet/)).toBeVisible();
 	});
 
-	test('unticking a tracker hides its entries, ticking it again brings them back', async ({
+	test('pressing one tracker lists it alone, and releasing it brings the rest back', async ({
 		page
 	}) => {
 		const kid = await addKid(page);
@@ -290,29 +290,30 @@ test.describe('as Ana', () => {
 		await untilHydrated(page.getByLabel('From', { exact: true }));
 		await expect(link(page, /Bottle 120 ml/)).toBeVisible();
 
-		await box(page, 'Bottle').uncheck();
+		await box(page, 'Diaper').check();
 		await show(page);
-		await page.waitForURL(/types=/);
-		await expect(box(page, 'Bottle')).not.toBeChecked();
-		await expect(box(page, 'Sleep')).toBeChecked();
+		await page.waitForURL(/types=diaper$/);
+		await expect(box(page, 'Diaper')).toBeChecked();
+		await expect(box(page, 'Sleep')).not.toBeChecked();
 		await expect(link(page, /Bottle 120 ml/)).toHaveCount(0);
 		await expect(link(page, '11:30 Diaper wet')).toBeVisible();
-		await expect(totals(page, DAY1)).toHaveText(['Diapers 1 (1 wet)', 'Sleep 1 h 35 min']);
+		await expect(totals(page, DAY1)).toHaveText(['Diapers 1 (1 wet)']);
 
-		await box(page, 'Bottle').check();
+		await box(page, 'Diaper').uncheck();
 		await show(page);
 		await expect(link(page, /Bottle 120 ml/)).toBeVisible();
+		await expect(page).not.toHaveURL(/types=/);
 		await expect(totals(page, DAY1).first()).toHaveText('Bottles 1 · 120 ml');
 	});
 
-	test('a switched-off module’s entries stay hidden until its box is ticked', async ({ page }) => {
+	test('a switched-off module’s entries stay hidden until its chip is pressed', async ({
+		page
+	}) => {
 		const kid = await addKid(page);
 		await seedTwoDays(page, kid.id);
 		await setModules(page, kid.id, { Bottle: false });
 		await page.goto(timelineUrl(kid.id, RANGE));
 		await untilHydrated(page.getByLabel('From', { exact: true }));
-		await expect(box(page, 'Bottle')).not.toBeChecked();
-		await expect(box(page, 'Diaper')).toBeChecked();
 		await expect(link(page, /Bottle 120 ml/)).toHaveCount(0);
 		await expect(link(page, '11:30 Diaper wet')).toBeVisible();
 		await expect(totals(page, DAY1)).toHaveText(['Diapers 1 (1 wet)', 'Sleep 1 h 35 min']);
@@ -320,8 +321,8 @@ test.describe('as Ana', () => {
 		await box(page, 'Bottle').check();
 		await show(page);
 		await expect(link(page, '09:05 Bottle 120 ml')).toBeVisible();
-		await expect(link(page, '11:30 Diaper wet')).toBeVisible();
-		await expect(totals(page, DAY1).first()).toHaveText('Bottles 1 · 120 ml');
+		await expect(link(page, '11:30 Diaper wet')).toHaveCount(0);
+		await expect(totals(page, DAY1)).toHaveText(['Bottles 1 · 120 ml']);
 	});
 
 	test('a visit is a row of its day, Cancelled when it is, and opens the visit page', async ({
@@ -330,7 +331,6 @@ test.describe('as Ana', () => {
 		const kid = await addKid(page);
 		const { sick, dental } = await seedVisits(page, kid.id);
 		await page.goto(timelineUrl(kid.id, `from=${DAY1}&to=${DAY1}`));
-		await expect(box(page, 'Visits')).toBeChecked();
 		const rows = entries(page, DAY1).getByRole('link');
 		await expect(rows).toHaveCount(3);
 		await expect(rows.nth(0)).toHaveAccessibleName(DENTAL);
@@ -349,7 +349,7 @@ test.describe('as Ana', () => {
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 	});
 
-	test('the Visits box narrows the timeline to visits, and unticking it hides them', async ({
+	test('the Visits chip narrows the timeline to visits, and another chip hides them', async ({
 		page
 	}) => {
 		const kid = await addKid(page);
@@ -371,15 +371,13 @@ test.describe('as Ana', () => {
 		await expect(link(page, DENTAL)).toHaveCount(0);
 	});
 
-	test('with Medical visits off, visits stay hidden until the Visits box is ticked', async ({
+	test('with Medical visits off, visits stay hidden until the Visits chip is pressed', async ({
 		page
 	}) => {
 		const kid = await addKid(page);
 		await seedVisits(page, kid.id);
 		await setModules(page, kid.id, { 'Medical visits': false });
 		await page.goto(timelineUrl(kid.id, `from=${DAY1}&to=${DAY1}`));
-		await expect(box(page, 'Visits')).not.toBeChecked();
-		await expect(box(page, 'Diaper')).toBeChecked();
 		await expect(link(page, '11:30 Diaper wet')).toBeVisible();
 		await expect(link(page, SICK)).toHaveCount(0);
 		await expectAccessible(page);
@@ -389,7 +387,7 @@ test.describe('as Ana', () => {
 		await show(page);
 		await expect(link(page, SICK)).toBeVisible();
 		await expect(link(page, DENTAL)).toBeVisible();
-		await expect(link(page, '11:30 Diaper wet')).toBeVisible();
+		await expect(link(page, '11:30 Diaper wet')).toHaveCount(0);
 	});
 
 	test('Older reaches the second page without repeating an entry, Back to newest returns', async ({
@@ -409,7 +407,7 @@ test.describe('as Ana', () => {
 		});
 		await page.goto(timelineUrl(kid.id, `from=${PAGE_DAY}&to=${PAGE_DAY}`));
 		await untilHydrated(page.getByLabel('From', { exact: true }));
-		await box(page, 'Bottle').uncheck();
+		await box(page, 'Diaper').check();
 		await show(page);
 		await page.waitForURL(/types=/);
 		await page.getByRole('link', { name: 'Older' }).click();
@@ -530,7 +528,7 @@ test.describe('as Ana', () => {
 		await expect.poll(() => entryNames(page, DAY1)).toEqual(['13:30 Diaper wet']);
 	});
 
-	test('the Symptom box narrows the timeline to symptoms, and unticking it hides them', async ({
+	test('the Symptoms chip narrows the timeline to symptoms, and another chip hides them', async ({
 		page
 	}) => {
 		const kid = await addKid(page);
@@ -548,9 +546,9 @@ test.describe('as Ana', () => {
 
 		await page.goto(timelineUrl(kid.id, RANGE));
 		await untilHydrated(page.getByLabel('From', { exact: true }));
-		await box(page, 'Symptoms').uncheck();
+		await box(page, 'Diaper').check();
 		await show(page);
-		await page.waitForURL(/types=/);
+		await page.waitForURL(/types=diaper$/);
 		await expect(box(page, 'Symptoms')).not.toBeChecked();
 		await expect.poll(() => entryNames(page, DAY1)).toEqual(['11:30 Diaper wet']);
 	});
@@ -692,6 +690,54 @@ test.describe('as Ana', () => {
 			await expect(entries(page, DAY1)).toHaveCount(1);
 			expect(await overflows(page)).toBe(false);
 		});
+
+		test('the filter is folded and says what is shown; one chip and Show leave it open', async ({
+			page
+		}) => {
+			const kid = await addKid(page);
+			await logEntry(page, kid.id, 'diapers', { kind: 'wet' });
+			await logEntry(page, kid.id, 'meals', { what: 'pear' });
+			await page.goto(`/kids/${kid.id}/timeline`);
+			const fold = page.locator('summary', { hasText: 'Filter: 7 days, all' });
+			await expect(fold).toHaveCSS('min-height', '48px');
+			await expect(page.getByRole('button', { name: 'Show', exact: true })).toBeHidden();
+			await expect(link(page, /Diaper wet$/)).toBeInViewport();
+			await expectAccessible(page);
+
+			await untilHydrated(fold);
+			await fold.click();
+			await box(page, 'Solids').check();
+			await show(page);
+			await page.waitForURL(/types=meal$/);
+			await expect(page.locator('summary', { hasText: 'Filter: 7 days, solids' })).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Show', exact: true })).toBeVisible();
+			await expect(link(page, /Diaper wet$/)).toHaveCount(0);
+
+			await page.getByRole('link', { name: /^Yesterday: / }).click();
+			await page.waitForURL(/from=(\S+)&to=\1/);
+			await box(page, 'Solids').uncheck();
+			await show(page);
+			await expect(page.locator('summary', { hasText: 'Filter: yesterday, all' })).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Show', exact: true })).toBeHidden();
+
+			await page.goto(timelineUrl(kid.id, `from=${DAY2}&to=${DAY1}`));
+			const to = page.getByLabel('To', { exact: true });
+			await expectFieldError(to, 'The end date is before the start date');
+			await expect(to).toBeVisible();
+		});
+	});
+
+	test('from 1280 px the filter shows without its fold', async ({ page }) => {
+		const kid = await addKid(page);
+		await page.goto(`/kids/${kid.id}/timeline`);
+		await expect(page.locator('summary', { hasText: 'Filter:' })).toBeHidden();
+		await untilHydrated(page.getByLabel('From', { exact: true }));
+		await box(page, 'Solids').check();
+		await show(page);
+		await page.waitForURL(/types=meal$/);
+		await page.getByRole('link', { name: /^Yesterday: / }).click();
+		await expect(box(page, 'Solids')).toBeChecked();
+		await expectAccessible(page);
 	});
 
 	test.describe('without JavaScript', () => {
@@ -705,12 +751,13 @@ test.describe('as Ana', () => {
 			const kid = await addKid(page);
 			await seedTwoDays(page, kid.id);
 			await page.goto(timelineUrl(kid.id, RANGE));
-			await box(page, 'Sleep').uncheck();
-			await box(page, 'Diaper').uncheck();
+			await box(page, 'Nursing').check();
+			await box(page, 'Solids').check();
 			await page.getByLabel('From', { exact: true }).fill(DAY2);
 			await show(page);
-			await expect(page).toHaveURL(/from=2026-10-15&to=2026-10-15&types=bottle/);
-			await expect(entries(page, DAY2)).toHaveCount(3);
+			await expect(page).toHaveURL(/from=2026-10-15&to=2026-10-15&types=nursing&types=meal/);
+			await expect(entries(page, DAY2)).toHaveCount(2);
+			await expect(box(page, 'Nursing')).toBeChecked();
 			await expect(box(page, 'Sleep')).not.toBeChecked();
 		});
 	});

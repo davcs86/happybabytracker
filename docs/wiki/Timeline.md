@@ -9,7 +9,7 @@ With JavaScript, the edit form a row leads to open in a sheet over the page you 
 ### How do I see what happened today?
 
 1. Open **Timeline** in the tab bar (phone) or the side navigation (wide screens).
-2. The page opens on the child's today. Both date fields hold today's date and every tracker the child uses is ticked.
+2. The page opens on the child's today. Both date fields hold today's date and no chip is pressed, which shows every tracker the child uses. On a phone the dates and the chips are folded under **Filter: 7 days, all**; tap it to open them.
 3. Entries sit under a heading such as "Today", "Yesterday" or "22 Nov", newest first. Under the heading, a line of day totals sums what the day holds, for example bottles and millilitres, nursing minutes, diapers, sleep.
 
 With nothing logged, the page says "Nothing logged in this range" and offers a **Log something** button.
@@ -38,8 +38,11 @@ On a wide screen the filter sits on the left and the entries on the right.
 
 ### How do I look at other days?
 
-1. Change **From** and **To**. They are the child's calendar dates.
-2. Press **Show**.
+1. On a phone, tap **Filter** under the week strip.
+2. Change **From** and **To**. They are the child's calendar dates.
+3. Press **Show**.
+
+The line of the fold says what the page shows, for example "Filter: 14 Oct – 20 Oct, all". It stays open while a chip is pressed or the dates are not those of the week strip.
 
 The range can be at most 93 days. If **To** is before **From**, the page shows "The end date is before the start date" under **To** and lists nothing. A date that is not a date shows "Enter a valid date" under the field. A range longer than 93 days shows "Pick at most 93 days".
 
@@ -49,18 +52,18 @@ The range can be at most 93 days. If **To** is before **From**, the page shows "
 
 ### How do I show only some kinds of entry?
 
-The **Show** row has one chip per tracker: Bottle, Nursing, Pumping, Sleep, Diaper, Solids, Symptoms and Visits. A ticked chip has a check mark and a coloured border.
+The **Show** row has one chip per tracker: Bottle, Nursing, Pumping, Sleep, Diaper, Solids, Symptoms and Visits. No chip is pressed at first, and the page shows everything. A pressed chip has a check mark and a coloured border.
 
-1. Tap a chip to tick or untick it.
+1. Tap the chips of the kinds you want to see.
 2. Press **Show**.
 
-For example, with only Symptoms ticked the page lists the fever, cough and other symptoms of the range (shot `04-symptoms-only`), and with Bottle, Nursing and Pumping ticked it lists the feeds (shot `05-feeding-only`). The day totals follow the chips: only the trackers you show are summed.
+For example, with only Symptoms pressed the page lists the fever, cough and other symptoms of the range (shot `04-symptoms-only`), and with Bottle, Nursing and Pumping pressed it lists the feeds (shot `05-feeding-only`). The day totals follow the chips: only the trackers you show are summed.
 
-If you untick every chip and press **Show**, the page goes back to the trackers the child uses.
+Release every chip and press **Show** to see everything the child uses again.
 
 ### Where are medical visits?
 
-Each medical visit is a row on its day, at its time, named by its kind ("Well-child visit", "Sick visit" and so on), with "Cancelled" under a cancelled one. Tick only **Visits** to list them alone. Tapping the row opens the visit's page, not an edit form ([Medical visits](Medical-visits.md)).
+Each medical visit is a row on its day, at its time, named by its kind ("Well-child visit", "Sick visit" and so on), with "Cancelled" under a cancelled one. Press only **Visits** to list them alone. Tapping the row opens the visit's page, not an edit form ([Medical visits](Medical-visits.md)).
 
 | Phone |
 |---|
@@ -68,7 +71,7 @@ Each medical visit is a row on its day, at its time, named by its kind ("Well-ch
 
 ### What if a tracker is switched off for this child?
 
-A guardian can switch a tracker off for a child. Its chip then starts unticked and its entries are hidden. Tick the chip and press **Show** to see them anyway.
+A guardian can switch a tracker off for a child. Its entries are then hidden. Press its chip and **Show** to see them anyway.
 
 | Phone |
 |---|
@@ -120,11 +123,11 @@ Yes. A caregiver reads and opens the entries of the children they were added to,
 
 ### Rules the screens show
 
-- **Default range**: the seven days of the Last 7 days strip, ending on the child's today in the child's time zone, with every tracker the child uses ticked. Pick a day in the strip to see that day alone. A day is the child's calendar day, so a 23-hour day (a clock change) still sits under one heading.
+- **Default range**: the seven days of the Last 7 days strip, ending on the child's today in the child's time zone, with no chip pressed. Pick a day in the strip to see that day alone. A day is the child's calendar day, so a 23-hour day (a clock change) still sits under one heading.
 - **Query**: the filter is a plain form (`from`, `to`, repeated `types`) so it works without JavaScript, and **Older** and **Back to newest** are plain links.
 - **Order and paging**: newest first, 50 entries per page. Totals per day come from a separate summary of the whole range and cover the trackers shown.
 - **Validation messages**: "Enter a valid date" (a date that cannot be read), "The end date is before the start date" (on **To**), "Pick at most 93 days" (on **To**), "That page link no longer works" (an Older link the API refuses, with **Back to newest**). None of them is an error page.
-- **Filter chips**: Bottle, Nursing, Pumping, Sleep, Diaper, Solids, Symptoms, Visits. With no chip ticked, the child's enabled trackers apply. A switched-off module starts unticked.
+- **Filter chips**: Bottle, Nursing, Pumping, Sleep, Diaper, Solids, Symptoms, Visits. With no chip pressed, the child's enabled trackers apply. The filter is folded below 1280 px and always open from there.
 - **Sleep**: shows `start–end`, plus `+N day` when it ends on a later day, and "Sleep since HH:MM" while it runs. It sits under the day it started.
 - **Units**: the viewer's own units for volume, weight and temperature.
 - **Long text**: a 200-character meal or note wraps inside its card (shot `09-first-page-older`, phone width).

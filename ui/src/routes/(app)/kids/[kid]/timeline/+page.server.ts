@@ -4,6 +4,7 @@ import {
 	INVALID_CURSOR,
 	INVALID_DATE,
 	defaultKinds,
+	filterFold,
 	groupByDay,
 	readFilter,
 	shownModules,
@@ -65,6 +66,8 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies, paren
 			temp: session?.parent?.units.temp ?? 'c'
 		},
 		filter,
+		// Refused dates have no words, and their fields have to be seen.
+		fold: error ? { label: 'Filter', open: true } : filterFold(filter, now, zone),
 		newest: filter.cursor ? timelineSearch(filter, null) : null,
 		days: [] as Day[],
 		older: null as string | null,

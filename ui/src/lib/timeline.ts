@@ -1,4 +1,4 @@
-import { dayHeading } from './dates';
+import { dayHeading, dayLabel, inSentence } from './dates';
 import { localDate, temperatureText } from './entry-edit';
 import {
 	BOTTLE_CONTENT_LABEL,
@@ -8,6 +8,7 @@ import {
 	TEMP_METHOD_LABEL,
 	TEMP_UNIT_LABEL,
 	TIMELINE_KINDS,
+	TIMELINE_LABEL,
 	TIMELINE_TYPE,
 	TRACKER_LABEL,
 	TRACKER_ROUTE,
@@ -180,7 +181,7 @@ export function shownModules(kinds: readonly TimelineKind[]): Set<ModuleId> {
 export type TimelineFilter = {
 	from: string;
 	to: string;
-	// What the boxes show: the typed selection, else the enabled kinds.
+	// What is listed: the pressed chips' kinds, else the enabled ones.
 	kinds: TimelineKind[];
 	// True when the selection differs from the enabled kinds, so the API is told.
 	narrowed: boolean;
@@ -259,6 +260,26 @@ const addDays = (date: string, n: number) =>
 // The week strip's days: the seven ending today, oldest first.
 export const weekDates = (today: string): string[] =>
 	Array.from({ length: WEEK_DAYS }, (_, i) => addDays(today, i - (WEEK_DAYS - 1)));
+
+/** The filter's fold on a phone: what the page shows, and whether that is more than a day or the week of the strip. */
+export function filterFold(
+	{ from, to, kinds, narrowed }: TimelineFilter,
+	now: Date | number,
+	zone: string
+): { label: string; open: boolean } {
+	const days = weekDates(localDate(new Date(now).toISOString(), zone));
+	const week = from === days[0] && to === days[days.length - 1];
+	const range = week
+		? `${WEEK_DAYS} days`
+		: from === to
+			? inSentence(dayHeading(from, now, zone))
+			: `${dayLabel(from, now, zone)} – ${dayLabel(to, now, zone)}`;
+	const shown = narrowed ? kinds.map((k) => TIMELINE_LABEL[k].toLowerCase()).join(', ') : 'all';
+	return {
+		label: `Filter: ${range}, ${shown}`,
+		open: narrowed || !(week || (from === to && days.includes(from)))
+	};
+}
 
 export type WeekCell = {
 	date: string;

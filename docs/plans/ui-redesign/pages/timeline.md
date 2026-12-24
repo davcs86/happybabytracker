@@ -136,3 +136,13 @@ Phone frame 390 px wide, content height 3296 px; side-nav frame 980 px wide, con
 ## Owner decision 2026-12-24: dates
 
 A day's heading is "Today", "Yesterday", "22 Dec" or "22 Dec 2025" (DESIGN 9). The strip keeps its short weekdays.
+
+## Owner decision 2026-12-24: the filter
+
+- Below 1280 px the dates, the chips and Show fold into one closed disclosure of 48 px after the week strip. Its
+  summary says what the page shows: "Filter: 7 days, all", "Filter: yesterday, bottle, diaper",
+  "Filter: 14 Oct – 20 Oct, all". It is open while a chip is pressed, for dates that the strip does not give, and when
+  a date is refused; a day tapped in the strip leaves it closed. From 1280 px the form stands open, as drawn.
+- No chip is pressed at first, and none pressed lists everything the child's modules have, as PATTERNS P4 says. One
+  tap and Show list one kind. The prototype draws the chips pressed.
+- A switched-off module's chip, pressed, lists that module's entries; with none pressed they stay hidden.

@@ -2,6 +2,7 @@ import { describe, expect, it } from './vitest';
 import { SUMMARY_MAX_DAYS } from '../../src/lib/constants';
 import {
 	defaultKinds,
+	filterFold,
 	groupByDay,
 	sinceLast,
 	weekCells,
@@ -594,6 +595,33 @@ describe('weekDates', () => {
 			'2026-12-01',
 			'2026-12-02'
 		]);
+	});
+});
+
+describe('filterFold', () => {
+	const now = new Date('2026-11-22T12:00:00Z');
+	const fold = (query: string) => filterFold(readFilter(params(query), ctx).filter, now, 'UTC');
+	it('is closed on the week and on a day of the strip, and says which', () => {
+		expect(fold('')).toEqual({ label: 'Filter: 7 days, all', open: false });
+		expect(fold('from=2026-11-22&to=2026-11-22')).toEqual({
+			label: 'Filter: today, all',
+			open: false
+		});
+		expect(fold('from=2026-11-18&to=2026-11-18')).toEqual({
+			label: 'Filter: 18 Nov, all',
+			open: false
+		});
+	});
+	it('is open with a chip pressed or other dates', () => {
+		expect(fold('types=diaper&types=bottle')).toEqual({
+			label: 'Filter: 7 days, bottle, diaper',
+			open: true
+		});
+		expect(fold('from=2025-12-30&to=2026-01-02')).toEqual({
+			label: 'Filter: 30 Dec 2025 – 2 Jan, all',
+			open: true
+		});
+		expect(fold('from=2026-11-01&to=2026-11-01').open).toBe(true);
 	});
 });
 
