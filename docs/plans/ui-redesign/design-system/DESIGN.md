@@ -78,7 +78,7 @@ Known imbalances (accepted, not bugs): Vaccines, Admin and Choose child have a m
 ### 3.1 Primary
 - **Phone:** bottom tab bar, four items: Home, Timeline, Growth, More. 22 px icons, 12 px labels (floor). Current item: `aria-current="page"`, primary colour.
 - **Side nav (≥ 768, including wide):** Home, Timeline, Growth, a hairline, then every More entry inline, so each is one click. "More" does not exist at ≥ 768. *(owner decision: two fewer clicks.)*
-- **One source of both lists.** A single function returns `{ more[], side[] }` from one entry table, so the phone sheet and the side nav cannot drift. Entries, in order: Vaccines, Medication, Milestones, Export PDF, Modules*, Child profile*, My profile, Change theme, **Sign out** (last). *Guardian only.
+- **One source of both lists.** A single function returns `{ more[], side[] }` from one entry table, so the phone sheet and the side nav cannot drift. Entries, in order: Vaccines, Medication, Visits, Milestones, Export PDF, Modules*, Child profile*, Account, and after them the two that are no pages: Change theme, **Sign out** (last). *Guardian only. Account, once "My profile", is the last page of the list, for a parent and for the admin *(owner, 2026-12-24)*.
 - **Module on/off.** An entry for a module that is switched off for the child is hidden only where the owner decided so (open question for Medication in this product; see the preset notes). A page reached directly for a switched-off module MUST show its off state (section 8.5), never an empty list.
 - **Current page.** Child routes of a section count as the section (a Course/Dose form highlights Medication; the Milestone form highlights Milestones).
 - **Sign out.** Last entry in More and in the side nav, note "This device". Production: a form POST to the sign-out route that clears the local session even if the API cannot be reached.
@@ -112,10 +112,10 @@ Bottom sheet, max width 480 px, radius `20 20 0 0`, handle 36 × 4 px (radius 2)
 ### 4.3 Validation and failure
 - Field-level messages sit under the field, `role="alert"` is not used per field; the field gets `aria-invalid="true"` and `aria-describedby` to its message; the message uses words (never colour alone), 12.5 px/600.
 - A form-level summary alert ("Check the fields with a message.") appears above the fields when any field is refused.
-- A **failed save** (offline/server) keeps the sheet open, keeps every value, and shows an alert "Couldn’t save. {reason}" inside the sheet. A toast is used only when no sheet is open. Retry is the same button.
+- A **failed save** (offline/server) keeps the sheet open, keeps every value, and shows an alert "Couldn’t save. {reason}" inside the sheet. A form on a page of its own shows the same alert above the form, refused or failed *(owner, 2026-12-24)*. A toast is used only when no form is open. Retry is the same button.
 - **Conflicts** (another phone changed the thing) show the fixed sentences in 8.2 and refresh the list in place.
 - Dates: never in the future beyond a 5-minute tolerance; never before the birth date; error words state the rule ("The date can’t be in the future.").
-- Passwords: at least 12 characters; mismatch is refused on the confirm field.
+- Passwords: at least 16 characters, the kit's rule *(owner, 2026-12-24; before: 12)*; mismatch is refused on the confirm field.
 - `novalidate` on forms so only the product's messages show, never the browser's bubbles.
 - Inputs, selects and textareas: 16 px text (prevents iOS focus zoom), 48 px high (44 px for the narrow inline weight fields), radius 8, `0 12px` padding, 1 px `--border`, `--background` fill, shadow `0 1px 2px rgb(0 0 0 / .05)`. Focus: border becomes `--primary` and a 3 px ring (`--primary` at 32 %) is added. `aria-invalid="true"` switches the border colour to `--destructive`; the message beside it carries the meaning.
 
@@ -172,6 +172,13 @@ Destructive and irreversible actions keep a **text label** ("Remove", "Remove ac
 
 Toast action colour is its own token (`--toast-link`) because the toast surface is inverted: on a light-theme toast (dark surface) it is light; on a dark-theme toast (light surface) it is dark. Never reuse `--primary` there.
 
+**The words of a toast** *(owner, 2026-12-24)*: the thing and what became of it, without a full stop.
+- A record: "Measurement added", "Measurement saved", "Measurement deleted", and so with Child, Course, Dose, Entry, Milestone, Vaccination and Visit where they have the action. A visit's outcome is "Visit recorded", a vaccination "Vaccination recorded", a dose "Dose logged". Cancel says "Visit cancelled", a milestone taken back "Milestone removed", a dismissed vaccine "Dismissed".
+- A quick log says what was logged: "Bottle logged · 120 ml", "Sleep started", "Slept 47 min", "Nursing logged · 12 min".
+- Undo reached: "Entry restored", "Milestone restored", "Visit restored", "Access restored", "Role restored", "Dismissal undone". Undo refused: "Could not undo that".
+- Settings: "Details saved" (a child), "Modules saved", "Saved" (Account's details, notifications), "Password changed", "Link copied".
+- People: "Access added", "Role changed", "Access removed", "{name} already has access as a caregiver" or "… as a guardian" when nothing changed, "Disabled {name}", "Enabled {name}".
+
 ### 8.2 Write outcomes (fixed wording)
 | Outcome | Sentence |
 |---|---|
@@ -180,6 +187,7 @@ Toast action colour is its own token (`--toast-link`) because the toast surface 
 | Already running | "This was already started. It’s shown now." It may be the same person's second tap, so no one is named *(owner, 2026-12-24)* |
 | Already ended | "This was already ended. It’s updated now." *(owner, 2026-12-24)* |
 | A visit changed in the meantime | "This visit was changed after you opened it. It’s shown now; your entries are kept." *(owner, 2026-12-24)* |
+| A vaccine recorded or dismissed in the meantime | "Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open." *(owner, 2026-12-24)* |
 | Deleted by someone else | "Someone deleted this entry, so it can’t be saved. It’s been removed from your list." |
 | Rate limited | "Too many attempts, try again in a minute" |
 | Signed out | "You've been signed out, so this wasn't saved. Sign in, then save again." with the link Sign in, in a new tab *(owner, 2026-12-24)* |

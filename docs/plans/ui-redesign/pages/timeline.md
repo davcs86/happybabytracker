@@ -146,3 +146,8 @@ A day's heading is "Today", "Yesterday", "22 Dec" or "22 Dec 2025" (DESIGN 9). T
 - No chip is pressed at first, and none pressed lists everything the child's modules have, as PATTERNS P4 says. One
   tap and Show list one kind. The prototype draws the chips pressed.
 - A switched-off module's chip, pressed, lists that module's entries; with none pressed they stay hidden.
+
+## Owner decision 2026-12-24: the week strip counts visits
+
+A day of the strip counts its medical visits with its other entries: in its total, in its spoken summary ("1 visit") and
+in the marks of its kinds. A cancelled visit counts too, since the day's list has it.

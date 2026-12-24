@@ -60,3 +60,8 @@ Phone frame 390 px wide, content height 1217 px; side-nav frame 980 px wide, con
 - axe clean per state; targets ≥ 44 px; no horizontal scroll at 390 px and 200 % zoom; at ≥ 1280 px the content block is 920 px wide and the left column precedes the right in the DOM (`DESIGN.md` §2.1).
 - Accessible names equal the `Name` column (or are listed in `IMPLEMENTATION.md` section 6).
 - The no-JS path in the notes above works with JavaScript disabled.
+
+## Owner decision 2026-12-24: a person who has access already
+
+Giving access to a person who has that role changes nothing and says so: "{name} already has access as a caregiver", "…
+as a guardian". It offers no Undo.

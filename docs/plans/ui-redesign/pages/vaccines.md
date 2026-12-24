@@ -133,3 +133,11 @@ Phone frame 390 px wide, content height 2100 px; side-nav frame 980 px wide, con
 ## Owner decision 2026-12-24: Delete
 
 "Delete this vaccination": the red outlined button of Dose and Course (DESIGN 4.5), and not the look drawn here.
+
+## Owner decision 2026-12-24: Dismiss names its vaccines
+
+- Under "{vaccine} stays on the page as Dismissed and can be restored." the Dismiss sheet lists the diseases that the
+  card covers, since one Dismiss takes them all.
+- A save whose vaccines were recorded or dismissed in the meantime is refused above the form, with nothing stored:
+  "Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to
+  see what’s still open."

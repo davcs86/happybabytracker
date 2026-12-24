@@ -124,3 +124,8 @@ yesterday 09:37".
 "Courses" and "Recent doses" are the uppercase label of the other lists, and an empty list is the dashed card of the
 other pages: "No courses yet" with "Add a medicine with its dose and when to give it. A dose that is due shows here and
 on Home.", "No active courses", "No doses logged yet".
+
+## Owner decision 2026-12-24: a deleted dose
+
+A dose that is deleted, or taken back with Undo, leaves its occurrence due again, here and on Home. It reverses D7 of
+the Plan 6 handoff, by which a deleted dose stayed done.

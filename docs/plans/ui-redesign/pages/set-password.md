@@ -60,3 +60,7 @@ Phone frame 390 px wide, content height 800 px; side-nav frame 980 px wide, cont
 
 "Repeat the password", the kit's word, where there is one password to choose; Account says "Repeat the new password"
 beside the current one. The prototype's "Confirm password" is gone.
+
+## Owner decision 2026-12-24: the length of a password
+
+At least 16 characters, on this page and on Account; the prototype refuses fewer than 12.

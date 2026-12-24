@@ -184,7 +184,7 @@ Hard deletes everywhere, no edit history (as in earlier plans). Ids are opaque.
 | D4 | Loggable for any course: scheduled or as needed, active or not, ended or not | Open value 12 |
 | D5 | At most **5000 doses per child** ("This child has the maximum number of logged doses") | Open value 32 |
 | D6 | **A dose marks exactly one occurrence done**: the latest occurrence whose due time is no more than **30 minutes after** the dose (`DoseDoneLead`), provided the dose is before the following occurrence. So a dose up to 30 minutes **early** marks the coming occurrence; a **late** dose marks the missed one; a dose given more than 30 minutes before the next occurrence marks nothing new | Open value 15; `api/internal/store/doses.go` `markDone` |
-| D7 | A done occurrence sends nothing more and leaves the Due list. **Editing or deleting a dose never undoes "done"** (no history) | Open value 15 |
+| D7 | A done occurrence sends nothing more and leaves the Due list. **Editing a dose never undoes "done"** (no history). Deleting one does: its occurrence is due again *(owner, 2026-12-24; before: deleting never undid it either)* | Open value 15; owner |
 | D8 | Doses are **not** on the timeline; they are listed on the Medication page only | Owner (Open value 27) |
 | D9 | The page lists the **50 newest** doses (all courses, or one course with "Show doses"); there is no "Older" link, so older doses are not reachable for edit or delete from the UI | `TrackerPageDefault` 50; HANDOFF PR notes |
 

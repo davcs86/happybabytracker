@@ -124,3 +124,7 @@ Supersedes the tables above where they differ (`docs/superpowers/specs/2026-12-0
 
 Latest names the day of an entry that is not of today: "Yesterday 19:10", "22 Dec, 09:37" (DESIGN 9). A running card
 does the same: "Asleep since yesterday 22:10".
+
+## Owner decision 2026-12-24: the order of Due
+
+Medication, then a visit of the next 24 hours, then the vaccines, the overdue ones too, then the later visits.

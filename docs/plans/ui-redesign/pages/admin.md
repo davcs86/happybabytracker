@@ -77,3 +77,10 @@ Phone frame 390 px wide, content height 1619 px; side-nav frame 980 px wide, con
 - axe clean per state; targets ≥ 44 px; no horizontal scroll at 390 px and 200 % zoom; at ≥ 1280 px the content block is 920 px wide and the left column precedes the right in the DOM (`DESIGN.md` §2.1).
 - Accessible names equal the `Name` column (or are listed in `IMPLEMENTATION.md` section 6).
 - The no-JS path in the notes above works with JavaScript disabled.
+
+## Owner decision 2026-12-24: Disable, and the one-time link
+
+- "Disable" opens the dialog "Disable parent"; without JavaScript it opens the same words and button in the row. It
+  replaces the confirm page of the notes above.
+- The sheet "One-time link" stays open on a tap beside it, since the link is shown once. "Copy link" answers with the
+  toast "Link copied".

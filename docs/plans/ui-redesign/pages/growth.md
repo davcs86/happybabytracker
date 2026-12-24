@@ -118,3 +118,8 @@ Supersedes "the chart is server-built SVG; tapping a row or point is a link" for
 ## Owner decision 2026-12-24: Delete
 
 "Delete this measurement": the red outlined button of Dose and Course (DESIGN 4.5), and not the look drawn here.
+
+## Owner decision 2026-12-24: the name of the third tab
+
+The tab says "Head", so that all four tabs are full targets on a phone. Everywhere else, the chart and the forms, it is
+"Head circumference".
