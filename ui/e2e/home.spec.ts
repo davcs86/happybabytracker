@@ -955,6 +955,9 @@ test.describe('as Ana', () => {
 			const width = page.viewportSize()!.width;
 			const box = await selector.boundingBox();
 			expect(box && box.x + box.width <= width).toBe(true);
+			// The bell stays beside it: a second row would push every page down.
+			const bell = await page.getByRole('link', { name: 'Notification settings' }).boundingBox();
+			expect(bell && box && bell.y >= box.y && bell.y < box.y + box.height).toBe(true);
 			expect(await overflows(page)).toBe(false);
 			await expectAccessible(page);
 		});

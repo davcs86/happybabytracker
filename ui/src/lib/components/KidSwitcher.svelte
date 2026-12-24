@@ -25,9 +25,13 @@
 	});
 </script>
 
+<!-- As wide as its text, up to what the bell and the role leave: the kit's header wraps, and a long name would. -->
 <a
 	href="/kids?to={to}"
-	class={buttonVariants({ variant: 'outline', class: 'h-auto min-w-0 shrink gap-2 px-3 py-1' })}
+	class={buttonVariants({
+		variant: 'outline',
+		class: 'h-auto max-w-fit min-w-24 grow basis-0 gap-2 px-3 py-1'
+	})}
 	onclick={(e) => {
 		if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
 		e.preventDefault();
