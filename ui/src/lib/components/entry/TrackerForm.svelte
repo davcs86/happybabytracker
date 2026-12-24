@@ -78,7 +78,10 @@
 		<h1 class="mt-[26px] mb-1.5">{title}</h1>
 		{@render head()}
 	{/snippet}
-	{#if embed}<div class="-mt-3.5">{@render head()}</div>{/if}
+	{#if embed}
+		<!-- Right under the title, but not under the alert that the sheet draws there. -->
+		<div class="-mt-3.5 [:has(>[role=alert])+[data-slot=form-frame]>&]:mt-0">{@render head()}</div>
+	{/if}
 
 	<form
 		method="POST"
