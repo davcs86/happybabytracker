@@ -258,6 +258,65 @@ test('Undo over an open sheet leaves what is typed in it, with an answer and wit
 	}
 });
 
+// What a person logged is what the Undo of its delete logs again: every content, and the unit that was typed.
+test('Undo gives a deleted entry back as it was typed', async ({ page }) => {
+	test.slow();
+	await signedInParent(page, 'Undine');
+	const kid = await newKid(page);
+	const bottle = { volume: '3.3', volume_unit: 'floz' };
+	const both = ['breast_milk', 'formula'];
+	const perSource = { advanced: '1', sources_breast_milk: '1.1', sources_formula: '2.2' };
+	const entries: [string, Record<string, string | string[]>, RegExp][] = [
+		['bottles', { ...bottle, contents: both }, /Bottle 98 ml/],
+		['bottles', { ...bottle, volume: '', contents: both, ...perSource }, /Bottle 98 ml/],
+		[
+			'pumping',
+			{
+				duration_minutes: '10',
+				advanced: '1',
+				volume_unit: 'floz',
+				sides_left: '1.1',
+				sides_right: '2.2'
+			},
+			/Pumping.* 98 ml/
+		],
+		[
+			'symptoms',
+			{ symptom: 'fever', temperature: '101.4', temperature_unit: 'f', method: 'rectal' },
+			/38\.56/
+		]
+	];
+	const last = async () => {
+		const html = await (await page.request.get(`/kids/${kid.id}/timeline`)).text();
+		return /\/kids\/[^/"]+\/log\/[a-z]+\/[A-Za-z0-9-]{8,}/.exec(html)![0];
+	};
+	// The amounts are read in the unit they were typed in: only there are they exact.
+	const stored = async () => {
+		await setUnits(page, { Volume: 'fl oz', Temperature: '°F' });
+		await page.goto(await last());
+		const values = await page
+			.getByRole('main')
+			.locator('form')
+			.first()
+			.evaluate((form) => [...new FormData(form as HTMLFormElement)].map(([k, v]) => `${k}=${v}`));
+		await setUnits(page, { Volume: 'ml', Temperature: '°C' });
+		return values;
+	};
+	for (const [kind, fields, shown] of entries) {
+		await postRedirect(page, `/kids/${kid.id}/log/${kind}?/save`, fields);
+		const before = await stored();
+		const link = (p: Page) => p.getByRole('main').getByRole('link', { name: shown });
+		const sheet = await openSheet(page, `/kids/${kid.id}/timeline`, link, /./);
+		await sheet.getByText('Delete this entry', { exact: true }).click();
+		await sheet.getByRole('button', { name: 'Yes, delete this entry' }).click();
+		await toast(page, 'Entry deleted').getByRole('button', { name: 'Undo' }).click();
+		await expect.soft(toast(page, 'Entry restored'), `${kind} is restored`).toBeVisible();
+		if (!(await toast(page, 'Entry restored').count())) continue;
+		expect.soft(await stored(), `${kind} as it was typed`).toEqual(before);
+		await postRedirect(page, `${await last()}?/delete`, {});
+	}
+});
+
 for (const where of ['in its sheet', 'as a page'] as const) {
 	test(`Access ${where} keeps a typed username over a role change and its Undo`, async ({
 		page

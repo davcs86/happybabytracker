@@ -56,10 +56,10 @@
 			confirm="Yes, delete this entry"
 			message={del?.message}
 			submit={saved('Entry deleted', {
-				// The stored values are the form's own fields: posting them to the create action restores the entry.
+				// Posting the stored values to the create action restores the entry.
 				undo: () => ({
 					action: `/kids/${data.kid.id}/log/${data.kind}?/save`,
-					fields: { ...values },
+					fields: { ...data.restore, ...ended },
 					undone: 'Entry restored'
 				})
 			})}

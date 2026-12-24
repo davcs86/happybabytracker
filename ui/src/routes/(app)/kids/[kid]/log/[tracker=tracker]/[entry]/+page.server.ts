@@ -8,6 +8,7 @@ import {
 	localDate,
 	milkStatus,
 	ranOver,
+	restoreValues,
 	trackerOf
 } from '#lib/entry-edit.js';
 import { timelineDayPath } from '#lib/paths.js';
@@ -45,7 +46,8 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent, ur
 		values: {
 			...editValues(kind, entry, kid.timeZone, formUnits(session)),
 			...(isAdvanced(kind, url.searchParams.get('advanced'), entry) ? { advanced: '1' } : {})
-		}
+		},
+		restore: restoreValues(kind, entry, kid.timeZone, formUnits(session))
 	};
 };
 

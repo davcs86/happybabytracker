@@ -465,7 +465,9 @@ export function readEntryForm(kind: TrackerKind, form: FormData, zone: string, m
 	const values: EntryFormValues = Object.fromEntries(
 		TEXT_FIELDS[kind].map((k) => [k, String(form.get(k) ?? '')])
 	);
-	if (kind === 'bottles') values.contents = form.getAll('contents').map(String);
+	// The Undo of a delete can post a name only once: its contents come in one value.
+	if (kind === 'bottles')
+		values.contents = form.getAll('contents').flatMap((c) => String(c).split(','));
 	if (kind === 'bottles' && values.advanced === '1') {
 		const ticked = BOTTLE_CONTENTS.filter((c) => (values.contents as string[]).includes(c));
 		values.sources_total = typedTotal(

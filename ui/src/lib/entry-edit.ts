@@ -387,3 +387,23 @@ export function editValues(
 		note: { note: entry.note ?? '' }
 	});
 }
+
+// What the create action makes the same entry from: each amount in the unit it was typed in, where alone it is exact.
+export function restoreValues(
+	kind: TrackerKind,
+	entry: Entry,
+	zone: string,
+	units: FormUnits
+): Record<string, string> {
+	const typed = entry as Partial<Pick<TrackerEntries['bottles'], 'volume'>> &
+		Partial<Pick<TrackerEntries['symptoms'], 'temperature'>>;
+	const values = editValues(kind, entry, zone, {
+		...units,
+		volume: typed.volume?.typed_unit ?? units.volume,
+		temp: typed.temperature?.typedUnit ?? units.temp
+	});
+	return {
+		...Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value)])),
+		advanced: isAdvanced(kind, null, entry) ? '1' : ''
+	};
+}
