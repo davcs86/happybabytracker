@@ -413,7 +413,7 @@ func TestEditingADoseReopensOnlyAnOccurrenceWithoutADose(t *testing.T) {
 		"another dose is left": {timep(clock(8, 10)), moved{clock(8, 0), clock(7, 0)}, clock(8, 25),
 			map[time.Time]string{clock(8, 0): "done", clock(14, 0): "pending"}},
 		"back from the later occurrence": {nil, moved{clock(13, 45), clock(8, 0)}, clock(13, 50),
-			map[time.Time]string{clock(8, 0): "done", clock(14, 0): "pending", day.Add(32 * time.Hour): "pending"}},
+			map[time.Time]string{clock(8, 0): "done", clock(14, 0): "pending"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			s, k, ana, course := doseCourse(t)
@@ -575,7 +575,6 @@ func TestDeleteDoseAfterTheTimingChanged(t *testing.T) {
 	}{
 		"other times":          {func(v *model.Medication) { v.Times = []string{"09:00", "14:00"} }, "done"},
 		"a later start":        {func(v *model.Medication) { v.StartAt = clock(9, 0) }, "done"},
-		"paused":               {func(v *model.Medication) { v.Active = false }, "done"},
 		"ended the day before": {func(v *model.Medication) { v.EndOn = strp("2026-11-19") }, "done"},
 		"no schedule":          {func(v *model.Medication) { v.Schedule = schedule.Schedule{Kind: schedule.KindNone} }, "done"},
 		"a time more":          {func(v *model.Medication) { v.Times = []string{"08:00", "14:00", "20:00"} }, "pending"},
@@ -594,6 +593,111 @@ func TestDeleteDoseAfterTheTimingChanged(t *testing.T) {
 			mustDeleteDose(t, s, k.ID, ana.ID, d.ID, clock(8, 10))
 			if got := states(t, s, course.ID); got[clock(8, 0)] != c.want {
 				t.Errorf("08:00 is %s, want %s: %v", got[clock(8, 0)], c.want, got)
+			}
+		})
+	}
+}
+
+// liveCourse is a UTC kid's course of the day with these times, with the rows that the worker has made by from.
+func liveCourse(t *testing.T, from time.Time, times ...string) (s *Store, kid model.Kid, parent model.Parent, course model.Medication) {
+	t.Helper()
+	s = openMem(t)
+	parent = mustParent(t, s, "ana")
+	kid = mustKidIn(t, s, parent.ID, "Lía", "UTC")
+	course = mustCourse(t, s, kid.ID, parent.ID, timesCourse(clock(0, 0), times...), from)
+	return
+}
+
+// A dose logged and taken back at the same minute leaves every row as it was, with doses before it and after it, and
+// with occurrences closer together than DoseDoneLead.
+func TestDoseTakenBackLeavesNoTrace(t *testing.T) {
+	for name, times := range map[string][]string{
+		"6 hours apart":     {"08:00", "14:00", "20:00"},
+		"20 minutes apart":  {"08:00", "08:20"},
+		"three in 35 min":   {"07:45", "08:00", "08:20"},
+		"exactly the lead":  {"08:00", "08:30"},
+		"40 minutes apart":  {"08:00", "08:40"},
+		"the lead and less": {"08:00", "08:30", "08:50"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s, k, ana, course := liveCourse(t, clock(7, 0), times...)
+			n := 0
+			for now := clock(7, 0); now.Before(clock(9, 30)); now = now.Add(time.Minute) {
+				mustMaterialise(t, s, now)
+				if err := s.Expire(ctx, now); err != nil {
+					t.Fatal(err)
+				}
+				before := states(t, s, course.ID)
+				d := mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, now), now)
+				mustDeleteDose(t, s, k.ID, ana.ID, d.ID, now)
+				if got := states(t, s, course.ID); !reflect.DeepEqual(got, before) {
+					t.Fatalf("at %s after %d doses: %v, want %v", now.Format("15:04"), n, got, before)
+				}
+				// Doses stay at uneven times, two of them for one occurrence now and then.
+				if m := now.Minute(); m%11 == 0 || m%11 == 2 {
+					mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, now), now)
+					n++
+				}
+			}
+		})
+	}
+}
+
+// 08:00 and 08:20 each have a dose from before 08:00. Whichever is taken back, one dose is left: 08:20 is due again.
+func TestDeleteOneOfTwoDosesOfCloseOccurrences(t *testing.T) {
+	for name, first := range map[string]bool{"the first": true, "the second": false} {
+		t.Run(name, func(t *testing.T) {
+			s, k, ana, course := liveCourse(t, clock(7, 40), "08:00", "08:20")
+			a := mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, clock(7, 50)), clock(7, 50))
+			if got := states(t, s, course.ID); got[clock(8, 0)] != "done" || got[clock(8, 20)] != "pending" {
+				t.Fatalf("after one dose: %v", got)
+			}
+			b := mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, clock(7, 52)), clock(7, 52))
+			if got := states(t, s, course.ID); got[clock(8, 0)] != "done" || got[clock(8, 20)] != "done" {
+				t.Fatalf("after two doses: %v", got)
+			}
+			if !first {
+				a, b = b, a
+			}
+			mustDeleteDose(t, s, k.ID, ana.ID, a.ID, clock(7, 55))
+			if got, want := states(t, s, course.ID), (map[time.Time]string{clock(8, 0): "done", clock(8, 20): "pending"}); !reflect.DeepEqual(got, want) {
+				t.Fatalf("one dose is left: %v, want %v", got, want)
+			}
+			mustDeleteDose(t, s, k.ID, ana.ID, b.ID, clock(7, 56))
+			if got, want := states(t, s, course.ID), (map[time.Time]string{clock(8, 0): "pending"}); !reflect.DeepEqual(got, want) {
+				t.Errorf("no dose is left: %v, want %v", got, want)
+			}
+		})
+	}
+}
+
+// A dose taken back while its course is paused is due again once the course goes on.
+func TestDeleteDoseWhilePaused(t *testing.T) {
+	for name, c := range map[string]struct {
+		given, now time.Time
+		want       map[time.Time]string
+	}{
+		"already due": {clock(8, 0), clock(8, 5), map[time.Time]string{clock(8, 0): "pending", clock(14, 0): "pending"}},
+		"still ahead": {clock(7, 40), clock(7, 45), map[time.Time]string{clock(8, 0): "pending"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s, k, ana, course := liveCourse(t, clock(7, 30), "08:00", "14:00")
+			mustMaterialise(t, s, c.now)
+			d := mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, c.given), c.now)
+			course.Active = false
+			if _, err := s.UpdateMedication(ctx, k.ID, ana.ID, course, c.now); err != nil {
+				t.Fatal(err)
+			}
+			mustDeleteDose(t, s, k.ID, ana.ID, d.ID, c.now)
+			if got, err := s.DueEntries(ctx, k.ID, time.Hour, c.now, clock(24, 0)); err != nil || len(got) != 0 {
+				t.Errorf("due while paused: %v, %v", got, err)
+			}
+			course.Active = true
+			if _, err := s.UpdateMedication(ctx, k.ID, ana.ID, course, c.now); err != nil {
+				t.Fatal(err)
+			}
+			if got := states(t, s, course.ID); !reflect.DeepEqual(got, c.want) {
+				t.Errorf("reminders = %v, want %v", got, c.want)
 			}
 		})
 	}

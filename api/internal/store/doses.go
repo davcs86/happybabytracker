@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/davcs86/happybabytracker/api/internal/constants"
@@ -29,13 +30,14 @@ func scanMedicationDose(row rowScanner) (model.MedicationDose, error) {
 
 // occurrenceOf finds the materialised occurrence a dose given at givenAt belongs to: the latest one due at most
 // DoseDoneLead after it, before the following one. A done row the current timing does not produce is passed over.
-func occurrenceOf(ctx context.Context, tx *sql.Tx, v model.Medication, loc *time.Location, givenAt time.Time) (r model.Reminder, found bool, err error) {
+// With onlyDone the other rows are passed over too: an open one after the row a dose marked was not there yet.
+func occurrenceOf(ctx context.Context, tx *sql.Tx, v model.Medication, loc *time.Location, givenAt time.Time, onlyDone bool) (r model.Reminder, found bool, err error) {
 	current := timingOf(v).course()
 	current.Active = true
 	var due int64
 	for bound := givenAt.Add(constants.DoseDoneLead).Unix(); ; bound = due - 1 {
-		err := tx.QueryRowContext(ctx, `SELECT id, due_at, state FROM reminders WHERE medication_id = ? AND due_at <= ? ORDER BY due_at DESC LIMIT 1`,
-			v.ID, bound).Scan(&r.ID, &due, &r.State)
+		err := tx.QueryRowContext(ctx, `SELECT id, due_at, state FROM reminders WHERE medication_id = ? AND due_at <= ? AND (state = 'done' OR NOT ?)
+			ORDER BY due_at DESC LIMIT 1`, v.ID, bound, onlyDone).Scan(&r.ID, &due, &r.State)
 		if errors.Is(err, sql.ErrNoRows) {
 			return model.Reminder{}, false, nil
 		} else if err != nil {
@@ -67,7 +69,7 @@ func markDone(ctx context.Context, tx *sql.Tx, medicationID string, givenAt, now
 	if err != nil || !ok {
 		return err
 	}
-	r, found, err := occurrenceOf(ctx, tx, v, loc, givenAt)
+	r, found, err := occurrenceOf(ctx, tx, v, loc, givenAt, false)
 	if err != nil || !found || r.State != "pending" && r.State != "expired" {
 		return err
 	}
@@ -77,36 +79,82 @@ func markDone(ctx context.Context, tx *sql.Tx, medicationID string, givenAt, now
 	return materialiseCourse(ctx, tx, medicationID, loc, now)
 }
 
-// reopen runs once a dose has left givenAt: the occurrence it marked is due again, unless a dose that is left has the
-// same one or the course as it is no longer gives it. Past due + ReminderExpiry it is expired, so nothing is sent.
-func reopen(ctx context.Context, tx *sql.Tx, medicationID string, givenAt, now time.Time) error {
+// accounted reports whether a dose other than doseID is left for r. Done occurrences at most DoseDoneLead apart share the
+// doses that are early for both, so those that lead up to r take theirs first, each dose the earliest one left to it.
+func accounted(ctx context.Context, tx *sql.Tx, v model.Medication, loc *time.Location, r model.Reminder, doseID string) (bool, error) {
+	run := []time.Time{r.DueAt}
+	for {
+		before, found, err := occurrenceOf(ctx, tx, v, loc, run[0].Add(-constants.DoseDoneLead-time.Second), true)
+		if err != nil {
+			return false, err
+		}
+		if !found || run[0].Sub(before.DueAt) > constants.DoseDoneLead {
+			break
+		}
+		run = slices.Insert(run, 0, before.DueAt)
+	}
+	query := `SELECT given_at FROM medication_doses WHERE medication_id = ? AND id <> ? AND given_at >= ?`
+	args := []any{v.ID, doseID, run[0].Add(-constants.DoseDoneLead).Unix()}
+	if following, ok := schedule.Next(timingOf(v).course(), loc, r.DueAt); ok {
+		query, args = query+` AND given_at < ?`, append(args, following.Unix())
+	}
+	var doses []time.Time
+	if err := eachRow(ctx, tx, query+` ORDER BY given_at`, args, func(row rowScanner) error {
+		var given int64
+		err := row.Scan(&given)
+		doses = append(doses, unixTime(given))
+		return err
+	}); err != nil {
+		return false, err
+	}
+	i := 0
+	for _, given := range doses {
+		latest, found, err := occurrenceOf(ctx, tx, v, loc, given, true)
+		if err != nil {
+			return false, err
+		}
+		if !found {
+			continue
+		}
+		if latest.DueAt.After(r.DueAt) {
+			return false, nil
+		}
+		for i+1 < len(run) && !given.Before(run[i+1]) {
+			i++
+		}
+		if run[i].After(given.Add(constants.DoseDoneLead)) {
+			continue
+		}
+		if i++; i == len(run) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// reopen runs once dose doseID has left givenAt: the occurrence it marked is due again, unless the doses left account for it.
+// Past due + ReminderExpiry it is expired, so nothing is sent.
+func reopen(ctx context.Context, tx *sql.Tx, medicationID, doseID string, givenAt, now time.Time) error {
 	v, loc, ok, err := scheduledCourse(ctx, tx, medicationID)
 	if err != nil || !ok {
 		return err
 	}
-	r, found, err := occurrenceOf(ctx, tx, v, loc, givenAt)
-	if err != nil || !found || r.State != "done" || len(schedule.Occurrences(timingOf(v).course(), loc, r.DueAt, r.DueAt)) == 0 {
+	r, found, err := occurrenceOf(ctx, tx, v, loc, givenAt, true)
+	if err != nil || !found {
 		return err
 	}
-	// Occurrences ascend with the dose's time, so only the first dose left from the lead on can have this one.
-	var left int64
-	err = tx.QueryRowContext(ctx, `SELECT given_at FROM medication_doses WHERE medication_id = ? AND given_at >= ? ORDER BY given_at LIMIT 1`,
-		medicationID, r.DueAt.Add(-constants.DoseDoneLead).Unix()).Scan(&left)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	if kept, err := accounted(ctx, tx, v, loc, r, doseID); err != nil || kept {
 		return err
-	}
-	if err == nil {
-		other, found, err := occurrenceOf(ctx, tx, v, loc, unixTime(left))
-		if err != nil || found && other.ID == r.ID {
-			return err
-		}
 	}
 	state := "pending"
 	if now.After(r.DueAt.Add(constants.ReminderExpiry)) {
 		state = "expired"
 	}
-	_, err = tx.ExecContext(ctx, `UPDATE reminders SET state = ? WHERE id = ?`, state, r.ID)
-	return err
+	if _, err := tx.ExecContext(ctx, `UPDATE reminders SET state = ? WHERE id = ?`, state, r.ID); err != nil || !r.DueAt.After(now) {
+		return err
+	}
+	// While it was done, the one after it was made: only the first open occurrence may lie ahead.
+	return rematerialise(ctx, tx, v.KidID, medicationID, loc, now)
 }
 
 // CreateDose needs an active grant for actorID (else ErrNotFound); ErrInvalidMedication for a course that is not the
@@ -195,7 +243,7 @@ func (s *Store) UpdateDose(ctx context.Context, kidID, actorID string, v model.M
 		if v.GivenAt.Equal(stored.GivenAt) {
 			return nil
 		}
-		if err := reopen(ctx, tx, stored.MedicationID, stored.GivenAt, now); err != nil {
+		if err := reopen(ctx, tx, stored.MedicationID, v.ID, stored.GivenAt, now); err != nil {
 			return err
 		}
 		return markDone(ctx, tx, stored.MedicationID, v.GivenAt, now)
@@ -216,6 +264,6 @@ func (s *Store) DeleteDose(ctx context.Context, kidID, actorID, id string, now t
 		if err := oneRow(res, err); err != nil {
 			return err
 		}
-		return reopen(ctx, tx, stored.MedicationID, stored.GivenAt, now)
+		return reopen(ctx, tx, stored.MedicationID, id, stored.GivenAt, now)
 	})
 }
