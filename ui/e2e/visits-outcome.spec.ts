@@ -163,6 +163,32 @@ test('record growth, two vaccines and a course in the sheet; the module pages sh
 	await expect(page.locator(`a[href="${courseHref}"]`)).toHaveCount(1);
 });
 
+test('a visit with notes or a record cannot be cancelled, so it does not offer to', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	for (const outcome of [
+		{ outcome_notes: 'Healthy.' },
+		{ outcome_notes: '', add_growth: 'on', 'growth.weight_kg': '6.4' }
+	]) {
+		const v = await seedVisit(page, kid);
+		await page.goto(visitUrl(kid, v.id));
+		await expect(page.getByRole('button', { name: 'Cancel visit' })).toBeVisible();
+		await postRedirect(page, `${outcomeUrl(kid, v.id)}?/save`, {
+			revision: await revisionOf(page, kid, v),
+			'growth.measured_on': v.starts_at.slice(0, 10),
+			'growth.weight_unit': 'kg',
+			'growth.length_unit': 'cm',
+			'growth.head_unit': 'cm',
+			...outcome
+		});
+		await page.goto(visitUrl(kid, v.id));
+		await expect(page.getByRole('link', { name: 'Edit visit' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Cancel visit' })).toHaveCount(0);
+		await expect(page.getByText('Delete visit', { exact: true })).toBeVisible();
+	}
+});
+
 test('the growth, vaccination and course a visit recorded say so on their edit pages, linked to it', async ({
 	page
 }) => {

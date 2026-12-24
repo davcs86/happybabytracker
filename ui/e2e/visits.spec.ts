@@ -502,6 +502,9 @@ test('a visit with an outcome cannot be cancelled, and shows what was recorded',
 }) => {
 	const kid = await mia(page);
 	const v = await seedVisit(page, kid, { starts_at: days(-2), kind: 'sick' });
+	// A page opened before the outcome still offers the cancel, and the server refuses it.
+	const older = await page.context().newPage();
+	await older.goto(visitUrl(kid, v.id));
 	await seedOutcome(page, kid, v, {
 		notes: 'Healthy.',
 		kg: '6.4',
@@ -531,13 +534,16 @@ test('a visit with an outcome cannot be cancelled, and shows what was recorded',
 	);
 	await expectAccessible(page);
 
-	await submit(page.getByRole('button', { name: 'Cancel visit' }));
-	await expect(page.getByRole('alert')).toHaveText(
+	await expect(page.getByRole('button', { name: 'Cancel visit' })).toHaveCount(0);
+
+	await submit(older.getByRole('button', { name: 'Cancel visit' }));
+	await expect(older.getByRole('alert')).toHaveText(
 		'This visit has notes or records from the visit. Remove them first, or delete the visit.'
 	);
-	await expect(page.getByText('Past', { exact: true })).toBeVisible();
-	await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
-	await expectAccessible(page);
+	await expect(older.getByText('Past', { exact: true })).toBeVisible();
+	await expect(older.locator('[data-sonner-toast]')).toHaveCount(0);
+	await expectAccessible(older);
+	await older.close();
 });
 
 test('a guardian sees the switched-off card with a link to the modules page, and no list, add link or nav entry', async ({

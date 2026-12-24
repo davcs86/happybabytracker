@@ -49,7 +49,7 @@ Icon: lucide `Stethoscope` in a `tracker-chip`, hue `--h:235` (the hue the Due l
 - Visit page: h1 = kind label; badge; "{EEEE d MMMM yyyy}, {HH:mm} · {n} min"; "{provider} · {place}";
   "Reason: {note}"; "Times are in {zone}".
 - Actions on the visit page: "Edit visit" (link, drawer), "Cancel visit" / "Restore visit" (form POST), "Delete visit"
-  (P2 confirm, below).
+  (P2 confirm, below). "Cancel visit" is not there once the visit has notes or records (owner, 2026-12-24).
 - Calendar (upcoming and cancelled visits only): legend "Add to calendar", RadioGroup "Without details"
   (description "Shows only “Medical visit”") / "With details" (description "Includes the child’s name, the
   doctor, the place and the reason"), default "Without details" **(confirm: the visits spec draws "With

@@ -142,7 +142,8 @@
 				>
 					<Button type="submit" variant="outline" class="px-5">Restore visit</Button>
 				</form>
-			{:else}
+			{:else if !outcome}
+				<!-- The API refuses to cancel a visit with notes or records. -->
 				<form
 					method="POST"
 					action="?/cancel"
