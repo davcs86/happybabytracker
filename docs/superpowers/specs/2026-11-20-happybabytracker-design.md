@@ -764,7 +764,9 @@ object; the timeline filtered to sickness shows the course **(call)**.
   shows the server address (`NTFY_PUBLIC_URL`, or `NTFY_URL` when that is unset) and the topic to
   subscribe to in the ntfy app. The parent can regenerate the topic (the old one stops receiving) or
   turn ntfy off (the topic is deleted).
-- The parent chooses the kids to be reminded about on that topic, as for a Web Push device. Only a
+- A new topic is opted in for every kid the parent has at that moment; the parent then chooses the kids to be reminded
+  about on it, as for a Web Push device. With none chosen the card says "No child is chosen, so no reminders are sent."
+  **(owner, 2026-12-24: turning ntfy on ticks every child)**. Only a
   parent with a grant on the kid can opt in; revoking the grant removes the opt-in. So a reminder for
   a kid only ever goes to topics of parents who can see that kid.
 - The message is the same generic text as the push, "<Category> due for <kid's name>", with the app's

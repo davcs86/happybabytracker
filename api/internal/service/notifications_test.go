@@ -553,7 +553,7 @@ func TestNtfyOffDeletesTopicAndOptins(t *testing.T) {
 	anaID, ana := e.asParent(t, "ana")
 	kid := e.mustKid(t, anaID)
 	e.mustNtfy(t, ana)
-	if err := e.rt.Store.SetNtfyOptin(ctx, kid, anaID); err != nil {
+	if err := e.rt.Store.ClearNtfyOptin(ctx, kid, anaID); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := e.client.DeleteNtfyTopic(ctx, as(ana, &apiv1.DeleteNtfyTopicRequest{})); err != nil {
@@ -565,8 +565,8 @@ func TestNtfyOffDeletesTopicAndOptins(t *testing.T) {
 		t.Fatalf("after off: %v", got)
 	}
 	e.mustNtfy(t, ana)
-	if kids := e.ntfyState(t, ana).GetKids(); len(kids) != 0 {
-		t.Fatalf("a new topic brought back the opt-in: %v", kids)
+	if kids := e.ntfyState(t, ana).GetKids(); !slices.Equal(kids, []string{kid}) {
+		t.Fatalf("kids of a new topic = %v, want every kid", kids)
 	}
 }
 

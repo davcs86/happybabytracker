@@ -51,7 +51,7 @@ The left picture is a browser that has not turned notifications on itself; the r
 
 1. Choose **Turn on ntfy**. The card shows the ntfy **Server** and your **Topic**, a long random name.
 2. In the ntfy app, subscribe to that topic on that server.
-3. Under **Reminders through ntfy for**, tick the children you want and choose **Save**.
+3. Under **Reminders through ntfy for** every child is ticked. Untick the ones you do not want and choose **Save**. With none ticked the card says "No child is chosen, so no reminders are sent." A child added later starts unticked.
 
 The card warns: "ntfy keeps each message for up to 72 hours on its server, so your child's name is stored there in plain text for that long." In the picture below no child is ticked yet. **Turn off ntfy** stops it. The topic shown in these pictures is a fixed fake one.
 

@@ -707,7 +707,7 @@ test.describe('ntfy', () => {
 		browser
 	}) => {
 		await fakePush(context);
-		const { ivy, leo } = await family(page, browser);
+		const { ivy, leo, mia } = await family(page, browser);
 		await openHydrated(page);
 		const ntfy = region(page, 'ntfy');
 		const topicOf = async () => (await ntfy.locator('dd').nth(1).innerText()).trim();
@@ -720,14 +720,21 @@ test.describe('ntfy', () => {
 		await expect(ntfy.getByText(NTFY_SENTENCE)).toBeVisible();
 		await expectAccessible(page);
 
-		await ntfy.getByLabel(ivy.name).check();
+		// Every child is ticked; with none ticked the card says that nothing is sent.
+		const none = ntfy.getByText('No child is chosen, so no reminders are sent.');
+		await untilHydrated(ntfy.getByLabel(ivy.name), 'checked');
+		await expect(ntfy.getByLabel(ivy.name)).toBeChecked();
+		await expect(ntfy.getByLabel(leo.name)).toBeChecked();
+		await expect(none).toBeHidden();
+		for (const kid of [ivy, leo, mia]) await ntfy.getByLabel(kid.name).uncheck();
 		await submit(ntfy.getByRole('button', { name: 'Save' }));
 		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		await page.reload();
-		await untilHydrated(ntfy.getByLabel(ivy.name), 'checked');
-		await expect(ntfy.getByLabel(ivy.name)).toBeChecked();
-		await ntfy.getByLabel(ivy.name).uncheck();
+		await expect(none).toBeVisible();
+		await expectAccessible(page);
+		await untilHydrated(ntfy.getByLabel(leo.name), 'checked');
 		await ntfy.getByLabel(leo.name).check();
+		await expect(none).toBeHidden();
 		await submit(ntfy.getByRole('button', { name: 'Save' }));
 		await page.reload();
 		await untilHydrated(ntfy.getByLabel(leo.name), 'checked');
@@ -754,9 +761,10 @@ test.describe('ntfy', () => {
 		await submit(ntfy.getByRole('button', { name: 'Turn off ntfy' }));
 		await expect(ntfy.getByText(fresh)).toHaveCount(0);
 		await expect(ntfy.getByRole('button', { name: 'Turn on ntfy' })).toBeVisible();
-		// Off clears the kids too: turned on again, none is chosen.
+		// Off forgets the choice: turned on again, every child is ticked.
 		await submit(ntfy.getByRole('button', { name: 'Turn on ntfy' }));
-		await expect(ntfy.getByLabel(leo.name)).not.toBeChecked();
+		await expect(ntfy.getByLabel(ivy.name)).toBeChecked();
+		await expect(ntfy.getByLabel(leo.name)).toBeChecked();
 	});
 });
 
@@ -768,7 +776,7 @@ test.describe('without JavaScript', () => {
 		browser
 	}) => {
 		// Two devices registered with JavaScript in another browser of Ana's; this browser holds the first's cookie.
-		const { ana, mia } = await family(page, browser);
+		const { ana, mia, ivy, leo } = await family(page, browser);
 		const jsContext = await browser.newContext({ javaScriptEnabled: true });
 		const sub = await fakePush(jsContext, 'phone');
 		const js = await jsContext.newPage();
@@ -827,10 +835,14 @@ test.describe('without JavaScript', () => {
 		const topic = await topicOf();
 		expect(topic).toMatch(TOPIC);
 		await expect(ntfy.getByText(NTFY_SENTENCE)).toBeVisible();
-		await ntfy.getByLabel(mia.name).check();
+		for (const kid of [mia, ivy, leo]) {
+			await expect(ntfy.getByLabel(kid.name)).toBeChecked();
+			await ntfy.getByLabel(kid.name).uncheck();
+		}
+		await expect(ntfy.getByText('No child is chosen, so no reminders are sent.')).toBeVisible();
 		await submit(ntfy.getByRole('button', { name: 'Save' }));
 		await open(page);
-		await expect(ntfy.getByLabel(mia.name)).toBeChecked();
+		await expect(ntfy.getByLabel(mia.name)).not.toBeChecked();
 		await expect(ntfy.getByRole('button', { name: 'Yes, create a new topic' })).toBeHidden();
 		await ntfy.locator('summary', { hasText: 'New topic' }).click();
 		await expect(ntfy.getByText(NEW_TOPIC_CONFIRM)).toBeVisible();

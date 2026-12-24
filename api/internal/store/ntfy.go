@@ -37,8 +37,8 @@ func newNtfyTopic(prefix string) string {
 	return prefix + "-" + string(out)
 }
 
-// SetNtfyTopic gives parentID a new topic, or with regenerate replaces the topic and keeps the opt-ins.
-// Without regenerate an existing topic is kept (created false); regenerate without one, or a disabled parent, is ErrNotFound.
+// SetNtfyTopic gives parentID a new topic, opted in for every kid they have; regenerate replaces the topic and keeps the
+// opt-ins. Otherwise an existing topic is kept (created false). No topic to replace, or a disabled parent, is ErrNotFound.
 func (s *Store) SetNtfyTopic(ctx context.Context, parentID, prefix string, regenerate bool, now time.Time) (t model.NtfyTopic, created bool, err error) {
 	err = s.inTx(ctx, func(tx *sql.Tx) error {
 		var enabled int
@@ -63,6 +63,10 @@ func (s *Store) SetNtfyTopic(ctx context.Context, parentID, prefix string, regen
 		case n == 0:
 			if _, err := tx.ExecContext(ctx, `INSERT INTO ntfy_topics(parent_id, topic, created_at) VALUES (?, ?, ?)`,
 				parentID, newNtfyTopic(prefix), now.Unix()); err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx, `INSERT INTO ntfy_kid_optins(parent_id, kid_id)
+				SELECT user_id, resource_id FROM grants WHERE resource_type = 'kid' AND user_id = ?`, parentID); err != nil {
 				return err
 			}
 			created = true

@@ -278,7 +278,7 @@
 					<form
 						method="POST"
 						action="?/ntfy_kids"
-						class="flex flex-col gap-2.5"
+						class="group/kids flex flex-col gap-2.5"
 						use:enhance={forms.stays({ at: 'kids', repeats: true })}
 					>
 						<fieldset class="flex flex-col">
@@ -298,6 +298,10 @@
 									/>{kid.name}
 								</label>
 							{/each}
+						<!-- CSS shows it while no box is ticked, so this works without JavaScript. -->
+						<p class="text-[13.5px] leading-normal group-has-checked/kids:hidden">
+							No child is chosen, so no reminders are sent.
+						</p>
 						</fieldset>
 						<SaveAlert told={forms.told('kids')} />
 						<Button type="submit">Save</Button>

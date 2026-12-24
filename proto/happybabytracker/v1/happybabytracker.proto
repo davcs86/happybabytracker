@@ -95,7 +95,7 @@ service HappybabytrackerService {
     option (tenantkit.auth.v1.access) = {permission: "ntfy:manage"};
   }
 
-  // Gives the caller an ntfy topic; an existing topic is kept.
+  // Gives the caller an ntfy topic with an opt-in for every kid they have; an existing topic is kept as it is.
   rpc EnableNtfy(EnableNtfyRequest) returns (EnableNtfyResponse) {
     option (tenantkit.auth.v1.access) = {permission: "ntfy:manage"};
   }

@@ -224,7 +224,7 @@ export const HappybabytrackerService: GenService<{
     output: typeof GetNtfyStateResponseSchema;
   },
   /**
-   * Gives the caller an ntfy topic; an existing topic is kept.
+   * Gives the caller an ntfy topic with an opt-in for every kid they have; an existing topic is kept as it is.
    *
    * @generated from rpc happybabytracker.v1.HappybabytrackerService.EnableNtfy
    */
