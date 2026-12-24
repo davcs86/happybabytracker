@@ -1,5 +1,5 @@
 import { formatClock, instantToLocalInput } from './time-zone';
-import type { Schedule } from './types';
+import type { Medication, Schedule } from './types';
 
 // The schedule as the API stores it; the app shows it and never suggests one.
 export function scheduleLabel(schedule: Schedule, startAt: string, zone: string): string {
@@ -24,5 +24,11 @@ export function whenLabel(instant: string, zone: string, today: string): string 
 // end_on is the course's last day, inclusive.
 export const courseEnded = (endOn: string | null, today: string): boolean =>
 	endOn !== null && endOn < today;
+
+/** Whether a course is listed as a current one: also one that is over with a dose that is still overdue. */
+export const courseCurrent = (
+	c: Pick<Medication, 'active' | 'endOn' | 'overdue'>,
+	today: string
+): boolean => c.overdue !== null || (c.active && !courseEnded(c.endOn, today));
 
 export const doseCountLabel = (n: number): string => `${n} ${n === 1 ? 'dose' : 'doses'}`;

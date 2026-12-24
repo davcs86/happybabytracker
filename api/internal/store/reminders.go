@@ -125,7 +125,7 @@ func checkReminder(ctx context.Context, q querier, id string) (c reminderCheck, 
 		return reminderCheck{}, false, err
 	}
 	c.DueAt = unixTime(due)
-	c.Open = active && !off && due >= start && (!endOn.Valid || c.DueAt.In(loc).Format(time.DateOnly) <= endOn.String)
+	c.Open = !off && courseTiming{StartAt: unixTime(start), EndOn: nullableString(endOn), Active: active}.covers(c.DueAt, loc)
 	return c, true, nil
 }
 
@@ -383,6 +383,8 @@ type DueEntry struct {
 	model.Reminder
 	Name string
 	Next time.Time
+	// covered is false for a row that its course no longer has, which still counts as the course's latest.
+	covered bool
 }
 
 // prependScanner scans its leading columns into head, the rest into the caller's destinations.
@@ -393,7 +395,7 @@ type prependScanner struct {
 
 func (p prependScanner) Scan(dest ...any) error { return p.row.Scan(append(p.head, dest...)...) }
 
-// DueEntries lists the kid's pending or expired reminders of active courses due before dayEnd, by due then course id;
+// DueEntries lists the kid's pending or expired reminders that their courses cover, due before dayEnd, by due then course;
 // a past one only as its course's latest past row in any state while now < min(due + overdue, Next). Module: caller.
 func (s *Store) DueEntries(ctx context.Context, kidID string, overdue time.Duration, now, dayEnd time.Time) ([]DueEntry, error) {
 	var out []DueEntry
@@ -428,6 +430,7 @@ func dueEntries(ctx context.Context, q querier, kidID string, loc *time.Location
 			return err
 		}
 		e.KidID, e.MedicationID, e.DueAt, e.Name = v.KidID, v.ID, unixTime(due), v.Name
+		e.covered = timingOf(v).covers(e.DueAt, loc)
 		if next, ok := schedule.Next(timingOf(v).course(), loc, e.DueAt); ok {
 			e.Next = next
 		}
@@ -442,7 +445,7 @@ func dueEntries(ctx context.Context, q querier, kidID string, loc *time.Location
 	}
 	out := []DueEntry{}
 	for i, e := range rows {
-		if e.State != "pending" && e.State != "expired" {
+		if !e.covered || e.State != "pending" && e.State != "expired" {
 			continue
 		}
 		if now.Before(e.DueAt) || (latest[e.MedicationID] == i && (e.Next.IsZero() || now.Before(e.Next))) {

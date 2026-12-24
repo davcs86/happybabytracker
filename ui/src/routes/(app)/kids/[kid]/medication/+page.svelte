@@ -4,7 +4,7 @@
 	import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
 	import CourseCard from '#lib/components/medication/CourseCard.svelte';
 	import { Alert, Button, UndoAlert } from '@hom3lab/tenant-kit-ui';
-	import { courseEnded, whenLabel } from '#lib/medication.js';
+	import { courseCurrent, whenLabel } from '#lib/medication.js';
 	import { doseEntryPath, medicationNewPath } from '#lib/paths.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
@@ -12,13 +12,13 @@
 	let { data, form }: PageProps = $props();
 
 	const zone = $derived(data.kid.timeZone);
-	const running = (c: { active: boolean; endOn: string | null }) =>
-		c.active && !courseEnded(c.endOn, data.today);
 	// A course with a missed dose comes first; the API's order otherwise.
 	const current = $derived(
-		data.courses.filter(running).sort((a, b) => Number(!a.overdue) - Number(!b.overdue))
+		data.courses
+			.filter((c) => courseCurrent(c, data.today))
+			.sort((a, b) => Number(!a.overdue) - Number(!b.overdue))
 	);
-	const rest = $derived(data.courses.filter((c) => !running(c)));
+	const rest = $derived(data.courses.filter((c) => !courseCurrent(c, data.today)));
 	const nameOf = (id: string) => data.courses.find((c) => c.id === id)?.name ?? 'Medication';
 
 	const failed = $derived(form?.form === 'log' ? form : null);

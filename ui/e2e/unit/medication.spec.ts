@@ -1,5 +1,11 @@
 import { describe, expect, it } from './vitest';
-import { courseEnded, doseCountLabel, scheduleLabel, whenLabel } from '../../src/lib/medication';
+import {
+	courseCurrent,
+	courseEnded,
+	doseCountLabel,
+	scheduleLabel,
+	whenLabel
+} from '../../src/lib/medication';
 
 describe('scheduleLabel', () => {
 	const START = '2026-11-20T08:00:00Z';
@@ -88,6 +94,23 @@ describe('courseEnded', () => {
 		expect(courseEnded('2026-11-24', '2026-11-23')).toBe(false);
 		expect(courseEnded('2026-11-22', '2026-11-23')).toBe(true);
 		expect(courseEnded('2025-12-31', '2026-01-01')).toBe(true);
+	});
+});
+
+describe('courseCurrent', () => {
+	const TODAY = '2026-11-23';
+	const course = { active: true, endOn: null, overdue: null };
+
+	it('is a course that is on and not over', () => {
+		expect(courseCurrent(course, TODAY)).toBe(true);
+		expect(courseCurrent({ ...course, endOn: TODAY }, TODAY)).toBe(true);
+		expect(courseCurrent({ ...course, endOn: '2026-11-22' }, TODAY)).toBe(false);
+		expect(courseCurrent({ ...course, active: false }, TODAY)).toBe(false);
+	});
+
+	it('is also one whose last dose is overdue just after its last day', () => {
+		const missed = { ...course, endOn: '2026-11-22', overdue: { dueAt: '2026-11-22T23:58:00Z' } };
+		expect(courseCurrent(missed, TODAY)).toBe(true);
 	});
 });
 

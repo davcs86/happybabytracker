@@ -97,7 +97,7 @@ Choose **Show doses** on its card. The page goes to the list below, which become
 
 ### Where are paused and ended courses?
 
-Below the active courses, a collapsed row reads "Ended and inactive courses (2)", where the number is how many there are. Open it to see them. A course is listed there when it is not **Active**, or when its **Last day** is before today (the last day itself still counts as running). These courses keep **Log dose now** and **Show doses** but show no "Next due".
+Below the active courses, a collapsed row reads "Ended and inactive courses (2)", where the number is how many there are. Open it to see them. A course is listed there when it is not **Active**, or when its **Last day** is before today (the last day itself still counts as running). A course with an overdue dose is never listed there: one whose last dose was missed shortly before midnight stays above, with "overdue", as long as Home shows it. These courses keep **Log dose now** and **Show doses** but show no "Next due".
 
 Shot `03-ended-courses-open` shows it open with "Paused cream" (an inactive course) and "Old antibiotic" (an every-12-hours course).
 

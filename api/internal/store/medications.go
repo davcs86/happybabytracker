@@ -87,6 +87,11 @@ func (a courseTiming) same(b courseTiming) bool {
 		a.Active == b.Active && (a.EndOn == nil) == (b.EndOn == nil) && (a.EndOn == nil || *a.EndOn == *b.EndOn)
 }
 
+// covers is the one rule for a reminder row the course still has: on, started by due, and not ended before due's day.
+func (a courseTiming) covers(due time.Time, loc *time.Location) bool {
+	return a.Active && !due.Before(a.StartAt) && (a.EndOn == nil || due.In(loc).Format(time.DateOnly) <= *a.EndOn)
+}
+
 // loadZone refuses names LoadLocation maps to something other than a real zone ("" is UTC, "Local" the host's);
 // the schedule engine panics on a nil zone, so no caller may skip this.
 func loadZone(name string) (*time.Location, error) {
@@ -295,7 +300,7 @@ func readMedications(ctx context.Context, q querier, kidID, id string, now time.
 }
 
 // readOverdue fills in the missed dose that the kid's Due list has for each course of list at now; at is a course's
-// place in list. A course whose last day is over has none.
+// place in list.
 func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medication, at map[string]int, now time.Time) error {
 	var (
 		zone    string
@@ -312,13 +317,10 @@ func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medi
 	if err != nil {
 		return err
 	}
-	today := now.In(loc).Format(time.DateOnly)
 	for _, e := range due {
-		i, ok := at[e.MedicationID]
-		if !ok || (list[i].EndOn != nil && *list[i].EndOn < today) {
-			continue
+		if i, ok := at[e.MedicationID]; ok {
+			list[i].Overdue = &e.DueAt
 		}
-		list[i].Overdue = &e.DueAt
 	}
 	return nil
 }

@@ -791,7 +791,6 @@ func TestMedicationOverdue(t *testing.T) {
 		setup   func(t *testing.T, s *Store, kid, actor string, v model.Medication)
 		now     time.Time
 		want    *time.Time
-		notHome bool
 	}{
 		"just due":                    {times: []string{"10:06"}, now: clock(10, 6), want: at(clock(10, 6))},
 		"missed":                      {times: []string{"10:06"}, now: clock(10, 50), want: at(clock(10, 6))},
@@ -815,8 +814,20 @@ func TestMedicationOverdue(t *testing.T) {
 				t.Fatal(err)
 			}
 		}},
-		"ended yesterday": {times: []string{"23:30"}, now: clock(24, 10), notHome: true, setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+		"the last day is just over": {times: []string{"23:30"}, now: clock(24, 10), want: at(clock(23, 30)), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
 			v.EndOn = strp("2026-11-20")
+			if _, err := s.UpdateMedication(ctx, kid, actor, v, clock(10, 40)); err != nil {
+				t.Fatal(err)
+			}
+		}},
+		"ended as of yesterday once it was due": {times: []string{"10:06"}, now: clock(10, 50), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			v.EndOn = strp("2026-11-19")
+			if _, err := s.UpdateMedication(ctx, kid, actor, v, clock(10, 40)); err != nil {
+				t.Fatal(err)
+			}
+		}},
+		"moved to a later start once it was due": {times: []string{"10:06"}, now: clock(10, 50), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			v.StartAt = clock(10, 30)
 			if _, err := s.UpdateMedication(ctx, kid, actor, v, clock(10, 40)); err != nil {
 				t.Fatal(err)
 			}
@@ -880,9 +891,6 @@ func TestMedicationOverdue(t *testing.T) {
 				if e.MedicationID == v.ID {
 					home = &e.DueAt
 				}
-			}
-			if tc.notHome {
-				return
 			}
 			if (home == nil) != (one.Overdue == nil) || (home != nil && !home.Equal(*one.Overdue)) {
 				t.Errorf("the Due list has %v, the course %v", home, one.Overdue)
