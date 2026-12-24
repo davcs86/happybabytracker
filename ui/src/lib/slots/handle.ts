@@ -1,12 +1,18 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
-import { refusalOf } from '@hom3lab/tenant-kit-server';
+import { Code } from '@connectrpc/connect';
+import { refusalOf, toHttpError } from '@hom3lab/tenant-kit-server';
 import { UNREACHABLE } from '../constants.js';
 import { server } from '../server/api.js';
 import { ADMIN_HOME } from '../server/constants.js';
 import { createApi } from '../server/hbt-api.js';
 
 const isHealth = (path: string) => path === '/healthz' || path.startsWith('/healthz/');
+// The kit's 504 is an answer that was lost, by the time limit or by a connection that broke once it was made: the API
+// may have done what was asked.
+const refusal = (err: unknown) =>
+	toHttpError(err).status === 504 ? { code: Code.DeadlineExceeded, name: '' } : refusalOf(err);
+
 const isAdminArea = (path: string) => path === '/admin' || path.startsWith('/admin/');
 // Pages whose URL can carry a one-time token or an authorization code.
 const sameOriginReferrer = (path: string) =>
@@ -36,7 +42,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.api = createApi({
 		person: () => api.forRequest(event),
 		service: () => api.forService(event),
-		refusal: refusalOf
+		refusal
 	});
 	event.locals.session = null;
 	if (isHealth(path)) return resolve(event);
