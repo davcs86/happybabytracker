@@ -313,6 +313,23 @@ test.describe('as Ana', () => {
 		await expectAccessible(page);
 	});
 
+	test('a visit of the next 24 hours is in Due before the vaccines, a later one after them', async ({
+		page
+	}) => {
+		const kid = await addKid(page, { name: 'Ivy', birthDate: daysAgo(PAST_TWO) });
+		await editKid(page, kid.id, { schedule: 'us' });
+		const soon = inMinutes(20 * 60);
+		await addVisit(page, kid.id, 'dental', soon);
+		await addVisit(page, kid.id, 'sick', inMinutes(2 * DAY_MIN));
+		await page.goto(`/kids/${kid.id}`);
+		await expect(due(page).getByRole('listitem')).toHaveText([
+			`Dental visit, ${visitDay(instant(soon), 'UTC')}`,
+			...FIRST_DUE.slice(0, 2),
+			'21 more on the Vaccines page',
+			'1 more on the Visits page'
+		]);
+	});
+
 	test('Due shows a medication entry with its time, then overdue as text, then drops it', async ({
 		page
 	}) => {

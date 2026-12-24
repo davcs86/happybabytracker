@@ -175,7 +175,7 @@ A record made at a visit says so on its own edit sheet in Growth, Vaccines or Me
 
 ### Where else do visits appear?
 
-- **Home**: an upcoming visit in the next seven days is a line in **Due**, for example "Well-child visit, Fri 27 Nov, 09:15", after the medication and vaccine lines; it opens the visit. When Due is full, the rest are counted as "N more on the Visits page". See [Kid home](Kid-home.md).
+- **Home**: an upcoming visit in the next seven days is a line in **Due**, for example "Well-child visit, Fri 27 Nov, 09:15", after the medication lines, and before the vaccine lines when it is within the next 24 hours, else after them; it opens the visit. When Due is full, the rest are counted as "N more on the Visits page". See [Kid home](Kid-home.md).
 - **Timeline**: a **Visits** chip shows one row per visit on its day, "Cancelled" under a cancelled one; the row opens the visit. See [Timeline](Timeline.md).
 - **Export PDF**: a **Medical visits** chip adds the visits of the range to the PDF. See [Export PDF](Export-PDF.md).
 

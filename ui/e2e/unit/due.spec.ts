@@ -1,5 +1,5 @@
 import { describe, expect, it } from './vitest';
-import { dueLines } from '../../src/lib/due';
+import { dueLines, dueOrder } from '../../src/lib/due';
 import type { HomeDue, HomeDueMedication, HomeDueVaccine, HomeDueVisit } from '../../src/lib/types';
 
 const KID = 'k-1';
@@ -88,7 +88,7 @@ describe('dueLines', () => {
 		expect(lines([old])).toEqual([{ ...vaxLine(2, 'overdue'), text: '2 years vaccines' }]);
 	});
 
-	it('keeps the API order, medication first, whatever the entries are', () => {
+	it('keeps the order it is given, whatever the entries are', () => {
 		expect(lines([...meds(2), ...vaxes(3)]).map((l) => l.text)).toEqual([
 			'Med 1 · 14:00',
 			'Med 2 · 14:00',
@@ -171,11 +171,33 @@ describe('dueLines', () => {
 		);
 	});
 
-	it('keeps visits after medication and vaccines, in API order', () => {
+	it('keeps visits where they are given', () => {
 		expect(lines([med(1), vax(1), visit(1)]).map((l) => l.kind)).toEqual([
 			'medication',
 			'vaccine',
 			'visit'
+		]);
+	});
+
+	it('puts a visit of the next 24 hours before the vaccines, and medication first', () => {
+		const now = new Date('2026-11-23T09:30:00Z');
+		const soon = visit(1, '2026-11-24T09:30:00Z');
+		const later = visit(2, '2026-11-24T09:31:00Z');
+		const order = (due: HomeDue[]) => dueOrder(due, now);
+		expect(order([med(1), vax(1), vax(2), soon, later])).toEqual([
+			med(1),
+			soon,
+			vax(1),
+			vax(2),
+			later
+		]);
+		expect(order([vax(1), visit(1, '2026-11-23T09:00:00Z')])[0].kind).toBe('visit');
+		expect(lines(order([med(1), vax(1), vax(2), vax(3), soon, later])).map((l) => l.text)).toEqual([
+			'Med 1 · 14:00',
+			'Well-child visit, Tue 24 Nov, 09:30',
+			'DTaP, dose 1',
+			'2 more on the Vaccines page',
+			'1 more on the Visits page'
 		]);
 	});
 

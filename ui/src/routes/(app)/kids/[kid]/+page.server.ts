@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { HOME_LATEST_MAX, NURSING_SIDES } from '#lib/constants.js';
 import { checklistTitle, openChecklist } from '#lib/milestones.js';
+import { dueOrder } from '#lib/due.js';
 import { quickLog } from '#lib/quick-log.js';
 import { todayRows } from '#lib/today.js';
 import { todayInOrUtc } from '#lib/time-zone.js';
@@ -30,7 +31,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 		running: home.data.running,
 		quickLog: quickLog(home.data.band, home.data.modules, home.data.running, home.data.last),
 		milestoneList: list && checklistTitle(list.ageMonths),
-		due: home.data.due,
+		due: dueOrder(home.data.due, new Date()),
 		todayDate: today,
 		today: todayRows(
 			home.data.today,

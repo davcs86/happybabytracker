@@ -37,7 +37,19 @@ function vaccineLines(visits: HomeDueVaccine[], href: string): DueLine[] {
 	].map((d) => ({ kind: 'vaccine', detail: 'Opens the Vaccines page', href, ...d }));
 }
 
-// The first max lines in API order, a vaccine visit as its doses, then one line per kind hidden; the API alone
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// Medication, a visit of the next 24 hours, vaccines, then the other visits; the API's order within each.
+export function dueOrder(due: HomeDue[], now: Date): HomeDue[] {
+	const rank = (e: HomeDue) => {
+		if (e.kind === 'medication') return 0;
+		if (e.kind === 'vaccine') return 2;
+		return Date.parse(e.startsAt) - now.getTime() <= MS_PER_DAY ? 1 : 3;
+	};
+	return [...due].sort((a, b) => rank(a) - rank(b));
+}
+
+// The first max lines in the order given, a vaccine visit as its doses, then one line per kind hidden; the API alone
 // decides what is listed.
 export function dueLines(
 	due: HomeDue[],
