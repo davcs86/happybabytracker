@@ -103,7 +103,7 @@
 		{#if schema}
 			<p class="text-[13px] [overflow-wrap:anywhere] text-muted-foreground">
 				Schedule: {schema.authority}, {schema.edition}
-				<span>(retrieved {schema.retrieved})</span>
+				<span>(retrieved {vaccineDate(schema.retrieved)})</span>
 			</p>
 		{/if}
 	</div>

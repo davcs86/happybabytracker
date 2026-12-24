@@ -158,6 +158,7 @@ test('a kid on a schedule sees the visits in age order with status texts', async
 			/^Schedule: Centers for Disease Control and Prevention \(CDC\), CDC Child and Adolescent Immunization Schedule by Age/
 		)
 	).toBeVisible();
+	await expect(page.getByText('(retrieved Nov 22, 2026)', { exact: true })).toBeVisible();
 	await page.getByText('About this schedule', { exact: true }).click();
 	await expect(
 		page.getByText(/Public domain \(a work of the United States government\)/)

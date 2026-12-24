@@ -21,7 +21,7 @@ Doses you recorded stay listed under **Other recorded vaccinations** while there
 
 ### How do I read the schedule?
 
-Under the title the page shows the child's age counted from birth ("1 year 1 month · from birth, not corrected age") and the schedule used ("Schedule: Stub authority, Stub edition (retrieved 2026-11-22)").
+Under the title the page shows the child's age counted from birth ("1 year 1 month · from birth, not corrected age") and the schedule used ("Schedule: Stub authority, Stub edition (retrieved Nov 22, 2026)").
 
 The visits are grouped in three places:
 
