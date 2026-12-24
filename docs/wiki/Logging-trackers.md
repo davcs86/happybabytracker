@@ -56,7 +56,7 @@ Millilitres are whole numbers from 1 to 1000. Fluid ounces take up to two decima
 
 | Phone |
 |---|
-| <img src="../screenshots/trackers/06-bottle-new-advanced-mobile.png" alt="The Log a bottle sheet in advanced mode on a phone, over the dimmed home: a Use one total link, a Volume unit select showing ml, Breast milk and Formula ticked with 60 and 90 typed in their own volume fields, Cow's milk and Other unticked, a line Total: 0 ml and a Note field" width="260"> |
+| <img src="../screenshots/trackers/06-bottle-new-advanced-mobile.png" alt="The Log a bottle sheet in advanced mode on a phone, over the dimmed home: a Use one total link, a Volume unit select showing ml, Breast milk and Formula ticked with 60 and 90 typed in their own volume fields, Cow’s milk and Other unticked, a line Total: 0 ml and a Note field" width="260"> |
 
 In the capture the **Total** line reads "0 ml" although 60 and 90 are typed: the total is worked out when you save (and shown again in an edit sheet, for example "Total: 90 ml" in `trackers/08-bottle-edit-advanced`). The total must be from 1 to 1000 ml, otherwise the form says "The total must be from 1 to 1000 ml". A source you ticked without a volume is refused with "Enter a volume for each source you ticked, in whole millilitres or ounces with up to two decimals".
 

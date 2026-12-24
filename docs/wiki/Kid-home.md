@@ -133,7 +133,7 @@ You can leave a child you were added to as a caregiver. You lose access until a 
 |---|
 | <img src="../screenshots/home/09-leo-caregiver-leave-confirm-mobile.png" alt="The Leave this child card opened: the sentence You will stop seeing Leo. Entries stay for everyone else, and a guardian can invite you again. and a red outlined button Yes, leave Leo" width="260"> |
 
-If the app cannot reach its server, the card stays open with the message "Couldn't save. Something went wrong on our side and this wasn’t saved. Try again in a moment." (`home/10-leo-leave-refused` shows older words), and nothing changes.
+If the app cannot reach its server, the card stays open with the message "Couldn’t save. Something went wrong on our side and this wasn’t saved. Try again in a moment." (`home/10-leo-leave-refused` shows older words), and nothing changes.
 
 A guardian does not see this card. A guardian cannot leave as the child's only guardian; guardians manage who has access on the Access page ([Children and access](Children-and-access.md)).
 

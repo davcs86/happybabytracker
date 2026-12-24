@@ -40,7 +40,7 @@ export const AUTH_MODES = ['local', 'oidc', 'both'] as const;
 // The child switcher shows its search field above this many children.
 export const FIND_CHILD_MIN = 6;
 export const UNDO_FAILED = 'Could not undo that';
-export const NOT_SAVED = "Couldn't save.";
+export const NOT_SAVED = 'Couldn’t save.';
 export const GONE =
 	'Someone deleted this entry, so it can’t be saved. It’s been removed from your list.';
 /** What leaving a child costs: said on Home and on Access before the button. */
@@ -402,7 +402,7 @@ export const BOTTLE_CONTENTS = [
 export const BOTTLE_CONTENT_LABEL: Record<BottleContent, string> = {
 	breast_milk: 'Breast milk',
 	formula: 'Formula',
-	cow_milk: "Cow's milk",
+	cow_milk: 'Cow’s milk',
 	other: 'Other'
 };
 export const DIAPER_KINDS = [

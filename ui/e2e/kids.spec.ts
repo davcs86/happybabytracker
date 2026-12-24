@@ -571,7 +571,7 @@ test('settings change the tummy-time goal, refuse an off-step one, and the Today
 	await settingsOf(page, mia.id);
 	await expect(goal).toHaveValue('30');
 	await expect(goal).toHaveAccessibleDescription(
-		"WHO recommends at least 30 minutes a day for babies who aren't crawling yet."
+		'WHO recommends at least 30 minutes a day for babies who aren’t crawling yet.'
 	);
 
 	await goal.fill('33');

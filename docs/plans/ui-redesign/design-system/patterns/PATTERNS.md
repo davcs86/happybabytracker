@@ -8,7 +8,7 @@ A pattern is a combination of components with a fixed behaviour. Each pattern li
 | Open | click `a[data-drawer]` → Sheet with the same page in embed mode | the link navigates to the page |
 | Fill | fields validate on submit (never while typing); first refused field gets focus | same, server-rendered messages |
 | Refused | field messages + a form summary "Check the fields with a message." | same, on the re-rendered page |
-| Failed (offline/server) | Sheet stays open, values kept, Alert "Couldn't save. {reason}", same button retries | page re-renders with the Alert and the values |
+| Failed (offline/server) | Sheet stays open, values kept, Alert "Couldn’t save. {reason}", same button retries | page re-renders with the Alert and the values |
 | Saved | Sheet closes, list refreshes in place, toast that names the result in the action's own words ("Measurement added", "Entry deleted"; Undo where reversible) | 303 redirect to the list with the toast text carried as a flash message |
 | Cancel | closes, no toast, focus returns to the trigger | link back to the list |
 Edge states: the record was deleted by someone else (toast, row removed), the record changed (the conflict sentences in DESIGN 8.2), the date is in the future or before birth (field message).

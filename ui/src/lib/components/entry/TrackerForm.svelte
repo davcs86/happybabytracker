@@ -99,7 +99,7 @@
 			<Alert.Root variant="destructive" role="alert">
 				<p class="[overflow-wrap:anywhere]">
 					{message}{#if running}.
-						<a href={home} class="underline">See {kid.name}'s timer</a>{/if}
+						<a href={home} class="underline">See {kid.name}’s timer</a>{/if}
 				</p>
 			</Alert.Root>
 		{:else if refused}

@@ -543,7 +543,7 @@ func TestExportTrackers(t *testing.T) {
 	strs, _ := pdfStrings(t, k.exportPDF(ana, kid, "bottles", "nursing", "pumping", "diapers", "sleep", "feeding"))
 	wantStrings(t, "rows", strs,
 		"2026-11-18 08:00", "Bottle 118 ml, formula", "warm",
-		"2026-11-18 08:30", "Bottle 125 ml, breast milk 80 ml + cow's milk 45 ml",
+		"2026-11-18 08:30", "Bottle 125 ml, breast milk 80 ml + cow’s milk 45 ml",
 		"2026-11-18 09:00", "Nursing L 10 min, weight before 3.4 kg, weight after 3.462 kg, weight gain 62 g, about 60 ml",
 		"2026-11-20 13:00", "Nursing, running on R",
 		"Pumping 15 min, 125 ml (L 70 ml · R 55 ml)", "Pumping 10 min, 40 ml (left)",
@@ -587,7 +587,7 @@ func TestExportTwoUnits(t *testing.T) {
 	wantNoSubstring(t, "kg/ml", metric, " fl oz", " lb ", " oz,")
 
 	lb, _ := pdfStrings(t, k.exportPDF(bob, kid, "bottles", "nursing", "pumping"))
-	wantStrings(t, "lb/fl oz", lb, "Bottle 4 fl oz, formula", "Bottle 4.23 fl oz, breast milk 2.71 fl oz + cow's milk 1.52 fl oz",
+	wantStrings(t, "lb/fl oz", lb, "Bottle 4 fl oz, formula", "Bottle 4.23 fl oz, breast milk 2.71 fl oz + cow’s milk 1.52 fl oz",
 		"Nursing L 10 min, weight before "+export.FormatWeight(before, imperial)+", weight after "+export.FormatWeight(after, imperial)+
 			", "+export.FormatMilk(milk, imperial),
 		"Pumping 15 min, 4.23 fl oz (L 2.37 fl oz · R 1.86 fl oz)")

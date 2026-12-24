@@ -348,7 +348,7 @@
 				/>
 				<input type="hidden" name="tummy_goal_minutes_original" value={values.tummyGoalOriginal} />
 				<p id="kid-tummy_goal_minutes-hint" class={HINT}>
-					WHO recommends at least 30 minutes a day for babies who aren't crawling yet.
+					WHO recommends at least 30 minutes a day for babies who aren’t crawling yet.
 				</p>
 				{#if err('tummy_goal_minutes')}
 					<p id="kid-tummy_goal_minutes-error" class={ERROR_CLASS}>

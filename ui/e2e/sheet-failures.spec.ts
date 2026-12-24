@@ -161,13 +161,14 @@ test('a server error answers the save with the failed-save message, the typed va
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(
 		page.getByText(
-			"Couldn't save. Something went wrong on our side and this wasn’t saved. Try again in a moment."
+			'Couldn’t save. Something went wrong on our side and this wasn’t saved. Try again in a moment.'
 		)
 	).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Edit dose', level: 1 })).toBeVisible();
 	await expect(page.getByLabel('Note', { exact: true })).toHaveValue('kept');
 });
 
+// The kit's words and apostrophes.
 const NOT_SAVED = "Couldn't save.";
 const notSaved = (page: Page) => page.getByRole('alert').filter({ hasText: NOT_SAVED });
 const toasts = (page: Page) => page.locator('[data-sonner-toast]');

@@ -100,7 +100,7 @@ The admin's own single sign-on is removed by the operator with the admin command
 
 ### How do I sign out?
 
-Choose **Sign out of admin** at the bottom of Parents. The page also says: "The admin's own username can't be changed. The operator resets the admin password with the admin command; that signs the admin out."
+Choose **Sign out of admin** at the bottom of Parents. The page also says: "The admin’s own username can’t be changed. The operator resets the admin password with the admin command; that signs the admin out."
 
 ## Screens
 

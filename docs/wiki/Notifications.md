@@ -29,11 +29,11 @@ The card then shows **Device name** and **Reminders on this device for** with a 
 
 After **Turn off on this device** the Turn on button is ready once the browser has ended its own subscription. If the browser cannot do that, the card says "Notifications are off, but this browser could not remove its own subscription. Nothing is sent to it." You can turn them on again.
 
-If the browser has blocked notifications for the site, the card says "Notifications are blocked for this site. Allow them in the browser's settings, then try again." Allow them there, then try again. If you close the prompt without choosing: "Notifications were not turned on. You can try again."
+If the browser has blocked notifications for the site, the card says "Notifications are blocked for this site. Allow them in the browser’s settings, then try again." Allow them there, then try again. If you close the prompt without choosing: "Notifications were not turned on. You can try again."
 
 | Phone |
 |---|
-| <img src="../screenshots/notifications/02-permission-blocked-mobile.png" alt="Notifications on a phone after pressing Turn on notifications on this device: a bordered message under the card says Notifications are blocked for this site. Allow them in the browser's settings, then try again." width="260"> |
+| <img src="../screenshots/notifications/02-permission-blocked-mobile.png" alt="Notifications on a phone after pressing Turn on notifications on this device: a bordered message under the card says Notifications are blocked for this site. Allow them in the browser’s settings, then try again." width="260"> |
 
 If the browser cannot receive notifications the card says "This browser cannot receive notifications." (not captured).
 
@@ -53,7 +53,7 @@ The left picture is a browser that has not turned notifications on itself; the r
 2. In the ntfy app, subscribe to that topic on that server.
 3. Under **Reminders through ntfy for** every child is ticked. Untick the ones you do not want and choose **Save**. With none ticked the card says "No child is chosen, so no reminders are sent." A child added later starts unticked.
 
-The card warns: "ntfy keeps each message for up to 72 hours on its server, so your child's name is stored there in plain text for that long." In the picture below no child is ticked yet. **Turn off ntfy** stops it. The topic shown in these pictures is a fixed fake one.
+The card warns: "ntfy keeps each message for up to 72 hours on its server, so your child’s name is stored there in plain text for that long." In the picture below no child is ticked yet. **Turn off ntfy** stops it. The topic shown in these pictures is a fixed fake one.
 
 ### How do I get a new topic?
 
@@ -102,7 +102,7 @@ The shots are in the [screenshot catalogue](../screenshots/README.md#notificatio
 - The cards follow the server: Web Push and ntfy each appear, or say they are off, according to what the server is configured for.
 - A device belongs to one parent. Another parent's device is the 404 page ([Error pages](Error-pages.md)).
 - Device name: 1 to 40 characters ("Enter a name of 1 to 40 characters"). A child that is not yours is refused with "Choose from your children".
-- Limits and refusals: "You have the most devices allowed. Remove one, then try again." and "The server refused this browser's notification address. Try again later."
+- Limits and refusals: "You have the most devices allowed. Remove one, then try again." and "The server refused this browser’s notification address. Try again later."
 - ntfy keeps each message up to 72 hours, with the child's name in plain text. Signing out does not stop notifications; turn them off first.
 - Without JavaScript everything works except the one button that turns on this device.
 

@@ -45,7 +45,7 @@ Same people, after adding Dan as a caregiver (`kid-admin/14-access-caregiver-add
 |---|---|
 | <img src="../screenshots-legacy/kid-admin/14-access-caregiver-added-mobile.png" alt="Before: Access to Mia, each person with a role select and Change role and Remove buttons, and an Add someone form" width="260"> | <img src="../screenshots/kid-admin/14-access-caregiver-added-mobile.png" alt="After: Access with a People with access card, role badges, Make guardian and Remove access buttons, and an Add a person card with a Role choice and Give access" width="260"> |
 
-- The page explains the roles, and says when you are the only guardian ("You are Mia's only active guardian. Give another person guardian access before you leave or change your role.").
+- The page explains the roles, and says when you are the only guardian ("You are Mia’s only active guardian. Give another person guardian access before you leave or change your role.").
 - Changing a role is one explicit button ("Make guardian") instead of a select plus "Change role"; removing is "Remove access".
 - Adding a person is "Add a person" with a username field, a Role choice and **Give access**.
 

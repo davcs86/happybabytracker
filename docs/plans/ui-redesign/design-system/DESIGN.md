@@ -112,9 +112,9 @@ Bottom sheet, max width 480 px, radius `20 20 0 0`, handle 36 × 4 px (radius 2)
 ### 4.3 Validation and failure
 - Field-level messages sit under the field, `role="alert"` is not used per field; the field gets `aria-invalid="true"` and `aria-describedby` to its message; the message uses words (never colour alone), 12.5 px/600.
 - A form-level summary alert ("Check the fields with a message.") appears above the fields when any field is refused.
-- A **failed save** (offline/server) keeps the sheet open, keeps every value, and shows an alert "Couldn't save. {reason}" inside the sheet. A toast is used only when no sheet is open. Retry is the same button.
+- A **failed save** (offline/server) keeps the sheet open, keeps every value, and shows an alert "Couldn’t save. {reason}" inside the sheet. A toast is used only when no sheet is open. Retry is the same button.
 - **Conflicts** (another phone changed the thing) show the fixed sentences in 8.2 and refresh the list in place.
-- Dates: never in the future beyond a 5-minute tolerance; never before the birth date; error words state the rule ("The date can't be in the future.").
+- Dates: never in the future beyond a 5-minute tolerance; never before the birth date; error words state the rule ("The date can’t be in the future.").
 - Passwords: at least 12 characters; mismatch is refused on the confirm field.
 - `novalidate` on forms so only the product's messages show, never the browser's bubbles.
 - Inputs, selects and textareas: 16 px text (prevents iOS focus zoom), 48 px high (44 px for the narrow inline weight fields), radius 8, `0 12px` padding, 1 px `--border`, `--background` fill, shadow `0 1px 2px rgb(0 0 0 / .05)`. Focus: border becomes `--primary` and a 3 px ring (`--primary` at 32 %) is added. `aria-invalid="true"` switches the border colour to `--destructive`; the message beside it carries the meaning.
@@ -166,7 +166,7 @@ Destructive and irreversible actions keep a **text label** ("Remove", "Remove ac
 | Kind | Anatomy | Use |
 |---|---|---|
 | **Toast** | inverse surface (`--foreground` background, `--background` text), radius 12, 14 px, shadow menu, `z` above sheets, auto-dismiss 6 s (9 s for a failure that offers Try again, announced as `role="alert"`; others `role="status"`); actions are 44 px: Undo, Try again, View, "Add weight after" | result of a write when no sheet is open |
-| **Alert** (error) | `role="alert"`, 1.5 px solid `--foreground` border, `--background` fill, radius 12, 13.5 px, bold lead ("Couldn't save.") | a failure the user must read; inside the sheet or page where it happened |
+| **Alert** (error) | `role="alert"`, 1.5 px solid `--foreground` border, `--background` fill, radius 12, 13.5 px, bold lead ("Couldn’t save.") | a failure the user must read; inside the sheet or page where it happened |
 | **Status** | `role="status"`, same box, muted | a neutral outcome ("Marked as reached: ...") |
 | **Field message** | under the field, 12.5/600, words | a refused field |
 
@@ -175,12 +175,12 @@ Toast action colour is its own token (`--toast-link`) because the toast surface 
 ### 8.2 Write outcomes (fixed wording)
 | Outcome | Sentence |
 |---|---|
-| Offline | "No connection, so this wasn't saved. Try again when you're back online." |
-| Server error | "Something went wrong on our side and this wasn't saved. Try again in a moment." |
-| Already running | "This was already started. It's shown now." It may be the same person's second tap, so no one is named *(owner, 2026-12-24)* |
-| Already ended | "This was already ended. It's updated now." *(owner, 2026-12-24)* |
-| A visit changed in the meantime | "This visit was changed after you opened it. It's shown now; your entries are kept." *(owner, 2026-12-24)* |
-| Deleted by someone else | "Someone deleted this entry, so it can't be saved. It's been removed from your list." |
+| Offline | "No connection, so this wasn’t saved. Try again when you’re back online." |
+| Server error | "Something went wrong on our side and this wasn’t saved. Try again in a moment." |
+| Already running | "This was already started. It’s shown now." It may be the same person's second tap, so no one is named *(owner, 2026-12-24)* |
+| Already ended | "This was already ended. It’s updated now." *(owner, 2026-12-24)* |
+| A visit changed in the meantime | "This visit was changed after you opened it. It’s shown now; your entries are kept." *(owner, 2026-12-24)* |
+| Deleted by someone else | "Someone deleted this entry, so it can’t be saved. It’s been removed from your list." |
 | Rate limited | "Too many attempts, try again in a minute" |
 | Signed out | "You've been signed out, so this wasn't saved. Sign in, then save again." with the link Sign in, in a new tab *(owner, 2026-12-24)* |
 | Somebody else is signed in | "Someone else is signed in on this device." with the button Reload; nothing is sent *(owner, 2026-12-24)* |
@@ -202,12 +202,12 @@ A child always has at least one active guardian. The check is made on the server
 
 ## 9. Copy and voice
 
-1. Sentence case everywhere, plain verbs, no filler, no exclamation marks, no apologising ("Couldn't save." not "Sorry!").
+1. Sentence case everywhere, plain verbs, no filler, no exclamation marks, no apologising ("Couldn’t save." not "Sorry!").
 2. Actions say what happens ("Save changes", "Log dose now"). **An action keeps one name through the whole flow** (a button "Publish" produces a toast "Published").
 3. Name things by what the user knows, not how the system is built ("Notification settings", not "ntfy topic" except where the user must type it).
 4. Errors say what happened and what to do, in the interface's voice.
 5. **Developmental content never judges.** Banned in milestone/growth wording: late, behind, delayed, delay, normal, abnormal, typical, atypical, on track, ahead, missed, missing, concern, worry, should, red flag, warning. No colour, status icon, check, count or progress on a milestone. Reached and unreached differ only by the "Reached on {day}" line, with the day as in 10 below *(owner, 2026-12-24; before: "3 December 2026")*. Required reference sentences and attributions stay visible. A test asserts the denylist.
-6. Typographic apostrophes (’) in prose; straight only in code.
+6. Typographic apostrophes (’) in every sentence of the app, the PDF too; straight only in code. The kit's own sentences take theirs with its next version *(owner, 2026-12-24)*.
 7. Numbers: age as "4 months 13 days" (corrected age on the next line, "Corrected age 3 months 11 days · born 35w 2d"); times in the child's time zone, stated once on the page ("Times are in America/Los_Angeles").
 8. Names of people and children are user data: they wrap anywhere, never truncate except the switcher button.
 9. **One name for one thing** *(owner, 2026-12-24)*: "Symptoms", "Vaccines" and "Modules", on Home, in the menu, on the Timeline, on Child profile and in the PDF, and "Happy baby" for the product. "Sickness", "Vaccination" and "Trackers" name no module any more; one entry stays "a symptom" and one record "a vaccination". Addresses keep their words.

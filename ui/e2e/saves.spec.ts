@@ -191,7 +191,7 @@ test('without a connection a save says so, and stays with what was typed', async
 	await context.setOffline(true);
 	await save.click();
 	await expect(sheet.getByRole('alert')).toHaveText(
-		"Couldn't save. No connection, so this wasn’t saved. Try again when you’re back online."
+		'Couldn’t save. No connection, so this wasn’t saved. Try again when you’re back online.'
 	);
 	// The line under the sheet's title gives the alert its room.
 	const alert = (await sheet.getByRole('alert').boundingBox())!;

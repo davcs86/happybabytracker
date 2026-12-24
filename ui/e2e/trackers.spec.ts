@@ -365,7 +365,7 @@ test.describe('as Ana', () => {
 		await untilHydrated(field(page, 'Volume'));
 		await field(page, 'Volume').fill('100');
 		await save(page);
-		for (const name of ['Breast milk', 'Formula', "Cow's milk", 'Other']) {
+		for (const name of ['Breast milk', 'Formula', 'Cow’s milk', 'Other']) {
 			await expectFieldError(page.getByRole('checkbox', { name }), 'Choose at least one');
 		}
 		await expect(field(page, 'Volume')).toHaveValue('100');
@@ -937,7 +937,7 @@ const SIMPLE_LINK = 'Advanced: volume per source';
 const ONE_TOTAL = 'Use one total';
 const SOURCES_HINT = 'Saving one total replaces the volumes per source';
 const SOURCE_MESSAGE = 'Enter a volume for each source you ticked';
-const CONTENTS = ['Breast milk', 'Formula', "Cow's milk", 'Other'];
+const CONTENTS = ['Breast milk', 'Formula', 'Cow’s milk', 'Other'];
 const box = (page: Page, name: string) => page.getByRole('checkbox', { name, exact: true });
 
 /** A bottle of breast milk 60 and formula 90 ml, typed per source. */
@@ -1008,7 +1008,7 @@ test.describe('the advanced bottle form', () => {
 		await expect(page.getByRole('link', { name: ONE_TOTAL })).toBeVisible();
 		await expect(field(page, 'Breast milk volume')).toHaveValue('60');
 		await expect(field(page, 'Formula volume')).toHaveValue('90');
-		await expect(field(page, "Cow's milk volume")).toBeHidden();
+		await expect(field(page, 'Cow’s milk volume')).toBeHidden();
 		await expect(box(page, 'Other')).not.toBeChecked();
 		await expect(page.getByText('Total: 150 ml')).toBeVisible();
 		await expectAccessible(page);

@@ -117,7 +117,7 @@ Segmented control: a track of `--muted` (the prototype's soft2), padding 4, gap 
 
 | Kind | Markup | Spec |
 |---|---|---|
-| Alert (error) | `role="alert"` | 1.5 px solid `--foreground` border, `--background` fill, radius 12, 13.5 px text / 1.5, bold lead ("Couldn't save."), padding `10 12` |
+| Alert (error) | `role="alert"` | 1.5 px solid `--foreground` border, `--background` fill, radius 12, 13.5 px text / 1.5, bold lead ("Couldn’t save."), padding `10 12` |
 | Status / notice | `role="status"` (or `alert` when it needs to be read at once) | 1 px `--border`, `--background` fill, radius 12, 13 px, padding `10 12`; for neutral outcomes and notices |
 | Toast (Sonner) | `role="status"`; `role="alert"` for a failure | inverse surface (`--foreground` fill, `--background` text), radius 12, 14 px, padding `6 6 6 16`, gap 12, menu shadow; inset 12 px left and right, `bottom: 84px` in both layouts (clears the phone tab bar); **6 s**, or **9 s** for a failure that offers "Try again"; actions via the `toast` Button variant (44 px) |
 

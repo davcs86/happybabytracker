@@ -44,7 +44,7 @@ var entryCols = []pdfdoc.Col{
 // contentLabel and sideInitial word the stored names as ui/src/lib/timeline.ts does.
 var (
 	contentLabel = map[string]string{
-		model.ContentBreastMilk: "breast milk", model.ContentFormula: "formula", model.ContentCowMilk: "cow's milk", model.ContentOther: "other",
+		model.ContentBreastMilk: "breast milk", model.ContentFormula: "formula", model.ContentCowMilk: "cow’s milk", model.ContentOther: "other",
 	}
 	sideInitial = map[string]string{"left": "L", "right": "R"}
 )

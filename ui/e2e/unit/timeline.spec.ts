@@ -133,7 +133,7 @@ describe('timelineLine', () => {
 			'13:05 Bottle 4.06 fl oz, breast milk + formula'
 		);
 		expect(timelineLine(bottle('2026-10-14T13:05:00Z', ['cow_milk', 'other']), 'UTC', METRIC)).toBe(
-			"13:05 Bottle 120 ml, cow's milk + other"
+			'13:05 Bottle 120 ml, cow’s milk + other'
 		);
 	});
 

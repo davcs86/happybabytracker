@@ -56,7 +56,7 @@ Notes on the fields:
 - **Born early?**: ticking it shows **Weeks at birth** (22 to 44) and **Extra days (0 to 6)**. For Leo they read 35 and 2 (shot `10-settings-born-early`).
 - **Growth chart source** and **Vaccination schedule** have short names in the list, for example "WHO (2006, 2007)" and "United States (CDC)". The line under each field gives the full names, and for the growth sources the months they cover.
 - **Show a missed dose as overdue for (minutes)**: from 5 to 1440 (24 hours). "A missed dose leaves the home list after this time, or when the next dose of that course is due, whichever comes first."
-- **Daily tummy time goal (minutes)**: from 5 to 120 in steps of 5, 30 to begin with. "WHO recommends at least 30 minutes a day for babies who aren't crawling yet." The Today card on the home page measures tummy time against it.
+- **Daily tummy time goal (minutes)**: from 5 to 120 in steps of 5, 30 to begin with. "WHO recommends at least 30 minutes a day for babies who aren’t crawling yet." The Today card on the home page measures tummy time against it.
 
 | Phone | Desktop |
 |---|---|
@@ -116,7 +116,7 @@ To give access to someone who has it already changes their role, if you chose th
 - A **guardian** chooses **Leave** on their own row in **People with access**. The button is there only while another active guardian remains. A box opens: "You will stop seeing Mia. Entries stay for everyone else, and a guardian can invite you again." Choose **Leave Mia**, or **Cancel** to stay. You land on your home page and the child is no longer in your list.
 - A **caregiver** has no Access page. A caregiver leaves from the child's home with "Leave this child" and then "Yes, leave" and the child's name; see [Kid home](Kid-home.md).
 
-A child always keeps at least one guardian. If you are the only guardian the page says "You are Mia's only active guardian. Give another person guardian access before you leave or change your role." and there is no **Leave** button. A guardian whose account is disabled does not count. If the other guardian left after you opened the page, leaving is refused with "A child needs at least one guardian." The same refusal applies to removing the last guardian or making them a caregiver. Give another person guardian access first.
+A child always keeps at least one guardian. If you are the only guardian the page says "You are Mia’s only active guardian. Give another person guardian access before you leave or change your role." and there is no **Leave** button. A guardian whose account is disabled does not count. If the other guardian left after you opened the page, leaving is refused with "A child needs at least one guardian." The same refusal applies to removing the last guardian or making them a caregiver. Give another person guardian access first.
 
 | Phone |
 |---|
