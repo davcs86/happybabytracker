@@ -4,8 +4,8 @@
 	import { resolve } from '$app/paths';
 	import Field from '#lib/components/entry/Field.svelte';
 	import TrackerFields from '#lib/components/entry/TrackerFields.svelte';
-	import { Alert, Button, FormCancel, FormFrame, Input } from '@hom3lab/tenant-kit-ui';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { Alert, Button, FormCancel, FormFrame, Input, isEmbed } from '@hom3lab/tenant-kit-ui';
+	import { saved } from '#lib/saved.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { EntryStage, EntryValues } from '#lib/entry-edit.js';
 	import { loggedMessage } from '#lib/logged.js';
@@ -85,7 +85,7 @@
 		action="?/save"
 		class={['group/entry flex flex-col gap-3.5', embed ? toggle && '-mt-3.5' : !toggle && 'mt-4']}
 		novalidate
-		use:enhance={savedAs(stage === 'new' ? loggedMessage(kind, zone) : 'Entry saved', {
+		use:enhance={saved(stage === 'new' ? loggedMessage(kind, zone) : 'Entry saved', {
 			edits: stage !== 'new'
 		})}
 	>

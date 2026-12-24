@@ -18,12 +18,14 @@
 	import MoonIcon from '@lucide/svelte/icons/moon';
 	import TurtleIcon from '@lucide/svelte/icons/turtle';
 	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { page } from '$app/state';
 	import { ERROR_CLASS } from '#lib/components/field.js';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import { Alert, Button } from '@hom3lab/tenant-kit-ui';
 	import { MAX_SESSION_HOURS, TRACKER_TITLE } from '#lib/constants.js';
 	import { formatElapsed } from '#lib/format.js';
 	import { entryPath } from '#lib/paths.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import { formatClock } from '#lib/time-zone.js';
 
 	let {
@@ -31,9 +33,7 @@
 		zone,
 		kidId,
 		now,
-		actions = '',
-		message = null,
-		overrun = false
+		actions = ''
 	}: {
 		timer: Timer;
 		zone: string;
@@ -41,33 +41,15 @@
 		now: Date;
 		// The path the End and Switch side forms post to: this page by default, else the kid's home.
 		actions?: string;
-		message?: string | null;
-		overrun?: boolean;
 	} = $props();
 
-	// A form that posts to another page's action stays on this page: the result is read here, not followed.
-	let failure = $state<{ message: string | null; overrun: boolean } | null>(null);
-	const submit = () =>
-		actions === ''
-			? undefined
-			: async ({
-					result,
-					update
-				}: {
-					result: { type: string; data?: Record<string, unknown> };
-					update: () => Promise<void>;
-				}) => {
-					failure = null;
-					if (result.type === 'success') await invalidateAll();
-					else if (result.type === 'failure') {
-						failure = {
-							message: typeof result.data?.message === 'string' ? result.data.message : null,
-							overrun: result.data?.overrun === true
-						};
-					} else await update();
-				};
-	const shownOverrun = $derived(overrun || !!failure?.overrun);
-	const shownMessage = $derived(message ?? failure?.message ?? null);
+	const forms = pageForms();
+	// A refusal of this timer, from whichever page its forms were sent.
+	const refusal = $derived.by(() => {
+		const own: string[] = [END_TIMER[timer.kind].form];
+		if (timer.kind === 'nursing') own.push('switchSide');
+		return own.includes(page.form?.form) ? page.form : null;
+	});
 
 	const other = (side: 'left' | 'right') => (side === 'left' ? 'right' : 'left');
 
@@ -138,7 +120,7 @@
 			{/each}
 		</div>
 	{/if}
-	{#if shownOverrun}
+	{#if refusal?.overrun}
 		<Alert.Root role="alert">
 			<p>
 				This timer ran over {MAX_SESSION_HOURS} hours:
@@ -151,12 +133,18 @@
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</p>
 		</Alert.Root>
-	{:else if shownMessage}
-		<p class={ERROR_CLASS} role="alert">{shownMessage}</p>
+	{:else if refusal?.message}
+		<p class={ERROR_CLASS} role="alert">{refusal.message}</p>
 	{/if}
+	<SaveAlert told={forms.told()} />
 	<div class="flex gap-2">
 		{#if timer.kind === 'nursing' && timer.entry.side}
-			<form method="POST" action="{actions}?/switchSide" class="flex flex-1" use:enhance={submit}>
+			<form
+				method="POST"
+				action="{actions}?/switchSide"
+				class="flex flex-1"
+				use:enhance={forms.stays()}
+			>
 				<input type="hidden" name="id" value={timer.entry.id} />
 				<input type="hidden" name="side" value={other(timer.entry.side)} />
 				<Button type="submit" variant="outline" class="w-full">Switch side</Button>
@@ -166,7 +154,7 @@
 			method="POST"
 			action="{actions}?/{END_TIMER[timer.kind].form}"
 			class="flex flex-1"
-			use:enhance={submit}
+			use:enhance={forms.stays()}
 		>
 			<input type="hidden" name="id" value={timer.entry.id} />
 			<Button type="submit" class="w-full">{END_TIMER[timer.kind].label}</Button>

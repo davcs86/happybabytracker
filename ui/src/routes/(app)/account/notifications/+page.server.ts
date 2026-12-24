@@ -78,7 +78,7 @@ export const actions: Actions = {
 			...on.map((k) => () => locals.api.push.optIn(k, device.id)),
 			...off.map((k) => () => locals.api.push.optOut(k, device.id))
 		]);
-		if (!r) return { action: 'device' as const, saved: true };
+		if (!r) return { action: 'device' as const, said: 'Saved' };
 		if (r.code === 'push_unavailable') {
 			return fail(409, { ...extra, field: null, message: PUSH_OFF_MESSAGE });
 		}
@@ -92,7 +92,7 @@ export const actions: Actions = {
 		const r = await locals.api.push.removeDevice(id);
 		if (!r.ok) return failAction(r, { action: 'remove' as const, field: null });
 		if (cookies.get(PUSH_DEVICE_COOKIE) === id) clearPushDeviceCookie(cookies);
-		return { action: 'remove' as const, removed: true };
+		return { action: 'remove' as const };
 	},
 	ntfy_on: async ({ locals }) => ntfyResult('ntfy_on', await locals.api.ntfy.enable()),
 	ntfy_regenerate: async ({ locals }) =>
@@ -100,7 +100,7 @@ export const actions: Actions = {
 	ntfy_off: async ({ locals }) => {
 		const r = await locals.api.ntfy.disable();
 		// Already off (another tab turned it off): the reloaded page shows the truth.
-		if (!r.ok && r.reason === 'not_found') return { action: 'ntfy_off' as const, saved: true };
+		if (!r.ok && r.reason === 'not_found') return { action: 'ntfy_off' as const };
 		return ntfyResult('ntfy_off', r);
 	},
 	ntfy_kids: async ({ request, locals }) => {
@@ -113,14 +113,14 @@ export const actions: Actions = {
 			...on.map((k) => () => locals.api.ntfy.optIn(k)),
 			...off.map((k) => () => locals.api.ntfy.optOut(k))
 		]);
-		return ntfyResult('ntfy_kids', r ?? { ok: true, data: null });
+		return r ? ntfyResult('ntfy_kids', r) : { action: 'ntfy_kids' as const, said: 'Saved' };
 	}
 };
 
 type NtfyAction = 'ntfy_on' | 'ntfy_regenerate' | 'ntfy_off' | 'ntfy_kids';
 
 function ntfyResult(action: NtfyAction, r: ApiResult<unknown>) {
-	if (r.ok) return { action, saved: true };
+	if (r.ok) return { action };
 	if (r.code === 'ntfy_unavailable') {
 		return fail(409, { action, field: null, message: NTFY_OFF_MESSAGE });
 	}

@@ -13,6 +13,7 @@ import {
 	parentSession,
 	PHONE,
 	postRedirect,
+	searchOf,
 	setModules,
 	share,
 	submit,
@@ -176,7 +177,7 @@ async function open(page: Page, title: string) {
 	return details;
 }
 async function onPage(page: Page, kid: Kid) {
-	await page.waitForURL((u) => u.pathname === pageUrl(kid) && u.search === '');
+	await page.waitForURL((u) => u.pathname === pageUrl(kid) && searchOf(u) === '');
 	await expect(
 		page.getByRole('heading', { name: 'Milestones', level: 1, exact: true })
 	).toBeVisible();
@@ -693,7 +694,7 @@ test('a milestone gone under an open edit form or an open undo confirm is the 40
 	await postRedirect(page, `${editUrl(nell, first.id)}?/delete`, {});
 	await field(page, 'Note').fill('too late');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 
 	await page.goto(editUrl(nell, second.id));
 	await expect(async () => {
@@ -706,7 +707,7 @@ test('a milestone gone under an open edit form or an open undo confirm is the 40
 	}).toPass();
 	await postRedirect(page, `${editUrl(nell, second.id)}?/delete`, {});
 	await page.getByRole('button', { name: 'Yes, undo reached' }).click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 });
 
 test('the pages are sent with Cache-Control: no-store', async ({ page }) => {

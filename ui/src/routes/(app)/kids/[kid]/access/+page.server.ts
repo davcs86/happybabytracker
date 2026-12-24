@@ -1,7 +1,8 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import { KID_COOKIE, PARENT_HOME } from '#lib/server/constants.js';
 import { clearKidCookie, setKidCookie } from '#lib/server/cookie.js';
 import { failAction, failPage, type ApiFailure } from '#lib/server/outcome.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Role } from '#lib/types.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -39,7 +40,12 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const username = String(form.get('username') ?? '');
 		const r = await locals.api.setAccess(params.kid, username, readRole(form));
-		return r.ok ? { action: 'add' as const, done: true } : refused(r, 'add', username);
+		if (!r.ok) return refused(r, 'add', username);
+		// The Undo of the toast needs the id; without the list the toast offers none.
+		const grants = await locals.api.listAccess(params.kid);
+		const name = username.trim().toLowerCase();
+		const added = grants.ok ? grants.data.find((g) => g.username === name) : undefined;
+		return { action: 'add' as const, said: 'Access added', parentId: added?.parentId };
 	},
 	role: async ({ request, locals, params }) => {
 		const form = await request.formData();
@@ -48,7 +54,7 @@ export const actions: Actions = {
 			String(form.get('username') ?? ''),
 			readRole(form)
 		);
-		return r.ok ? { action: 'role' as const, done: true } : refused(r, 'role');
+		return r.ok ? { action: 'role' as const, said: 'Role changed' } : refused(r, 'role');
 	},
 	remove: async ({ request, locals, params, cookies }) => {
 		const parentId = String((await request.formData()).get('parent_id') ?? '');
@@ -62,8 +68,8 @@ export const actions: Actions = {
 		if (!r.ok) return refused(r, 'remove');
 		if (self) {
 			if (cookies.get(KID_COOKIE) === params.kid) clearKidCookie(cookies);
-			redirect(303, PARENT_HOME);
+			redirectSaved(request, PARENT_HOME, 'You left');
 		}
-		return { action: 'remove' as const, done: true };
+		return { action: 'remove' as const, said: 'Access removed' };
 	}
 };

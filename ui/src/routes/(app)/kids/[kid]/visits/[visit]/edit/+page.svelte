@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Button, FormCancel, FormFrame, isEmbed } from '@hom3lab/tenant-kit-ui';
+	import { fieldErrors } from '#lib/components/field.js';
 	import ProviderSearch from '#lib/components/visits/ProviderSearch.svelte';
 	import VisitFields from '#lib/components/visits/VisitFields.svelte';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { orLooksUp, saved } from '#lib/saved.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
@@ -17,7 +18,7 @@
 			Object.entries(form?.values ?? {}).filter(([name]) => !name.endsWith('_original'))
 		)
 	});
-	const error = (name: string) => (form?.field === name ? form.message : null);
+	const error = $derived(fieldErrors(form));
 	const embed = isEmbed();
 	const back = $derived(
 		resolve('/(app)/kids/[kid]/visits/[visit]', { kid: data.kid.id, visit: data.visit.id })
@@ -51,7 +52,7 @@
 			!embed && 'xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6'
 		]}
 		novalidate
-		use:enhance={savedAs('Visit saved', { inPlace: ['find', 'pick'], edits: true })}
+		use:enhance={orLooksUp(saved('Visit saved', { edits: true }))}
 	>
 		{#if data.providerSearch}
 			<!-- The first submit button: Enter in a visit field saves, as without the panel. -->

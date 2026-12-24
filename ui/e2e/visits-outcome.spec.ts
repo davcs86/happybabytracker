@@ -314,7 +314,7 @@ test.describe('without JavaScript', () => {
 		await field(medication(page, 1), 'Name').fill('Amoxicillin');
 		await field(medication(page, 1), 'Dose').fill('5 ml');
 		await save(page);
-		await expect(page).toHaveURL(visitUrl(kid, v.id));
+		await expect(page).toHaveURL(`${visitUrl(kid, v.id)}?saved=Visit+recorded`);
 		await expect(
 			page.getByRole('heading', { level: 2, name: 'Recorded at this visit' })
 		).toBeVisible();
@@ -324,7 +324,7 @@ test.describe('without JavaScript', () => {
 		await box(page, 'Add vaccines given').check();
 		await field(vaccine(page, 1), 'Diphtheria').check();
 		await save(page);
-		await expect(page).toHaveURL(visitUrl(kid, v.id));
+		await expect(page).toHaveURL(`${visitUrl(kid, v.id)}?saved=Visit+recorded`);
 		const main = recorded(page);
 		await expect(main.getByRole('link', { name: /^Vaccines/ })).toHaveCount(2);
 		await expect(main.getByRole('link', { name: /^Medication/ })).toHaveCount(1);
@@ -356,7 +356,7 @@ test.describe('without JavaScript', () => {
 			await field(p, 'Weight, kilograms').fill('6.4');
 		}
 		await save(page);
-		await expect(page).toHaveURL(visitUrl(kid, v.id));
+		await expect(page).toHaveURL(`${visitUrl(kid, v.id)}?saved=Visit+recorded`);
 
 		await save(other);
 		await expect(other).toHaveURL(`${outcomeUrl(kid, v.id)}?/save`);

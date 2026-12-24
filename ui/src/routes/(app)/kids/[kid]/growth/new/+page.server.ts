@@ -1,4 +1,3 @@
-import { redirect } from '@sveltejs/kit';
 import { growthMeasurePath } from '#lib/paths.js';
 import { todayInOrUtc } from '#lib/time-zone.js';
 import { setKidCookie } from '#lib/server/cookie.js';
@@ -6,11 +5,12 @@ import {
 	firstMeasure,
 	growthApiFailure,
 	growthCreateValues,
-	growthFieldFailure,
 	METRIC_UNITS,
 	readGrowthForm
 } from '#lib/server/growth-form.js';
+import { fieldsFailure } from '#lib/server/refused.js';
 import { failPage } from '#lib/server/outcome.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, cookies, parent }) => {
@@ -29,13 +29,19 @@ export const actions: Actions = {
 	save: async ({ request, locals, params }) => {
 		const kid = await locals.api.getKid(params.kid);
 		if (!kid.ok) failPage(kid);
-		const { values, input, field, message } = readGrowthForm(await request.formData(), {
-			kind: 'create'
-		});
+		const { values, input, fields } = readGrowthForm(
+			await request.formData(),
+			{ kind: 'create' },
+			{ today: todayInOrUtc(kid.data.timeZone) }
+		);
 		const extra = { form: 'save' as const };
-		if (!input) return growthFieldFailure(values, field!, extra, message);
+		if (!input) return fieldsFailure(values, fields, extra);
 		const r = await locals.api.createGrowth(kid.data.id, input);
 		if (!r.ok) return growthApiFailure(values, r, extra);
-		redirect(303, growthMeasurePath(kid.data.id, firstMeasure(r.data)));
+		redirectSaved(
+			request,
+			growthMeasurePath(kid.data.id, firstMeasure(r.data)),
+			'Measurement added'
+		);
 	}
 };

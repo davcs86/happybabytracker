@@ -41,6 +41,8 @@ test('grant, change role and remove', async ({ page, browser }) => {
 	await page.goto(`/kids/${kid.id}/access`);
 	await add(page, `  ${dan.username.toUpperCase()} `, 'Caregiver');
 	await expect(grant(page, 'Dan')).toContainText('Caregiver');
+	await expect(page.getByLabel('Username')).toHaveValue('');
+	await expect(page.getByRole('radio', { name: 'Caregiver', exact: true })).toBeChecked();
 	await expectAccessible(page);
 
 	await grant(page, 'Dan').getByRole('button', { name: 'Make Dan a guardian' }).click();
@@ -351,10 +353,11 @@ test.describe('a caregiver leaves a kid', () => {
 			const { cleo, leo, mia } = await openLeave(page, browser);
 			await confirm(page, leo.name).click();
 			await expectLanding(page, { kid: mia });
+			await expect(page.getByRole('status')).toHaveText('You left');
 			await expect(page.getByRole('heading', { name: leo.name, exact: true })).toHaveCount(0);
 			for (const path of [`/kids/${leo.id}`, `/kids/${leo.id}/settings`, `/kids/${leo.id}/access`]) {
 				expect((await page.goto(path))?.status()).toBe(404);
-				await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+				await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 			}
 			await cleo.page.goto(`/kids/${leo.id}/access`);
 			await expect(grant(cleo.page, 'Ana')).toHaveCount(0);

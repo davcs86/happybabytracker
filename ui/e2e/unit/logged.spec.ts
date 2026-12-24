@@ -1,6 +1,6 @@
 import { describe, expect, it } from './vitest';
-import { loggedMessage } from '../../src/lib/logged';
-import type { TrackerKind } from '../../src/lib/types';
+import { endedMessage, loggedMessage } from '../../src/lib/logged';
+import type { Nursing, Sleep, TrackerKind } from '../../src/lib/types';
 
 const say = (kind: TrackerKind, fields: Record<string, string | string[]>, zone = 'UTC') => {
 	const form = new FormData();
@@ -85,5 +85,16 @@ describe('loggedMessage', () => {
 		expect(say('bottles', { volume: '', volume_unit: 'ml' })).toBe('Bottle logged');
 		expect(say('sleep', { started_at: '', ended_at: '2026-12-01T13:55' })).toBe('Sleep logged');
 		expect(say('nursing', { started_at: '', ended_at: '2026-12-01T13:55' })).toBe('Nursing logged');
+	});
+});
+
+describe('endedMessage', () => {
+	const base = { id: 'e-1', startedAt: '2026-12-01T12:10:00Z', endedAt: '2026-12-01T12:57:00Z' };
+	it('says how long the child slept, or how long the timer ran', () => {
+		expect(endedMessage('sleep', base as Sleep)).toBe('Slept 47 min');
+		expect(endedMessage('tummy', base as Sleep)).toBe('Tummy time logged · 47 min');
+		expect(
+			endedMessage('nursing', { ...base, leftSeconds: 300, rightSeconds: 420 } as Nursing)
+		).toBe('Nursing logged · 12 min');
 	});
 });

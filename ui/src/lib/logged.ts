@@ -2,7 +2,7 @@ import { BOTTLE_CONTENTS, NURSING_SIDES, SYMPTOM_LABEL, TRACKER_LABEL } from './
 import { volumeAmount } from './entry-edit';
 import { formatDuration, formatVolume } from './format';
 import { zonedLocalToInstant } from './time-zone';
-import type { SymptomName, TrackerKind, VolumeUnit } from './types';
+import type { Nursing, Sleep, SymptomName, TimerKind, TrackerKind, VolumeUnit } from './types';
 
 const MS_PER_SECOND = 1000;
 
@@ -36,7 +36,7 @@ export const loggedMessage =
 			symptoms: () =>
 				text('symptom') === 'other'
 					? text('other_text')
-					: SYMPTOM_LABEL[text('symptom') as SymptomName].toLowerCase(),
+					: (SYMPTOM_LABEL[text('symptom') as SymptomName]?.toLowerCase() ?? ''),
 			sleep: took,
 			tummy: took,
 			nursing: () => {
@@ -50,3 +50,14 @@ export const loggedMessage =
 		if (timed && text('ended_at') === '') return `${label} started`;
 		return [`${label} logged`, what[kind]()].filter(Boolean).join(' · ');
 	};
+
+/** What the end of a timer says: "Slept 47 min", "Nursing logged · 12 min". */
+export function endedMessage(kind: TimerKind, entry: Sleep | Nursing): string {
+	const seconds =
+		'leftSeconds' in entry
+			? entry.leftSeconds + entry.rightSeconds
+			: (Date.parse(entry.endedAt ?? entry.startedAt) - Date.parse(entry.startedAt)) /
+				MS_PER_SECOND;
+	const took = formatDuration(seconds);
+	return kind === 'sleep' ? `Slept ${took}` : `${TRACKER_LABEL[kind]} logged · ${took}`;
+}

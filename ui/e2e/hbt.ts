@@ -59,6 +59,9 @@ export async function addParent(page: Page, username: string, displayName: strin
 	await submit(page.getByRole('button', { name: 'Create parent' }));
 }
 
+/** The one-time link as it is shown once: in its sheet, or without JavaScript in its region. */
+export const shownLink = (page: Page) => page.getByRole('textbox', { name: 'One-time link' });
+
 /** A context's storage with no cookie: no one signed in. */
 const NO_STATE = { cookies: [], origins: [] };
 
@@ -74,10 +77,7 @@ export async function createParent(
 	await asAdmin(page);
 	const username = freshUsername();
 	await addParent(page, username, displayName);
-	const link = await page
-		.getByRole('region', { name: `Invite link for ${username}` })
-		.getByLabel('One-time link')
-		.inputValue();
+	const link = await shownLink(page).inputValue();
 	await context.close();
 	return { username, displayName, link: new URL(link).pathname };
 }
@@ -203,6 +203,9 @@ export async function postRedirect(
 	return response.headers()['location'];
 }
 
+/** The query without what was saved, which only a page without JavaScript carries (lib/server/saved.ts). */
+export const searchOf = (url: URL) => url.search.replace(/[?&]saved=[^&]+$/, '');
+
 /** Logs an entry through the tracker form's plain POST; returns the timeline day the save redirects to. */
 export const logEntry = (
 	page: Page,
@@ -222,7 +225,7 @@ export async function setUnits(
 		await page.getByLabel(label, { exact: true }).selectOption({ label: value });
 	}
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+	await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'Saved' })).toBeVisible();
 }
 
 /** A child's tracker modules, ticked or not on its Modules page and saved. */
@@ -264,7 +267,7 @@ export const untilHydrated = (input: Locator, attribute: 'value' | 'checked' = '
 export async function expectNotFoundPage(page: Page, path: string) {
 	const response = await page.goto(path);
 	expect(response?.status()).toBe(404);
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 	await expectAccessible(page);
 	return page.locator('body').innerText();
 }
@@ -327,21 +330,29 @@ export async function newLink(admin: Page, username: string, kind: 'reset' | 'in
 	await parentRow(admin, username)
 		.getByRole('button', { name: new RegExp(`^New ${kind} link`) })
 		.click();
-	const link = await admin
-		.getByRole('region', { name: `${kind === 'reset' ? 'Reset' : 'Invite'} link for ${username}` })
-		.getByLabel('One-time link')
-		.inputValue();
-	return new URL(link).pathname;
+	return new URL(await shownLink(admin).inputValue()).pathname;
+}
+
+/** The question that Disable in a parent's row opens. */
+export async function askDisable(admin: Page, username: string) {
+	await admin.waitForLoadState('networkidle');
+	await parentRow(admin, username).locator('summary', { hasText: 'Disable' }).click();
+	const dialog = admin.getByRole('alertdialog', { name: 'Disable parent' });
+	await expect(dialog).toBeVisible();
+	// A second click within half a second would not answer the question that the first one opened.
+	await admin.waitForTimeout(600);
+	return dialog;
 }
 
 /** The admin disables a parent from their row. */
 export async function disableParent(admin: Page, username: string) {
 	await admin.goto('/admin/parents');
-	await parentRow(admin, username).locator('summary', { hasText: 'Disable' }).click();
-	await submit(parentRow(admin, username).getByRole('button', { name: 'Disable' }));
+	const dialog = await askDisable(admin, username);
+	await submit(dialog.getByRole('button', { name: /^Disable / }));
+	await expect(dialog).toHaveCount(0);
 }
 
-/** Where a parent lands: a child's home, or the welcome when they have no child. */
+/** Where a parent lands: a child's home, or the welcome when they have no child; without JavaScript after a save too. */
 export async function expectLanding(
 	page: Page,
 	landing: { kid: { id: string; name: string } } | { welcome: string }
@@ -350,7 +361,7 @@ export async function expectLanding(
 		await expect(page.getByRole('heading', { name: `Welcome, ${landing.welcome}` })).toBeVisible();
 		return;
 	}
-	await expect(page).toHaveURL(new RegExp(`/kids/${landing.kid.id}$`));
+	await expect(page).toHaveURL(new RegExp(`/kids/${landing.kid.id}(\\?saved=[^&]+)?$`));
 	await expect(page.getByRole('heading', { name: landing.kid.name, level: 1 })).toBeVisible();
 }
 
@@ -401,7 +412,7 @@ export async function newKid(page: Page, kid: NewKid = {}) {
 		growth_source: kid.growthSource ?? 'who',
 		vaccine_schema: kid.vaccineSchema ?? ''
 	});
-	const id = /^\/kids\/([^/?#]+)$/.exec(location)?.[1];
+	const id = /^\/kids\/([^/?#]+)\?saved=/.exec(location)?.[1];
 	if (!id) throw new Error(`Add a child went to ${location}`);
 	return { ...made, id };
 }

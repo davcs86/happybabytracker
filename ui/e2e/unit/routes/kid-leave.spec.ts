@@ -1,6 +1,7 @@
 import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { describe, expect, it, vi } from '../vitest';
-import { FAILURE_MESSAGE, KID_COOKIE, NOT_FOUND_MESSAGE, UNREACHABLE_MESSAGE } from '#lib/server/constants.js';
+import { SAVE_FAILED } from '#lib/constants.js';
+import { KID_COOKIE, NOT_FOUND_MESSAGE } from '#lib/server/constants.js';
 import type { ApiFailure } from '#lib/server/outcome.js';
 import { actions } from '../../../src/routes/(app)/kids/[kid]/+page.server';
 
@@ -21,7 +22,11 @@ async function leave(answer: { ok: true; data: null } | ApiFailure, cookie: stri
 	const event = {
 		locals: { api, session: { parent: { id: 'p-ana' } } },
 		params: { kid: KID },
-		cookies
+		cookies,
+		request: new Request(`http://localhost/kids/${KID}?/leave`, {
+			method: 'POST',
+			headers: { 'x-sveltekit-action': 'true' }
+		})
 	};
 	try {
 		return { result: await actions.leave(event as never), api, cookies };
@@ -38,7 +43,10 @@ describe('the leave action', () => {
 			reason: 'unavailable'
 		});
 		expect(thrown).toBeUndefined();
-		expect(result).toMatchObject({ status: 503, data: { form: 'leave', message: UNREACHABLE_MESSAGE } });
+		expect(result).toMatchObject({
+			status: 503,
+			data: { form: 'leave', message: SAVE_FAILED['server-error'].sentence }
+		});
 		expect(api.leaveKid).toHaveBeenCalledWith(KID);
 		expect(cookies.delete).not.toHaveBeenCalled();
 	});
@@ -46,7 +54,10 @@ describe('the leave action', () => {
 	it('a rate-limited leave shows the generic failure', async () => {
 		const { result, thrown } = await leave({ ok: false, status: 429, reason: 'rate_limited' } as ApiFailure);
 		expect(thrown).toBeUndefined();
-		expect(result).toMatchObject({ status: 500, data: { form: 'leave', message: FAILURE_MESSAGE } });
+		expect(result).toMatchObject({
+			status: 500,
+			data: { form: 'leave', message: SAVE_FAILED['server-error'].sentence }
+		});
 	});
 
 	it('a forbidden leave is the 404 page, as an unknown kid', async () => {

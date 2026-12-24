@@ -52,18 +52,3 @@ export function reachedLabel(date: string): string {
 	const [y, m, d] = date.split('-').map(Number);
 	return `Reached on ${d} ${MONTH_NAMES[m - 1]} ${y}`;
 }
-
-// The id of the row a just-marked milestone became; a custom one is the newest with that text.
-export function reachedId(m: Milestones, by: { item: string } | { text: string }): string | null {
-	if ('item' in by) {
-		const listed = m.checklists.flatMap((c) => c.items).find((i) => i.id === by.item)?.reached;
-		return listed?.id ?? m.reached.find((r) => r.item === by.item)?.id ?? null;
-	}
-	const matches = m.custom.filter((c) => c.text === by.text);
-	return (
-		matches.reduce<(typeof matches)[number] | null>(
-			(newest, c) => (newest === null || c.reachedOn >= newest.reachedOn ? c : newest),
-			null
-		)?.id ?? null
-	);
-}

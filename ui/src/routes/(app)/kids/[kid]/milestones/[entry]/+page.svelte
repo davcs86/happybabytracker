@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { fieldErrors } from '#lib/components/field.js';
 	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import MilestoneFields from '#lib/components/milestones/MilestoneFields.svelte';
-	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { Alert, Button, FormCancel, FormFrame, isEmbed } from '@hom3lab/tenant-kit-ui';
+	import { saved } from '#lib/saved.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
@@ -19,8 +20,8 @@
 			Object.entries(save?.values ?? {}).filter(([name]) => !name.endsWith('_original'))
 		)
 	});
-	const error = (name: string) => (save?.field === name ? save.message : null);
-	const top = $derived(save?.field == null || save.field === 'item' ? save?.message : null);
+	const error = $derived(fieldErrors(save));
+	const top = $derived(error('item') ?? (save?.field ? null : save?.message));
 	const refused = $derived(save?.field != null && save.field !== 'item');
 	const embed = isEmbed();
 	const milestones = $derived(resolve('/(app)/kids/[kid]/milestones', { kid: data.kid.id }));
@@ -55,7 +56,7 @@
 				'mt-[18px] xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6 xl:gap-y-[18px]'
 		]}
 		novalidate
-		use:enhance={savedAs('Milestone saved', { edits: true })}
+		use:enhance={saved('Milestone saved', { edits: true })}
 	>
 		{#if top}
 			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">{top}</Alert.Root>
@@ -83,16 +84,16 @@
 		trigger={words.summary}
 		confirm={words.confirm}
 		message={del?.message}
-		submit={savedAs('Milestone removed', {
-			restore: () => ({
+		submit={saved('Milestone removed', {
+			undo: () => ({
 				action: `/kids/${data.kid.id}/milestones/new?/save`,
 				fields: {
 					...(data.item ? { item: data.item } : { text: data.text }),
 					reached_on: data.values.reached_on ?? '',
 					note: data.values.note ?? ''
-				}
-			}),
-			undone: 'Milestone restored'
+				},
+				undone: 'Milestone restored'
+			})
 		})}
 	>
 		<p>{words.body} for everyone with access to {data.kid.name}.</p>

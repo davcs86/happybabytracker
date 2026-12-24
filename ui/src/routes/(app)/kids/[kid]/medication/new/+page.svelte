@@ -1,16 +1,17 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { fieldErrors } from '#lib/components/field.js';
 	import CourseFields from '#lib/components/medication/CourseFields.svelte';
-	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { Alert, Button, FormCancel, FormFrame, isEmbed } from '@hom3lab/tenant-kit-ui';
+	import { saved } from '#lib/saved.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
 	const values = $derived(form?.values ?? data.values);
-	const error = (name: string) => (form?.field === name ? form.message : null);
+	const error = $derived(fieldErrors(form));
 	const embed = isEmbed();
 	const medication = $derived(resolve('/(app)/kids/[kid]/medication', { kid: data.kid.id }));
 </script>
@@ -32,9 +33,9 @@
 	{#if embed}
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
-	{#if form && !form.field && form.message}
+	{#if form?.message}
 		<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
-			{form.message}
+			{form.field ? 'Check the fields with a message.' : form.message}
 		</Alert.Root>
 	{/if}
 	<form
@@ -45,7 +46,7 @@
 			!embed && 'xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6'
 		]}
 		novalidate
-		use:enhance={savedAs('Course added')}
+		use:enhance={saved('Course added')}
 	>
 		<CourseFields {values} {error} startHint="Leave blank to start now" />
 		<div class="flex gap-2">

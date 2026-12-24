@@ -1,3 +1,4 @@
+import type { SaveFailure } from '@hom3lab/tenant-kit-ui';
 import type {
 	AgeBand,
 	BottleContent,
@@ -38,10 +39,68 @@ export type Theme = (typeof THEMES)[number];
 export const AUTH_MODES = ['local', 'oidc', 'both'] as const;
 // The child switcher shows its search field above this many children.
 export const FIND_CHILD_MIN = 6;
-// Toast display time; a failure that offers Try again stays longer.
-export const TOAST_MS = 6000;
-export const TOAST_FAILURE_MS = 9000;
 export const UNDO_FAILED = 'Could not undo that';
+export const NOT_SAVED = "Couldn't save.";
+export const GONE =
+	'Someone deleted this entry, so it can’t be saved. It’s been removed from your list.';
+export const UNREACHABLE = 'The app can’t reach its server right now';
+/** What an alert or a toast says of a save that did not happen, and the step it offers, if there is one. */
+export type Told = Pick<SaveFailure, 'title' | 'sentence' | 'offer'>;
+/**
+ * A save that did not happen, by the kit's outcome: the words of DESIGN 8.2, and of Error.dc.html after no answer. A 409
+ * of the app brings its own sentence.
+ */
+export const SAVE_FAILED = {
+	offline: {
+		title: NOT_SAVED,
+		sentence: 'No connection, so this wasn’t saved. Try again when you’re back online.'
+	},
+	'server-error': {
+		title: NOT_SAVED,
+		sentence: 'Something went wrong on our side and this wasn’t saved. Try again in a moment.'
+	},
+	'too-many-attempts': { title: NOT_SAVED, sentence: 'Too many attempts, try again in a minute' },
+	'no-answer': { title: '', sentence: UNREACHABLE },
+	'signed-out': { title: NOT_SAVED, sentence: '', offer: 'sign-in' },
+	'someone-else': { title: NOT_SAVED, sentence: '', offer: undefined },
+	conflict: undefined
+} satisfies Record<SaveFailure['outcome'], Told | undefined>;
+/** What a save that goes to another page says there: without JavaScript its address names one of these (HB-27). */
+export const SAVED = [
+	'Child added',
+	'Child deleted',
+	'Course added',
+	'Course deleted',
+	'Course saved',
+	'Dismissal undone',
+	'Dismissed',
+	'Dose deleted',
+	'Dose saved',
+	'Entry added',
+	'Entry deleted',
+	'Entry saved',
+	'Measurement added',
+	'Measurement deleted',
+	'Measurement saved',
+	'Milestone removed',
+	'Milestone saved',
+	'Saved',
+	'Vaccination deleted',
+	'Vaccination recorded',
+	'Vaccination saved',
+	'Visit added',
+	'Visit cancelled',
+	'Visit deleted',
+	'Visit recorded',
+	'Visit restored',
+	'Visit saved',
+	'You left'
+] as const;
+export type Saved = (typeof SAVED)[number];
+// DESIGN 8.2: another phone was first, so the page only catches up with it.
+export const ALREADY_STARTED =
+	'Someone else already started this on another phone. It’s shown now.';
+export const ALREADY_ENDED = 'Someone else already ended this on another phone. It’s updated now.';
 // The kit's local identity floor (MinPasswordLen), a parent's too since B8 (owner, 2026-12-16): a password set
 // from an invite or a reset link.
 export const MIN_PASSWORD_LEN = 16;
@@ -51,6 +110,8 @@ export const USERNAME_MAX_LEN = 32;
 export const DISPLAY_NAME_MAX_LEN = 64;
 export const KID_NAME_MAX_LEN = 64;
 export const KID_MIN_BIRTH_DATE = '1900-01-01';
+/** How far ahead of the server's clock an entry's time may be. */
+export const MAX_FUTURE_SKEW_MINUTES = 5;
 export const GESTATION_WEEKS = { min: 22, max: 44 } as const;
 export const GESTATION_DAYS = { min: 0, max: 6 } as const;
 // Longest sleep, nursing or pumping session the API accepts (MaxSessionDuration).

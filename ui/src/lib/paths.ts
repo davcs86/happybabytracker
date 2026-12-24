@@ -21,9 +21,6 @@ export const vaccineNewPath = (kidId: string, visit?: string) =>
 // lines are schedule line ids, which need no escaping in a query.
 export const vaccineDismissPath = (kidId: string, lines: string[]) =>
 	`${vaccinesPath(kidId)}/dismiss?line=${lines.join(',')}`;
-// The vaccines page after a Dismiss or its Undo without JavaScript, which says so in its status line.
-export const vaccinesSaidPath = (kidId: string, said: 'dismissed' | 'undone') =>
-	`${vaccinesPath(kidId)}?said=${said}`;
 export const medicationNewPath = (kidId: string) => `${medicationPath(kidId)}/new`;
 export const medicationEntryPath = (kidId: string, id: string) => `${medicationPath(kidId)}/${id}`;
 export const doseEntryPath = (kidId: string, id: string) => `${medicationPath(kidId)}/doses/${id}`;

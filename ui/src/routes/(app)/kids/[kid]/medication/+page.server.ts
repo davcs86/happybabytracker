@@ -3,7 +3,8 @@ import { doseLoggedPath, loggedDose } from '#lib/paths.js';
 import { todayInOrUtc } from '#lib/time-zone.js';
 import { ID_PATTERN, NOT_FOUND_MESSAGE } from '#lib/server/constants.js';
 import { setKidCookie } from '#lib/server/cookie.js';
-import { doseApiFailure, doseFieldFailure, readDoseForm } from '#lib/server/medication-form.js';
+import { doseApiFailure, readDoseForm } from '#lib/server/medication-form.js';
+import { fieldsFailure } from '#lib/server/refused.js';
 import { failPage } from '#lib/server/outcome.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -41,9 +42,9 @@ export const load: PageServerLoad = async ({ locals, params, cookies, url }) => 
 export const actions: Actions = {
 	log: async ({ request, locals, params }) => {
 		const form = await request.formData();
-		const { values, input, field } = readDoseForm(form, { kind: 'log' });
+		const { values, input, fields } = readDoseForm(form, { kind: 'log' });
 		const extra = { form: 'log' as const };
-		if (!input) return doseFieldFailure(values, field!, extra);
+		if (!input) return fieldsFailure(values, fields, extra);
 		const r = await locals.api.doses.create(params.kid, input);
 		if (!r.ok) return doseApiFailure(values, r, extra);
 		const filter = form.get('filter');

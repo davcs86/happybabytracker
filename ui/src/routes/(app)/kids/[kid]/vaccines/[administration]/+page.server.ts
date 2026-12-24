@@ -1,14 +1,10 @@
-import { redirect } from '@sveltejs/kit';
 import { vaccinesPath } from '#lib/paths.js';
 import { todayInOrUtc } from '#lib/time-zone.js';
 import { setKidCookie } from '#lib/server/cookie.js';
+import { fieldsFailure } from '#lib/server/refused.js';
 import { failAction, failPage } from '#lib/server/outcome.js';
-import {
-	readVaccineForm,
-	vaccineApiFailure,
-	vaccineEditValues,
-	vaccineFieldFailure
-} from '#lib/server/vaccine-form.js';
+import { readVaccineForm, vaccineApiFailure, vaccineEditValues } from '#lib/server/vaccine-form.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
 // The kid and the dose, read together: no grant, an unknown dose and another kid's dose are the same 404 page.
@@ -41,19 +37,19 @@ export const load: PageServerLoad = async ({ locals, params, cookies }) => {
 export const actions: Actions = {
 	save: async ({ request, locals, params }) => {
 		const { kid } = await stored(locals, params);
-		const { values, input, field, message } = readVaccineForm(await request.formData(), {
+		const { values, input, fields } = readVaccineForm(await request.formData(), {
 			kind: 'edit'
 		});
 		const extra = { form: 'save' as const };
-		if (!input) return vaccineFieldFailure(values, field!, extra, message);
+		if (!input) return fieldsFailure(values, fields, extra);
 		const r = await locals.api.updateVaccination(kid.id, params.administration, input);
 		if (!r.ok) return vaccineApiFailure(values, r, extra);
-		redirect(303, vaccinesPath(kid.id));
+		redirectSaved(request, vaccinesPath(kid.id), 'Vaccination saved');
 	},
-	delete: async ({ locals, params }) => {
+	delete: async ({ request, locals, params }) => {
 		const { kid, administration } = await stored(locals, params);
 		const r = await locals.api.deleteVaccination(kid.id, administration.id);
 		if (!r.ok) return failAction(r, { form: 'delete' as const });
-		redirect(303, vaccinesPath(kid.id));
+		redirectSaved(request, vaccinesPath(kid.id), 'Vaccination deleted');
 	}
 };

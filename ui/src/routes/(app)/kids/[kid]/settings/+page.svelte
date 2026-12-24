@@ -6,7 +6,7 @@
 	import KidForm from '#lib/components/KidForm.svelte';
 	import { ERROR_CLASS } from '#lib/components/field.js';
 	import { deleteConsequences } from '#lib/delete-kid.js';
-	import { savedAs } from '#lib/drawer.js';
+	import { saved } from '#lib/saved.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
@@ -34,8 +34,7 @@
 	<p class="leading-normal">Corrected age on Home uses the birth date and weeks at birth.</p>
 	<KidForm
 		values={(save && 'values' in save && save.values) || data.values}
-		field={save && 'field' in save ? save.field : null}
-		message={save && 'message' in save ? save.message : null}
+		form={save}
 		zones={data.zones}
 		sources={data.sources}
 		schedules={data.schedules}
@@ -43,7 +42,7 @@
 		submitLabel="Save"
 		cancelHref={resolve('/(app)/kids/[kid]/profile', { kid: data.kid.id })}
 		action="?/save"
-		saved="Details saved"
+		said="Details saved"
 	/>
 
 	<DeleteReveal
@@ -54,7 +53,7 @@
 		confirm="Delete all data for {data.kid.name}"
 		message={del && 'message' in del ? del.message : null}
 		disabled={hydrated && !sure}
-		submit={savedAs('Child deleted', { follow: true })}
+		submit={saved('Child deleted', { follow: true })}
 	>
 		<p>
 			This is permanent and immediate. All data for {data.kid.name} is deleted for everyone who has access.

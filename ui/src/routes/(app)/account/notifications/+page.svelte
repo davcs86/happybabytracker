@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
 	import NotificationDevice from '#lib/components/NotificationDevice.svelte';
-	import { keepValues } from '#lib/components/field.js';
-	import { Alert, Button, buttonVariants, Card } from '@hom3lab/tenant-kit-ui';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
+	import { Alert, Button, buttonVariants, Card, loadAgain } from '@hom3lab/tenant-kit-ui';
 	import { PUSH_OFF_MESSAGE } from '#lib/constants.js';
 	import { notificationsSubscribePath } from '#lib/paths.js';
 	import {
@@ -14,6 +13,7 @@
 		subscriptionBody
 	} from '#lib/push.js';
 	import { PRODUCT } from '#lib/product.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -42,9 +42,7 @@
 	const current = $derived(data.devices.find((d) => d.id === data.currentDeviceId) ?? null);
 	const others = $derived(data.devices.filter((d) => d.id !== data.currentDeviceId));
 
-	const saved = $derived(
-		(form?.action === 'device' || form?.action === 'ntfy_kids') && form && 'saved' in form
-	);
+	const forms = pageForms();
 	const pageError = $derived(
 		form && 'field' in form && (!form.field || form.field === 'kid') && 'message' in form
 			? form.message
@@ -105,7 +103,7 @@
 				userVisibleOnly: true,
 				applicationServerKey: serverKey
 			});
-			if (await send(sub)) await invalidateAll();
+			if (await send(sub)) loadAgain();
 		} catch {
 			problem = NOT_TURNED_ON;
 		} finally {
@@ -126,7 +124,7 @@
 				problem = OTHER_KEY;
 				return;
 			}
-			if (await send(sub)) await invalidateAll();
+			if (await send(sub)) loadAgain();
 			else problem = RESEND_FAILED;
 		} catch {
 			problem = RESEND_FAILED;
@@ -169,7 +167,6 @@
 		<h1>Notifications</h1>
 		<div aria-hidden="true" class="mt-0.5 border-t"></div>
 	</div>
-	{#if saved}<Alert.Root role="status" class="xl:col-span-2">Saved</Alert.Root>{/if}
 	{#if pageError}<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
 			{pageError}
 		</Alert.Root>{/if}
@@ -268,7 +265,7 @@
 						method="POST"
 						action="?/ntfy_kids"
 						class="flex flex-col gap-2.5"
-						use:enhance={keepValues}
+						use:enhance={forms.stays({ at: 'kids', repeats: true })}
 					>
 						<fieldset class="flex flex-col">
 							<legend class="mb-1 text-[13px] text-muted-foreground"
@@ -288,10 +285,12 @@
 								</label>
 							{/each}
 						</fieldset>
+						<SaveAlert told={forms.told('kids')} />
 						<Button type="submit">Save</Button>
 					</form>
+					<SaveAlert told={forms.told()} />
 					<div class="flex flex-wrap items-start gap-2">
-						<form method="POST" action="?/ntfy_off" use:enhance>
+						<form method="POST" action="?/ntfy_off" use:enhance={forms.stays()}>
 							<Button type="submit" variant="outline">Turn off ntfy</Button>
 						</form>
 						<!-- Two steps without JavaScript: the button exists only inside the opened details. -->
@@ -306,7 +305,7 @@
 								method="POST"
 								action="?/ntfy_regenerate"
 								class="mt-2 flex flex-col gap-3 rounded-xl border-[1.5px] border-destructive bg-card p-3"
-								use:enhance
+								use:enhance={forms.stays()}
 							>
 								<p class="text-sm leading-normal">
 									The current topic stops working. Subscribe to the new topic in the ntfy app again.
@@ -316,7 +315,8 @@
 						</details>
 					</div>
 				{:else}
-					<form method="POST" action="?/ntfy_on" use:enhance>
+					<SaveAlert told={forms.told()} />
+					<form method="POST" action="?/ntfy_on" use:enhance={forms.stays()}>
 						<Button type="submit" class="w-full">Turn on ntfy</Button>
 					</form>
 				{/if}
@@ -327,7 +327,8 @@
 				<p class="text-sm leading-normal">
 					A topic from earlier is still stored for your account. Remove it.
 				</p>
-				<form method="POST" action="?/ntfy_off" use:enhance>
+				<SaveAlert told={forms.told()} />
+				<form method="POST" action="?/ntfy_off" use:enhance={forms.stays()}>
 					<Button type="submit" variant="outline">Remove the stored topic</Button>
 				</form>
 			</Card.Root>

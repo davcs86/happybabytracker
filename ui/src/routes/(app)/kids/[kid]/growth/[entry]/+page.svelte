@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Button, FormCancel, FormFrame, isEmbed } from '@hom3lab/tenant-kit-ui';
+	import { fieldErrors } from '#lib/components/field.js';
 	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import RecordedAtVisit from '#lib/components/visits/RecordedAtVisit.svelte';
 	import MeasurementFields from '#lib/components/growth/MeasurementFields.svelte';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { saved } from '#lib/saved.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
@@ -20,7 +21,7 @@
 			Object.entries(save?.values ?? {}).filter(([name]) => !name.endsWith('_original'))
 		)
 	});
-	const error = (name: string) => (save?.field === name ? save.message : null);
+	const error = $derived(fieldErrors(save));
 	const embed = isEmbed();
 	const growth = $derived(resolve('/(app)/kids/[kid]/growth', { kid: data.kid.id }));
 </script>
@@ -40,7 +41,7 @@
 			? ''
 			: 'mt-[18px] xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6'}"
 		novalidate
-		use:enhance={savedAs('Measurement saved', { edits: true })}
+		use:enhance={saved('Measurement saved', { edits: true })}
 	>
 		{#if save?.field}
 			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
@@ -64,7 +65,7 @@
 		trigger="Delete this measurement"
 		confirm="Yes, delete this measurement"
 		message={del?.message}
-		submit={savedAs('Measurement deleted')}
+		submit={saved('Measurement deleted')}
 	>
 		<p>This removes the measurement for everyone with access to {data.kid.name}.</p>
 	</DeleteReveal>

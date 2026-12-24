@@ -7,16 +7,19 @@
 	import GrowthChart from '#lib/components/GrowthChart.svelte';
 	import GrowthSelected from '#lib/components/GrowthSelected.svelte';
 	import GrowthTable from '#lib/components/GrowthTable.svelte';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import { Button, Card } from '@hom3lab/tenant-kit-ui';
 	import { MEASURES } from '#lib/constants.js';
 	import { lacksTable, MEASURE_LABEL, MEASURE_TAB } from '#lib/growth-chart.js';
 	import { systemOf } from '#lib/growth-units.js';
 	import { growthMeasurePath, growthNewPath } from '#lib/paths.js';
 	import { PRODUCT } from '#lib/product.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
+	const forms = pageForms();
 	const system = $derived(systemOf(data.units));
 	const selectedRow = $derived(data.rows.find((r) => r.id === data.selected) ?? null);
 	const sourceName = $derived(data.source?.name ?? data.curves.source);
@@ -62,7 +65,12 @@
 			{/each}
 		</nav>
 
-		<form method="POST" action="?/units" use:enhance class="flex items-center gap-2.5">
+		<form
+			method="POST"
+			action="?/units"
+			use:enhance={forms.stays()}
+			class="flex items-center gap-2.5"
+		>
 			<span id="units-label" class="text-sm text-muted-foreground">Units</span>
 			<div role="group" aria-labelledby="units-label" class="flex gap-1 rounded-xl bg-muted p-1">
 				{#each [['metric', 'kg · cm'], ['imperial', 'lb · in']] as [value, label] (value)}
@@ -81,6 +89,7 @@
 		{#if form?.form === 'units' && form.message}
 			<p role="alert" class="text-[13.5px] text-destructive">{form.message}</p>
 		{/if}
+		<SaveAlert told={forms.told()} />
 
 		{#if data.rows.length === 0}
 			<Card.Root class="items-start gap-2.5 border-dashed px-[22px] py-[22px]">

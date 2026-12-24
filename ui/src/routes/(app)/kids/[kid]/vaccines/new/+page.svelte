@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { Alert, Button, FormCancel, FormFrame, isEmbed } from '@hom3lab/tenant-kit-ui';
+	import { fieldErrors } from '#lib/components/field.js';
+	import { saved } from '#lib/saved.svelte.js';
 	import DoseFields from '#lib/components/vaccines/DoseFields.svelte';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
@@ -10,7 +11,7 @@
 	let { data, form }: PageProps = $props();
 
 	const values = $derived(form?.values ?? data.values);
-	const error = (name: string) => (form?.field === name ? form.message : null);
+	const error = $derived(fieldErrors(form));
 	const embed = isEmbed();
 	const vaccines = $derived(resolve('/(app)/kids/[kid]/vaccines', { kid: data.kid.id }));
 </script>
@@ -32,7 +33,7 @@
 				'mt-[18px] xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6 xl:gap-y-[18px]'
 		]}
 		novalidate
-		use:enhance={savedAs('Vaccination recorded', { conflicts: true })}
+		use:enhance={saved('Vaccination recorded')}
 	>
 		<!-- What the form listed when it was opened, also after a refusal: the API refuses the save once one has closed. -->
 		<input type="hidden" name="open_lines" value={values.open_lines ?? ''} />

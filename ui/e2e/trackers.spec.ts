@@ -38,7 +38,7 @@ const inUtc = (instant: string) => instantToLocalInput(instant, 'UTC');
 
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true }).click();
-const TIMELINE_DAY = /\/timeline\?from=(\d{4}-\d{2}-\d{2})&to=\1$/;
+const TIMELINE_DAY = /\/timeline\?from=(\d{4}-\d{2}-\d{2})&to=\1(&saved=[^&]+)?$/;
 async function onTimeline(page: Page) {
 	await page.waitForURL(TIMELINE_DAY);
 	await expect(page.getByRole('heading', { name: 'Timeline', level: 1 })).toBeVisible();
@@ -583,7 +583,7 @@ test.describe('as Ana', () => {
 		await deleteEntry(other);
 		await other.close();
 		await save(page);
-		await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 	});
 
 	test('the Sickness tile of a kid over 24 months opens the symptom form, not another', async ({
@@ -675,7 +675,9 @@ test.describe('as Ana', () => {
 			const hop = await (await landed).request().redirectedFrom()?.response();
 			const today = todayIn('UTC');
 			expect(hop?.status()).toBe(303);
-			expect(hop?.headers()['location']).toBe(`/kids/${kid.id}/timeline?from=${today}&to=${today}`);
+			expect(hop?.headers()['location']).toBe(
+				`/kids/${kid.id}/timeline?from=${today}&to=${today}&saved=Entry+added`
+			);
 			await expect(page.getByText(/Bottle 90 ml, breast milk \+ formula/)).toBeVisible();
 			await expect(page.getByText('no script')).toBeVisible();
 		});

@@ -18,15 +18,14 @@
 	</p>
 	<KidForm
 		values={form?.values ?? data.values}
-		field={form?.field}
-		message={form?.message}
+		{form}
 		zones={data.zones}
 		sources={data.sources}
 		schedules={data.schedules}
 		detectZone
 		submitLabel="Add child"
 		cancelHref={resolve('/(app)/kids')}
-		saved="Child added"
+		said="Child added"
 		follow
 	/>
 </FormFrame>

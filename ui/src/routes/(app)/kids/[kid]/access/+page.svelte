@@ -1,10 +1,13 @@
 <script lang="ts">
+	import { onDestroy, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
 	import { ERROR_CLASS } from '#lib/components/field.js';
-	import { Alert, Badge, Button, FormFrame, Input, Label } from '@hom3lab/tenant-kit-ui';
-	import { savedAs } from '#lib/drawer.js';
+	import { Alert, Badge, Button, FormFrame, Input, Label, loadAgain } from '@hom3lab/tenant-kit-ui';
+	import { reloadSheet } from '#lib/drawer.js';
+	import { saved, sheetOpen, stays, type Undo } from '#lib/saved.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
-	import type { Role } from '#lib/types.js';
+	import type { Grant, Role } from '#lib/types.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -25,6 +28,24 @@
 	);
 	// An undo posts to this page's own actions, whichever page the sheet opened over.
 	const action = (name: string) => `/kids/${data.kid.id}/access?/${name}`;
+
+	// The person's until Give access has worked: each change loads the list that stands beside it.
+	let username = $state(
+		untrack(() => (form?.action === 'add' && 'username' in form ? (form.username ?? '') : ''))
+	);
+	let role = $state<Role>('caregiver');
+	let gone = false;
+	onDestroy(() => (gone = true));
+	// The list is on this form page or in its sheet; the page under it loads too, once no sheet is open.
+	function again() {
+		if (!gone) loadAgain(sheetOpen() ? reloadSheet : refreshAll);
+		loadAgain();
+	}
+	const asBefore = (g: Grant, undone: string): Undo => ({
+		action: action('role'),
+		fields: { username: g.username, role: g.role },
+		undone
+	});
 	const CARD = 'flex flex-col gap-3 rounded-2xl border bg-card p-4';
 </script>
 
@@ -78,7 +99,7 @@
 								<form
 									method="POST"
 									action="?/remove"
-									use:enhance={savedAs('You left', { follow: true, stay: true })}
+									use:enhance={saved('You left', { follow: true })}
 								>
 									<input type="hidden" name="parent_id" value={g.parentId} />
 									<Button type="submit" variant="outline">Leave</Button>
@@ -89,14 +110,7 @@
 								<form
 									method="POST"
 									action="?/role"
-									use:enhance={savedAs('Role changed', {
-										stay: true,
-										restore: () => ({
-											action: action('role'),
-											fields: { username: g.username, role: g.role }
-										}),
-										undone: 'Role restored'
-									})}
+									use:enhance={stays({ undo: () => asBefore(g, 'Role restored'), again })}
 								>
 									<input type="hidden" name="username" value={g.username} />
 									<input type="hidden" name="role" value={target} />
@@ -108,14 +122,7 @@
 								<form
 									method="POST"
 									action="?/remove"
-									use:enhance={savedAs('Access removed', {
-										stay: true,
-										restore: () => ({
-											action: action('role'),
-											fields: { username: g.username, role: g.role }
-										}),
-										undone: 'Access restored'
-									})}
+									use:enhance={stays({ undo: () => asBefore(g, 'Access restored'), again })}
 								>
 									<input type="hidden" name="parent_id" value={g.parentId} />
 									<Button type="submit" variant="outline">
@@ -143,18 +150,20 @@
 				action="?/add"
 				class="flex flex-col gap-4"
 				novalidate
-				use:enhance={savedAs('Access added', {
-					stay: true,
-					undo: (fd) => {
-						const username = String(fd.get('username') ?? '')
-							.trim()
-							.toLowerCase();
-						const added = data.grants.find((g) => g.username === username);
-						return added
-							? { action: action('remove'), fields: { parent_id: added.parentId } }
-							: null;
+				use:enhance={stays({
+					undo: ({ data: added }) =>
+						added?.parentId
+							? {
+									action: action('remove'),
+									fields: { parent_id: added.parentId },
+									undone: 'Access removed'
+								}
+							: null,
+					done: () => {
+						username = '';
+						role = 'caregiver';
 					},
-					undone: 'Access removed'
+					again
 				})}
 			>
 				<div class="grid gap-1.5">
@@ -164,7 +173,7 @@
 						name="username"
 						autocomplete="off"
 						autocapitalize="none"
-						value={form?.action === 'add' && 'username' in form ? form.username : ''}
+						bind:value={username}
 						required
 						aria-invalid={fieldError('username') ? 'true' : undefined}
 						aria-describedby={fieldError('username') ? 'add-username-error' : undefined}
@@ -189,7 +198,7 @@
 								type="radio"
 								name="role"
 								{value}
-								checked={value === 'caregiver'}
+								bind:group={role}
 								class="size-5 shrink-0 accent-primary"
 							/>
 							{label}

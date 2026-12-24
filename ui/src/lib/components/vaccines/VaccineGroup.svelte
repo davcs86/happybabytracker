@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from '$app/forms';
-	import { goto } from '$app/navigation';
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
-	import { Button, toast } from '@hom3lab/tenant-kit-ui';
-	import { signedOut } from '#lib/drawer.js';
-	import { vaccineDismissPath, vaccineNewPath, vaccinesPath } from '#lib/paths.js';
+	import { Button } from '@hom3lab/tenant-kit-ui';
+	import { vaccineDismissPath, vaccineNewPath } from '#lib/paths.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import type { VaccineCatalogue, VaccineGroup } from '#lib/types.js';
 	import {
 		cardAntigens,
@@ -46,15 +46,7 @@
 	);
 	const cards = $derived(vaccineCards(group.lines));
 
-	const undoDismissal: SubmitFunction =
-		() =>
-		async ({ result, update }) => {
-			if (result.type !== 'redirect' || signedOut(result)) return update({ reset: false });
-			// The toast says it here, not the status line of the redirect's address.
-			await goto(vaccinesPath(kidId), { replace: true, reset: false, refreshAll: true });
-			toast.dismiss();
-			toast('Dismissal undone');
-		};
+	const forms = pageForms();
 </script>
 
 <section aria-labelledby={headingId}>
@@ -113,12 +105,17 @@
 								{/if}
 							</p>
 						{:else if line.dismissal}
+							<SaveAlert told={forms.told(line.id)} />
 							<div class="flex items-center gap-2">
 								<p class="flex-1 text-[13px] text-muted-foreground">
 									{DISMISSED_TEXT[line.dismissal.reason]}
 								</p>
 								{#if guardian}
-									<form method="POST" action="?/undoDismiss" use:enhance={undoDismissal}>
+									<form
+										method="POST"
+										action="?/undoDismiss"
+										use:enhance={forms.stays({ said: 'Dismissal undone', at: line.id })}
+									>
 										<input type="hidden" name="line" value={lines.join(',')} />
 										<Button type="submit" variant="outline"
 											>Undo<span class="sr-only"> dismissal of {card.title}</span></Button

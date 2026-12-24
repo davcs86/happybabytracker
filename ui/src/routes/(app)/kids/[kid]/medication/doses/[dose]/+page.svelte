@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { fieldErrors } from '#lib/components/field.js';
 	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import Field from '#lib/components/entry/Field.svelte';
-	import { Alert, Button, FormCancel, FormFrame, Input } from '@hom3lab/tenant-kit-ui';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { Alert, Button, FormCancel, FormFrame, Input, isEmbed } from '@hom3lab/tenant-kit-ui';
+	import { saved } from '#lib/saved.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
@@ -19,7 +20,7 @@
 			Object.entries(save?.values ?? {}).filter(([name]) => !name.endsWith('_original'))
 		)
 	});
-	const error = (name: string) => (save?.field === name ? save.message : null);
+	const error = $derived(fieldErrors(save));
 	const embed = isEmbed();
 	const medication = $derived(resolve('/(app)/kids/[kid]/medication', { kid: data.kid.id }));
 </script>
@@ -41,9 +42,9 @@
 	{#if embed}
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
-	{#if save && !save.field && save.message}
+	{#if save?.message}
 		<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
-			{save.message}
+			{save.field ? 'Check the fields with a message.' : save.message}
 		</Alert.Root>
 	{/if}
 	<form
@@ -54,7 +55,7 @@
 			!embed && 'xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6'
 		]}
 		novalidate
-		use:enhance={savedAs('Dose saved', { edits: true })}
+		use:enhance={saved('Dose saved', { edits: true })}
 	>
 		<div class="flex flex-col gap-3.5">
 			<Field id="dose-given_at" label="Given at" error={error('given_at')}>
@@ -89,7 +90,7 @@
 		trigger="Delete this dose"
 		confirm="Yes, delete this dose"
 		message={del?.message}
-		submit={savedAs('Dose deleted')}
+		submit={saved('Dose deleted')}
 	>
 		<p class="text-muted-foreground">
 			This removes the dose for everyone with access to {data.kid.name}.

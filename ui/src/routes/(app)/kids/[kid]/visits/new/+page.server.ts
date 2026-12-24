@@ -1,14 +1,10 @@
-import { redirect } from '@sveltejs/kit';
 import { visitsPath } from '#lib/paths.js';
 import { setKidCookie } from '#lib/server/cookie.js';
+import { fieldsFailure } from '#lib/server/refused.js';
 import { failPage } from '#lib/server/outcome.js';
 import { findProviders, pickProvider } from '#lib/server/provider-form.js';
-import {
-	readVisitForm,
-	visitApiFailure,
-	visitCreateValues,
-	visitFieldFailure
-} from '#lib/server/visit-form.js';
+import { readVisitForm, visitApiFailure, visitCreateValues } from '#lib/server/visit-form.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, cookies }) => {
@@ -49,14 +45,14 @@ export const actions: Actions = {
 	save: async ({ request, locals, params }) => {
 		const kid = await locals.api.getKid(params.kid);
 		if (!kid.ok) failPage(kid);
-		const { values, input, field } = readVisitForm(await request.formData(), {
+		const { values, input, fields } = readVisitForm(await request.formData(), {
 			kind: 'create',
 			zone: kid.data.timeZone
 		});
 		const extra = { form: 'save' as const };
-		if (!input) return visitFieldFailure(values, field!, extra);
+		if (!input) return fieldsFailure(values, fields, extra);
 		const r = await locals.api.visits.create(kid.data.id, input);
 		if (!r.ok) return visitApiFailure(values, r, extra);
-		redirect(303, visitsPath(kid.data.id));
+		redirectSaved(request, visitsPath(kid.data.id), 'Visit added');
 	}
 };

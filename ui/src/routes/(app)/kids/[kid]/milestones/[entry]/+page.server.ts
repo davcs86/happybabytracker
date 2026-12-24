@@ -1,14 +1,14 @@
-import { redirect } from '@sveltejs/kit';
 import { milestonesPath } from '#lib/paths.js';
 import { todayInOrUtc } from '#lib/time-zone.js';
 import { setKidCookie } from '#lib/server/cookie.js';
 import {
 	milestoneApiFailure,
 	milestoneEditValues,
-	milestoneFieldFailure,
 	readMilestoneForm
 } from '#lib/server/milestone-form.js';
+import { fieldsFailure } from '#lib/server/refused.js';
 import { failAction, failPage } from '#lib/server/outcome.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
 // The kid and the row, read together: no grant, an unknown row and another kid's row are the same 404 page.
@@ -38,21 +38,21 @@ export const load: PageServerLoad = async ({ locals, params, cookies }) => {
 export const actions: Actions = {
 	save: async ({ request, locals, params }) => {
 		const { kid, entry } = await stored(locals, params);
-		const { values, input, field, message } = readMilestoneForm(
+		const { values, input, fields } = readMilestoneForm(
 			await request.formData(),
 			{ kind: 'edit', custom: entry.item === null },
 			kid.timeZone
 		);
 		const extra = { form: 'save' as const };
-		if (!input) return milestoneFieldFailure(values, field!, extra, message);
+		if (!input) return fieldsFailure(values, fields, extra);
 		const r = await locals.api.milestones.update(kid.id, entry.id, input);
 		if (!r.ok) return milestoneApiFailure(values, r, extra);
-		redirect(303, milestonesPath(kid.id));
+		redirectSaved(request, milestonesPath(kid.id), 'Milestone saved');
 	},
-	delete: async ({ locals, params }) => {
+	delete: async ({ request, locals, params }) => {
 		const { kid, entry } = await stored(locals, params);
 		const r = await locals.api.milestones.remove(kid.id, entry.id);
 		if (!r.ok) return failAction(r, { form: 'delete' as const });
-		redirect(303, milestonesPath(kid.id));
+		redirectSaved(request, milestonesPath(kid.id), 'Milestone removed');
 	}
 };

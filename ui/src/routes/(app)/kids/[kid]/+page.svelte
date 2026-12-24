@@ -8,14 +8,18 @@
 	import LatestList from '#lib/components/LatestList.svelte';
 	import { SECTION_HEADING } from '#lib/components/home.js';
 	import QuickLog from '#lib/components/QuickLog.svelte';
-	import RunningTimer, { END_TIMER, type Timer } from '#lib/components/RunningTimer.svelte';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
+	import RunningTimer, { type Timer } from '#lib/components/RunningTimer.svelte';
 	import TodaySummary from '#lib/components/TodaySummary.svelte';
 	import { HOME_DUE_MAX } from '#lib/constants.js';
 	import { dueLines } from '#lib/due.js';
 	import { PRODUCT } from '#lib/product.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+
+	const forms = pageForms();
 
 	// One clock for every "x ago" and running timer on the page.
 	let now = $state(new Date());
@@ -30,9 +34,6 @@
 		...(data.running.tummy ? [{ kind: 'tummy' as const, entry: data.running.tummy }] : [])
 	]);
 	const failed = (...names: string[]) => (form && names.includes(form.form) ? form : null);
-	const messageFor = (kind: Timer['kind']) =>
-		failed(END_TIMER[kind].form, ...(kind === 'nursing' ? ['switchSide'] : []))?.message ?? null;
-	const overrunFor = (kind: Timer['kind']) => !!failed(END_TIMER[kind].form)?.overrun;
 	const dueList = $derived(
 		dueLines(data.due, HOME_DUE_MAX, data.kid.id, data.kid.timeZone, data.todayDate)
 	);
@@ -53,14 +54,7 @@
 				<h2 id="running-heading" class={SECTION_HEADING}>Running now</h2>
 				<ul class="flex flex-col gap-2.5">
 					{#each timers as timer (timer.kind)}
-						<RunningTimer
-							{timer}
-							zone={data.kid.timeZone}
-							kidId={data.kid.id}
-							{now}
-							message={messageFor(timer.kind)}
-							overrun={overrunFor(timer.kind)}
-						/>
+						<RunningTimer {timer} zone={data.kid.timeZone} kidId={data.kid.id} {now} />
 					{/each}
 				</ul>
 			</section>
@@ -102,10 +96,16 @@
 						class="size-4 shrink-0 group-open:rotate-180 motion-safe:transition-transform"
 					/>
 				</summary>
-				<form method="POST" action="?/leave" class="flex flex-col gap-3 pb-3.5" use:enhance>
+				<form
+					method="POST"
+					action="?/leave"
+					class="flex flex-col gap-3 pb-3.5"
+					use:enhance={forms.follows('You left')}
+				>
 					{#if failed('leave')?.message}
 						<p class={ERROR_CLASS} role="alert">{failed('leave')?.message}</p>
 					{/if}
+					<SaveAlert told={forms.told()} />
 					<p class="text-[13.5px] leading-normal text-muted-foreground">
 						You will lose access to {data.kid.name}. A guardian has to add you again.
 					</p>

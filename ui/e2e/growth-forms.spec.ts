@@ -8,8 +8,8 @@ import {
 	newKid,
 	openSheet,
 	parentSession,
-	postForm,
 	postRedirect,
+	searchOf,
 	setModules,
 	share,
 	untilHydrated,
@@ -103,7 +103,7 @@ async function seed(page: Page, kid: Kid, m: Measure) {
 // The save lands on the growth page that exists, on the chart of the first measure entered.
 async function onGrowth(page: Page, kid: Kid, measure: string) {
 	await page.waitForURL(
-		(u) => u.pathname === `/kids/${kid.id}/growth` && u.search === `?measure=${measure}`
+		(u) => u.pathname === `/kids/${kid.id}/growth` && searchOf(u) === `?measure=${measure}`
 	);
 	await expect(page.getByRole('heading', { name: 'Growth', level: 1 })).toBeVisible();
 }
@@ -165,14 +165,13 @@ test('an imperial parent enters pounds and ounces and sees them back on the edit
 }) => {
 	// A parent of their own: the units are the account's.
 	await asParent(page, await parentSession(browser, 'Imp'));
-	const r = await postForm(page, '/account/profile?/profile', {
+	await postRedirect(page, '/account/profile?/profile', {
 		display_name: 'Imp',
 		weight: 'lb',
 		length: 'in',
 		volume: 'ml',
 		temp: 'c'
 	});
-	expect(r.status()).toBe(200);
 	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
 	await page.goto(newUrl(kid));
 	await expect(field(page, 'Weight unit')).toHaveValue('lb');
@@ -402,7 +401,7 @@ test('a measurement gone under an open edit form or an open delete confirm is th
 	await postRedirect(page, `${entryUrl(kid, first.id)}?/delete`, {});
 	await field(page, 'Note').fill('too late');
 	await save(page);
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 
 	await page.goto(entryUrl(kid, second.id));
 	const confirm = page.getByRole('button', { name: 'Yes, delete this measurement' });
@@ -414,7 +413,7 @@ test('a measurement gone under an open edit form or an open delete confirm is th
 	}).toPass();
 	await postRedirect(page, `${entryUrl(kid, second.id)}?/delete`, {});
 	await confirm.click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 });
 
 test('kid settings offer who and cdc; saving cdc changes the growth page’s source and curves', async ({

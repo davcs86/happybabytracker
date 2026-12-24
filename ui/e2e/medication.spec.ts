@@ -19,6 +19,7 @@ import {
 	PHONE,
 	postForm,
 	postRedirect,
+	searchOf,
 	setModules,
 	share,
 	submit,
@@ -144,7 +145,7 @@ const saveDose = (page: Page) => submit(page.getByRole('button', { name: 'Save',
 const recent = (page: Page) => page.getByRole('region', { name: 'Recent doses' });
 const doseLinks = (page: Page) => recent(page).getByRole('listitem');
 async function onMedication(page: Page, kid: Kid) {
-	await page.waitForURL(new RegExp(`${pageUrl(kid)}$`));
+	await page.waitForURL((u) => u.pathname === pageUrl(kid) && searchOf(u) === '');
 	await expect(
 		page.getByRole('heading', { level: 1, name: 'Medication', exact: true })
 	).toBeVisible();
@@ -300,7 +301,7 @@ async function holdDoseAnswer(page: Page) {
 	let release = () => {};
 	const arrived = new Promise<void>((done) => (arrive = done));
 	const released = new Promise<void>((done) => (release = done));
-	await page.route(/\/medication\?\/log$/, async (route) => {
+	await page.route(/\/medication\?\/log/, async (route) => {
 		const response = await route.fetch();
 		arrive();
 		await released;
@@ -346,15 +347,49 @@ test('an Undo without a session does not say the dose is gone', async ({ page })
 	await expect(doseLinks(page)).toHaveCount(1);
 });
 
-test('a dose that ends at the sign-in page is not confirmed', async ({ page }) => {
+test('a dose logged after the session has ended is not said to be, and the page stays', async ({
+	page
+}) => {
 	const kid = await mia(page);
 	await seedCourse(page, kid, { name: 'Calpol' });
 	await page.goto(pageUrl(kid));
 	await untilHydrated(amountOf(card(page, 'Calpol')));
+	await amountOf(card(page, 'Calpol')).fill('2.5 ml');
 	await page.context().clearCookies();
 	await logNow(card(page, 'Calpol')).click();
-	await expect(page).toHaveURL(/\/login/);
-	await expect(toast(page, 'Dose logged')).toHaveCount(0);
+	const alert = card(page, 'Calpol').getByRole('alert');
+	await expect(alert).toContainText("Couldn't save.");
+	await expect(alert.getByRole('link', { name: 'Sign in' })).toHaveAttribute('target', '_blank');
+	await expect(page).toHaveURL(pageUrl(kid));
+	await expect(amountOf(card(page, 'Calpol'))).toHaveValue('2.5 ml');
+	await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+	// Signed in again, the same button is the retry.
+	await page.context().addCookies(ana.state.cookies);
+	await submit(logNow(card(page, 'Calpol')));
+	await expect(toast(page, 'Dose logged')).toBeVisible();
+	await expect(alert).toHaveCount(0);
+	await expect(doseLinks(page)).toHaveCount(1);
+});
+
+test('a dose whose answer was lost is not told as not saved, and the page shows it', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
+	await untilHydrated(amountOf(card(page, 'Calpol')));
+	await amountOf(card(page, 'Calpol')).fill('2.5 ml');
+	// Stored, and then the connection drops.
+	await page.route(/\/medication\?\/log/, async (route) => {
+		await route.fetch();
+		await route.abort('connectionreset');
+	});
+	await logNow(card(page, 'Calpol')).click();
+	const alert = card(page, 'Calpol').getByRole('alert');
+	await expect(alert).toHaveText('The app can’t reach its server right now');
+	await expect(doseLinks(page)).toHaveCount(1);
+	await expect(amountOf(card(page, 'Calpol'))).toHaveValue('2.5 ml');
+	await expect(page).toHaveURL(pageUrl(kid));
 });
 
 test('a late answer keeps the amount typed since', async ({ page }) => {
@@ -390,13 +425,13 @@ test('a late answer moves nobody and leaves an open sheet as it is', async ({ pa
 	await name.fill('Amoxil');
 	held.release();
 	await expect(toast(page, 'Dose logged')).toBeVisible();
-	await expect(card(page, 'Calpol')).toContainText('Last dose logged at');
 	await expect(name).toHaveValue('Amoxil');
-	// Undo reloads the page under the sheet and keeps what is typed in it.
+	// The page under the sheet loads when the sheet has closed: a load now would empty the sheet.
 	await toast(page, 'Dose logged').getByRole('button', { name: 'Undo' }).click();
 	await expect(toast(page, 'Undone')).toBeVisible();
 	await expect(name).toHaveValue('Amoxil');
-	await page.goto(pageUrl(kid));
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await expect(page.getByText('No doses logged yet')).toBeVisible();
 });
 
@@ -632,7 +667,9 @@ test('a refused edit keeps what was typed and marks the field', async ({ page })
 	);
 	await expect(field(page, 'Amount')).toHaveValue('x'.repeat(MEDICATION_TEXT_MAX_LEN + 1));
 	await expect(field(page, 'Note')).toHaveValue('typed note');
-	await expect(page.getByRole('alert')).toHaveCount(1);
+	// The sheet's own line above the form, and the field's message.
+	await expect(page.getByRole('alert')).toHaveCount(2);
+	await expect(page.getByRole('alert').first()).toHaveText('Check the fields with a message.');
 	await expectAccessible(page);
 
 	// The reader accepts it; the API refuses a time ahead of the clock.
@@ -761,7 +798,7 @@ test('a dose gone under an open edit form is the 404 page', async ({ page }) => 
 	await postRedirect(page, `${doseUrl(kid, dose.id)}?/delete`, {});
 	await field(page, 'Note').fill('too late');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 });
 
 // Hydration can close a confirm opened just before it: open it again until it stays open.
@@ -826,7 +863,7 @@ test('a dose deleted under an open delete confirm is the 404 page', async ({ pag
 	await openDoseDelete(page);
 	await postRedirect(page, `${doseUrl(kid, dose.id)}?/delete`, {});
 	await page.getByRole('button', { name: 'Yes, delete this dose' }).click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 });
 
 test('the kid page links to the medication page for every role', async ({ page }) => {
@@ -1221,13 +1258,15 @@ test('a refused new course keeps every typed value and marks the field', async (
 	await expect(kindRadio(page, FIXED)).toBeChecked();
 	await expect(time(page, 1)).toHaveValue('08:00');
 	await expect(field(page, 'Note')).toHaveValue('typed note');
-	await expect(page.getByRole('alert')).toHaveCount(1);
+	// The sheet's own line above the form, and the field's message.
+	await expect(page.getByRole('alert')).toHaveCount(2);
+	await expect(page.getByRole('alert').first()).toHaveText('Check the fields with a message.');
 	await expectAccessible(page);
 
 	await field(page, 'Dose').fill('2.5 ml');
 	await time(page, 2).fill('08:00');
 	await saveCourse(page);
-	await expect(page.getByRole('alert')).toContainText('Choose as needed');
+	await expect(page.getByRole('alert').last()).toContainText('Choose as needed');
 	await expect(page.getByRole('radiogroup')).toHaveAttribute('aria-invalid', 'true');
 	await expect(time(page, 2)).toHaveValue('08:00');
 	await expectAccessible(page);
@@ -1426,7 +1465,9 @@ test('a refused edit keeps what was typed and the originals stay the loaded ones
 		`Enter a name of up to ${MEDICATION_TEXT_MAX_LEN} characters`
 	);
 	await expect(field(page, 'Note')).toHaveValue('typed note');
-	await expect(page.getByRole('alert')).toHaveCount(1);
+	// The sheet's own line above the form, and the field's message.
+	await expect(page.getByRole('alert')).toHaveCount(2);
+	await expect(page.getByRole('alert').first()).toHaveText('Check the fields with a message.');
 	await expectAccessible(page);
 
 	// The reader accepts it; the API refuses a last day before the start.
@@ -1561,13 +1602,13 @@ test('a course gone under an open edit form or an open delete confirm is the 404
 	await postRedirect(page, `${courseUrl(kid, first.id)}?/delete`, {});
 	await field(page, 'Note').fill('too late');
 	await saveCourse(page);
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 
 	await page.goto(courseUrl(kid, second.id));
 	await openDelete(page);
 	await postRedirect(page, `${courseUrl(kid, second.id)}?/delete`, {});
 	await deleteCourse(page);
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 });
 
 test('the course pages work with the medication module off', async ({ page }) => {

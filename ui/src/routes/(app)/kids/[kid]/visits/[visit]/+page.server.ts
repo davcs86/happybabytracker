@@ -1,8 +1,9 @@
-import { redirect } from '@sveltejs/kit';
+import type { RequestEvent } from '@sveltejs/kit';
 import { visitPath, visitsPath } from '#lib/paths.js';
 import { setKidCookie } from '#lib/server/cookie.js';
 import { failAction, failPage } from '#lib/server/outcome.js';
 import { visitRefusal } from '#lib/server/visit-form.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
 // The kid and the visit, read together: no grant, an unknown visit and another kid's visit are the same 404 page.
@@ -23,25 +24,28 @@ export const load: PageServerLoad = async ({ locals, params, cookies }) => {
 };
 
 async function setCancelled(
-	locals: App.Locals,
-	params: { kid: string; visit: string },
+	{ request, locals, params }: RequestEvent<{ kid: string; visit: string }>,
 	cancelled: boolean
 ) {
 	const { kid, visit } = await stored(locals, params);
 	const r = await locals.api.visits.update(kid.id, visit.id, { cancelled });
 	if (!r.ok) return visitRefusal(r, { form: 'status' as const });
-	redirect(303, visitPath(kid.id, visit.id));
+	redirectSaved(
+		request,
+		visitPath(kid.id, visit.id),
+		cancelled ? 'Visit cancelled' : 'Visit restored'
+	);
 }
 
 export const actions: Actions = {
-	cancel: ({ locals, params }) => setCancelled(locals, params, true),
-	restore: ({ locals, params }) => setCancelled(locals, params, false),
+	cancel: (event) => setCancelled(event, true),
+	restore: (event) => setCancelled(event, false),
 	// An unticked box, or none because nothing was linked, keeps the records.
 	delete: async ({ request, locals, params }) => {
 		const { kid, visit } = await stored(locals, params);
 		const linked = (await request.formData()).get('linked') === 'delete' ? 'delete' : 'keep';
 		const r = await locals.api.visits.remove(kid.id, visit.id, linked);
 		if (!r.ok) return failAction(r, { form: 'delete' as const });
-		redirect(303, visitsPath(kid.id));
+		redirectSaved(request, visitsPath(kid.id), 'Visit deleted');
 	}
 };

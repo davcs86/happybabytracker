@@ -260,7 +260,7 @@ test.describe('Web Push on', () => {
 		// Each visit with permission granted sends the subscription again under the same name.
 		await region(page, 'This device').getByLabel('Device name').fill('Kitchen tablet');
 		await submit(region(page, 'This device').getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		const resent = page.waitForResponse((r) => new URL(r.url()).pathname === SUBSCRIBE);
 		await page.reload();
 		expect((await resent).status()).toBe(204);
@@ -292,7 +292,7 @@ test.describe('Web Push on', () => {
 		await here.getByLabel(mia.name).check();
 		await here.getByLabel(leo.name).check();
 		await submit(here.getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		await page.reload();
 		await untilHydrated(here.getByLabel(mia.name), 'checked');
 		await expect(here.getByLabel(mia.name)).toBeChecked();
@@ -303,7 +303,7 @@ test.describe('Web Push on', () => {
 		await expect(enableButton(page)).toHaveCount(0);
 		await here.getByLabel(mia.name).uncheck();
 		await submit(here.getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		await page.reload();
 		await untilHydrated(here.getByLabel(leo.name), 'checked');
 		await expect(here.getByLabel(leo.name)).toBeChecked();
@@ -345,7 +345,7 @@ test.describe('Web Push on', () => {
 		await enable(page);
 		const here = region(page, 'This device');
 		await submitForged(here.locator('input[name="device"]').first(), dans);
-		await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 		expect(await page.locator('body').innerText()).toBe(unknown);
 
 		// This device is registered now: the re-send on load marks hydration.
@@ -353,7 +353,7 @@ test.describe('Web Push on', () => {
 		await open(page);
 		await resent;
 		await submitForged(here.getByLabel(mia.name), '00000000-0000-0000-0000-000000000000');
-		await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 		expect(await page.locator('body').innerText()).toBe(unknown);
 
 		for (const id of [dans, 'not/an id']) {
@@ -361,7 +361,7 @@ test.describe('Web Push on', () => {
 			await open(page);
 			await resent;
 			await submitForged(here.locator('form[action="?/remove"] input[name="device"]'), id);
-			await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 			expect(await page.locator('body').innerText()).toBe(unknown);
 		}
 		// Dan's device is untouched, and Ana still has hers.
@@ -517,7 +517,7 @@ test.describe('Web Push on', () => {
 		const here = region(page, 'This device');
 		await here.getByLabel('Device name').fill('Kitchen tablet');
 		await submit(here.getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		const before = (await deviceCookie(context))?.value;
 
 		await context.clearCookies({ name: DEVICE_COOKIE });
@@ -545,7 +545,7 @@ test.describe('Web Push on', () => {
 		await here.getByLabel(mia.name).check();
 		await here.getByLabel(leo.name).check();
 		await submit(here.getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		const old = (await deviceCookie(context))?.value;
 
 		await setFakeState(page, { ...(await fakeState(page)), endpoint: `${sub.endpoint}-renewed` });
@@ -651,7 +651,7 @@ test.describe('ntfy', () => {
 
 		await ntfy.getByLabel(ivy.name).check();
 		await submit(ntfy.getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		await page.reload();
 		await untilHydrated(ntfy.getByLabel(ivy.name), 'checked');
 		await expect(ntfy.getByLabel(ivy.name)).toBeChecked();

@@ -1,9 +1,11 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from '$app/forms';
-	import { ERROR_CLASS, keepValues } from '#lib/components/field.js';
+	import { enhance } from '$app/forms';
+	import { ERROR_CLASS } from '#lib/components/field.js';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import { Button, Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { PUSH_LABEL_MAX_LEN } from '#lib/constants.js';
 	import { formatInstant } from '#lib/format.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import type { Kid, PushDevice } from '#lib/types.js';
 
 	type Props = {
@@ -21,12 +23,7 @@
 	const labelId = $derived(`device-${device.id}-label`);
 	const chosen = $derived(values?.kids ?? device.kids);
 
-	const afterRemove: SubmitFunction = () => {
-		return async ({ result, update }) => {
-			if (result.type === 'success' && onremoved) await onremoved();
-			await update();
-		};
-	};
+	const forms = pageForms();
 </script>
 
 {#if editable}
@@ -35,7 +32,7 @@
 		action="?/device"
 		class="flex flex-col gap-3.5"
 		novalidate
-		use:enhance={keepValues}
+		use:enhance={forms.stays({ at: 'device', repeats: true })}
 	>
 		<input type="hidden" name="device" value={device.id} />
 		<div class="flex flex-col gap-1.5">
@@ -67,6 +64,7 @@
 				</label>
 			{/each}
 		</fieldset>
+		<SaveAlert told={forms.told('device')} />
 		<Button type="submit">Save</Button>
 	</form>
 {:else}
@@ -75,11 +73,17 @@
 		<p class="text-[12.5px] text-muted-foreground">Added {formatInstant(device.createdAt)}</p>
 	</div>
 {/if}
-<form method="POST" action="?/remove" use:enhance={afterRemove}>
+<form
+	method="POST"
+	action="?/remove"
+	class="flex flex-col gap-2"
+	use:enhance={forms.stays({ done: () => void onremoved?.() })}
+>
 	<input type="hidden" name="device" value={device.id} />
-	<Button type="submit" variant="outline" class={editable ? 'w-full' : ''}
-		>{#if editable}Turn off on this device{:else}Remove<span class="sr-only">
-				{device.label}</span
-			>{/if}</Button
-	>
+	<SaveAlert told={forms.told()} />
+	<Button type="submit" variant="outline" class={editable ? 'w-full' : ''}>
+		{#if editable}Turn off on this device{:else}Remove<span class="sr-only">
+				{device.label}
+			</span>{/if}
+	</Button>
 </form>

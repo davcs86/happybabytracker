@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '$app/forms';
 	import { MediaQuery } from 'svelte/reactivity';
 	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
-	import { Alert, Badge, Button, failedSave, toast } from '@hom3lab/tenant-kit-ui';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
+	import { Alert, Badge, Button } from '@hom3lab/tenant-kit-ui';
 	import { CHOICE_CLASS } from '#lib/components/field.js';
-	import { SERVER_ERROR, signedOut } from '#lib/drawer.js';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
 	import {
 		growthEntryPath,
@@ -18,6 +17,7 @@
 	} from '#lib/paths.js';
 	import { hasOutcome, visitRecordDate, visitRecordLines, visitWhenLong } from '#lib/visits.js';
 	import { PRODUCT } from '#lib/product.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -60,18 +60,7 @@
 		['full', 'With details', 'Includes the child’s name, the doctor, the place and the reason']
 	] as const;
 
-	// The visit page is no sheet, so its own toast says what the button did.
-	const done =
-		(message: string): SubmitFunction =>
-		() =>
-		async ({ result, update }) => {
-			if (signedOut(result)) return failedSave(SERVER_ERROR);
-			await update({ reset: false });
-			if (result.type !== 'redirect' && result.type !== 'success') return;
-			// One toast at a time: a new one replaces the old.
-			toast.dismiss();
-			toast(message);
-		};
+	const forms = pageForms();
 </script>
 
 <svelte:head>
@@ -137,6 +126,7 @@
 				{form.message}
 			</Alert.Root>
 		{/if}
+		<SaveAlert told={forms.told()} />
 		<div class="flex flex-wrap gap-2">
 			<Button
 				href={visitEditPath(data.kid.id, visit.id)}
@@ -145,11 +135,19 @@
 				class="px-5">Edit visit</Button
 			>
 			{#if visit.status === 'cancelled'}
-				<form method="POST" action="?/restore" use:enhance={done('Visit restored')}>
+				<form
+					method="POST"
+					action="?/restore"
+					use:enhance={forms.stays({ said: 'Visit restored' })}
+				>
 					<Button type="submit" variant="outline" class="px-5">Restore visit</Button>
 				</form>
 			{:else}
-				<form method="POST" action="?/cancel" use:enhance={done('Visit cancelled')}>
+				<form
+					method="POST"
+					action="?/cancel"
+					use:enhance={forms.stays({ said: 'Visit cancelled' })}
+				>
 					<Button type="submit" variant="outline" class="px-5">Cancel visit</Button>
 				</form>
 			{/if}
@@ -204,7 +202,8 @@
 			trigger="Delete visit"
 			confirm="Yes, delete this visit"
 			message={del?.message}
-			submit={done('Visit deleted')}
+			told={forms.told('delete')}
+			submit={forms.follows('Visit deleted', { at: 'delete' })}
 		>
 			{#if consequences.length > 0}
 				<p>This visit recorded:</p>

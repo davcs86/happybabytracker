@@ -12,6 +12,7 @@
 	import KidSwitcher from '../components/KidSwitcher.svelte';
 	import { withKit } from '../drawer.js';
 	import { adminNav, parentNav } from '../nav.js';
+	import { SAVED } from '../constants.js';
 	import { PRODUCT } from '../product.js';
 	import { withIcons } from '../nav-icons.js';
 	import { shellOf } from '../shell.js';
@@ -37,6 +38,11 @@
 	// An error page never shows a child, so a refused page reads as an unknown one.
 	const shell = $derived(page.error ? null : shellOf(page.data));
 	const kid = $derived(shell?.kid ?? null);
+	// Without JavaScript no toast says that it was saved: the answer or the address does (server/saved.ts).
+	const said = $derived.by((): string | undefined => {
+		const word = page.url.searchParams.get('saved');
+		return page.form?.said ?? SAVED.find((s) => s === word);
+	});
 	const routes = $derived(withKit(drawer));
 	// A parent's tabs and the child's sections, or the admin's parents list, before the kit's entries.
 	const all = $derived<NavEntry[]>(
@@ -83,5 +89,13 @@
 	header={kid ? kidHeader : undefined}
 	actions={shell ? bellAndRole : undefined}
 >
+	{#if said && !page.error}
+		<p
+			role="status"
+			class="mt-5 rounded-xl border bg-card px-3 py-2.5 text-[13px] md:max-w-[720px] xl:mx-auto xl:w-[920px] xl:max-w-none"
+		>
+			{said}
+		</p>
+	{/if}
 	{@render children()}
 </AppShell>

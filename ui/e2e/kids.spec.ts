@@ -688,6 +688,7 @@ test.describe('without JavaScript', () => {
 		await confirm.fill(mia.name);
 		await removeButton(page, mia.name).click();
 		await expectLanding(page, { kid: leo });
+		await expect(page.getByRole('status')).toHaveText('Child deleted');
 		expect((await page.goto(`/kids/${mia.id}`))?.status()).toBe(404);
 	});
 

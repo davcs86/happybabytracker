@@ -13,6 +13,7 @@ import {
 	openSheet,
 	parentSession,
 	postRedirect,
+	searchOf,
 	setModules,
 	share,
 	submit,
@@ -171,7 +172,7 @@ const toast = (page: Page, text: string) =>
 	page.locator('[data-sonner-toast]').filter({ hasText: text });
 
 async function onList(page: Page, kid: Kid) {
-	await page.waitForURL(new RegExp(`${listUrl(kid)}$`));
+	await page.waitForURL((u) => u.pathname === listUrl(kid) && searchOf(u) === '');
 	await expect(page.getByRole('heading', { level: 1, name: 'Medical visits' })).toBeVisible();
 }
 async function onVisit(page: Page, label: string) {
@@ -372,7 +373,7 @@ test.describe('without JavaScript', () => {
 		await expect(page).toHaveURL(editUrl(kid, v.id));
 		await field(page, 'Length (minutes)').fill('45');
 		await save(page);
-		await expect(page).toHaveURL(visitUrl(kid, v.id));
+		await expect(page).toHaveURL(`${visitUrl(kid, v.id)}?saved=Visit+saved`);
 		await expect(page.getByText(/· 45 min$/)).toBeVisible();
 
 		await submit(page.getByRole('button', { name: 'Cancel visit' }));
@@ -627,13 +628,13 @@ test('a visit gone under an open edit form or an open delete confirm is the 404 
 	await postRedirect(page, `${visitUrl(kid, first.id)}?/delete`, {});
 	await field(page, 'Reason (optional)').fill('too late');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 
 	await page.goto(visitUrl(kid, second.id));
 	await openConfirm(page);
 	await postRedirect(page, `${visitUrl(kid, second.id)}?/delete`, {});
 	await page.getByRole('button', { name: 'Yes, delete this visit' }).click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 });
 
 // Delete and the calendar file.

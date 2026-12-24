@@ -105,7 +105,6 @@ import type {
 	Role,
 	Schedule,
 	Session,
-	SessionInfo,
 	SessionKind,
 	Sleep,
 	Symptom,
@@ -176,8 +175,6 @@ type Endpoint =
 	| 'enable_parent'
 	| 'update_profile'
 	| 'change_password'
-	| 'list_sessions'
-	| 'delete_session'
 	| 'list_kids'
 	| 'create_kid'
 	| 'get_kid'
@@ -380,17 +377,6 @@ function toParentLink(v: unknown): ParentLink {
 	const expiresAt = string(l.expires_at);
 	if (typeof l.reset_url === 'string') return { kind: 'reset', url: l.reset_url, expiresAt };
 	return { kind: 'invite', url: string(l.invite_url), expiresAt };
-}
-
-function toSessionInfo(v: unknown): SessionInfo {
-	const s = object(v);
-	return {
-		id: string(s.id),
-		createdAt: string(s.created_at),
-		lastSeenAt: string(s.last_seen_at),
-		current: boolean(s.current),
-		deviceLabel: stringOrNull(s.device_label ?? null)
-	};
 }
 
 function toVolume(v: unknown): Volume {
@@ -1308,6 +1294,8 @@ export function failureOf(r: Refusal | undefined): Extract<ApiResult<never>, { o
 		case Code.Unavailable:
 			return named(503, 'unavailable');
 		case Code.DeadlineExceeded:
+			// Nobody can tell whether a save was stored (HB-85).
+			return { ok: false, status: 0, reason: 'unavailable', code: 'no_answer' };
 		case Code.Canceled:
 			return { ok: false, status: 0, reason: 'unavailable' };
 		default:
@@ -1643,37 +1631,6 @@ export function createApi(clients: ApiClients) {
 		updateProfile: (displayName: string, units: Units) =>
 			call('update_profile', M.updateProfile, { display_name: displayName, units }, toParent, {
 				wrap: 'profile'
-			}),
-		// The kit's own sessions: the signed-in person's, ended one by one.
-		listSessions: async (): Promise<ApiResult<SessionInfo[]>> => {
-			try {
-				const res = await (person ??= clients.person()).session.listSessions({});
-				return {
-					ok: true,
-					data: res.sessions.map((s) => ({
-						id: s.id,
-						createdAt: s.createdAt ? rfc3339(s.createdAt) : '',
-						lastSeenAt: s.lastSeenAt ? rfc3339(s.lastSeenAt) : '',
-						current: s.current,
-						deviceLabel: s.deviceLabel === '' ? null : s.deviceLabel
-					}))
-				};
-			} catch (e) {
-				const f = failureOf(clients.refusal(e));
-				logFailure('list_sessions', f.status);
-				return f;
-			}
-		},
-		deleteSession: (id: string) =>
-			withId(id, async (i): Promise<ApiResult<null>> => {
-				try {
-					await (person ??= clients.person()).session.revokeSession({ sessionId: i });
-					return { ok: true, data: null };
-				} catch (e) {
-					const f = failureOf(clients.refusal(e));
-					logFailure('delete_session', f.status);
-					return f;
-				}
 			}),
 
 		listKids: () => call('list_kids', M.listKids, {}, (b) => list(b, 'kids', toKid)),

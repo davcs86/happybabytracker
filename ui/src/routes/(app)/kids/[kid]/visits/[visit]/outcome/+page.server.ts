@@ -1,4 +1,3 @@
-import { redirect } from '@sveltejs/kit';
 import { visitPath } from '#lib/paths.js';
 import { todayInOrUtc } from '#lib/time-zone.js';
 import type { ModuleId } from '#lib/types.js';
@@ -10,12 +9,13 @@ import {
 	outcomeBlanks,
 	outcomeCreateValues,
 	outcomeCurrent,
-	outcomeFieldFailure,
+	outcomeFieldsFailure,
 	outcomeStale,
 	readOutcomeForm,
 	type OutcomeSections
 } from '#lib/server/outcome-form.js';
 import { VISIT_REFUSALS } from '#lib/server/visit-form.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
 // The kid, the visit and the kid's modules, read together: a visit of another kid is the same 404 page.
@@ -62,7 +62,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 export const actions: Actions = {
 	save: async ({ request, locals, params }) => {
 		const { kid, visit, sections } = await stored(locals, params);
-		const { values, input, field, message } = readOutcomeForm(await request.formData(), {
+		const { values, input, field, fields } = readOutcomeForm(await request.formData(), {
 			zone: kid.timeZone,
 			sections
 		});
@@ -70,10 +70,10 @@ export const actions: Actions = {
 		const current = outcomeCurrent(visit);
 		if (!input) {
 			if (field === 'revision') return outcomeStale(values, current, extra);
-			return outcomeFieldFailure(values, field!, message, extra);
+			return outcomeFieldsFailure(values, fields, extra);
 		}
 		const r = await locals.api.visits.outcome(kid.id, visit.id, input);
 		if (!r.ok) return outcomeApiFailure(values, r, current, extra);
-		redirect(303, visitPath(kid.id, visit.id));
+		redirectSaved(request, visitPath(kid.id, visit.id), 'Visit recorded');
 	}
 };

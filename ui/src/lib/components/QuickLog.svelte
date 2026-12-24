@@ -14,11 +14,13 @@
 	import UtensilsIcon from '@lucide/svelte/icons/utensils';
 	import { enhance } from '$app/forms';
 	import { ERROR_CLASS } from '#lib/components/field.js';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import { SECTION_HEADING } from '#lib/components/home.js';
 	import { TRACKER_TITLE } from '#lib/constants.js';
 	import { formatAgo } from '#lib/format.js';
 	import { logPath } from '#lib/paths.js';
 	import { PAGE_ROUTE, type QuickLogEntry } from '#lib/quick-log.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import { NONE_YET } from '#lib/today.js';
 	import type { ModuleId } from '#lib/types.js';
 
@@ -36,6 +38,8 @@
 		milestoneList?: string | null;
 		message?: string | null;
 	} = $props();
+
+	const forms = pageForms();
 
 	// Only the tiles that open a form open a sheet; the others open a list page.
 	const drawerTitle = (entry: QuickLogEntry) =>
@@ -98,6 +102,7 @@
 	<section aria-labelledby="quick-log-heading" class="flex flex-col gap-2.5">
 		<h2 id="quick-log-heading" class={SECTION_HEADING}>Quick log</h2>
 		{#if message}<p class={ERROR_CLASS} role="alert">{message}</p>{/if}
+		<SaveAlert told={forms.told()} />
 		<ul class="grid grid-cols-2 gap-2.5">
 			{#each entries as entry (entry.module)}
 				{@const look = LOOK[entry.module]}
@@ -111,7 +116,7 @@
 							<form
 								method="POST"
 								action={entry.kind === 'sleep' ? '?/startSleep' : '?/startTummy'}
-								use:enhance
+								use:enhance={forms.stays()}
 							>
 								<button type="submit" class={LABEL}>{entry.label}</button>
 							</form>

@@ -5,6 +5,8 @@
 	import { page } from '$app/state';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { Alert, Button, buttonVariants, cn } from '@hom3lab/tenant-kit-ui';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
+	import type { Told } from '#lib/constants.js';
 
 	// Each page keeps the trigger of its own baseline: [details, summary, form].
 	const LOOKS = {
@@ -35,6 +37,7 @@
 		trigger,
 		confirm,
 		message,
+		told,
 		open = !!message,
 		submit,
 		disabled = false,
@@ -46,6 +49,8 @@
 		trigger: string;
 		confirm: string;
 		message: string | null | undefined;
+		// What a delete on a page that is no form page says when it did not happen.
+		told?: Told;
 		// Where a refusal other than message is inside.
 		open?: boolean;
 		submit: SubmitFunction;
@@ -90,6 +95,7 @@
 		{#if message}
 			<Alert.Root variant="destructive" role="alert">{message}</Alert.Root>
 		{/if}
+		<SaveAlert {told} />
 		{@render children()}
 		<div class="flex gap-2">
 			<Button

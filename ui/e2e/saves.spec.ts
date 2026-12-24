@@ -1,0 +1,352 @@
+import { expect, test, type Page, type Route } from '@playwright/test';
+import {
+	asParent,
+	newKid,
+	openSheet,
+	parentSession,
+	pathOf,
+	postRedirect,
+	share,
+	type NewKid,
+	type ParentSession
+} from './hbt';
+
+// What becomes of a save while its answer is late, lost or refused, and what the page says of one that worked
+// (lib/saved.svelte.ts). An answer is held or cut between the real server and the browser, never made up.
+
+let ana: ParentSession;
+let cleo: ParentSession;
+test.beforeAll(async ({ browser }) => {
+	ana = await parentSession(browser, 'Ana');
+	cleo = await parentSession(browser, 'Cleo');
+});
+
+const UNREACHABLE = 'The app can’t reach its server right now';
+const toasts = (page: Page) => page.locator('[data-sonner-toast]');
+const toast = (page: Page, text: string) => toasts(page).filter({ hasText: text });
+const action = (name: string) => (url: URL) => url.search.startsWith(`?/${name}`);
+
+async function anasKid(page: Page, kid: NewKid = {}) {
+	await asParent(page, ana);
+	return newKid(page, kid);
+}
+async function openBottle(page: Page, kid: { id: string }) {
+	const link = (p: Page) => p.getByRole('link', { name: 'Bottle' });
+	const sheet = await openSheet(page, `/kids/${kid.id}`, link, 'Log a bottle');
+	await sheet.getByRole('checkbox', { name: 'Formula' }).check();
+	const volume = sheet.getByLabel('Volume', { exact: true });
+	await volume.fill('95');
+	return { sheet, volume, save: sheet.getByRole('button', { name: 'Save', exact: true }) };
+}
+const openHome = async (page: Page, kid: { id: string }) => {
+	await page.goto(`/kids/${kid.id}`);
+	await page.waitForLoadState('networkidle');
+};
+const bottles = async (page: Page, kid: { id: string }) =>
+	(await (await page.request.get(`/kids/${kid.id}/timeline`)).text()).match(
+		/aria-label="[^"]*Bottle 95 ml/g
+	)?.length ?? 0;
+
+/** Lets the first such post arrive, holds its answer until release(), and counts the posts. */
+async function hold(page: Page, name: string) {
+	let release = () => {};
+	const released = new Promise<void>((done) => (release = done));
+	const posts = { count: 0 };
+	await page.route(action(name), async (route) => {
+		posts.count++;
+		const response = await route.fetch();
+		await released;
+		await route.fulfill({ response });
+	});
+	return { posts, release };
+}
+/** Lets such a post arrive, and cuts the connection once the server has answered. */
+const lose = async (route: Route) => {
+	await route.fetch();
+	await route.abort('connectionreset');
+};
+const refuse = (route: Route) => route.abort('connectionrefused');
+
+test('a second tap on Save while the answer is under way stores one bottle', async ({ page }) => {
+	const kid = await anasKid(page);
+	const { sheet, save } = await openBottle(page, kid);
+	const { posts, release } = await hold(page, 'save');
+	await save.click();
+	await expect(save).toHaveAttribute('aria-busy', 'true');
+	await expect(save).toHaveAttribute('aria-disabled', 'true');
+	await save.click({ force: true });
+	await save.press('Enter');
+	release();
+	await expect(toast(page, 'Bottle logged · 95 ml')).toBeVisible();
+	await expect(sheet).toHaveCount(0);
+	expect(posts.count).toBe(1);
+	expect(await bottles(page, kid)).toBe(1);
+});
+
+test('a second tap on a timer sends one start and one end, and the end says how long', async ({
+	page
+}) => {
+	const kid = await anasKid(page);
+	await openHome(page, kid);
+	for (const [button, name, said] of [
+		['Sleep', 'start', ''],
+		['End sleep', 'end', 'Slept ']
+	]) {
+		const { posts, release } = await hold(page, name);
+		const tap = page.getByRole('main').getByRole('button', { name: button, exact: true });
+		await tap.click();
+		await expect(tap).toHaveAttribute('aria-busy', 'true');
+		await tap.click({ force: true });
+		release();
+		await expect(tap).toHaveCount(0);
+		expect(posts.count).toBe(1);
+		if (said) await expect(toast(page, said)).toBeVisible();
+	}
+});
+
+test('a timer that could not be ended keeps the page and says so in its card', async ({ page }) => {
+	const kid = await anasKid(page);
+	await postRedirect(page, `/kids/${kid.id}/log/sleep?/save`, { started_at: '', ended_at: '' });
+	await openHome(page, kid);
+	const card = page.getByRole('region', { name: 'Running now' }).getByRole('listitem');
+	await page.route(action('end'), refuse);
+	await card.getByRole('button', { name: 'End sleep' }).click();
+	await expect(card.getByRole('alert')).toHaveText(UNREACHABLE);
+	await expect(page).toHaveURL(`/kids/${kid.id}`);
+	// The same button is the retry, and the alert goes with it.
+	await page.unrouteAll();
+	await card.getByRole('button', { name: 'End sleep' }).click();
+	await expect(toast(page, 'Slept ')).toBeVisible();
+	await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('without a connection a save says so, and stays with what was typed', async ({
+	page,
+	context
+}) => {
+	const kid = await anasKid(page);
+	const { sheet, volume, save } = await openBottle(page, kid);
+	await context.setOffline(true);
+	await save.click();
+	await expect(sheet.getByRole('alert')).toHaveText(
+		"Couldn't save. No connection, so this wasn’t saved. Try again when you’re back online."
+	);
+	await expect(volume).toHaveValue('95');
+	await context.setOffline(false);
+	await save.click();
+	await expect(toast(page, 'Bottle logged · 95 ml')).toBeVisible();
+	expect(await bottles(page, kid)).toBe(1);
+});
+
+test('a bottle whose answer was lost is not told as not saved, and is on Home once the sheet has closed', async ({
+	page
+}) => {
+	const kid = await anasKid(page);
+	const { sheet, volume, save } = await openBottle(page, kid);
+	await page.route(action('save'), lose);
+	await save.click();
+	await expect(sheet.getByRole('alert')).toHaveText(UNREACHABLE);
+	await expect(volume).toHaveValue('95');
+	await sheet.getByRole('button', { name: 'Close' }).click();
+	await expect(sheet).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Today' })).toContainText('95 ml');
+	expect(await bottles(page, kid)).toBe(1);
+});
+
+test('the advanced form of a bottle keeps its sheet when it is refused', async ({ page }) => {
+	const kid = await anasKid(page);
+	await openHome(page, kid);
+	const link = (p: Page) => p.getByRole('link', { name: 'Bottle' });
+	const sheet = await openSheet(page, `/kids/${kid.id}`, link, 'Log a bottle');
+	await sheet.getByRole('link', { name: 'Advanced: volume per source' }).click();
+	await expect(sheet.locator('input[name="advanced"]')).toHaveCount(1);
+	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(sheet.getByRole('alert').first()).toHaveText('Check the fields with a message.');
+	await expect(sheet).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Log a bottle' })).toHaveCount(0);
+});
+
+test('a refusal in a long sheet has its first field in view and in focus', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	const kid = await anasKid(page);
+	const link = (p: Page) => p.getByRole('link', { name: 'Edit details' });
+	const sheet = await openSheet(page, `/kids/${kid.id}/profile`, link, 'Edit details');
+	const name = sheet.getByLabel('Name', { exact: true });
+	await name.fill(' ');
+	await sheet.getByLabel('Birth date').fill('2099-01-01');
+	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(name).toBeFocused();
+	await expect(name).toBeInViewport();
+	// Every refused field has its message, not only the first.
+	await expect(name).toHaveAccessibleDescription(/Enter a name of 1 to 64 characters/);
+	await expect(sheet.getByLabel('Birth date')).toHaveAccessibleDescription(
+		/Enter a birth date from 1900-01-01 to today/
+	);
+});
+
+test('a bottle too large and too far ahead has both messages at once', async ({ page }) => {
+	const kid = await anasKid(page);
+	const { sheet, volume, save } = await openBottle(page, kid);
+	await volume.fill('99999');
+	const ahead = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 16);
+	await sheet.locator('input[name="at"]').fill(ahead);
+	await save.click();
+	await expect(volume).toHaveAttribute('aria-invalid', 'true');
+	await expect(sheet.locator('input[name="at"]')).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('nothing is sent once somebody else has signed in on this device', async ({ page }) => {
+	const kid = await anasKid(page);
+	const { sheet, volume, save } = await openBottle(page, kid);
+	await page.context().addCookies(cleo.state.cookies);
+	await save.click();
+	const alert = sheet.getByRole('alert');
+	await expect(alert).toContainText("Couldn't save.");
+	await expect(alert.getByRole('link')).toHaveCount(0);
+	await expect(volume).toHaveValue('95');
+	await page.context().addCookies(ana.state.cookies);
+	await save.click();
+	await expect(toast(page, 'Bottle logged · 95 ml')).toBeVisible();
+	expect(await bottles(page, kid)).toBe(1);
+});
+
+/** A bottle deleted from its sheet over the Timeline: its toast has the Undo. */
+async function deleteBottle(page: Page, kid: { id: string }) {
+	await postRedirect(page, `/kids/${kid.id}/log/bottles?/save`, {
+		contents: ['formula'],
+		volume: '95',
+		volume_unit: 'ml'
+	});
+	const link = (p: Page) => p.getByRole('main').getByRole('link', { name: /Bottle 95 ml/ });
+	const sheet = await openSheet(page, `/kids/${kid.id}/timeline`, link, /bottle/i);
+	await sheet.getByText('Delete this entry', { exact: true }).click();
+	await sheet.getByRole('button', { name: 'Yes, delete this entry' }).click();
+	await expect(toast(page, 'Entry deleted')).toBeVisible();
+	return toast(page, 'Entry deleted').getByRole('button', { name: 'Undo' });
+}
+
+test('Undo over an open sheet leaves what is typed in it, with an answer and without', async ({
+	page
+}) => {
+	for (const lost of [false, true]) {
+		const kid = await anasKid(page);
+		const undo = await deleteBottle(page, kid);
+		await page.getByRole('link', { name: 'Home', exact: true }).first().click();
+		await page.getByRole('main').getByRole('link', { name: 'Diaper' }).click();
+		const sheet = page.getByRole('dialog', { name: 'Log a diaper' });
+		await sheet.getByLabel('Note', { exact: true }).fill('typed');
+		if (lost) await page.route(action('save'), lose);
+		await undo.click();
+		await expect(
+			toasts(page).filter({ hasText: lost ? UNREACHABLE : 'Entry restored' })
+		).toBeVisible();
+		await expect(sheet.getByLabel('Note', { exact: true })).toHaveValue('typed');
+		await page.unrouteAll();
+		expect(await bottles(page, kid)).toBe(1);
+	}
+});
+
+for (const where of ['in its sheet', 'as a page'] as const) {
+	test(`Access ${where} keeps a typed username over a role change and its Undo`, async ({
+		page
+	}) => {
+		const kid = await anasKid(page);
+		await share(page, kid.id, cleo.username, 'Caregiver');
+		const access = `/kids/${kid.id}/access`;
+		let at = page.getByRole('main');
+		if (where === 'in its sheet') {
+			const link = (p: Page) => p.getByRole('link', { name: 'Manage access' });
+			at = await openSheet(page, `/kids/${kid.id}/profile`, link, 'Access');
+		} else {
+			await page.goto(access);
+			await page.waitForLoadState('networkidle');
+		}
+		const username = at.getByLabel('Username');
+		await username.fill('typed.before');
+		await at.getByRole('radio', { name: 'Guardian', exact: true }).check();
+		const cleos = at.getByRole('listitem').filter({ hasText: cleo.username });
+		await cleos.getByRole('button', { name: /guardian/i }).click();
+		await expect(toast(page, 'Role changed')).toBeVisible();
+		await expect(cleos).toContainText('Guardian');
+		await expect(username).toHaveValue('typed.before');
+		await toast(page, 'Role changed').getByRole('button', { name: 'Undo' }).click();
+		await expect(cleos).toContainText('Caregiver');
+		await expect(username).toHaveValue('typed.before');
+		await expect(at.getByRole('radio', { name: 'Guardian', exact: true })).toBeChecked();
+	});
+}
+
+test('the Access sheet stays closed when its new list comes after it was closed', async ({
+	page
+}) => {
+	const kid = await anasKid(page);
+	await share(page, kid.id, cleo.username, 'Caregiver');
+	const link = (p: Page) => p.getByRole('link', { name: 'Manage access' });
+	const sheet = await openSheet(page, `/kids/${kid.id}/profile`, link, 'Access');
+	let release = () => {};
+	const released = new Promise<void>((done) => (release = done));
+	const list = (url: URL) => url.pathname === `/kids/${kid.id}/access/__data.json`;
+	await page.route(list, async (route) => {
+		const response = await route.fetch();
+		await released;
+		await route.fulfill({ response });
+	});
+	const asked = page.waitForRequest((r) => list(new URL(r.url())));
+	const answered = page.waitForResponse((r) => list(new URL(r.url())));
+	await sheet.getByRole('button', { name: 'Make Cleo a guardian' }).click();
+	await asked;
+	await sheet.getByRole('button', { name: 'Close' }).click();
+	await expect(sheet).toHaveCount(0);
+	release();
+	await (await answered).finished();
+	// The page under it catches up, and the sheet does not come back with it.
+	await expect(page.getByRole('listitem').filter({ hasText: cleo.username })).toContainText(
+		'Guardian'
+	);
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('leaving a child says so on the page that it leads to', async ({ page }) => {
+	const kid = await anasKid(page);
+	await share(page, kid.id, cleo.username, 'Caregiver');
+	await asParent(page, cleo);
+	await openHome(page, kid);
+	await page.getByText('Leave this child', { exact: true }).click();
+	await page.getByRole('button', { name: `Yes, leave ${kid.name}` }).click();
+	await expect(toast(page, 'You left')).toBeVisible();
+	await expect(page).not.toHaveURL(new RegExp(kid.id));
+	await expect(page).not.toHaveURL(/saved=/);
+});
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('the page that a save leads to says once what was saved', async ({ page }) => {
+		const kid = await anasKid(page);
+		const status = page.getByRole('main').getByRole('status');
+		await page.goto(`/kids/${kid.id}/growth/new`);
+		await page.getByRole('textbox', { name: 'Head circumference' }).fill('40');
+		await page.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(page).toHaveURL(/[?&]saved=/);
+		await expect(status).toHaveText('Measurement added');
+
+		await postRedirect(page, `/kids/${kid.id}/log/sleep?/save`, { started_at: '', ended_at: '' });
+		await page.goto(`/kids/${kid.id}`);
+		await page.getByRole('button', { name: 'End sleep' }).click();
+		await expect(status).toHaveText(/^Slept /);
+		await page.goto(`/kids/${kid.id}`);
+		await expect(status).toHaveCount(0);
+		// Only a word of the list is shown, never what somebody put into a link.
+		await page.goto(`/kids/${kid.id}?saved=Call+me`);
+		await expect(status).toHaveCount(0);
+		await expect(page.getByText('Call me')).toHaveCount(0);
+	});
+
+	test('a refused course names what to do above its fields', async ({ page }) => {
+		const kid = await anasKid(page);
+		await page.goto(`/kids/${kid.id}/medication/new`);
+		await page.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(page.getByRole('alert').first()).toHaveText('Check the fields with a message.');
+		await expect(page.getByLabel('Name', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+	});
+});

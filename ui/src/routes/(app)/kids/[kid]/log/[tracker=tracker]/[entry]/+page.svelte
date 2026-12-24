@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
+	import { fieldErrors } from '#lib/components/field.js';
 	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import TrackerForm from '#lib/components/entry/TrackerForm.svelte';
 	import { MAX_SESSION_HOURS, TRACKER_TITLE } from '#lib/constants.js';
-	import { savedAs } from '#lib/drawer.js';
+	import { saved } from '#lib/saved.svelte.js';
 	import { advancedToggle } from '#lib/entry-edit.js';
 	import type { PageProps } from './$types';
 
@@ -26,7 +27,7 @@
 			Object.entries(save?.values ?? {}).filter(([name]) => !name.endsWith('_original'))
 		)
 	});
-	const error = (name: string) => (save?.field === name ? save.message : null);
+	const error = $derived(fieldErrors(save));
 	const title = $derived(TRACKER_TITLE[data.kind].edit);
 	const toggle = $derived(advancedToggle(data.kind, values.advanced === '1'));
 </script>
@@ -54,13 +55,13 @@
 			trigger="Delete this entry"
 			confirm="Yes, delete this entry"
 			message={del?.message}
-			submit={savedAs('Entry deleted', {
+			submit={saved('Entry deleted', {
 				// The stored values are the form's own fields: posting them to the create action restores the entry.
-				restore: () => ({
+				undo: () => ({
 					action: `/kids/${data.kid.id}/log/${data.kind}?/save`,
-					fields: { ...values }
-				}),
-				undone: 'Entry restored'
+					fields: { ...values },
+					undone: 'Entry restored'
+				})
 			})}
 		>
 			<p class="text-muted-foreground">

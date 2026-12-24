@@ -3,8 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { onMount, tick } from 'svelte';
 	import Field from '#lib/components/entry/Field.svelte';
-	import { CHOICE_CLASS } from '#lib/components/field.js';
-	import { Alert, Button, FormCancel, FormFrame, Textarea } from '@hom3lab/tenant-kit-ui';
+	import { CHOICE_CLASS, fieldErrors } from '#lib/components/field.js';
+	import { Alert, Button, FormCancel, FormFrame, Textarea, isEmbed } from '@hom3lab/tenant-kit-ui';
 	import MeasurementFields from '#lib/components/growth/MeasurementFields.svelte';
 	import CourseFields from '#lib/components/medication/CourseFields.svelte';
 	import DoseFields from '#lib/components/vaccines/DoseFields.svelte';
@@ -13,7 +13,7 @@
 		MAX_OUTCOME_VACCINATIONS,
 		VISIT_KIND_LABEL
 	} from '#lib/constants.js';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { saved } from '#lib/saved.svelte.js';
 	import { visitWhen } from '#lib/visits.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
@@ -23,7 +23,7 @@
 	const values = $derived(form?.values ?? data.values);
 	// After a stale save the page shows the visit as it is now, with what was typed.
 	const current = $derived(form?.current ?? data.current);
-	const fieldError = (path: string) => (form?.field === path ? form.message : null);
+	const fieldError = $derived(fieldErrors(form));
 	const embed = isEmbed();
 	const back = $derived(
 		resolve('/(app)/kids/[kid]/visits/[visit]', { kid: data.kid.id, visit: data.visit.id })
@@ -95,7 +95,7 @@
 			action="?/save"
 			class="flex flex-col gap-[18px]"
 			novalidate
-			use:enhance={savedAs('Visit recorded', { edits: true })}
+			use:enhance={saved('Visit recorded', { edits: true })}
 		>
 			{#if form?.field}
 				<Alert.Root variant="destructive" role="alert">Check the fields with a message.</Alert.Root>

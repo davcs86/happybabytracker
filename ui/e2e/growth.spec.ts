@@ -9,7 +9,6 @@ import {
 	overflows,
 	parentSession,
 	PHONE,
-	postForm,
 	postRedirect,
 	setModules,
 	share,
@@ -250,14 +249,13 @@ test('an imperial parent sees pounds and ounces and inches', async ({ page, brow
 	await asParent(page, await parentSession(browser, 'Imp'));
 	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
 	await measure(page, kid, { on: TODAY, kg: '9.5', cm: '76' });
-	const r = await postForm(page, '/account/profile?/profile', {
+	await postRedirect(page, '/account/profile?/profile', {
 		display_name: 'Imp',
 		weight: 'lb',
 		length: 'in',
 		volume: 'ml',
 		temp: 'c'
 	});
-	expect(r.status()).toBe(200);
 	await page.goto(growthUrl(kid));
 	await expect(rows(page).first()).toContainText(/Weight 20 lb 15\.1 oz/);
 	await expect(rows(page).first()).toContainText(/Length 29\.92 in/);

@@ -12,6 +12,7 @@ import {
 	PHONE,
 	postForm,
 	postRedirect,
+	searchOf,
 	setModules,
 	share,
 	submit,
@@ -141,7 +142,7 @@ async function seed(
 }
 
 async function onPage(page: Page, kid: Kid) {
-	await page.waitForURL((u) => u.pathname === pageUrl(kid) && u.search === '');
+	await page.waitForURL((u) => u.pathname === pageUrl(kid) && searchOf(u) === '');
 	await expect(
 		page.getByRole('heading', { name: 'Vaccines', level: 1, exact: true })
 	).toBeVisible();
@@ -661,8 +662,8 @@ test('dismiss-before dismisses the older lines and says how many', async ({ page
 	await form.getByLabel('Due before').fill(TODAY);
 	await form.getByLabel('Reason', { exact: true }).selectOption('given_unknown');
 	await form.getByRole('button', { name: 'Dismiss older vaccines' }).click();
-	const status = page.getByRole('status');
-	await expect(status).toHaveText(/^Dismissed \d+ vaccines?\.$/);
+	const status = page.locator('[data-sonner-toast]');
+	await expect(status).toHaveText(/^\s*Dismissed \d+ vaccines?\s*$/);
 	const dismissed = Number(/\d+/.exec((await status.textContent())!)![0]);
 	expect(dismissed).toBeGreaterThan(1);
 	// The page shows as many cards dismissed, folded or not.
@@ -681,7 +682,9 @@ test('dismiss-before counts a card that joins one dismissed before', async ({ pa
 	await untilHydrated(page.getByLabel('Due before'));
 	await page.getByLabel('Due before').fill(TODAY);
 	await page.getByRole('button', { name: 'Dismiss older vaccines' }).click();
-	await expect(page.getByRole('status')).toHaveText('Dismissed 1 vaccine.');
+	await expect(page.locator('[data-sonner-toast]')).toHaveText('Dismissed 1 vaccine');
+	// The toast does not wait for the list, which folds the group.
+	await expect(line(page, 'DTaP · dose 1')).toHaveCount(0);
 	await openGroup(group(page, '2 months vaccines'));
 	await expect(line(page, 'DTaP · dose 1')).toHaveCount(1);
 });
@@ -717,7 +720,9 @@ test('a vaccine recorded on another phone meanwhile is not dismissed, nor said t
 		antigens: ['diphtheria', 'tetanus', 'pertussis']
 	});
 	await sheet.getByRole('button', { name: 'Dismiss', exact: true }).click();
-	await expect(page.getByRole('heading', { name: 'Not found', level: 1 })).toBeVisible();
+	await expect(
+		page.getByRole('heading', { name: 'We can’t find that page', level: 1 })
+	).toBeVisible();
 	await expect(page.getByText('Dismissed', { exact: true })).toHaveCount(0);
 	// No dismissal waits under the dose.
 	await postRedirect(page, `${editUrl(kid, id)}?/delete`, {});
@@ -851,7 +856,7 @@ test('a vaccination gone under an open edit form or an open delete confirm is th
 	await postRedirect(page, `${editUrl(kid, first.id)}?/delete`, {});
 	await field(page, 'Note').fill('too late');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 
 	await page.goto(editUrl(kid, second.id));
 	const confirm = page.getByRole('button', { name: 'Yes, delete this vaccination' });
@@ -863,7 +868,7 @@ test('a vaccination gone under an open edit form or an open delete confirm is th
 	}).toPass();
 	await postRedirect(page, `${editUrl(kid, second.id)}?/delete`, {});
 	await confirm.click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 });
 
 test('refused fields show their messages and keep the values', async ({ page }) => {
@@ -1086,7 +1091,7 @@ test.describe('without JavaScript', () => {
 		await rota.getByRole('link', { name: 'Dismiss Rotavirus · dose 1' }).click();
 		await expect(page.getByRole('heading', { name: 'Dismiss vaccine', level: 1 })).toBeVisible();
 		await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
-		await expect(page.getByRole('status')).toHaveText('Dismissed 1 vaccine.');
+		await expect(page.getByRole('status')).toHaveText('Dismissed');
 		await expect(line(page, 'Rotavirus · dose 1')).toContainText('Dismissed: not needed');
 		await page.getByRole('button', { name: 'Undo dismissal of Rotavirus · dose 1' }).click();
 		await expect(page.getByRole('status')).toHaveText('Dismissal undone');
@@ -1095,6 +1100,6 @@ test.describe('without JavaScript', () => {
 		const form = page.getByRole('region', { name: 'Dismiss older vaccines' });
 		await form.getByLabel('Due before').fill(TODAY);
 		await form.getByRole('button', { name: 'Dismiss older vaccines' }).click();
-		await expect(page.getByRole('status')).toHaveText(/^Dismissed \d+ vaccines?\.$/);
+		await expect(page.getByRole('status')).toHaveText(/^Dismissed \d+ vaccines?$/);
 	});
 });

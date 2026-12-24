@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import { CHOICE_CLASS } from '#lib/components/field.js';
-	import { savedAs } from '#lib/drawer.js';
+	import { saved } from '#lib/saved.svelte.js';
 	import { vaccinesPath } from '#lib/paths.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
@@ -29,11 +29,11 @@
 		method="POST"
 		action="?/dismiss&line={data.line}"
 		class="flex flex-col gap-3"
-		use:enhance={savedAs('Dismissed', {
-			pageSays: true,
-			restore: (posted) => ({
+		use:enhance={saved('Dismissed', {
+			undo: (posted) => ({
 				action: `${vaccinesPath(data.kid.id)}?/undoDismiss`,
-				fields: { line: String(posted.get('line')) }
+				fields: { line: String(posted.get('line')) },
+				undone: 'Dismissal undone'
 			})
 		})}
 	>

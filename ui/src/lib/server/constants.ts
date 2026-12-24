@@ -11,7 +11,6 @@ export const VISIT_DISPOSITION_PATTERN = /^attachment; filename="visit-\d{4}-\d{
 export const TOKEN_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 export const ADMIN_HOME = '/admin/parents';
 export const PARENT_HOME = '/';
-export const UNAVAILABLE_MESSAGE = 'The app cannot reach its server right now';
 export const KID_COOKIE = 'hbt_kid';
 export const KID_COOKIE_MAX_AGE_S = 30 * 24 * 60 * 60;
 // API ids are UUIDs; any other path parameter never reaches an API path.
@@ -23,8 +22,6 @@ export const VACCINE_LINE_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 // reaches the API.
 export const MILESTONE_ITEM_PATTERN = /^[0-9]{1,2}m-(se|lc|cg|mp)-[a-z0-9-]{1,48}$/;
 export const NOT_FOUND_MESSAGE = 'Not found';
-export const FAILURE_MESSAGE = 'Something went wrong, try again';
-export const UNREACHABLE_MESSAGE = 'The app cannot reach its server, try again soon';
 // Holds this browser's push device id (an id, not a secret) so a form can name the device without JavaScript.
 export const PUSH_DEVICE_COOKIE = 'hbt_push_device';
 // Renewed on each visit that re-sends the subscription; a lapsed cookie only stops the automatic re-send.

@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Alert, Button, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import { MODULE_LABEL } from '#lib/constants.js';
-	import { savedAs } from '#lib/drawer.js';
+	import { saved } from '#lib/saved.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
@@ -30,7 +30,7 @@
 		method="POST"
 		action="?/save"
 		class="flex max-w-[448px] flex-col gap-4"
-		use:enhance={savedAs('Modules saved', { pageSays: true })}
+		use:enhance={saved('Modules saved')}
 	>
 		<fieldset class="flex flex-col rounded-2xl border bg-card px-4">
 			<legend class="sr-only">Modules</legend>

@@ -1,5 +1,5 @@
-import { fail, redirect } from '@sveltejs/kit';
-import { vaccinesSaidPath } from '#lib/paths.js';
+import { fail } from '@sveltejs/kit';
+import { vaccinesPath } from '#lib/paths.js';
 import { cardsDismissed, schemaChosen } from '#lib/vaccines.js';
 import { setKidCookie } from '#lib/server/cookie.js';
 import { failPage } from '#lib/server/outcome.js';
@@ -9,6 +9,7 @@ import {
 	dismissApiFailure,
 	readDismissBeforeForm
 } from '#lib/server/vaccine-form.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, cookies }) => {
@@ -44,7 +45,7 @@ export const actions: Actions = {
 			cardLines((await request.formData()).get('line'))
 		);
 		if (!r.ok) return dismissApiFailure(r, { form: 'undoDismiss' as const });
-		redirect(303, vaccinesSaidPath(params.kid, 'undone'));
+		redirectSaved(request, vaccinesPath(params.kid), 'Dismissal undone');
 	},
 	dismissBefore: async ({ request, locals, params }) => {
 		const was = await readVaccines(locals, params.kid);
@@ -54,6 +55,8 @@ export const actions: Actions = {
 		const r = await locals.api.dismissBefore(params.kid, input.before, input.reason);
 		if (!r.ok) return dismissApiFailure(r, extra);
 		const now = await readVaccines(locals, params.kid);
-		return { form: 'dismissBefore' as const, dismissed: cardsDismissed(was.groups, now.groups) };
+		const n = cardsDismissed(was.groups, now.groups);
+		const said = `Dismissed ${n} ${n === 1 ? 'vaccine' : 'vaccines'}`;
+		return { form: 'dismissBefore' as const, said };
 	}
 };
