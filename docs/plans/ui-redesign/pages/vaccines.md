@@ -107,3 +107,8 @@ Phone frame 390 px wide, content height 2100 px; side-nav frame 980 px wide, con
 - axe clean per state; targets ≥ 44 px; no horizontal scroll at 390 px and 200 % zoom; at ≥ 1280 px the content block is 920 px wide and the left column precedes the right in the DOM (`DESIGN.md` §2.1).
 - Accessible names equal the `Name` column (or are listed in `IMPLEMENTATION.md` section 6).
 - The no-JS path in the notes above works with JavaScript disabled.
+
+## Owner decision 2026-12-24: RSV
+
+- "Record birth vaccines" lists RSV when it is due but does not tick it: whether a baby needs it depends on what the
+  mother was given. Every other due or overdue shot of the visit starts ticked, as drawn.

@@ -262,6 +262,19 @@ test('a Record link opens the form of its visit with that visit’s open shots t
 	}
 });
 
+test('the birth visit offers RSV without ticking it', async ({ page }) => {
+	await asParent(page, ana);
+	const kid = await newKid(page, { name: 'Noa', birthDate: TODAY, vaccineSchema: 'us' });
+	const sheet = await openSheet(
+		page,
+		pageUrl(kid),
+		(p) => p.getByRole('link', { name: 'Record birth vaccines' }),
+		'Record birth vaccines'
+	);
+	await expect(shot(sheet, 'Hepatitis B · dose 1')).toBeChecked();
+	await expect(shot(sheet, 'RSV · dose 1')).not.toBeChecked();
+});
+
 test('a shot of the visit with a vaccine that waits for an earlier dose is listed, not ticked', async ({
 	page
 }) => {

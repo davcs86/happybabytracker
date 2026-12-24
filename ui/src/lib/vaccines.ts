@@ -1,4 +1,4 @@
-import { VACCINE_STATUS_LABEL, VACCINE_UNIT_LABEL } from './constants';
+import { VACCINE_STATUS_LABEL, VACCINE_UNIT_LABEL, VACCINES_NOT_TICKED } from './constants';
 import type {
 	VaccineAge,
 	VaccineCatalogue,
@@ -107,7 +107,7 @@ export type VaccineShot = {
 };
 
 // The shots a dose recorded now can fill: the API gives a dose to its antigen's first open line. From a visit, its own
-// and those its antigens wait for; ticked are its due and overdue ones of which no antigen waits.
+// and those its antigens wait for; ticked are its due and overdue ones of which no antigen waits, but never RSV.
 export function openShots(
 	groups: VaccineGroup[],
 	catalogue: VaccineCatalogue,
@@ -131,7 +131,11 @@ export function openShots(
 					detail: `${visitName(g.from)} · ${cardAntigens(card, catalogue)}`,
 					antigens: antigens.join(','),
 					lines: card.lines.map((l) => l.id).join(','),
-					ticked: g === visit && card.status !== 'available' && waiting.length === 0
+					ticked:
+						g === visit &&
+						card.status !== 'available' &&
+						waiting.length === 0 &&
+						!antigens.every((a) => VACCINES_NOT_TICKED.includes(a))
 				}
 			];
 		})

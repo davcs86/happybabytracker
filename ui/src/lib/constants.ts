@@ -228,6 +228,8 @@ export const VACCINE_UNIT_LABEL: Record<VaccineAgeUnit, { one: string }> = {
 	m: { one: 'month' },
 	y: { one: 'year' }
 };
+// RSV depends on what the mother was given: a visit's form offers it and leaves the tick to the person.
+export const VACCINES_NOT_TICKED: readonly string[] = ['rsv'];
 // Milestones (constants.go): MilestoneTextMaxLen, a custom milestone's text in characters after trimming.
 export const MILESTONE_TEXT_MAX = 200;
 // MilestoneCatalogAges: the checklist ages, in months.

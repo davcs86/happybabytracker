@@ -183,8 +183,16 @@ describe('openShots', () => {
 	it('from a visit, ticks that visit’s due and overdue shots, and lists what else its vaccines wait for', () => {
 		expect(shown('2m')).toEqual(['x 6-in-1 · dose 1 | 2 months · Polio, Hib | hib,polio']);
 		expect(shown('4m')).toEqual(['- 6-in-1 · dose 1 | 2 months · Polio, Hib | hib,polio']);
-		// One that may not be needed is offered, not ticked.
+		// One whose window is over is offered, not ticked.
 		expect(shown('0m')).toEqual(['- RSV · dose 1 | Birth · RSV | rsv']);
+	});
+
+	it('from the birth visit, offers a due RSV without ticking it', () => {
+		const birth = visit(0, [line('hib', 'Hib', 1, 'due'), line('rsv', 'RSV', 1, 'due')]);
+		expect(shown('0m', [birth])).toEqual([
+			'x Hib · dose 1 | Birth · Hib | hib',
+			'- RSV · dose 1 | Birth · RSV | rsv'
+		]);
 	});
 
 	it('from a visit, does not tick a shot with a vaccine that waits for an earlier dose', () => {
