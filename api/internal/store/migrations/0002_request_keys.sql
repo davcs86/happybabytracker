@@ -37,9 +37,13 @@ ALTER TABLE visits ADD COLUMN request_key TEXT;
 ALTER TABLE visits ADD COLUMN request_hash BLOB;
 CREATE UNIQUE INDEX visits_request ON visits (created_by, request_key) WHERE request_key IS NOT NULL;
 
--- The same of the last request that recorded the visit's outcome, which may have added entries of several tables.
-ALTER TABLE visits ADD COLUMN outcome_key TEXT;
-ALTER TABLE visits ADD COLUMN outcome_hash BLOB;
+-- The same of each request that recorded an outcome of a visit, which may have added entries of several tables.
+CREATE TABLE visit_outcome_requests (
+    visit_id     TEXT NOT NULL REFERENCES visits (id) ON DELETE CASCADE,
+    request_key  TEXT NOT NULL,
+    request_hash BLOB NOT NULL,
+    PRIMARY KEY (visit_id, request_key)
+) STRICT;
 
 ALTER TABLE symptoms ADD COLUMN request_key TEXT;
 ALTER TABLE symptoms ADD COLUMN request_hash BLOB;

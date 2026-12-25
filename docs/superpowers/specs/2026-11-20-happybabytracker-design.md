@@ -482,8 +482,9 @@ logs in.
 - A method that adds an entry takes an `Idempotency-Key` (22 to 64 letters, digits, `-` or `_`) and keeps it with the
   entry, with a SHA-256 of what was sent; a key is one per person and table. A repeat answers with the entry as it is
   now and adds nothing; the same key with other content is 409 `idempotency_key_reused`. The key goes with its entry:
-  once that is deleted, a repeat adds it again **(owner, 2026-12-25)**. A visit keeps the key of its last outcome in the
-  same way, so a repeat of it adds no second course, vaccine or measurement **(call, 2026-12-25)**.
+  once that is deleted, a repeat adds it again **(owner, 2026-12-25)**. A visit keeps the key of each of its outcomes in
+  the same way, so a repeat adds no second course, vaccine or measurement, also after an outcome that somebody else
+  recorded meanwhile **(call, 2026-12-25)**.
 - Instants are stored in UTC. Calendar dates (birth date, vaccination date, measurement date) are
   stored as dates. Each kid has an IANA time zone, set at creation from the creating device and
   editable; "today", day boundaries and reminder clock times use it **(call)**.

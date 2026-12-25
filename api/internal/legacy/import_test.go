@@ -208,7 +208,7 @@ func assertNothingWritten(t testing.TB, db *kitstore.DB) {
 func columns(t testing.TB, db *sql.DB, table string) []string {
 	t.Helper()
 	var out []string
-	for _, r := range quoted(t, db, `SELECT name FROM pragma_table_info($1) WHERE name NOT IN ('request_key', 'request_hash', 'outcome_key', 'outcome_hash') ORDER BY cid`, table) {
+	for _, r := range quoted(t, db, `SELECT name FROM pragma_table_info($1) WHERE name NOT IN ('request_key', 'request_hash') ORDER BY cid`, table) {
 		out = append(out, r[0])
 	}
 	return out
@@ -495,7 +495,7 @@ func tableInvariants(t *testing.T) []invariant {
 	kit := kitDB(t, t.TempDir()).Reader()
 	var out []invariant
 	for _, table := range carried {
-		for _, c := range quoted(t, kit, `SELECT name, type FROM pragma_table_info($1) WHERE name NOT IN ('request_key', 'request_hash', 'outcome_key', 'outcome_hash') ORDER BY cid`, table) {
+		for _, c := range quoted(t, kit, `SELECT name, type FROM pragma_table_info($1) WHERE name NOT IN ('request_key', 'request_hash') ORDER BY cid`, table) {
 			out = append(out, invariant{name: table + "." + c[0], fixture: fullFixture,
 				written: []string{columnChange(table, c[0], c[1])}, code: "checksum", id: table})
 		}

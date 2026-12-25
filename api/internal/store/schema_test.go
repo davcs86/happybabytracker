@@ -39,7 +39,7 @@ type tableShape struct {
 
 // TestMigrationKeepsTheLegacySchema: the migrations hold the 25 domain tables and one_time_tokens exactly as the legacy
 // ones leave them at schema version 12, each parents (id) reference made users (id) and entryTables with a request's
-// key, and profiles holds parents' columns beyond the kit's users columns.
+// key, and profiles holds parents' columns beyond the kit's users columns; visit_outcome_requests is new.
 func TestMigrationKeepsTheLegacySchema(t *testing.T) {
 	legacy := legacySchemaDB(t)
 	kit := kitSchemaDB(t)
@@ -109,7 +109,7 @@ func TestMigrationKeepsTheLegacySchema(t *testing.T) {
 	}
 	wantTenant := slices.Collect(maps.Keys(want))
 	wantTenant = slices.DeleteFunc(wantTenant, func(n string) bool { return slices.Contains(replacedTables, n) })
-	wantTenant = append(wantTenant, "profiles")
+	wantTenant = append(wantTenant, "profiles", "visit_outcome_requests")
 	slices.Sort(wantTenant)
 	if !slices.Equal(tenant, wantTenant) {
 		t.Errorf("tenant tables = %v, want %v", tenant, wantTenant)
@@ -125,9 +125,6 @@ func withRequestKey(name string, w tableShape) tableShape {
 	w.Columns = append(w.Columns, "request_key TEXT notnull=0 dflt=<nil> pk=0", "request_hash BLOB notnull=0 dflt=<nil> pk=0")
 	w.Indexes = append(w.Indexes, normalise(fmt.Sprintf("CREATE UNIQUE INDEX %[1]s_request ON %[1]s (%[2]s) WHERE request_key IS NOT NULL", name, unique)))
 	slices.Sort(w.Indexes)
-	if name == "visits" {
-		w.Columns = append(w.Columns, "outcome_key TEXT notnull=0 dflt=<nil> pk=0", "outcome_hash BLOB notnull=0 dflt=<nil> pk=0")
-	}
 	return w
 }
 

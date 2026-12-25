@@ -16,8 +16,8 @@ type requestKey struct {
 type requestKeyCtx struct{}
 
 // WithRequestKey gives the Create call made with ctx a key, kept with the entry it adds. A later call of the same person
-// with the same key gets that entry and adds none, or ErrKeyReused when its hash differs. A visit keeps that of its last
-// RecordOutcome call too.
+// with the same key gets that entry and adds none, or ErrKeyReused when its hash differs. A visit keeps those of its
+// RecordOutcome calls too.
 func WithRequestKey(ctx context.Context, key string, hash []byte) context.Context {
 	return context.WithValue(ctx, requestKeyCtx{}, requestKey{key: key, hash: hash})
 }
@@ -78,11 +78,10 @@ func (k requestKey) keep(ctx context.Context, tx *sql.Tx, table, id string) erro
 	return err
 }
 
-// recorded says whether the request with the key was the last to record the visit's outcome; ErrKeyReused when it sent
-// something else.
-func (k requestKey) recorded(ctx context.Context, tx *sql.Tx, kidID, visitID string) (bool, error) {
+// recorded says whether the request with the key recorded an outcome of the visit; ErrKeyReused when it sent something else.
+func (k requestKey) recorded(ctx context.Context, tx *sql.Tx, visitID string) (bool, error) {
 	var hash []byte
-	err := tx.QueryRowContext(ctx, `SELECT outcome_hash FROM visits WHERE kid_id = ? AND id = ? AND outcome_key = ?`, kidID, visitID, k.key).Scan(&hash)
+	err := tx.QueryRowContext(ctx, `SELECT request_hash FROM visit_outcome_requests WHERE visit_id = ? AND request_key = ?`, visitID, k.key).Scan(&hash)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		return false, nil
@@ -94,8 +93,8 @@ func (k requestKey) recorded(ctx context.Context, tx *sql.Tx, kidID, visitID str
 	return true, nil
 }
 
-// keepOutcome stores the key as that of the visit's last outcome.
-func (k requestKey) keepOutcome(ctx context.Context, tx *sql.Tx, kidID, visitID string) error {
-	_, err := tx.ExecContext(ctx, `UPDATE visits SET outcome_key = ?, outcome_hash = ? WHERE kid_id = ? AND id = ?`, k.key, k.hash, kidID, visitID)
+// keepOutcome stores the key with the visit whose outcome the request recorded.
+func (k requestKey) keepOutcome(ctx context.Context, tx *sql.Tx, visitID string) error {
+	_, err := tx.ExecContext(ctx, `INSERT INTO visit_outcome_requests(visit_id, request_key, request_hash) VALUES (?, ?, ?)`, visitID, k.key, k.hash)
 	return err
 }

@@ -280,11 +280,15 @@ for (const [form, { list, entry, fill }] of Object.entries(ADDS)) {
 	});
 }
 
-for (const changed of [false, true]) {
-	test(`a visit recorded again after its answer was lost${changed ? ' and a change' : ''} adds its course once`, async ({
-		page
-	}) => {
+for (const [when, changed, cleos] of [
+	['after its answer was lost', false, false],
+	['after its answer was lost and a change', true, false],
+	['after its answer was lost and an outcome of Cleo', false, true],
+	['after its answer was lost, an outcome of Cleo and a change', true, true]
+] as const) {
+	test(`a visit recorded again ${when} adds its course once`, async ({ page, browser }) => {
 		const kid = await anasKid(page);
+		if (cleos) await share(page, kid.id, cleo.username, 'Caregiver');
 		const visits = `/kids/${kid.id}/visits`;
 		await postRedirect(page, `${visits}/new?/save`, {
 			starts_at: new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 16),
@@ -304,6 +308,15 @@ for (const changed of [false, true]) {
 		await save.click();
 		await expect(sheet.getByRole('alert')).toHaveText(NO_ANSWER);
 		await page.unrouteAll({ behavior: 'wait' });
+		if (cleos) {
+			const context = await browser.newContext({ storageState: cleo.state });
+			await postRedirect(await context.newPage(), `${visit}/outcome?/save`, {
+				'idempotency-key': crypto.randomUUID(),
+				revision: '1',
+				outcome_notes: 'Ear infection'
+			});
+			await context.close();
+		}
 		if (changed) await course.getByLabel('Dose', { exact: true }).fill('7 ml');
 		await save.click();
 		if (changed) {
@@ -312,6 +325,10 @@ for (const changed of [false, true]) {
 		} else {
 			await expect(toast(page, 'Visit recorded')).toBeVisible();
 			await expect(sheet).toHaveCount(0);
+		}
+		if (cleos) {
+			await page.goto(visit);
+			await expect(page.getByRole('main')).toContainText('Ear infection');
 		}
 		await page.goto(`/kids/${kid.id}/medication`);
 		await expect(page.getByRole('heading', { level: 3, name: 'Amoxicillin' })).toHaveCount(1);

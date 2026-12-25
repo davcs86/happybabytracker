@@ -202,6 +202,55 @@ func TestARepeatedOutcomeIsStoredOnce(t *testing.T) {
 	}
 }
 
+// TestAnOutcomeIsFoundAfterAnotherOne: Ana's answer is lost, Ben records an outcome of the same visit, and Ana saves again,
+// at the revision of before and at the one that Ben left.
+func TestAnOutcomeIsFoundAfterAnotherOne(t *testing.T) {
+	s := openMem(t)
+	ana, ben := mustParent(t, s, "ana"), mustParent(t, s, "ben")
+	k := mustKid(t, s, ana.ID, "Lía")
+	mustGrant(t, s, k.ID, ana.ID, "ben", "caregiver")
+	v, other := mustVisit(t, s, k.ID, ana.ID, newVisit(t0.Add(-time.Hour))), mustVisit(t, s, k.ID, ana.ID, newVisit(t0.Add(-2*time.Hour)))
+	course := VisitOutcome{Medications: []model.Medication{timesCourse(t0, "08:00")}}
+	if _, err := s.RecordOutcome(keyed("key-1", "one"), k.ID, ana.ID, v.ID, 0, course, t0); err != nil {
+		t.Fatal(err)
+	}
+	bens, err := s.RecordOutcome(keyed("key-2", "two"), k.ID, ben.ID, v.ID, 1, VisitOutcome{NotesSet: true, Notes: strp("Ear infection")}, t0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, revision := range []int{0, 1, 2} {
+		got, err := s.RecordOutcome(keyed("key-1", "one"), k.ID, ana.ID, v.ID, revision, course, t0.Add(time.Minute))
+		if err != nil || !reflect.DeepEqual(got, bens) {
+			t.Errorf("the repeat at revision %d got %+v, %v; want the visit as it is now, %+v", revision, got, err, bens)
+		}
+		if _, err := s.RecordOutcome(keyed("key-1", "changed"), k.ID, ana.ID, v.ID, revision, course, t0); !errors.Is(err, ErrKeyReused) {
+			t.Errorf("the same key with other content at revision %d: %v, want ErrKeyReused", revision, err)
+		}
+	}
+	if n := countRows(t, s, "medications", k.ID); n != 1 {
+		t.Errorf("%d courses, want 1", n)
+	}
+	if _, err := s.RecordOutcome(keyed("key-1", "one"), k.ID, ana.ID, other.ID, 0, course, t0); err != nil {
+		t.Errorf("the key at another visit: %v", err)
+	}
+	keys := func(want int) {
+		t.Helper()
+		var n int
+		if err := s.w.QueryRow(`SELECT COUNT(*) FROM visit_outcome_requests`).Scan(&n); err != nil || n != want {
+			t.Errorf("%d keys, %v, want %d", n, err, want)
+		}
+	}
+	keys(3)
+	if err := s.DeleteVisit(ctx, k.ID, ana.ID, v.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	keys(1)
+	if err := s.DeleteKid(ctx, k.ID, ana.ID); err != nil {
+		t.Fatal(err)
+	}
+	keys(0)
+}
+
 // TestARefusedRequestKeepsNoKey: a save that was refused is sent again with the same key and a correction.
 func TestARefusedRequestKeepsNoKey(t *testing.T) {
 	s, k, ana, course := doseCourse(t)
