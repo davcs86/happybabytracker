@@ -28,6 +28,20 @@ describe('when', () => {
 		expect(when('2025-12-22T08:37:00Z', NOW, MADRID)).toBe('22 Dec 2025');
 	});
 
+	it('keeps the clock of an earlier year for 30 days of the zone’s calendar', () => {
+		for (const time of ['00:00', '23:59']) {
+			const now = new Date(`2027-01-20T${time}:00+01:00`);
+			expect(when('2026-12-20T23:00:00Z', now, MADRID)).toBe('21 Dec 2026, 00:00');
+			expect(when('2026-12-20T22:59:00Z', now, MADRID)).toBe('20 Dec 2026');
+		}
+	});
+
+	it('writes 31 December with its clock on the first days of January', () => {
+		const eve = '2026-12-31T08:37:00Z';
+		expect(when(eve, new Date('2027-01-01T08:00:00Z'), MADRID)).toBe('Yesterday 09:37');
+		expect(when(eve, new Date('2027-01-02T08:00:00Z'), MADRID)).toBe('31 Dec 2026, 09:37');
+	});
+
 	it('names yesterday and tomorrow across the turn of the year', () => {
 		expect(when('2025-12-31T21:00:00Z', new Date('2026-01-01T09:00:00Z'), 'UTC')).toBe(
 			'Yesterday 21:00'
@@ -85,4 +99,7 @@ it('whenUtc names the zone where it names a time', () => {
 	expect(whenUtc('2026-12-26T08:41:00Z', NOW)).toBe('26 Dec, 08:41 UTC');
 	expect(whenUtc('2026-12-25T08:41:00Z', NOW)).toBe('tomorrow 08:41 UTC');
 	expect(whenUtc('2025-11-21T09:05:00Z', NOW)).toBe('21 Nov 2025');
+	expect(whenUtc('2026-12-31T08:41:00Z', new Date('2027-01-02T08:00:00Z'))).toBe(
+		'31 Dec 2026, 08:41 UTC'
+	);
 });

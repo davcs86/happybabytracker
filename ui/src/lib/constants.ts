@@ -50,6 +50,8 @@ export const leaveText = (kid: string) =>
 export const SECOND_TAP_MS = 1000;
 /** How long a button waits for the list that shows its change, before it can be pressed again without it. */
 export const SHOWN_WITHIN_MS = 5000;
+/** How many days back a time of an earlier year still has its clock (DESIGN 9). */
+export const EARLIER_YEAR_CLOCK_DAYS = 30;
 export const UNREACHABLE = 'The app can’t reach its server right now';
 /** What an alert or a toast says of a save that did not happen, and the step it offers, if there is one. */
 export type Told = Pick<SaveFailure, 'title' | 'sentence' | 'offer'>;

@@ -1,3 +1,4 @@
+import { EARLIER_YEAR_CLOCK_DAYS } from './constants';
 import { instantToLocalInput } from './time-zone';
 
 // The dates of every screen (DESIGN 9), with the names and arguments of the kit's next version, which can replace them.
@@ -17,8 +18,9 @@ type Now = Date | number;
 const wall = (at: string, zone: string) =>
 	(at.includes('T') ? instantToLocalInput(at, zone) : at).split('T');
 const dateOf = (now: Now, zone: string) => wall(new Date(now).toISOString(), zone)[0];
-const word = (date: string, today: string) =>
-	WORDS.get((Date.parse(date) - Date.parse(today)) / MS_PER_DAY);
+const daysFrom = (date: string, today: string) =>
+	(Date.parse(date) - Date.parse(today)) / MS_PER_DAY;
+const word = (date: string, today: string) => WORDS.get(daysFrom(date, today));
 
 /** A day with its year: "22 Dec 2026". */
 export function fullDate(date: string): string {
@@ -39,14 +41,15 @@ export function dayHeading(at: string, now: Now, zone: string): string {
 	return word(date, today) ?? label(date, today);
 }
 
-/** An instant: "09:37" today, "Yesterday 09:37", "22 Dec, 09:37", and "22 Dec 2025" before this year. */
+/** An instant: "09:37" today, "Yesterday 09:37", "22 Dec, 09:37"; of an earlier year "31 Dec 2025, 09:37" at first,
+    then "31 Dec 2025". */
 export function when(instant: string, now: Now, zone: string): string {
 	const [date, time] = wall(instant, zone);
 	const today = dateOf(now, zone);
 	if (date === today) return time;
 	const near = word(date, today);
 	if (near) return `${near} ${time}`;
-	return date.slice(0, 4) < today.slice(0, 4)
+	return date.slice(0, 4) < today.slice(0, 4) && daysFrom(date, today) < -EARLIER_YEAR_CLOCK_DAYS
 		? label(date, today)
 		: `${label(date, today)}, ${time}`;
 }

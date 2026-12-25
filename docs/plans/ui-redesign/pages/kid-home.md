@@ -123,7 +123,8 @@ Supersedes the tables above where they differ (`docs/superpowers/specs/2026-12-0
 ## Owner decision 2026-12-24: dates
 
 Latest names the day of an entry that is not of today: "Yesterday 19:10", "22 Dec, 09:37" (DESIGN 9). A running card
-does the same: "Asleep since yesterday 22:10".
+does the same: "Asleep since yesterday 22:10". In January an entry of the last days of December reads "31 Dec 2026,
+09:37" (owner, 2026-12-25).
 
 ## Owner decision 2026-12-24: the order of Due
 
