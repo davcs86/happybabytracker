@@ -7,10 +7,12 @@ import {
 	expectFieldError,
 	expectLanding,
 	expectNotFoundPage,
+	logEntry,
 	newKid,
 	otherParent,
 	pathOf,
 	postRedirect,
+	seenAgain,
 	share,
 	signedInParent,
 	submit,
@@ -205,6 +207,22 @@ test('the kid home shows name and age; only guardians get the profile and module
 	await expect(entry(entries, 'Milestones')).toHaveCount(0);
 	await expect(entry(entries, 'Export PDF')).toHaveAttribute('href', `/kids/${leo.id}/export`);
 	await expectAccessible(page);
+});
+
+test('the Switch child sheet stays open when the page under it loads its data again', async ({
+	page
+}) => {
+	await signedInParent(page);
+	const mia = await newKid(page, { name: 'Mia' });
+	await newKid(page, { name: 'Leo' });
+	await page.clock.install();
+	await page.goto(`/kids/${mia.id}`);
+	const sheet = await openSwitcher(page, mia.name);
+	await logEntry(page, mia.id, 'diapers', { kind: 'wet' });
+	await seenAgain(page);
+	await expect(page.getByText('Diaper wet')).toBeVisible();
+	await page.clock.runFor(1000);
+	await expect(sheet).toBeVisible();
 });
 
 test('/ and a kid page are sent with Cache-Control: no-store', async ({ page }) => {

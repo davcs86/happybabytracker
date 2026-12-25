@@ -12,7 +12,9 @@
 
 	let open = $state(false);
 	let query = $state('');
-	const to = $derived(switchTarget(page.url.pathname));
+	// A load of the page's data makes a new page.url of the same path.
+	const path = $derived(page.url.pathname);
+	const to = $derived(switchTarget(path));
 	const age = $derived(shell.kidAge);
 	const shown = $derived(
 		shell.kids.filter((k) => k.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
@@ -20,7 +22,7 @@
 	const guardian = $derived(shell.kids.some((k) => k.role === 'guardian'));
 
 	$effect(() => {
-		void page.url.pathname;
+		void path;
 		open = false;
 	});
 </script>
