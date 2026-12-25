@@ -34,7 +34,7 @@ The page has no "show password" button and no "forgot password" link. A forgotte
 | "Incorrect username or password" | The username or the password is wrong. The page does not say which, and says the same for a username that does not exist. Your username stays in the field; the password field is cleared. |
 | "Too many attempts, try again in a minute" | The server limits sign-in attempts. Wait a minute and try again. |
 | "Something went wrong on our side. Try again in a moment." | The app's server is down or unreachable. Nothing is wrong with your details; the password stays as you typed it. |
-| "No connection. Try again when you're back online." | Your device is offline. |
+| "No connection. Try again when you’re back online." | Your device is offline. |
 | "Your session ended, sign in again" | You were signed in and the session ended. Sign in as usual. |
 
 | Phone |

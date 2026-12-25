@@ -17,7 +17,7 @@ export function failPage(r: ApiFailure): never {
 
 // The kit's own sentence: its type, which pnpm check holds this to. Node, which runs the unit specs, cannot load the kit.
 const NO_ANSWER: (typeof SENTENCES)['noAnswer'] =
-	"No answer. We can't tell whether it worked. Check before you try again.";
+	'No answer. We can’t tell whether it worked. Check before you try again.';
 
 // The kit's own sentence, as above, for a save that was sent again after a change to it.
 const ALREADY_SAVED: (typeof SENTENCES)['alreadySaved'] =

@@ -190,9 +190,9 @@ Toast action colour is its own token (`--toast-link`) because the toast surface 
 | A vaccine recorded or dismissed in the meantime | "Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open." *(owner, 2026-12-24)* |
 | Deleted by someone else | "Someone deleted this entry, so it can’t be saved. It’s been removed from your list." |
 | Rate limited | "Too many attempts, try again in a minute" |
-| Signed out | "You've been signed out, so this wasn't saved. Sign in, then save again." with the link Sign in, in a new tab *(owner, 2026-12-24)* |
+| Signed out | "You’ve been signed out, so this wasn’t saved. Sign in, then save again." with the link Sign in, in a new tab *(owner, 2026-12-24)* |
 | Somebody else is signed in | "Someone else is signed in on this device." with the button Reload; nothing is sent *(owner, 2026-12-24)* |
-| No answer | "No answer. We can't tell whether it worked. Check before you try again." It is never told as not saved *(owner, 2026-12-24)* |
+| No answer | "No answer. We can’t tell whether it worked. Check before you try again." It is never told as not saved *(owner, 2026-12-24)* |
 | Saved again after no answer | Unchanged, it adds nothing and reads as any save. Changed: "This was already saved, with the values from before your change. You can change it in the list." *(owner, 2026-12-25)* |
 
 Offline and server error MUST be distinguishable only by cause and keep the typed values. Optimistic UI is not used for writes whose refusal is possible; the control shows its busy state until the server answers.
@@ -217,7 +217,7 @@ A child always has at least one active guardian. The check is made on the server
 3. Name things by what the user knows, not how the system is built ("Notification settings", not "ntfy topic" except where the user must type it).
 4. Errors say what happened and what to do, in the interface's voice.
 5. **Developmental content never judges.** Banned in milestone/growth wording: late, behind, delayed, delay, normal, abnormal, typical, atypical, on track, ahead, missed, missing, concern, worry, should, red flag, warning. No colour, status icon, check, count or progress on a milestone. Reached and unreached differ only by the "Reached on {day}" line, with the day as in 10 below *(owner, 2026-12-24; before: "3 December 2026")*. Required reference sentences and attributions stay visible. A test asserts the denylist.
-6. Typographic apostrophes (’) in every sentence of the app, the PDF too; straight only in code. The kit's own sentences take theirs with its next version *(owner, 2026-12-24)*.
+6. Typographic apostrophes (’) in every sentence of the app, the PDF too; straight only in code *(owner, 2026-12-24)*.
 7. Numbers: age as "4 months 13 days" (corrected age on the next line, "Corrected age 3 months 11 days · born 35w 2d"); times in the child's time zone, stated once on the page ("Times are in America/Los_Angeles").
 8. Names of people and children are user data: they wrap anywhere, never truncate except the switcher button.
 9. **One name for one thing** *(owner, 2026-12-24)*: "Symptoms", "Vaccines" and "Modules", on Home, in the menu, on the Timeline, on Child profile and in the PDF, and "Happy baby" for the product. "Sickness", "Vaccination" and "Trackers" name no module any more; one entry stays "a symptom" and one record "a vaccination". Addresses keep their words.

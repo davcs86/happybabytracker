@@ -629,7 +629,7 @@ test('a dose logged after the session has ended is not said to be, and the page 
 	await page.context().clearCookies();
 	await logNow(card(page, 'Calpol')).click();
 	const alert = card(page, 'Calpol').getByRole('alert');
-	await expect(alert).toContainText("Couldn't save.");
+	await expect(alert).toContainText('Couldn’t save.');
 	await expect(alert.getByRole('link', { name: 'Sign in' })).toHaveAttribute('target', '_blank');
 	await expect(page).toHaveURL(pageUrl(kid));
 	await expect(amountOf(card(page, 'Calpol'))).toHaveValue('2.5 ml');
@@ -658,7 +658,7 @@ test('a dose whose answer was lost is not told as not saved, and the page shows 
 	await logNow(card(page, 'Calpol')).click();
 	const alert = card(page, 'Calpol').getByRole('alert');
 	await expect(alert).toHaveText(
-		"No answer. We can't tell whether it worked. Check before you try again."
+		'No answer. We can’t tell whether it worked. Check before you try again.'
 	);
 	await expect(doseLinks(page)).toHaveCount(1);
 	await expect(amountOf(card(page, 'Calpol'))).toHaveValue('2.5 ml');

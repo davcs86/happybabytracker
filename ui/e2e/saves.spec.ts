@@ -29,7 +29,7 @@ test.beforeAll(async ({ browser }) => {
 	uma = await parentSession(browser, 'Uma');
 });
 
-const NO_ANSWER = "No answer. We can't tell whether it worked. Check before you try again.";
+const NO_ANSWER = 'No answer. We can’t tell whether it worked. Check before you try again.';
 const toasts = (page: Page) => page.locator('[data-sonner-toast]');
 const toast = (page: Page, text: string) => toasts(page).filter({ hasText: text });
 const action = (name: string) => (url: URL) => url.search.startsWith(`?/${name}`);
@@ -352,7 +352,7 @@ test('nothing is sent once somebody else has signed in on this device', async ({
 	await save.click();
 	const alert = sheet.getByRole('alert');
 	await expect(alert).toHaveText(
-		/^\s*Couldn't save\.\s*Someone else is signed in on this device\.\s*Reload\s*$/
+		/^\s*Couldn’t save\.\s*Someone else is signed in on this device\.\s*Reload\s*$/
 	);
 	await expect(alert.getByRole('link')).toHaveCount(0);
 	await expect(volume).toHaveValue('95');
