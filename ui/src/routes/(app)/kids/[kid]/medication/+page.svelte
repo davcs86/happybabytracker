@@ -53,10 +53,13 @@
 <div
 	class="flex max-w-[720px] flex-col gap-[18px] xl:mx-auto xl:grid xl:w-[920px] xl:max-w-none xl:grid-cols-[448px_448px] xl:items-start xl:gap-x-6"
 >
+	<!-- The word is one line of a phone at 200 % text; at 100 % the title is the kit's 30 px. -->
 	<PageHeader
 		title="Medication"
 		description="Times are in {zone}"
-		class="{data.medicationOff ? 'mt-5' : 'mt-3.5'} mb-0 xl:col-span-2"
+		class="{data.medicationOff
+			? 'mt-5'
+			: 'mt-3.5'} mb-0 xl:col-span-2 [&_h1]:text-[length:min(var(--font-size-title),16vw)]"
 		actions={data.medicationOff ? undefined : addCourse}
 	/>
 

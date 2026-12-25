@@ -31,15 +31,18 @@
 	} = $props();
 </script>
 
-<li class="flex flex-col gap-3 rounded-xl border bg-card p-3.5 [overflow-wrap:anywhere]">
-	<div class="flex items-center gap-3">
+<li class="@container flex flex-col gap-3 rounded-xl border bg-card p-3.5 [overflow-wrap:anywhere]">
+	<!-- At 200 % text on a phone the name stands on a line of its own. -->
+	<div class="flex items-center gap-3 @max-[14rem]:flex-wrap @max-[14rem]:justify-between">
 		<span
 			aria-hidden="true"
 			class="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary-ink"
 		>
 			<PillIcon class="size-[22px]" />
 		</span>
-		<div class="flex min-w-0 flex-1 flex-col gap-0.5">
+		<div
+			class="flex min-w-0 flex-1 flex-col gap-0.5 @max-[14rem]:order-last @max-[14rem]:basis-full"
+		>
 			<h3 class="text-[17px] font-semibold">{course.name}</h3>
 			<p class="text-[15px]">{course.dose}</p>
 		</div>
@@ -82,7 +85,7 @@
 				href="{medicationPath(kidId)}?medication={course.id}#doses-heading"
 				aria-current={filtered ? 'true' : undefined}
 				variant="outline"
-				class="px-4 aria-[current=true]:border-primary aria-[current=true]:bg-accent"
+				class="max-w-full px-4 whitespace-normal aria-[current=true]:border-primary aria-[current=true]:bg-accent"
 			>
 				Show doses<span class="sr-only"> of {course.name}</span>
 			</Button>

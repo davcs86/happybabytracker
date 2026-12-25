@@ -44,16 +44,18 @@
 					<span class="tracker-chip tracker-visit"
 						><StethoscopeIcon aria-hidden="true" class="size-[18px]" /></span
 					>
-					<div class="min-w-0 flex-1 [overflow-wrap:anywhere]">
-						<h3 class="text-[15px] font-semibold">{VISIT_KIND_LABEL[visit.kind]}</h3>
-						<p class="text-[13.5px] text-muted-foreground">
-							{when(visit.startsAt, clock.now, zone)}
-						</p>
-						{#if visit.provider}<p class="text-[13.5px] text-muted-foreground">
-								{visit.provider}
-							</p>{/if}
+					<div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+						<div class="min-w-0 grow basis-24 [overflow-wrap:anywhere]">
+							<h3 class="text-[15px] font-semibold">{VISIT_KIND_LABEL[visit.kind]}</h3>
+							<p class="text-[13.5px] text-muted-foreground">
+								{when(visit.startsAt, clock.now, zone)}
+							</p>
+							{#if visit.provider}<p class="text-[13.5px] text-muted-foreground">
+									{visit.provider}
+								</p>{/if}
+						</div>
+						{#if visit.status === 'cancelled'}<Badge>{VISIT_STATUS_LABEL.cancelled}</Badge>{/if}
 					</div>
-					{#if visit.status === 'cancelled'}<Badge>{VISIT_STATUS_LABEL.cancelled}</Badge>{/if}
 				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</li>

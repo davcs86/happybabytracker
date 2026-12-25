@@ -68,7 +68,9 @@
 	</Field>
 	<SaveAlert told={forms.told()} />
 	<div class="flex flex-wrap items-center gap-2">
-		<Button type="submit">Log dose now<span class="sr-only"> of {name}</span></Button>
+		<Button type="submit" class="max-w-full whitespace-normal">
+			Log dose now<span class="sr-only"> of {name}</span>
+		</Button>
 		{@render actions?.()}
 	</div>
 </form>

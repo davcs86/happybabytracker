@@ -9,6 +9,7 @@ import {
 	expectNotFoundPage,
 	newKid,
 	otherParent,
+	pathOf,
 	postRedirect,
 	share,
 	signedInParent,
@@ -847,4 +848,61 @@ test('at 360 px and 200 % text titles and tabs keep their words whole, and butto
 		.getByRole('link', { name: 'Open modules' })
 		.boundingBox())!;
 	expect(button.x + button.width).toBeLessThan(card.x + card.width);
+});
+
+test('at 360 px and 200 % text the cards of Vaccines, Medication and Visits keep their words whole and their buttons inside', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	await signedInParent(page);
+	const kid = await newKid(page, { birthDate: daysAgo(10), vaccineSchema: 'us' });
+	const at = (path: string) => `/kids/${kid.id}/${path}`;
+	await postRedirect(page, at('medication/new?/save'), {
+		name: 'Vitamin D',
+		dose: '1 drop',
+		kind: 'none',
+		active: 'on'
+	});
+	await postRedirect(page, at('visits/new?/save'), {
+		kind: 'specialist',
+		starts_at: `${daysAgo(-3)}T10:00`,
+		duration_min: '30'
+	});
+	await page.goto(at('visits'));
+	const visit = await pathOf(page.getByRole('link', { name: /^Specialist visit/ }));
+	await postRedirect(page, `${visit}?/cancel`, {});
+
+	/** What a card shows wrong: a word on two lines, and a button that leaves its card. */
+	const faults = (cards: Element[]) =>
+		cards.flatMap((card) => {
+			const found: string[] = [];
+			const walk = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+			for (let text = walk.nextNode(); text; text = walk.nextNode()) {
+				if (text.parentElement!.closest('.sr-only')) continue;
+				for (const word of text.textContent!.matchAll(/\p{L}+/gu)) {
+					const range = document.createRange();
+					range.setStart(text, word.index);
+					range.setEnd(text, word.index + word[0].length);
+					const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+					if (lines.size > 1) found.push(word[0]);
+				}
+			}
+			const right = card.getBoundingClientRect().right;
+			for (const button of card.querySelectorAll('a, button'))
+				if (button.getBoundingClientRect().right > right + 0.5)
+					found.push(button.textContent!.trim());
+			return found;
+		});
+	for (const [path, shown] of [
+		['vaccines', 'Record birth vaccines'],
+		['medication', 'Log dose now of Vitamin D'],
+		['visits', 'Cancelled']
+	]) {
+		await page.goto(at(path));
+		await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+		await expect(page.getByRole('main').getByText(shown)).toBeVisible();
+		expect
+			.soft(await page.locator('main :is(h1, li, section)').evaluateAll(faults), path)
+			.toEqual([]);
+	}
 });

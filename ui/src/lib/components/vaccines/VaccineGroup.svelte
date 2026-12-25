@@ -69,10 +69,10 @@
 		aria-labelledby="vline-{line.id}-name vline-{line.id}-status"
 		class="flex min-w-0 flex-col gap-1.5 rounded-lg border bg-background p-3"
 	>
-		<div class="flex items-start justify-between gap-2">
+		<div class="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
 			<span
 				id="vline-{line.id}-name"
-				class="min-w-0 text-[15px] font-semibold [overflow-wrap:anywhere]"
+				class="min-w-0 grow basis-24 text-[15px] font-semibold [overflow-wrap:anywhere]"
 			>
 				{card.title}
 			</span>
@@ -102,8 +102,8 @@
 			</p>
 		{:else if line.dismissal}
 			<SaveAlert told={forms.told(line.id)} />
-			<div class="flex items-center gap-2">
-				<p class="flex-1 text-[13px] text-muted-foreground">
+			<div class="flex flex-wrap items-center gap-2">
+				<p class="grow basis-32 text-[13px] text-muted-foreground">
 					{DISMISSED_TEXT[line.dismissal.reason]}
 				</p>
 				{#if guardian}
@@ -120,8 +120,8 @@
 				{/if}
 			</div>
 		{:else}
-			<div class="flex items-center gap-2">
-				<p class="flex-1 text-[12.5px] leading-[1.4] text-muted-foreground">
+			<div class="flex flex-wrap items-center gap-2">
+				<p class="grow basis-32 text-[12.5px] leading-[1.4] text-muted-foreground">
 					{windowLabel(card.lines.find((l) => l.kind === 'routine') ?? line, now, zone)}
 				</p>
 				{#if guardian}
@@ -206,8 +206,10 @@
 					href={vaccineNewPath(kidId, visitKey(group))}
 					data-drawer={recordTitle(group)}
 					variant="outline"
-					class="w-full">{recordTitle(group)}</Button
+					class="w-full text-center whitespace-normal"
 				>
+					{recordTitle(group)}
+				</Button>
 			{/if}
 		</div>
 	</details>
