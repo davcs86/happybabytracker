@@ -676,6 +676,10 @@ phone and desktop width **(owner: no functionality gaps)**.
 - A schema file lists, per antigen, a numbered series of doses with windows. Matching is by count:
   the kid's Nth recorded dose of an antigen fills the Nth line of that antigen's series that is not
   dismissed, whenever it was given; only further doses fill dismissed lines **(owner, 2026-12-24)**.
+  A line dismissed as "given, date unknown" takes the next dose too when that dose was given before the
+  next line that is not dismissed was due, so an old dose does not hide a due one **(owner,
+  2026-12-25)**. A dose given a few days before its own line was due then counts for the dismissed
+  line, and its line stays due: it shows too much rather than too little.
   The app never judges whether a dose was valid, too early or too late **(call)**.
 - Where a series length depends on the product (rotavirus, Hib), the file lists the longest series and
   marks the product-dependent lines "may not be needed". Recurring doses (seasonal influenza) are

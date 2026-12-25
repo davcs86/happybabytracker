@@ -175,6 +175,15 @@ func TestVaccinationRangeEndingToday(t *testing.T) {
 	}
 }
 
+// The kid's rotavirus lines are due from 2026-05-04 and 2026-07-04.
+func TestVaccinationOldDoseOfADismissedLine(t *testing.T) {
+	snap := vaccineSnap(ptr("us"), map[string]string{"rotavirus-1": "given_unknown"}, func() (model.Administration, []model.VaccineDose) {
+		return administered("a1", "2026-05-06", []string{"rotavirus"}, nil, nil, nil)
+	})
+	text := renderAt(t, snap, "2026-11-01", "2026-11-20", renderNow)
+	wantIn(t, "old dose", text, "Rotavirus, dose 1 Given", "Rotavirus, dose 2 Overdue")
+}
+
 func TestVaccinationDismissalsAsOf(t *testing.T) {
 	today := time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC)
 	dismissedAt := func(at time.Time) store.ExportSnapshot {

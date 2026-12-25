@@ -263,6 +263,33 @@ func TestHomeDue(t *testing.T) {
 	k.wantDue(ana, kid, "the rest of the 4-month visit given")
 }
 
+// Dose 1 dismissed as given on an unknown date: an old dose is that one, so dose 2 stays due, also after an Undo.
+func TestHomeDueKeepsDoseTwoAfterAnOldDose(t *testing.T) {
+	k := newKit(t)
+	kid, ana := k.dueKid("us")
+	dismissal := "/v1/kids/" + kid + "/vaccine-dismissals/polio-1"
+	if rec := k.do(http.MethodPut, dismissal, ana, map[string]any{"reason": "given_unknown"}); rec.Code != http.StatusOK {
+		t.Fatalf("dismiss: %d %q", rec.Code, rec.Body.String())
+	}
+	k.wantDue(ana, kid, "polio-1 dismissed", "0d overdue 2", "1m overdue 1", "2m overdue 6", "4m due 7")
+	k.recordDose(ana, kid, map[string]any{"given_on": "2025-03-12", "antigens": []string{"polio"}})
+	settled := func(name string) {
+		t.Helper()
+		k.wantDue(ana, kid, name, "0d overdue 2", "1m overdue 1", "2m overdue 6", "4m due 7")
+		lines := allLines(k.vaccines(ana, kid))
+		if lines["polio-1"]["given_on"] != "2025-03-12" || lines["polio-2"]["status"] != "due" {
+			t.Errorf("%s: polio-1 = %v, polio-2 = %v", name, lines["polio-1"], lines["polio-2"])
+		}
+	}
+	settled("an old dose recorded")
+	if rec := k.do(http.MethodDelete, dismissal, ana, map[string]any{}); rec.Code != http.StatusOK {
+		t.Fatalf("undo: %d %q", rec.Code, rec.Body.String())
+	}
+	settled("the dismissal undone")
+	k.recordDose(ana, kid, map[string]any{"given_on": "2025-05-12", "antigens": []string{"polio"}})
+	k.wantDue(ana, kid, "dose 2 recorded", "0d overdue 2", "1m overdue 1", "2m overdue 6", "4m due 6")
+}
+
 func TestHomeDueNamesTheOpenDoses(t *testing.T) {
 	k := newKit(t)
 	kid, ana := k.dueKid("us")

@@ -70,7 +70,7 @@ Another schedule gives another list for the same child and doses (shot `06-uk-sc
 
 1. On **Vaccines**, tap **Record a vaccination**. Or open a visit and tap **Record 1-year vaccines**: the sheet then has that name and lists that visit's open vaccines, the due and overdue ones ticked. RSV is listed but not ticked, since it depends on what the mother was given. A dose that waits for an earlier one is listed as the earlier dose, not ticked. A combined shot is not ticked either when one of its vaccines waits for an earlier dose. A visit under **Coming up** has no such button.
 2. Check **Date given**. It starts as today and cannot be in the future or before the birth date.
-3. Tick every vaccine given. The sheet has one row for each injection that is open now ("6-in-1 · dose 2", with its visit and its vaccines). A dose is counted to the first open one of its kind, so a later dose is listed once the earlier one is recorded or dismissed. **Product shortcut** ticks the vaccines a product covers for you, for example a 6-in-1; without JavaScript, tick them yourself. For a vaccine that is not listed, tap **Open “Other vaccines” on the full form**: the page there has the open ones first and then the whole list. A child with no schedule gets the whole list in the sheet.
+3. Tick every vaccine given. The sheet has one row for each injection that is open now ("6-in-1 · dose 2", with its visit and its vaccines). A dose is counted to the first open one of its kind, so a later dose is listed once the earlier one is recorded or dismissed. (Only an old date can count for a dose dismissed as "Given, date unknown", see [below](#how-do-i-dismiss-a-vaccine-i-do-not-need).) **Product shortcut** ticks the vaccines a product covers for you, for example a 6-in-1; without JavaScript, tick them yourself. For a vaccine that is not listed, tap **Open “Other vaccines” on the full form**: the page there has the open ones first and then the whole list. A child with no schedule gets the whole list in the sheet.
 4. Optionally fill **Lot number**, **Product name** and **Note**. If you tick **Other (product name required)**, the product name is needed.
 5. Tap **Save**. The sheet closes, the vaccines you ticked now read "Given" and the message "Vaccination recorded" appears. Without JavaScript you land back on the Vaccines page.
 
@@ -122,6 +122,8 @@ Only a guardian sees these controls. Every open card (due, overdue, upcoming or 
 4. To bring it back, tap **Undo**. Every vaccine of the card comes back with it.
 
 When the last open card of a visit is dismissed, the visit moves under **Completed**. **Undo** moves it back.
+
+The two reasons differ when you record a dose with an old date later (owner, 2026-12-25). After **Given, date unknown** for dose 1, a dose dated before dose 2 was due counts as dose 1, and dose 2 stays due. So a dose 2 that was given a few days early counts as dose 1 as well, and dose 2 stays due until you dismiss it. After **Not needed** for dose 1, the dose counts as dose 2.
 
 | Phone |
 |---|
