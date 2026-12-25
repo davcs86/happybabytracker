@@ -20,7 +20,7 @@ const (
 	otherTitle     = "Other recorded vaccinations"
 	noneRecorded   = "None"
 	givenPrefix    = "Given "
-	birthGroup     = "Birth"
+	birthGroup     = "Birth vaccines"
 	noVaccinations = "No vaccinations recorded."
 )
 
@@ -66,8 +66,8 @@ var (
 	}
 )
 
-// groupTitle says ages as vaccines.ts does: "Birth", "2-month vaccines", "1-year vaccines", "18-month vaccines", and from
-// two years on "3-year 4-month vaccines".
+// groupTitle says ages as vaccines.ts does: "Birth vaccines", "2-month vaccines", "1-year vaccines", "18-month vaccines",
+// and from two years on "3-year 4-month vaccines".
 func groupTitle(a vaccines.Age) string {
 	if a.N == 0 {
 		return birthGroup
