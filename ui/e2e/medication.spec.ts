@@ -490,6 +490,35 @@ test('the opened inactive courses stay open when the page loads its data again',
 	await expect(amount).toHaveValue('5 ml');
 });
 
+test('a press on a button does nothing for half a second after the page has loaded its data again', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	const iron = await seedCourse(page, kid, { name: 'Iron drops', every: 6, start: minute(-10) });
+	const dose = await seedDose(page, kid, iron.id);
+	await seedCourse(page, kid, { name: 'Calpol', start: minute(-5) });
+	await page.clock.install();
+	await page.goto(pageUrl(kid));
+	await untilHydrated(amountOf(card(page, 'Calpol')));
+	const courses = page.getByRole('region', { name: 'Courses' }).getByRole('heading', { level: 3 });
+	await expect(courses).toHaveText(['Calpol', 'Iron drops']);
+	const posts: (string | null)[] = [];
+	page.on('request', (r) => r.method() === 'POST' && posts.push(r.postData()));
+
+	// Missed again, the second course comes to where the first one was.
+	await postRedirect(page, `${doseUrl(kid, dose.id)}?/delete`, {});
+	await sight(page, true);
+	await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 6 * MS_PER_MINUTE);
+	await sight(page, false);
+	await expect(courses).toHaveText(['Iron drops', 'Calpol']);
+	await logNow(page).first().click();
+	await page.waitForTimeout(500);
+	expect(posts).toEqual([]);
+	await page.clock.runFor(500);
+	await logNow(page).first().click();
+	await expect.poll(() => posts).toEqual([expect.stringContaining(iron.id)]);
+});
+
 // A zone where it is that hour now, to stand near midnight at any time of the day.
 const zoneAt = (hour: string) =>
 	Intl.supportedValuesOf('timeZone').find(

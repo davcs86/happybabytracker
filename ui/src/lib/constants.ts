@@ -52,6 +52,8 @@ export const SECOND_TAP_MS = 1000;
 export const SAME_PRESS_MS = 30 * 60_000;
 /** A page about a child that was out of sight for longer than this loads again once it is seen. */
 export const SEEN_AGAIN_MS = 5 * 60_000;
+/** How long after such a load no button in the page answers: it may have come under the finger on its way. */
+export const HELD_PRESSES_MS = 500;
 /** How long a button waits for the list that shows its change, before it can be pressed again without it. */
 export const SHOWN_WITHIN_MS = 5000;
 /** How many days back a time of an earlier year still has its clock (DESIGN 9). */
