@@ -453,6 +453,15 @@ test('a page seen again after a while shows what was logged meanwhile, and keeps
 	}
 	await expect(amount).toHaveValue('7 ml');
 
+	// In sight the page asks again too, every five minutes.
+	await seedDose(page, kid, id);
+	await page.clock.runFor(4 * MS_PER_MINUTE);
+	await page.waitForTimeout(1000);
+	await expect(doseLinks(page)).toHaveCount(1);
+	await page.clock.runFor(2 * MS_PER_MINUTE);
+	await expect(doseLinks(page)).toHaveCount(2);
+	await expect(amount).toHaveValue('7 ml');
+
 	// A phone asleep runs no timer. An open sheet stays, and the list under it is new once it closes.
 	await page.getByRole('link', { name: 'Add a course' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Add a course' });
@@ -463,8 +472,28 @@ test('a page seen again after a while shows what was logged meanwhile, and keeps
 	await page.waitForTimeout(1000);
 	await expect(name).toHaveValue('Vitamin D');
 	await sheet.getByRole('button', { name: 'Close' }).click();
-	await expect(doseLinks(page)).toHaveCount(2);
+	await expect(doseLinks(page)).toHaveCount(3);
 	await expect(amount).toHaveValue('7 ml');
+});
+
+test('the opened inactive courses stay open when the page loads its data again', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	const { id } = await seedCourse(page, kid, { name: 'Amoxil', active: false });
+	await page.clock.install();
+	await page.goto(pageUrl(kid));
+	await untilHydrated(amountOf(card(page, 'Calpol')));
+	await page.getByText('Ended and inactive courses (1)').click();
+	const amount = amountOf(card(page, 'Amoxil'));
+	await amount.fill('5 ml');
+	await seedDose(page, kid, id);
+	await page.clock.runFor(6 * MS_PER_MINUTE);
+	await expect(doseLinks(page)).toHaveCount(1);
+	await expect(amount).toBeVisible();
+	await expect(amount).toBeFocused();
+	await expect(amount).toHaveValue('5 ml');
 });
 
 // A zone where it is that hour now, to stand near midnight at any time of the day.

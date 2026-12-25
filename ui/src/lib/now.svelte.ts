@@ -1,5 +1,5 @@
 import { loadAgain } from '@hom3lab/tenant-kit-ui';
-import { SEEN_AGAIN_MS } from './constants';
+import { LOAD_AGAIN_MS } from './constants';
 
 export const SECOND = 1000;
 export const MINUTE = 60 * SECOND;
@@ -12,7 +12,7 @@ export function ticking(loaded: () => number, step: number) {
 		let moment = loaded();
 		let clock = Date.now();
 		let steady = performance.now();
-		let seen = moment;
+		let asked = moment;
 		const tick = () => {
 			const passed = Date.now() - clock;
 			const ran = performance.now() - steady;
@@ -22,9 +22,9 @@ export function ticking(loaded: () => number, step: number) {
 			moment += Math.max(passed, ran);
 			now = Math.floor(moment / step) * step;
 			if (Math.abs(passed - ran) > MINUTE) loadAgain();
-			if (document.hidden) return;
-			if (moment - seen > SEEN_AGAIN_MS) loadAgain();
-			seen = moment;
+			if (document.hidden || moment - asked <= LOAD_AGAIN_MS) return;
+			asked = moment;
+			loadAgain();
 		};
 		tick();
 		const id = setInterval(tick, SECOND);

@@ -199,7 +199,7 @@ Offline and server error MUST be distinguishable only by cause and keep the type
 
 ### 8.3 Page states
 Every page defines: **normal**, **empty**, **module off**, **not found** (one page for unknown, no grant and wrong role, never revealing existence), **can't reach the server** (503: session kept, "Try again"). Pages outside the shell have their own copies.
-A page about a child that was out of sight for more than five minutes loads its data again once it is seen; typed values and an open sheet stay *(call, 2026-12-25)*.
+A page about a child loads its data again every five minutes while it is in sight, and at once when it is seen again after more than that; typed values and an open sheet stay *(call, 2026-12-25)*.
 
 ### 8.4 Authentication outcomes
 Wrong username or password is **one** message ("Incorrect username or password"), username kept, password cleared. Blank fields are refused on the field. Used, expired and unknown links are one message ("This link is no longer valid. Ask the person who sent it for a new one.") with how long that kind of link lasts. No "show password" toggle, no "forgot password" link (a guardian or admin issues reset links).

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import PillIcon from '@lucide/svelte/icons/pill';
@@ -33,6 +34,9 @@
 	const topMessage = $derived(failed && failed.field !== 'amount' ? failed.message : null);
 	const failureOf = (id: string) =>
 		failed?.field === 'amount' && failed.values.medication === id ? failed : null;
+
+	// Set once: a load of the page's data must not close what the reader opened.
+	let restOpen = $state(untrack(() => rest.some((c) => failureOf(c.id))));
 </script>
 
 <svelte:head>
@@ -107,7 +111,7 @@
 					</ul>
 				{/if}
 				{#if rest.length > 0}
-					<details class="group rounded-xl border bg-card" open={rest.some((c) => failureOf(c.id))}>
+					<details class="group rounded-xl border bg-card" bind:open={restOpen}>
 						<summary
 							class="flex min-h-14 cursor-pointer list-none items-center gap-2.5 px-3.5 [&::-webkit-details-marker]:hidden"
 						>
