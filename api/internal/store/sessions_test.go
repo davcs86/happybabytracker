@@ -9,6 +9,7 @@ import (
 
 	"github.com/davcs86/happybabytracker/api/internal/constants"
 	"github.com/davcs86/happybabytracker/api/internal/model"
+	"github.com/davcs86/happybabytracker/api/internal/store/storetest"
 )
 
 var (
@@ -18,10 +19,12 @@ var (
 
 func openMem(t *testing.T) *Store {
 	t.Helper()
-	s, err := OpenMemory()
+	dir := storetest.Migrated(t, t.TempDir(), dbName)
+	s, err := Open(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
+	s.cleanup = dir // As OpenMemory: countReads opens the file in it a second time.
 	t.Cleanup(func() { s.Close() })
 	return s
 }

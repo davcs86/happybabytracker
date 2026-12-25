@@ -27,6 +27,7 @@ import (
 	aclfiles "github.com/davcs86/happybabytracker/api/acl"
 	"github.com/davcs86/happybabytracker/api/internal/service"
 	"github.com/davcs86/happybabytracker/api/internal/store/migrations"
+	"github.com/davcs86/happybabytracker/api/internal/store/storetest"
 	apiv1 "github.com/davcs86/happybabytracker/gen/happybabytracker/v1"
 	apiv1connect "github.com/davcs86/happybabytracker/gen/happybabytracker/v1/happybabytrackerv1connect"
 )
@@ -70,7 +71,7 @@ func newEnv(t *testing.T) env { return newEnvWith(t, nil, service.Options{}) }
 func newEnvWith(t *testing.T, settings map[string]string, o service.Options) env {
 	t.Helper()
 	ctx := context.Background()
-	db, err := kitstore.Open(ctx, kitstore.Config{Driver: "sqlite", DataDir: t.TempDir(), Name: "test"})
+	db, err := kitstore.Open(ctx, kitstore.Config{Driver: "sqlite", DataDir: storetest.Migrated(t, t.TempDir(), "test"), Name: "test"})
 	if err != nil {
 		t.Fatal(err)
 	}

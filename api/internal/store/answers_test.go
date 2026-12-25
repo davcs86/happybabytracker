@@ -108,7 +108,8 @@ func TestHomeMedicationAndPushesAgree(t *testing.T) {
 				oldCourse(t, h.s, h.kid.ID, h.ana.ID, start, start, "10:00", "10:20", "18:00", "18:40"),
 				mustCourse(t, h.s, h.kid.ID, h.ana.ID, everyCourse(start.Add(-time.Hour), 4), start),
 			}
-			for now := start; now.Before(start.Add(28 * time.Hour)); now = now.Add(time.Minute) {
+			// Every due time, and every end of a window counted from one, is on a step; the doses are at any minute.
+			for now := start; now.Before(start.Add(28 * time.Hour)); now = now.Add(walkStep) {
 				c := courses[rnd.IntN(len(courses))]
 				list := h.doses[c.ID]
 				at := now.Add(-time.Duration(rnd.IntN(6*60)) * time.Minute)
@@ -118,7 +119,7 @@ func TestHomeMedicationAndPushesAgree(t *testing.T) {
 				if at.After(now) {
 					at = now
 				}
-				switch rnd.IntN(120) {
+				switch rnd.IntN(int(2 * time.Hour / walkStep)) {
 				case 0:
 					h.doses[c.ID] = append(list, mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(c.ID, now), now))
 				case 1:
@@ -291,6 +292,10 @@ func listsOfADay(t *testing.T, s *Store, kidID string, from time.Time) string {
 	at := func(v time.Time) string { return v.UTC().Format("2T15:04") }
 	last, lines := map[string]string{}, map[string][]string{}
 	for now := from; now.Before(from.Add(26 * time.Hour)); now = now.Add(step) {
+		// The version before changed at these minutes only.
+		if roundsBy > 1 && !slices.Contains([]int{0, 20, 30, 40, 45}, now.Minute()) {
+			continue
+		}
 		if err := s.Materialise(ctx, now); err != nil {
 			t.Fatal(err)
 		}
@@ -446,8 +451,8 @@ func TestALateDoseLoggedTwiceLeavesTheNextTimeDue(t *testing.T) {
 			h := newHousehold(t, "UTC")
 			v := mustCourse(t, h.s, h.kid.ID, h.ana.ID, timesCourse(clock(7, 0), "08:00", "14:00", "22:00"), clock(7, 0))
 			sent := map[string]bool{}
-			for now := clock(7, 0); !now.After(clock(14, 30)); now = now.Add(time.Minute) {
-				if now.Equal(clock(11, 41)) {
+			for now := clock(7, 0); !now.After(clock(14, 30)); now = now.Add(walkStep) {
+				if now.Equal(clock(11, 45)) {
 					for _, at := range given {
 						mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(v.ID, at), now)
 					}
@@ -455,7 +460,7 @@ func TestALateDoseLoggedTwiceLeavesTheNextTimeDue(t *testing.T) {
 				for _, due := range h.tick(t, now)[v.ID] {
 					sent[now.Format("15:04")+" for "+unixTime(due).Format("15:04")] = true
 				}
-				if now.Before(clock(11, 41)) {
+				if now.Before(clock(11, 45)) {
 					continue
 				}
 				got, err := h.s.Medication(ctx, h.kid.ID, v.ID, now)
@@ -497,7 +502,7 @@ func TestADoseLoggedTwiceNearTheNextTimeSettlesIt(t *testing.T) {
 			v := mustCourse(t, h.s, h.kid.ID, h.ana.ID, tc.course, clock(7, 0))
 			logged := slices.MaxFunc(tc.given, time.Time.Compare).Add(5 * time.Minute)
 			var sent []string
-			for now := clock(7, 0); !now.After(clock(14, 0)); now = now.Add(time.Minute) {
+			for now := clock(7, 0); !now.After(clock(14, 0)); now = now.Add(walkStep) {
 				if now.Equal(logged) {
 					for _, at := range tc.given {
 						mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(v.ID, at), now)
@@ -560,8 +565,10 @@ func TestADoseLoggedLaterMovesTheGroups(t *testing.T) {
 
 // The doses are logged after the last of them, in any order.
 func TestTheOrderOfEntryChangesNothing(t *testing.T) {
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
 	rnd := rand.New(rand.NewPCG(3, 4))
-	for i := range 60 {
+	for i := range 60 / roundsBy {
 		times := [][]string{{"08:00", "11:00", "11:20", "15:00", "20:00"}, {"08:00", "14:00", "20:00"}}[i%2]
 		given := []time.Time{}
 		for len(given) < 4 {
@@ -572,7 +579,8 @@ func TestTheOrderOfEntryChangesNothing(t *testing.T) {
 		var first string
 		for range 3 {
 			rnd.Shuffle(len(given), func(i, j int) { given[i], given[j] = given[j], given[i] })
-			s, k, ana, v := liveCourse(t, clock(7, 0), times...)
+			k := mustKidIn(t, s, ana.ID, "Mia", "UTC")
+			v := oldCourse(t, s, k.ID, ana.ID, clock(0, 0), clock(7, 0), times...)
 			for _, at := range []time.Time{clock(8, 0), clock(11, 0), clock(11, 20), clock(15, 0), now} {
 				mustMaterialise(t, s, at)
 			}
@@ -597,6 +605,9 @@ func TestTheOrderOfEntryChangesNothing(t *testing.T) {
 			if got != first {
 				t.Fatalf("at %v, logged %v: %s; in another order: %s", now, given, got, first)
 			}
+			if err := s.DeleteKid(ctx, k.ID, ana.ID); err != nil {
+				t.Fatal(err)
+			}
 		}
 	}
 }
@@ -615,14 +626,15 @@ func TestALongRunOfDosesIsReadToItsStart(t *testing.T) {
 		last := clock(2, 24)
 		first := last.Add(-time.Duration(tc.doses-1) * step)
 		v := mustCourse(t, s, k.ID, ana.ID, everyCourse(clock(0, 0).Add(-time.Duration(tc.doses)*step), 4), clock(-1, 0))
-		seedDose(t, s, k.ID, v.ID, ana.ID, first.Add(-144*time.Minute), nil)
+		given := []time.Time{first.Add(-144 * time.Minute)}
 		for i := range tc.doses {
 			at := first.Add(time.Duration(i) * step)
 			if left := tc.doses - 1 - i; left > 0 && left == tc.onTime {
 				at = at.Add(96 * time.Minute)
 			}
-			seedDose(t, s, k.ID, v.ID, ana.ID, at, nil)
+			given = append(given, at)
 		}
+		seedDoses(t, s, k.ID, v.ID, ana.ID, given)
 		mustMaterialise(t, s, last)
 		got, err := s.Medication(ctx, k.ID, v.ID, last)
 		if err != nil {
@@ -705,7 +717,7 @@ func TestTheTimesAheadFollowFromTheDoses(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")
 	rnd := rand.New(rand.NewPCG(5, 1))
-	for round := range 400 {
+	for round := range 400 / roundsBy {
 		k := mustKidIn(t, s, ana.ID, "Mia", zones[0])
 		loc, _ := time.LoadLocation(zones[0])
 		now := time.Date(2026, 10, 24, 4, 0, 0, 0, time.UTC)
@@ -788,7 +800,7 @@ func TestOtherTimesAskForWhatTheDosesLeave(t *testing.T) {
 			v := mustCourse(t, h.s, h.kid.ID, h.ana.ID, timesCourse(clock(-24, 0), "08:00", "14:00", "22:00"), clock(-3, 0))
 			run := func(from, to time.Time) {
 				t.Helper()
-				for now := from; now.Before(to); now = now.Add(time.Minute) {
+				for now := from; now.Before(to); now = now.Add(walkStep) {
 					if sent := h.tick(t, now); now.After(clock(8, 0)) && len(sent) != 0 {
 						t.Fatalf("at %v: pushed %v", now, sent)
 					}
@@ -812,7 +824,7 @@ func TestOtherTimesAskForWhatTheDosesLeave(t *testing.T) {
 			run(clock(8, 5), clock(11, 5))
 			early := mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(v.ID, clock(11, 5)), clock(11, 5))
 			change(t, h.s, h.kid.ID, h.ana.ID, v, clock(11, 10), tc.times...)
-			run(clock(11, 11), clock(14, 0))
+			run(clock(11, 10).Add(walkStep), clock(14, 0))
 			two := []int64{clock(14, 0).Unix()}
 			if tc.next.Equal(clock(14, 0)) {
 				if sent := h.tick(t, clock(14, 0)); !slices.Equal(sent[v.ID], two) {

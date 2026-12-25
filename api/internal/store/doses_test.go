@@ -171,9 +171,11 @@ func TestDoseCap(t *testing.T) {
 	k, other := mustKidIn(t, s, ana.ID, "Lía", "UTC"), mustKidIn(t, s, ana.ID, "Otro", "UTC")
 	course := mustCourse(t, s, k.ID, ana.ID, timesCourse(clock(0, 0), "20:00"), clock(10, 0))
 	otherCourse := mustCourse(t, s, other.ID, ana.ID, timesCourse(clock(0, 0), "20:00"), clock(10, 0))
-	for i := range constants.MaxMedicationDosesPerKid {
-		seedDose(t, s, k.ID, course.ID, ana.ID, clock(0, 0).Add(time.Duration(i)*time.Second), nil)
+	given := make([]time.Time, constants.MaxMedicationDosesPerKid)
+	for i := range given {
+		given[i] = clock(0, 0).Add(time.Duration(i) * time.Second)
 	}
+	seedDoses(t, s, k.ID, course.ID, ana.ID, given)
 	if _, err := s.CreateDose(ctx, k.ID, ana.ID, doseOf(course.ID, clock(9, 0)), clock(10, 0)); !errors.Is(err, ErrConflict) {
 		t.Errorf("dose %d: %v, want ErrConflict", constants.MaxMedicationDosesPerKid+1, err)
 	}
@@ -627,7 +629,7 @@ func TestDoseTakenBackLeavesNoTrace(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			s, k, ana, course := liveCourse(t, clock(7, 0), times...)
 			n := 0
-			for now := clock(7, 0); now.Before(clock(9, 30)); now = now.Add(time.Minute) {
+			for now := clock(7, 0); now.Before(clock(9, 30)); now = now.Add(walkStep) {
 				mustMaterialise(t, s, now)
 				if err := s.Expire(ctx, now); err != nil {
 					t.Fatal(err)
@@ -857,9 +859,11 @@ func TestDoseOnADSTDay(t *testing.T) {
 func TestDoseRowsAreAtomicWithTheDose(t *testing.T) {
 	// The reminder change and the dose commit together: a cap refusal must leave the reminders as they were.
 	s, k, ana, course := doseCourse(t)
-	for i := range constants.MaxMedicationDosesPerKid {
-		seedDose(t, s, k.ID, course.ID, ana.ID, clock(0, 0).Add(-time.Duration(i+1)*time.Second), nil)
+	given := make([]time.Time, constants.MaxMedicationDosesPerKid)
+	for i := range given {
+		given[i] = clock(0, 0).Add(-time.Duration(i+1) * time.Second)
 	}
+	seedDoses(t, s, k.ID, course.ID, ana.ID, given)
 	if _, err := s.CreateDose(ctx, k.ID, ana.ID, doseOf(course.ID, clock(8, 0)), clock(10, 0)); !errors.Is(err, ErrConflict) {
 		t.Fatalf("over the cap: %v", err)
 	}

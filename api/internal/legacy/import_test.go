@@ -27,6 +27,7 @@ import (
 	aclfiles "github.com/davcs86/happybabytracker/api/acl"
 	"github.com/davcs86/happybabytracker/api/internal/legacy"
 	"github.com/davcs86/happybabytracker/api/internal/store/migrations"
+	"github.com/davcs86/happybabytracker/api/internal/store/storetest"
 )
 
 // The fixtures are testdata/legacy (its README), written by happybabytracker's own code at schema_version 12,
@@ -125,6 +126,7 @@ func roles(t testing.TB) acl.RoleSet {
 func kitDB(t testing.TB, dir string) *kitstore.DB {
 	t.Helper()
 	ctx := context.Background()
+	storetest.Migrated(t, dir, "happybabytracker")
 	db, err := kitstore.Open(ctx, kitstore.Config{Driver: "sqlite", DataDir: dir, Name: "happybabytracker", SecureDelete: true})
 	if err != nil {
 		t.Fatal(err)

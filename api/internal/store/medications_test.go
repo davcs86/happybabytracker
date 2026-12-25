@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"reflect"
@@ -107,6 +108,21 @@ func seedDose(t *testing.T, s *Store, kidID, medicationID, by string, givenAt ti
 		t.Fatal(err)
 	}
 	return id
+}
+
+// seedDoses is seedDose for many doses, in one statement.
+func seedDoses(t *testing.T, s *Store, kidID, medicationID, by string, givenAt []time.Time) {
+	t.Helper()
+	seconds := make([]int64, len(givenAt))
+	for i, at := range givenAt {
+		seconds[i] = at.Unix()
+	}
+	list, err := json.Marshal(seconds)
+	if err != nil {
+		t.Fatal(err)
+	}
+	execOK(t, s, `INSERT INTO medication_doses(id, kid_id, created_by, updated_by, created_at, updated_at, medication_id, given_at)
+		SELECT ? || '-' || key, ?, ?, ?, ?, ?, ?, value FROM json_each(?)`, model.NewID(), kidID, by, by, t0.Unix(), t0.Unix(), medicationID, string(list))
 }
 
 func execOK(t *testing.T, s *Store, query string, args ...any) {

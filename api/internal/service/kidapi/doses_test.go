@@ -363,11 +363,11 @@ func TestDoseCap(t *testing.T) {
 	base := "/v1/kids/" + kid + "/medication-doses"
 	course := k.createMedication(ana, kid, medBody(map[string]any{"schedule": map[string]any{"kind": "none"}}))["id"].(string)
 	parent := k.parentID("ana")
-	for i := range constants.MaxMedicationDosesPerKid {
-		_, err := k.Store.CreateDose(context.Background(), kid, parent, model.MedicationDose{MedicationID: course, GivenAt: t0.Add(-time.Duration(i) * time.Second)}, t0)
-		if err != nil {
-			t.Fatal(err)
-		}
+	if _, err := k.Store.DB().Writer().Exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?)
+		INSERT INTO medication_doses(id, kid_id, created_by, updated_by, created_at, updated_at, medication_id, given_at)
+		SELECT 'dose-' || i, ?, ?, ?, ?, ?, ?, ? - i FROM n`,
+		constants.MaxMedicationDosesPerKid, kid, parent, parent, t0.Unix(), t0.Unix(), course, t0.Unix()); err != nil {
+		t.Fatal(err)
 	}
 	wantErr(t, k.do(http.MethodPost, base, ana, doseBody(course, nil)), http.StatusConflict, "limit")
 	// A refused body is a 422 before the cap is looked at.

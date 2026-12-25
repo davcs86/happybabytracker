@@ -464,7 +464,7 @@ and open `http://localhost:5173` (browsers accept the `Secure` cookie on `localh
 ```sh
 cd api && gofmt -l . && go vet ./... && \
   GOTOOLCHAIN=$(go env GOVERSION) go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./... && \
-  go test ./... -race
+  go test ./... -race && go test ./internal/store
 cd ui && pnpm install --frozen-lockfile && pnpm check && pnpm lint && pnpm test && pnpm test:e2e
 docker build -t hbt-api:dev api && docker build -t hbt-ui:dev ui && \
   scripts/smoke.sh hbt-api:dev hbt-ui:dev
