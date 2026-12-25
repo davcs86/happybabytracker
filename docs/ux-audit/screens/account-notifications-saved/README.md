@@ -6,7 +6,7 @@
 
 **What works:** Says Saved above the cards.
 
-**Verdict:** Clear.
+**Verdict before the fixes:** Clear.
 
 ## Findings on this screen
 
@@ -27,7 +27,9 @@
 - **minor:** [HB-62](../../README.md#hb-62) Reminders through ntfy can be on for no child
 - **polish:** [HB-53](../../README.md#hb-53) The sentence about signing out stands three times on Notifications
 
-<img src="before/phone-390-light.webp" width="260" alt="Notifications, ntfy children saved, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Notifications, ntfy children saved, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Notifications, ntfy children saved, phone-390-light, after"> |
 
 ### phone-390-dark
 
@@ -35,7 +37,9 @@
 - **minor:** [HB-62](../../README.md#hb-62) Reminders through ntfy can be on for no child
 - **polish:** [HB-53](../../README.md#hb-53) The sentence about signing out stands three times on Notifications
 
-<img src="before/phone-390-dark.webp" width="260" alt="Notifications, ntfy children saved, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Notifications, ntfy children saved, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Notifications, ntfy children saved, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -51,4 +55,14 @@
 - **minor:** [HB-62](../../README.md#hb-62) Reminders through ntfy can be on for no child
 - **polish:** [HB-53](../../README.md#hb-53) The sentence about signing out stands three times on Notifications
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Notifications, ntfy children saved, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Notifications, ntfy children saved, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Notifications, ntfy children saved, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find
+- **minor:** [HB-62](../../README.md#hb-62) Reminders through ntfy can be on for no child
+- **polish:** [HB-53](../../README.md#hb-53) The sentence about signing out stands three times on Notifications
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Notifications, ntfy children saved, desktop-1280-dark, after">

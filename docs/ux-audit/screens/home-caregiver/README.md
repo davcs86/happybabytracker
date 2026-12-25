@@ -6,7 +6,7 @@
 
 **What works:** The same tiles as a guardian, a Caregiver badge, and Leave this child at the end.
 
-**Verdict:** Right for the role; the same weak Due lines.
+**Verdict before the fixes:** Right for the role; the same weak Due lines.
 
 ## Findings on this screen
 
@@ -32,7 +32,9 @@
 - **minor:** [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-21](../../README.md#hb-21) The age line of a baby born early is cut on every phone page; [HB-22](../../README.md#hb-22) One tracker has up to three names; [HB-23](../../README.md#hb-23) Sickness and Medication share one icon and one color; [HB-35](../../README.md#hb-35) Sleep and tummy time rows have no time in the time column
 - **polish:** [HB-54](../../README.md#hb-54) Small gaps in the words of cards
 
-<img src="before/phone-390-light.webp" width="260" alt="Home, as a caregiver, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Home, as a caregiver, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Home, as a caregiver, phone-390-light, after"> |
 
 ### phone-390-dark
 
@@ -40,7 +42,9 @@
 - **minor:** [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-21](../../README.md#hb-21) The age line of a baby born early is cut on every phone page; [HB-22](../../README.md#hb-22) One tracker has up to three names; [HB-23](../../README.md#hb-23) Sickness and Medication share one icon and one color; [HB-35](../../README.md#hb-35) Sleep and tummy time rows have no time in the time column
 - **polish:** [HB-54](../../README.md#hb-54) Small gaps in the words of cards
 
-<img src="before/phone-390-dark.webp" width="260" alt="Home, as a caregiver, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Home, as a caregiver, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Home, as a caregiver, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -56,4 +60,14 @@
 - **minor:** [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-22](../../README.md#hb-22) One tracker has up to three names; [HB-23](../../README.md#hb-23) Sickness and Medication share one icon and one color; [HB-35](../../README.md#hb-35) Sleep and tummy time rows have no time in the time column
 - **polish:** [HB-54](../../README.md#hb-54) Small gaps in the words of cards
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Home, as a caregiver, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Home, as a caregiver, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Home, as a caregiver, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find
+- **minor:** [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-22](../../README.md#hb-22) One tracker has up to three names; [HB-23](../../README.md#hb-23) Sickness and Medication share one icon and one color; [HB-35](../../README.md#hb-35) Sleep and tummy time rows have no time in the time column
+- **polish:** [HB-54](../../README.md#hb-54) Small gaps in the words of cards
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Home, as a caregiver, desktop-1280-dark, after">

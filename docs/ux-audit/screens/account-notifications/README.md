@@ -6,7 +6,7 @@
 
 **What works:** Says before turning on that ntfy keeps the child's name for 72 hours.
 
-**Verdict:** Honest about privacy; the words need work.
+**Verdict before the fixes:** Honest about privacy; the words need work.
 
 ## Findings on this screen
 
@@ -28,7 +28,9 @@
 - **minor:** [HB-15](../../README.md#hb-15) The current tab is marked by color alone, and More never; [HB-21](../../README.md#hb-21) The age line of a baby born early is cut on every phone page
 - **polish:** [HB-53](../../README.md#hb-53) The sentence about signing out stands three times on Notifications
 
-<img src="before/phone-390-light.webp" width="260" alt="Notifications, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Notifications, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Notifications, phone-390-light, after"> |
 
 ### phone-390-dark
 
@@ -36,7 +38,9 @@
 - **minor:** [HB-15](../../README.md#hb-15) The current tab is marked by color alone, and More never; [HB-21](../../README.md#hb-21) The age line of a baby born early is cut on every phone page
 - **polish:** [HB-53](../../README.md#hb-53) The sentence about signing out stands three times on Notifications
 
-<img src="before/phone-390-dark.webp" width="260" alt="Notifications, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Notifications, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Notifications, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -58,14 +62,18 @@
 - **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find; [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block; [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation; [HB-70](../../README.md#hb-70) The current page is not marked in the navigation
 - **polish:** [HB-53](../../README.md#hb-53) The sentence about signing out stands three times on Notifications
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Notifications, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Notifications, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Notifications, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find; [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block; [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation; [HB-70](../../README.md#hb-70) The current page is not marked in the navigation
 - **polish:** [HB-53](../../README.md#hb-53) The sentence about signing out stands three times on Notifications
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Notifications, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Notifications, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Notifications, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

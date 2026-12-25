@@ -6,7 +6,7 @@
 
 **What works:** Says what happened.
 
-**Verdict:** The same bare page as Home.
+**Verdict before the fixes:** The same bare page as Home.
 
 ## Findings on this screen
 
@@ -20,13 +20,17 @@
 
 - **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
 
-<img src="before/phone-390-light.webp" width="260" alt="Download the PDF while the API is unreachable, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Download the PDF while the API is unreachable, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Download the PDF while the API is unreachable, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
 
-<img src="before/phone-390-dark.webp" width="260" alt="Download the PDF while the API is unreachable, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Download the PDF while the API is unreachable, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Download the PDF while the API is unreachable, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -38,4 +42,12 @@
 
 - **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Download the PDF while the API is unreachable, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Download the PDF while the API is unreachable, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Download the PDF while the API is unreachable, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **major:** [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Download the PDF while the API is unreachable, desktop-1280-dark, after">

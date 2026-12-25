@@ -6,7 +6,7 @@
 
 **What works:** Each session names the browser and system and when it was last used.
 
-**Verdict:** Clean, but a copy of a card that Account already has.
+**Verdict before the fixes:** Clean, but a copy of a card that Account already has.
 
 ## Findings on this screen
 
@@ -28,7 +28,9 @@
 - **minor:** [HB-21](../../README.md#hb-21) The age line of a baby born early is cut on every phone page; [HB-81](../../README.md#hb-81) Every app builds its own list of signed-in devices, or has none
 - **polish:** [HB-52](../../README.md#hb-52) Details and Signed-in devices exist twice
 
-<img src="before/phone-390-light.webp" width="260" alt="Signed-in devices, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Signed-in devices, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Signed-in devices, phone-390-light, after"> |
 
 ### phone-390-dark
 
@@ -36,7 +38,9 @@
 - **minor:** [HB-21](../../README.md#hb-21) The age line of a baby born early is cut on every phone page; [HB-81](../../README.md#hb-81) Every app builds its own list of signed-in devices, or has none
 - **polish:** [HB-52](../../README.md#hb-52) Details and Signed-in devices exist twice
 
-<img src="before/phone-390-dark.webp" width="260" alt="Signed-in devices, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Signed-in devices, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Signed-in devices, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -52,4 +56,14 @@
 - **minor:** [HB-81](../../README.md#hb-81) Every app builds its own list of signed-in devices, or has none
 - **polish:** [HB-52](../../README.md#hb-52) Details and Signed-in devices exist twice
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Signed-in devices, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Signed-in devices, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Signed-in devices, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **major:** [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find; [HB-45](../../README.md#hb-45) The Account page does not follow the layout of the other pages
+- **minor:** [HB-81](../../README.md#hb-81) Every app builds its own list of signed-in devices, or has none
+- **polish:** [HB-52](../../README.md#hb-52) Details and Signed-in devices exist twice
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Signed-in devices, desktop-1280-dark, after">

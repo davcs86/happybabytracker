@@ -6,7 +6,7 @@
 
 **What works:** Says to ask for a new link and that this kind lasts 1 hour.
 
-**Verdict:** Good.
+**Verdict before the fixes:** Good.
 
 ## Findings on this screen
 
@@ -20,13 +20,17 @@
 
 - **minor:** [HB-46](../../README.md#hb-46) The product has three names
 
-<img src="before/phone-390-light.webp" width="260" alt="Reset link, used already, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Reset link, used already, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Reset link, used already, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **minor:** [HB-46](../../README.md#hb-46) The product has three names
 
-<img src="before/phone-390-dark.webp" width="260" alt="Reset link, used already, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Reset link, used already, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Reset link, used already, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -38,4 +42,12 @@
 
 - **minor:** [HB-46](../../README.md#hb-46) The product has three names
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Reset link, used already, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Reset link, used already, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Reset link, used already, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **minor:** [HB-46](../../README.md#hb-46) The product has three names
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Reset link, used already, desktop-1280-dark, after">

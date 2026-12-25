@@ -19,7 +19,7 @@ The app is usable with one thumb, holds up in light and dark, and no page scroll
 
 **Progress.** All 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, the answers of the owner of 2026-12-24, and kit v1.9.0. Each finding says what was built. Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
 
-The points under "What matters most" describe the app as it was before the fixes.
+The points under "What matters most" describe the app as it was before the fixes, and so do the titles of the screens and the pictures under "before". The pictures under "after" show the app with all fixes on kit 1.9.0: every screen at 390 and 1280 px, in light and dark; the sheet "More" exists on a phone only.
 
 **Questions for the owner**, answered on 2026-12-24. After each stands what became of it.
 
@@ -37,7 +37,7 @@ The points under "What matters most" describe the app as it was before the fixes
 12. Milestones off: hide the lists, or keep them (HB-67)? **Hide,** as DESIGN 8.5 says and Medication does.
 13. Shared parts: may this app's design take the kit's changes (HB-70, HB-15, HB-74, HB-72, HB-75)? **Yes.**
 14. Words for a lost save: may DESIGN 8.2 take three sentences for "signed out", "somebody else is signed in" and "no answer" (HB-84, HB-85, HB-28, HB-33)? **Yes,** as they stand in DESIGN 8.2.
-15. Doubles after a lost answer: may the methods that add an entry take a request key, medicine doses first (HB-60, HB-85)? **Not now,** on 2026-12-24; **yes,** on 2026-12-25. The app stores the key with each entry, in 14 tables, and that of a visit's outcome with the visit, and has the one new sentence of DESIGN 8.2.
+15. Doubles after a lost answer: may the methods that add an entry take a request key, medicine doses first (HB-60, HB-85)? **Not now,** on 2026-12-24; **yes,** on 2026-12-25. The app stores the key with each entry, in 14 tables, and those of the outcomes of visits in a table of their own, and has the one new sentence of DESIGN 8.2.
 
 **Found while the fixes were built**
 
