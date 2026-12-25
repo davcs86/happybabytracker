@@ -428,12 +428,12 @@ func TestEditReplacesPendingRows(t *testing.T) {
 	}
 }
 
-func TestEditKeepsDoneAndDeliveredRows(t *testing.T) {
+func TestEditKeepsDeliveredRows(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")
 	k := mustKidIn(t, s, ana.ID, "Lía", "UTC")
 	v := mustCourse(t, s, k.ID, ana.ID, everyCourse(at10, 2), at10)
-	// Seeded rows: 10:00 and 12:00 pending; 12:00 gets a delivery, 14:00 is added done and 16:00 pending.
+	// Seeded rows: 10:00 and 12:00 pending; 12:00 gets a delivery, 14:00 is added done, without a dose, and 16:00 pending.
 	two, four, six := at10.Add(2*time.Hour), at10.Add(4*time.Hour), at10.Add(6*time.Hour)
 	var rid string
 	if err := s.w.QueryRow(`SELECT id FROM reminders WHERE medication_id = ? AND due_at = ?`, v.ID, two.Unix()).Scan(&rid); err != nil {
@@ -451,9 +451,9 @@ func TestEditKeepsDoneAndDeliveredRows(t *testing.T) {
 	if _, err := s.UpdateMedication(ctx, k.ID, ana.ID, edit, at10); err != nil {
 		t.Fatal(err)
 	}
-	want := []reminderRow{pending(at10), pending(two), {four.Unix(), "done"}, pending(at10.Add(5 * time.Hour))}
+	want := []reminderRow{pending(at10), pending(two), pending(at10.Add(5 * time.Hour))}
 	if got := reminderRows(t, s, v.ID); !reflect.DeepEqual(got, want) {
-		t.Errorf("rows = %v, want %v (the due one, the delivered and the done stay; the undelivered pending 16:00 went)", got, want)
+		t.Errorf("rows = %v, want %v (the due one and the delivered stay; the undelivered 14:00 and 16:00 went)", got, want)
 	}
 }
 

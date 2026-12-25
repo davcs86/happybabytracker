@@ -580,13 +580,153 @@ func TestALongRunOfDosesEndsTheLookBack(t *testing.T) {
 	}
 }
 
-func TestOtherTimesBringNoAnsweredTimeBack(t *testing.T) {
+// change is an edit of a course's times.
+func change(t *testing.T, s *Store, kidID, actorID string, v model.Medication, now time.Time, times ...string) {
+	t.Helper()
+	v.Schedule = schedule.Schedule{Kind: schedule.KindTimes, Times: times}
+	if _, err := s.UpdateMedication(ctx, kidID, actorID, v, now); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// askedAhead are the times after now that s has open for the course.
+func askedAhead(t *testing.T, s *Store, course string, now time.Time) []time.Time {
+	t.Helper()
+	out := []time.Time{}
+	for due, state := range states(t, s, course) {
+		if due.After(now) && state != "done" {
+			out = append(out, due)
+		}
+	}
+	slices.SortFunc(out, time.Time.Compare)
+	return out
+}
+
+func TestATimeAheadIsAskedForOnceItsDoseCountsForAnother(t *testing.T) {
+	h := newHousehold(t, "UTC")
+	v := mustCourse(t, h.s, h.kid.ID, h.ana.ID, timesCourse(clock(-72, 0), "20:00"), clock(-4, 0))
+	mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(v.ID, clock(-4, 0)), clock(-4, 0))
+	mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(v.ID, clock(9, 0)), clock(9, 0))
+	if got := askedAhead(t, h.s, v.ID, clock(9, 0)); !slices.Equal(got, []time.Time{clock(44, 0)}) {
+		t.Fatalf("after the dose at 09:00: %v", got)
+	}
+	change(t, h.s, h.kid.ID, h.ana.ID, v, clock(10, 0), "08:00", "20:00")
+	if got := askedAhead(t, h.s, v.ID, clock(10, 0)); !slices.Equal(got, []time.Time{clock(20, 0)}) {
+		t.Errorf("09:00 counts for 08:00 now, and ahead is %v, want 20:00", got)
+	}
+	if sent := h.tick(t, clock(20, 0)); !slices.Equal(sent[v.ID], []int64{clock(20, 0).Unix()}) {
+		t.Errorf("pushed at 20:00: %v", sent)
+	}
+}
+
+func TestATimeTakenOutAndBroughtBackIsAskedFor(t *testing.T) {
+	for name, back := range map[string]time.Time{"before it is due": clock(12, 15), "after it was due": clock(14, 10)} {
+		t.Run(name, func(t *testing.T) {
+			h := newHousehold(t, "UTC")
+			v := mustCourse(t, h.s, h.kid.ID, h.ana.ID, timesCourse(clock(0, 0), "08:00", "14:00", "22:00"), clock(7, 0))
+			mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(v.ID, clock(8, 0)), clock(8, 0))
+			d := mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(v.ID, clock(12, 0)), clock(12, 0))
+			change(t, h.s, h.kid.ID, h.ana.ID, v, clock(12, 5), "08:00", "15:00", "22:00")
+			mustDeleteDose(t, h.s, h.kid.ID, h.ana.ID, d.ID, clock(12, 10))
+			change(t, h.s, h.kid.ID, h.ana.ID, v, back, "08:00", "14:00", "22:00")
+			got, err := h.s.Medication(ctx, h.kid.ID, v.ID, clock(14, 15))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Overdue == nil || !got.Overdue.Equal(clock(14, 0)) {
+				t.Errorf("overdue at 14:15 is %v, want 14:00", got.Overdue)
+			}
+			if sent := h.tick(t, clock(14, 15)); !slices.Equal(sent[v.ID], []int64{clock(14, 0).Unix()}) {
+				t.Errorf("pushed %v, want 14:00", sent)
+			}
+		})
+	}
+}
+
+// Whatever was logged, moved or deleted, and whatever became of the times, of the zone or of a pause: of the times ahead the
+// one that is open is the first that no dose answers, as if all rows were made anew.
+func TestTheTimesAheadFollowFromTheDoses(t *testing.T) {
+	times := [][]string{{"08:00", "14:00", "22:00"}, {"08:00", "15:00", "22:00"}, {"20:00"}, {"08:00", "20:00"}, {"06:00", "08:00", "09:30", "18:00"}}
+	zones := []string{"Europe/Madrid", "America/New_York", "Asia/Tokyo"}
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
+	rnd := rand.New(rand.NewPCG(5, 1))
+	for round := range 400 {
+		k := mustKidIn(t, s, ana.ID, "Mia", zones[0])
+		loc, _ := time.LoadLocation(zones[0])
+		now := time.Date(2026, 10, 24, 4, 0, 0, 0, time.UTC)
+		v := mustCourse(t, s, k.ID, ana.ID, timesCourse(now.Add(-48*time.Hour), times[rnd.IntN(len(times))]...), now)
+		var doses []model.MedicationDose
+		done := []string{}
+		for range 8 {
+			now = now.Add(time.Duration(rnd.IntN(5*60)) * time.Minute)
+			mustMaterialise(t, s, now)
+			at := now.Add(-time.Duration(rnd.IntN(2)*rnd.IntN(10*60)) * time.Minute)
+			what := rnd.IntN(9)
+			switch {
+			case what < 4 || len(doses) == 0:
+				doses = append(doses, mustDose(t, s, k.ID, ana.ID, doseOf(v.ID, at), now))
+			case what == 4:
+				d := &doses[rnd.IntN(len(doses))]
+				d.GivenAt = at
+				if err := s.UpdateDose(ctx, k.ID, ana.ID, *d, now); err != nil {
+					t.Fatal(err)
+				}
+			case what == 5:
+				i := rnd.IntN(len(doses))
+				mustDeleteDose(t, s, k.ID, ana.ID, doses[i].ID, now)
+				doses = slices.Delete(doses, i, i+1)
+			case what == 6:
+				k.TimeZone = zones[rnd.IntN(len(zones))]
+				loc, _ = time.LoadLocation(k.TimeZone)
+				if err := s.UpdateKid(ctx, k, ana.ID, now); err != nil {
+					t.Fatal(err)
+				}
+			default:
+				if v.Active = rnd.IntN(4) > 0; rnd.IntN(5) == 0 {
+					v.Schedule = schedule.Schedule{Kind: schedule.KindEvery, EveryHours: 4 + rnd.IntN(5)}
+				} else {
+					v.Schedule = schedule.Schedule{Kind: schedule.KindTimes, Times: times[rnd.IntN(len(times))]}
+				}
+				if _, err := s.UpdateMedication(ctx, k.ID, ana.ID, v, now); err != nil {
+					t.Fatal(err)
+				}
+			}
+			done = append(done, fmt.Sprint(now.In(loc).Format("02T15:04 "), what, at.In(loc).Format(" 02T15:04")))
+			var given []time.Time
+			for _, d := range doses {
+				given = append(given, d.GivenAt)
+			}
+			slices.SortFunc(given, time.Time.Compare)
+			course := timingOf(v).course()
+			answered := schedule.Answered(course, loc, given)
+			want := []time.Time{}
+			due, ok := schedule.Next(course, loc, now)
+			for ok && answered[due.Unix()] {
+				due, ok = schedule.Next(course, loc, due)
+			}
+			if ok {
+				want = append(want, due)
+			}
+			if got := askedAhead(t, s, v.ID, now); !slices.EqualFunc(got, want, time.Time.Equal) {
+				t.Fatalf("round %d, %v, %+v, doses %v: ahead is %v, want %v", round, done, v.Schedule, given, got, want)
+			}
+		}
+		if err := s.DeleteKid(ctx, k.ID, ana.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// A dose at 11:05 settled 14:00. Where it counts for another of the new times, 14:00 is asked for again; where it does not,
+// 14:00 stays settled until that dose is gone.
+func TestOtherTimesAskForWhatTheDosesLeave(t *testing.T) {
 	for name, tc := range map[string]struct {
 		times []string
 		next  time.Time
 	}{
-		"one that the dose is late for now": {[]string{"10:30", "14:00", "22:00"}, clock(22, 0)},
-		"one before it":                     {[]string{"12:00", "14:00", "22:00"}, clock(22, 0)},
+		"one that the dose is late for now": {[]string{"10:30", "14:00", "22:00"}, clock(14, 0)},
+		"one before it":                     {[]string{"12:00", "14:00", "22:00"}, clock(14, 0)},
 		"one after it":                      {[]string{"08:00", "14:00", "18:00", "22:00"}, clock(18, 0)},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -595,7 +735,7 @@ func TestOtherTimesBringNoAnsweredTimeBack(t *testing.T) {
 			run := func(from, to time.Time) {
 				t.Helper()
 				for now := from; now.Before(to); now = now.Add(time.Minute) {
-					if sent := h.tick(t, now); now.After(clock(8, 0)) && now.Before(tc.next) && len(sent) != 0 {
+					if sent := h.tick(t, now); now.After(clock(8, 0)) && len(sent) != 0 {
 						t.Fatalf("at %v: pushed %v", now, sent)
 					}
 					got, err := h.s.Medication(ctx, h.kid.ID, v.ID, now)
@@ -617,17 +757,21 @@ func TestOtherTimesBringNoAnsweredTimeBack(t *testing.T) {
 			mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(v.ID, clock(8, 5)), clock(8, 5))
 			run(clock(8, 5), clock(11, 5))
 			early := mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(v.ID, clock(11, 5)), clock(11, 5))
-			edit := v
-			edit.Times = tc.times
-			if _, err := h.s.UpdateMedication(ctx, h.kid.ID, h.ana.ID, edit, clock(11, 10)); err != nil {
-				t.Fatal(err)
+			change(t, h.s, h.kid.ID, h.ana.ID, v, clock(11, 10), tc.times...)
+			run(clock(11, 11), clock(14, 0))
+			two := []int64{clock(14, 0).Unix()}
+			if tc.next.Equal(clock(14, 0)) {
+				if sent := h.tick(t, clock(14, 0)); !slices.Equal(sent[v.ID], two) {
+					t.Errorf("pushed %v at 14:00, want 14:00", sent)
+				}
+				return
 			}
-			run(clock(11, 11), clock(14, 20))
+			run(clock(14, 0), clock(14, 20))
 			mustDeleteDose(t, h.s, h.kid.ID, h.ana.ID, evening.ID, clock(14, 20))
 			run(clock(14, 20), clock(14, 25))
 			// Without the dose that answered it, it is due.
 			mustDeleteDose(t, h.s, h.kid.ID, h.ana.ID, early.ID, clock(14, 25))
-			if sent := h.tick(t, clock(14, 25)); !slices.Equal(sent[v.ID], []int64{clock(14, 0).Unix()}) {
+			if sent := h.tick(t, clock(14, 25)); !slices.Equal(sent[v.ID], two) {
 				t.Errorf("pushed %v, want 14:00", sent)
 			}
 		})

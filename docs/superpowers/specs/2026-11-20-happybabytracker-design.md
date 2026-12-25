@@ -780,7 +780,8 @@ object; the timeline filtered to sickness shows the course **(call)**.
   close, and asking again for a dose that was given is the worse mistake **(call, 2026-12-25)**.
 - A due time that has no dose when one was given after it was missed: it is on no list and not sent any
   more. Its row is `expired`, never `done`, as nothing may say that it was given. Other times for a course
-  bring no time back that was done **(call, 2026-12-25)**.
+  bring no time back that has passed and was done. Of the times ahead, the first that no dose answers is
+  open after every change of the times or the doses, as if all of them were made anew **(call, 2026-12-25)**.
 - On iOS the settings screen explains that notifications need the app added to the home screen.
 - The service worker handles install, push and notificationclick only, with no fetch handler **(owner,
   2026-11-23)**. It caches no kid data **(owner: online-only)**. The offline page planned here is

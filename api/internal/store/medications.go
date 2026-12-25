@@ -173,8 +173,8 @@ func materialiseCourse(ctx context.Context, tx *sql.Tx, medicationID string, loc
 	return answers.settle(ctx, tx, v.ID, now)
 }
 
-// rematerialise drops the course's undelivered pending rows that are due after now, or in the lookback window and no
-// longer an occurrence, then materialises it again.
+// rematerialise drops the course's undelivered rows that are due after now, so the doses alone say which of those are done,
+// and the pending ones in the lookback window that are no longer an occurrence, then materialises it again.
 func rematerialise(ctx context.Context, tx *sql.Tx, kidID, medicationID string, loc *time.Location, now time.Time) error {
 	if loc == nil {
 		return errKidZone
@@ -183,12 +183,12 @@ func rematerialise(ctx context.Context, tx *sql.Tx, kidID, medicationID string, 
 	if err != nil {
 		return err
 	}
-	const undelivered = ` AND state = 'pending' AND NOT EXISTS (SELECT 1 FROM reminder_deliveries d WHERE d.reminder_id = reminders.id)`
+	const undelivered = ` AND NOT EXISTS (SELECT 1 FROM reminder_deliveries d WHERE d.reminder_id = reminders.id)`
 	if _, err := tx.ExecContext(ctx, `DELETE FROM reminders WHERE kid_id = ? AND medication_id = ? AND due_at > ?`+undelivered,
 		kidID, medicationID, now.Unix()); err != nil {
 		return err
 	}
-	query, args := `DELETE FROM reminders WHERE kid_id = ? AND medication_id = ? AND due_at >= ? AND due_at <= ?`+undelivered,
+	query, args := `DELETE FROM reminders WHERE kid_id = ? AND medication_id = ? AND due_at >= ? AND due_at <= ? AND state = 'pending'`+undelivered,
 		[]any{kidID, medicationID, now.Add(-constants.ReminderExpiry).Unix(), now.Unix()}
 	if kept := schedule.Occurrences(timingOf(v).course(), loc, now.Add(-constants.ReminderExpiry), now); len(kept) > 0 {
 		query += ` AND due_at NOT IN (?` + strings.Repeat(`, ?`, len(kept)-1) + `)`

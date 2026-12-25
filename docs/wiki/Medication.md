@@ -43,7 +43,7 @@ Each dose counts for one due time. That time is then on neither Home nor this pa
 - **Logged twice**: when both of you log the same dose, the second entry counts for no time of its own. The app takes every dose less than 30 minutes after another as the same one, unless the course has two times an hour or less apart.
 - **Pressed again after "No answer"**: for half an hour, and while the page stays open, **Log dose now** in the same card is the same dose, and the app logs it once.
 
-Once a dose was given after a missed time, that time is not asked for any more. Nothing says that it was given. When you move or delete a dose, the app works the times out again from the doses that are left.
+Once a dose was given after a missed time, that time is not asked for any more. Nothing says that it was given. When you move or delete a dose, or give the course other times, the app works out again from the doses which of the times ahead is asked for next. With 20:00 alone, a dose at 09:00 is an early 20:00 one; add 08:00 to the course, and it is the 08:00 one and 20:00 is due again.
 
 ### How do I add a course?
 
