@@ -3323,7 +3323,7 @@ export type CreateVaccinationRequest = Message<"happybabytracker.v1.CreateVaccin
 
   /**
    * The schedule's lines that the form listed as open: refused as stale, storing nothing, once one of them is given or
-   * dismissed, else as recorded when the child has one of their antigens given here on that date already. None: no check.
+   * dismissed. Listed or not, an antigen but "other" that the child has on that date already is refused as recorded.
    *
    * @generated from field: repeated string open_lines = 8;
    */

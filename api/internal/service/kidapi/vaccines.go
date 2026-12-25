@@ -222,14 +222,6 @@ func linesOpen(e vaccines.Evaluation, ids []string) bool {
 	})
 }
 
-// recordedOn reports whether a gives one of the lines ids an antigen that doses have on a's date already.
-func recordedOn(doses []model.VaccineDose, e vaccines.Evaluation, ids []string, a model.Administration) bool {
-	return slices.ContainsFunc(slices.Concat(e.Lines, e.Also), func(l vaccines.LineState) bool {
-		return slices.Contains(ids, l.Line.ID) && slices.Contains(a.Antigens, l.Line.Antigen) &&
-			slices.ContainsFunc(doses, func(v model.VaccineDose) bool { return v.Antigen == l.Line.Antigen && v.GivenOn == a.GivenOn })
-	})
-}
-
 func (d Deps) kidVaccines(w http.ResponseWriter, r *http.Request) {
 	if !schedulesLoaded(w) {
 		return
@@ -359,8 +351,8 @@ func administrationID(w http.ResponseWriter, r *http.Request) (string, bool) {
 	return id, true
 }
 
-// administrationOK is kidWriteOK that also answers a refused antigen set, a listed line that has closed, a listed line's
-// antigen recorded on that date already and the per-kid cap.
+// administrationOK is kidWriteOK that also answers a refused antigen set, a listed line that has closed, an antigen
+// recorded on that date already and the per-kid cap.
 func administrationOK(w http.ResponseWriter, err error) bool {
 	switch {
 	case errors.Is(err, store.ErrInvalidAntigens):
@@ -416,15 +408,10 @@ func (d Deps) createVaccination(w http.ResponseWriter, r *http.Request) {
 		a, err = d.Store.CreateAdministrationIf(r.Context(), kid.ID, actor, a, s.ID,
 			func(doses []model.VaccineDose, dismissed map[string]string) error {
 				e, _, err := evaluateOn(kid, s, doses, dismissed, loc, now)
-				switch {
-				case err != nil:
-					return err
-				case !linesOpen(e, in.OpenLines):
-					return store.ErrStale
-				case recordedOn(doses, e, in.OpenLines, a):
-					return store.ErrRecorded
+				if err == nil && !linesOpen(e, in.OpenLines) {
+					err = store.ErrStale
 				}
-				return nil
+				return err
 			}, now)
 	}
 	if administrationOK(w, err) {

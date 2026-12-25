@@ -681,9 +681,9 @@ phone and desktop width **(owner: no functionality gaps)**.
   2026-12-25)**. A dose given a few days before its own line was due then counts for the dismissed
   line, and its line stays due: it shows too much rather than too little.
   The record form names the lines that it lists. Its save is refused, with nothing stored, once one of them is
-  given or dismissed **(owner, 2026-12-24)**, and also when it gives one of them an antigen that the kid has on the
-  same date already, since the first save may not have closed the line **(call, 2026-12-25)**. Two dates are two
-  injections.
+  given or dismissed **(owner, 2026-12-24)**. Whatever it lists, a save is also refused when it gives an antigen that the
+  kid has on the same date already: the first save may not have closed its line, and a line that is not due yet is not
+  listed **(call, 2026-12-25)**. "Other" stands for any product and may come twice. Two dates are two injections.
   The app never judges whether a dose was valid, too early or too late **(call)**.
 - Where a series length depends on the product (rotavirus, Hib), the file lists the longest series and
   marks the product-dependent lines "may not be needed". Recurring doses (seasonal influenza) are

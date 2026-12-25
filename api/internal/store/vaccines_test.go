@@ -161,8 +161,8 @@ func TestListAdministrationsNewestFirst(t *testing.T) {
 	ana := mustParent(t, s, "ana")
 	k, other := mustKid(t, s, ana.ID, "Lía"), mustKid(t, s, ana.ID, "Noa")
 	var ids []string
-	for _, on := range []string{"2026-02-01", "2026-02-01", "2026-03-01", "2026-01-15"} {
-		ids = append(ids, mustAdministration(t, s, k.ID, ana.ID, newAdministration(on, "rv", "pcv")).ID)
+	for i, on := range []string{"2026-02-01", "2026-02-01", "2026-03-01", "2026-01-15"} {
+		ids = append(ids, mustAdministration(t, s, k.ID, ana.ID, newAdministration(on, [][]string{{"rv", "pcv"}, {"hib", "ipv"}}[i%2]...)).ID)
 	}
 	mustAdministration(t, s, other.ID, ana.ID, newAdministration("2026-02-01", "mmr"))
 	ties := slices.Clone(ids[:2])
@@ -177,8 +177,8 @@ func TestListAdministrationsNewestFirst(t *testing.T) {
 	got := make([]string, len(list))
 	for i, a := range list {
 		got[i] = a.ID
-		if !slices.Equal(a.Antigens, []string{"pcv", "rv"}) {
-			t.Errorf("%s antigens = %v", a.ID, a.Antigens)
+		if want := [][]string{{"pcv", "rv"}, {"hib", "ipv"}}[slices.Index(ids, a.ID)%2]; !slices.Equal(a.Antigens, want) {
+			t.Errorf("%s antigens = %v, want %v", a.ID, a.Antigens, want)
 		}
 	}
 	if !slices.Equal(got, want) {

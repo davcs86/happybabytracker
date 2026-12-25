@@ -461,8 +461,8 @@ func TestVaccineTablesCascadeWithKid(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")
 	k1, k2 := mustKid(t, s, ana.ID, "Lía"), mustKid(t, s, ana.ID, "Noa")
-	for _, kid := range []string{k1.ID, k1.ID, k2.ID} {
-		if _, err := s.CreateAdministration(ctx, kid, ana.ID, model.Administration{GivenOn: "2026-03-01", Antigens: []string{"dtap", "hib"}}, t0); err != nil {
+	for i, kid := range []string{k1.ID, k1.ID, k2.ID} {
+		if _, err := s.CreateAdministration(ctx, kid, ana.ID, model.Administration{GivenOn: []string{"2026-03-01", "2026-03-02", "2026-03-01"}[i], Antigens: []string{"dtap", "hib"}}, t0); err != nil {
 			t.Fatal(err)
 		}
 		if err := s.SetDismissal(ctx, kid, ana.ID, "us", []string{model.NewID()}, "not_needed", t0); err != nil {

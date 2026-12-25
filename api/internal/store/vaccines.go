@@ -88,7 +88,7 @@ func insertDoses(ctx context.Context, tx *sql.Tx, a model.Administration, antige
 }
 
 // CreateAdministration stores one row per antigen of a for kidID as actorID, who needs an active grant (else
-// ErrNotFound); ErrConflict when the kid already holds MaxVaccineAdministrationsPerKid. The caller validates the rest.
+// ErrNotFound); ErrRecorded, and ErrConflict at MaxVaccineAdministrationsPerKid. The caller validates the rest.
 func (s *Store) CreateAdministration(ctx context.Context, kidID, actorID string, a model.Administration, now time.Time) (model.Administration, error) {
 	return s.CreateAdministrationIf(ctx, kidID, actorID, a, "", nil, now)
 }
@@ -118,6 +118,9 @@ func (s *Store) CreateAdministrationIf(ctx context.Context, kidID, actorID strin
 				return err
 			}
 		}
+		if err := notRecorded(ctx, tx, kidID, "", a.GivenOn, a.Antigens); err != nil {
+			return err
+		}
 		var err error
 		out, err = createAdministrationTx(ctx, tx, kidID, actorID, a, nil, now)
 		return err
@@ -126,6 +129,22 @@ func (s *Store) CreateAdministrationIf(ctx context.Context, kidID, actorID strin
 		return model.Administration{}, err
 	}
 	return out, nil
+}
+
+// notRecorded is ErrRecorded when an administration of the kid other than id has one of antigens on the date givenOn. The
+// antigen "other" stands for any product, so it may come twice.
+func notRecorded(ctx context.Context, q querier, kidID, id, givenOn string, antigens []string) error {
+	return eachRow(ctx, q, `SELECT antigen FROM vaccine_doses WHERE kid_id = ? AND given_on = ? AND administration <> ? AND antigen <> 'other'`,
+		[]any{kidID, givenOn, id}, func(row rowScanner) error {
+			var antigen string
+			if err := row.Scan(&antigen); err != nil {
+				return err
+			}
+			if slices.Contains(antigens, antigen) {
+				return ErrRecorded
+			}
+			return nil
+		})
 }
 
 // createAdministrationTx is CreateAdministration inside tx, every row linked to visitID when set; the caller has

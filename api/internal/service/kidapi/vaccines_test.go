@@ -356,7 +356,7 @@ func TestVaccinationValidation(t *testing.T) {
 		constants.MaxVaccineAdministrationsPerKid-2, kid, k.parentID("ana"), k.parentID("ana")); err != nil {
 		t.Fatal(err)
 	}
-	wantErr(t, k.do(http.MethodPost, path, ana, ok), http.StatusConflict, "limit")
+	wantErr(t, k.do(http.MethodPost, path, ana, map[string]any{"given_on": "2025-02-02", "antigens": []string{"polio"}}), http.StatusConflict, "limit")
 
 	dismiss := "/v1/kids/" + kid + "/vaccine-dismissals"
 	for name, c := range map[string]struct {
@@ -726,7 +726,7 @@ func TestDismissalOfACard(t *testing.T) {
 	}
 }
 
-// A form sends the lines it listed; the old UI sends none.
+// A form sends the lines it listed, none when no vaccine was open.
 func TestVaccinationOnlyWhileTheListedLinesAreOpen(t *testing.T) {
 	k := newKit(t)
 	kid, ana, cara := k.vaccineKid("us")
@@ -759,7 +759,9 @@ func TestVaccinationOnlyWhileTheListedLinesAreOpen(t *testing.T) {
 	refused("dismissed", body("polio", "polio-1"))
 	refused("no such line", body("polio", "no-such-line"))
 	k.recordDose(ana, kid, body("rotavirus", "rotavirus-1", "hib-2"))
-	k.recordDose(ana, kid, map[string]any{"given_on": "2025-03-12", "antigens": []string{"hib"}})
+	// Hib is recorded for that date: another save of it gives no second injection, whatever the form listed.
+	wantErr(t, k.do(http.MethodPost, path, ana, map[string]any{"given_on": "2025-03-12", "antigens": []string{"hib"}}), http.StatusConflict, "recorded")
+	k.recordDose(ana, kid, map[string]any{"given_on": "2025-03-12", "antigens": []string{"varicella"}})
 	many := slices.Repeat([]string{"polio-2"}, 129)
 	if rec := k.do(http.MethodPost, path, ana, body("polio", many...)); rec.Code != http.StatusUnprocessableEntity && rec.Code != http.StatusBadRequest {
 		t.Errorf("129 lines: %d", rec.Code)
@@ -819,16 +821,43 @@ func TestTheSameVaccineOnTheSameDateIsRecordedOnce(t *testing.T) {
 	}
 	wantErr(t, k.do(http.MethodPost, path+"/vaccinations", ana, body(early, polio, "polio-1", "polio-2")), http.StatusConflict, "stale")
 	recorded(1)
-	// Another vaccine of that day, the same one on another day, and a form that names no line of it.
+	// Another vaccine of that day, the same one on another day, and two products that the catalogue does not have.
 	k.recordDose(ana, kid, body(early, []string{"hib"}, "polio-2", "hib-1"))
 	k.recordDose(cara, kid, body("2025-05-10", polio, "polio-2"))
-	k.recordDose(ana, kid, body(early, polio, "pneumococcus-1"))
-	k.recordDose(ana, kid, body(early, polio))
 	other := body(early, []string{"other"}, "pneumococcus-1")
 	other["product"] = "Typhim Vi"
 	k.recordDose(ana, kid, other)
 	k.recordDose(ana, kid, other)
-	recorded(7)
+	recorded(5)
+}
+
+// A form lists no line of a vaccine whose next dose is not due yet, or none at all, so these saves were taken twice once: then
+// the second injection, which nobody gave, filled dose 2 and hid it on the day it was due.
+func TestAVaccineThatTheFormDoesNotListIsRecordedOnce(t *testing.T) {
+	for name, lines := range map[string][]string{"others are listed": {"pneumococcus-1"}, "no line is listed": nil} {
+		t.Run(name, func(t *testing.T) {
+			k := newKit(t)
+			kid, ana, cara := k.vaccineKid("us")
+			k.now = dueNow.AddDate(0, 0, -3) // The day before polio-2 is due.
+			path := "/v1/kids/" + kid
+			k.recordDose(ana, kid, map[string]any{"given_on": "2025-03-10", "antigens": []string{"polio"}})
+			save := map[string]any{"given_on": "2025-03-10", "antigens": []string{"hib", "polio"}, "open_lines": lines}
+			for _, token := range []string{ana, cara} {
+				wantErr(t, k.do(http.MethodPost, path+"/vaccinations", token, save), http.StatusConflict, "recorded")
+			}
+			k.now = dueNow
+			got := allLines(k.vaccines(ana, kid))
+			if got["polio-1"]["given_on"] != "2025-03-10" || got["polio-2"]["status"] != "due" || got["hib-1"]["given_on"] != nil {
+				t.Errorf("polio-1 = %v, polio-2 = %v, hib-1 = %v", got["polio-1"], got["polio-2"], got["hib-1"])
+			}
+		})
+	}
+	// A kid without a schedule has no lines.
+	k := newKit(t)
+	kid, ana, _ := k.vaccineKid(nil)
+	k.recordDose(ana, kid, map[string]any{"given_on": "2025-03-10", "antigens": []string{"polio"}})
+	wantErr(t, k.do(http.MethodPost, "/v1/kids/"+kid+"/vaccinations", ana, map[string]any{"given_on": "2025-03-10", "antigens": []string{"polio"}}),
+		http.StatusConflict, "recorded")
 }
 
 func TestVaccinationsAtTheSameMomentAreStoredOnce(t *testing.T) {

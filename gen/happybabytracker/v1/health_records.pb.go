@@ -6907,7 +6907,7 @@ type CreateVaccinationRequest struct {
 	// The fields set to null.
 	Clear []string `protobuf:"bytes,7,rep,name=clear,proto3" json:"clear,omitempty"`
 	// The schedule's lines that the form listed as open: refused as stale, storing nothing, once one of them is given or
-	// dismissed, else as recorded when the child has one of their antigens given here on that date already. None: no check.
+	// dismissed. Listed or not, an antigen but "other" that the child has on that date already is refused as recorded.
 	OpenLines     []string `protobuf:"bytes,8,rep,name=open_lines,json=openLines,proto3" json:"open_lines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
