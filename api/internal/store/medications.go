@@ -306,7 +306,7 @@ func readMedications(ctx context.Context, q querier, kidID, id string, now time.
 	return out, nil
 }
 
-// readOverdue fills in each course's missed dose at now: while the kid's Due list has it, and after that until a dose is
+// readOverdue fills in each course's missed dose at now: while the kid's Due list has it, and after that until its dose is
 // given or its Next is due. at is a course's place in list, which has its last doses already.
 func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medication, at map[string]int, now time.Time) error {
 	var (
@@ -331,12 +331,22 @@ func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medi
 			continue
 		}
 		last := list[i].LastDose
-		missed := !e.Next.IsZero() && (last == nil || last.GivenAt.Before(e.DueAt))
+		missed := !e.Next.IsZero() && (last == nil || !givenFor(last.GivenAt, e, timingOf(list[i]).course(), loc))
 		if e.DueAt.After(listed) || missed {
 			list[i].Overdue = &e.DueAt
 		}
 	}
 	return nil
+}
+
+// givenFor reports whether a dose given at givenAt belongs to e: at or after it, or nearer to it than to c's due time before.
+// The middle is the earlier one's; before c's first due time counts the distance to its next one.
+func givenFor(givenAt time.Time, e DueEntry, c schedule.Course, loc *time.Location) bool {
+	before, ok := schedule.Previous(c, loc, e.DueAt)
+	if !ok {
+		before = e.DueAt.Add(e.DueAt.Sub(e.Next))
+	}
+	return givenAt.Sub(before) > e.DueAt.Sub(givenAt)
 }
 
 // prefixed puts prefix before each column of a comma-separated list.

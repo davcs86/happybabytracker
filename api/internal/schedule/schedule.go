@@ -131,6 +131,15 @@ func Next(c Course, loc *time.Location, after time.Time) (time.Time, bool) {
 	return next, found
 }
 
+// Previous is the course's last occurrence strictly before t, at most MaxEveryHours back: no two in a row lie further apart.
+func Previous(c Course, loc *time.Location, t time.Time) (time.Time, bool) {
+	earlier := Occurrences(c, loc, t.Add(-constants.MaxEveryHours*time.Hour), t.Add(-time.Nanosecond))
+	if len(earlier) == 0 {
+		return time.Time{}, false
+	}
+	return earlier[len(earlier)-1], true
+}
+
 // DayEnd is the first valid instant of the kid-local day after t's.
 func DayEnd(loc *time.Location, t time.Time) time.Time {
 	y, m, d := t.In(loc).Date()
