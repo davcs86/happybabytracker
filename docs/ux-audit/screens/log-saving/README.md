@@ -12,9 +12,9 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | open |
+| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | fixed |
 | major | [HB-60](../../README.md#hb-60) A second tap on Save logs the feed twice | open |
-| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | fixed |
 
 ## Screenshots
 

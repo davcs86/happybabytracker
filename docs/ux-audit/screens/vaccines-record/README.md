@@ -12,10 +12,10 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [HB-32](../../README.md#hb-32) Words from the code reach the parent | open |
-| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
-| minor | [HB-65](../../README.md#hb-65) Recording a vaccine starts with a list of 27 | open |
-| minor | [HB-74](../../README.md#hb-74) Group labels look like notes beside the field labels | open |
+| minor | [HB-32](../../README.md#hb-32) Words from the code reach the parent | fixed |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | fixed |
+| minor | [HB-65](../../README.md#hb-65) Recording a vaccine starts with a list of 27 | fixed |
+| minor | [HB-74](../../README.md#hb-74) Group labels look like notes beside the field labels | fixed |
 
 ## Screenshots
 

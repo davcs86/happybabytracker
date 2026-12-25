@@ -12,9 +12,9 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
-| polish | [HB-56](../../README.md#hb-56) Toasts have two heights | open |
-| polish | [HB-80](../../README.md#hb-80) From 768 px a toast is centered on the window, not on the page | open |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | fixed |
+| polish | [HB-56](../../README.md#hb-56) Toasts have two heights | fixed |
+| polish | [HB-80](../../README.md#hb-80) From 768 px a toast is centered on the window, not on the page | fixed |
 
 ## Screenshots
 

@@ -1847,7 +1847,8 @@
     "medication-dose-taken-back": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The course’s card has a line and the badge \"Overdue\" for a missed dose, until a dose for that time is logged or the next one is due (owner, 2026-12-24). A dose counts for the due time it is nearest to, and a course with a missed dose stands first. Home keeps its own window of 60 minutes."
   },
   {
    "id": "HB-02",
@@ -1886,7 +1887,8 @@
     "KIT-33",
     "KIT-50"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "A refused save brings the first refused field into view and puts the focus there, in every sheet and on every page."
   },
   {
    "id": "HB-03",
@@ -1907,7 +1909,8 @@
    "same_as": [
     "KIT-33"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written: the two links open in the sheet \"One-time link\", Disable asks in a dialog of its own (owner, 2026-12-24), and a refusal stands in it. What worked is told in a toast."
   },
   {
    "id": "HB-04",
@@ -1930,7 +1933,8 @@
    "same_as": [
     "KIT-38"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Every form on a page keeps its page and says the failure next to its button, with the kit’s words for each outcome."
   },
   {
    "id": "HB-05",
@@ -1946,7 +1950,8 @@
     "entry-err-gone": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "In a sheet: it closes, the list loads again and a toast says that somebody deleted the entry. An edit form opened as a page of its own, and every Delete, keep the Not found page."
   },
   {
    "id": "HB-06",
@@ -1964,7 +1969,8 @@
     "vaccines-caregiver": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Open doses come first, the given ones fold into \"6 given\", and the head of a group names its open dose (owner, 2026-12-24). One card for each dose, and Dismiss is a sheet of its own that names its vaccines."
   },
   {
    "id": "HB-07",
@@ -1984,7 +1990,8 @@
     "growth-toast-added": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Both axes have their titles, \"Corrected age, months\" and \"Weight (kg)\" (owner, 2026-12-24)."
   },
   {
    "id": "HB-08",
@@ -2005,8 +2012,8 @@
     "growth-toast-deleted": "all"
    },
    "same_as": [],
-   "status": "deferred",
-   "resolution": "Waits for the owner. Without an answer the design stays."
+   "status": "fixed",
+   "resolution": "The key shows the child as the chart draws it, a line with a point (owner, 2026-12-24)."
   },
   {
    "id": "HB-09",
@@ -2024,7 +2031,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Show doses goes to the list of doses. The button of the chosen course is marked with `aria-current`, since `aria-pressed` is not allowed on a link."
   },
   {
    "id": "HB-10",
@@ -2048,8 +2056,8 @@
     ]
    },
    "same_as": [],
-   "status": "deferred",
-   "resolution": "Waits for the owner. Without an answer the design stays."
+   "status": "fixed",
+   "resolution": "Below 1280 px the filter is folded into one row that says what is on (owner, 2026-12-24)."
   },
   {
    "id": "HB-11",
@@ -2159,7 +2167,8 @@
     "log-err-page-api-down": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as the prototype draws it: a bordered button of 48 px, \"Notification settings\", on every page of a parent."
   },
   {
    "id": "HB-12",
@@ -2217,7 +2226,8 @@
     "log-err-page-api-down": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The link is a target of 44 px in a row of its own, and Close stands on the line of the title."
   },
   {
    "id": "HB-13",
@@ -2555,8 +2565,9 @@
    "same_as": [
     "KIT-06"
    ],
-   "status": "open",
-   "here": "In happybabytracker: the pages keep their own columns, and the page of a parent with no child and the admin's Home move into the block."
+   "status": "fixed",
+   "here": "In happybabytracker: the pages keep their own columns, and the page of a parent with no child and the admin's Home move into the block.",
+   "resolution": "Came with tenant kit v1.7.0: the header row and the content share one block from 1280 px."
   },
   {
    "id": "HB-14",
@@ -2584,7 +2595,8 @@
     "kid-err-delete-name": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written: Home is marked on a child’s Home and on its log forms, Child profile on Access and Edit details."
   },
   {
    "id": "HB-15",
@@ -2674,8 +2686,9 @@
    "same_as": [
     "KIT-31"
    ],
-   "status": "open",
-   "here": "In happybabytracker: nothing to build; the upgrade brings it in. It is part of owner question 13."
+   "status": "fixed",
+   "here": "In happybabytracker: nothing to build; the upgrade brings it in. It is part of owner question 13.",
+   "resolution": "Came with tenant kit v1.7.0: the current tab has the filled and bordered mark, and More has it when the page is in its sheet."
   },
   {
    "id": "HB-16",
@@ -2753,7 +2766,8 @@
     "admin-err-sole-guardian": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Every refusal and failure has the red look of an error. Notices keep the plain box."
   },
   {
    "id": "HB-17",
@@ -2775,7 +2789,8 @@
    "same_as": [
     "KIT-22"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "A refused form names every field at once."
   },
   {
    "id": "HB-18",
@@ -2794,7 +2809,8 @@
    "same_as": [
     "KIT-50"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The medication forms say \"Check the fields with a message.\" above the first field, as the other forms do."
   },
   {
    "id": "HB-19",
@@ -2819,7 +2835,8 @@
     "vaccines-toast-recorded": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Home has a line for each open dose, \"Rotavirus, dose 2\", overdue ones first, at most three, then \"2 more on the Vaccines page\". A visit of the next 24 hours stands above overdue vaccines (owner, 2026-12-24)."
   },
   {
    "id": "HB-20",
@@ -2859,7 +2876,8 @@
     "timeline": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "One function writes every date of the app: \"09:37\", \"Yesterday 09:37\", \"22 Dec, 09:37\", \"22 Dec 2026\"; a time of an earlier year keeps its clock for 30 days (owner, 2026-12-24 and 2026-12-25). The PDF keeps its own dates, by the same decision."
   },
   {
    "id": "HB-21",
@@ -3018,7 +3036,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The third line wraps, so that the corrected age and the week of birth can be read whole."
   },
   {
    "id": "HB-22",
@@ -3043,7 +3062,8 @@
     "kid-profile": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "One name each, everywhere: \"Solids\", \"Symptoms\", \"Vaccines\", \"Modules\" (owner, 2026-12-24). The PDF uses them too; addresses stay as they were."
   },
   {
    "id": "HB-23",
@@ -3065,8 +3085,8 @@
     "kid-toast-added": "all"
    },
    "same_as": [],
-   "status": "deferred",
-   "resolution": "Waits for the owner. Without an answer the design stays."
+   "status": "fixed",
+   "resolution": "Medication has the pill, Symptoms keeps the notebook (owner, 2026-12-24)."
   },
   {
    "id": "HB-24",
@@ -3090,7 +3110,8 @@
     "medication-edit": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Every Delete is the red outlined button, and every confirm says what is lost and has Cancel beside it (owner, 2026-12-24)."
   },
   {
    "id": "HB-25",
@@ -3110,7 +3131,8 @@
     "vaccines-toast-saved": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "\"Note\" has the chevron of the other cards, which turns when it is open."
   },
   {
    "id": "HB-26",
@@ -3130,7 +3152,8 @@
     "access-err-server": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The only active guardian sees no Leave but a sentence that says why; disabled people do not count. A guardian may leave while another one is active (owner, 2026-12-24; DESIGN 8.6 changed)."
   },
   {
    "id": "HB-27",
@@ -3150,7 +3173,8 @@
    "same_as": [
     "KIT-34"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "A change outside a sheet is told in a toast as well, and without JavaScript in a status line that shows once."
   },
   {
    "id": "HB-28",
@@ -3168,7 +3192,8 @@
    "same_as": [
     "KIT-38"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "A failed Undo is told in the kit’s failure toast, with Try again, or Sign in when the session has ended."
   },
   {
    "id": "HB-29",
@@ -3196,7 +3221,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "A page shows a refusal only when it answers one of its own forms."
   },
   {
    "id": "HB-30",
@@ -3212,7 +3238,8 @@
     "visits-toast-restored": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "One toast at a time: the kit’s toast clears the one before."
   },
   {
    "id": "HB-31",
@@ -3228,7 +3255,8 @@
     "log-toast-added": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The toast names what was logged: \"Bottle logged · 120 ml\", \"Slept 47 min\", \"Diaper logged · wet\"."
   },
   {
    "id": "HB-32",
@@ -3265,7 +3293,8 @@
    "same_as": [
     "KIT-46"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The sentence about JavaScript is gone, and Dismiss speaks of \"older vaccines\" throughout."
   },
   {
    "id": "HB-33",
@@ -3288,7 +3317,8 @@
    "same_as": [
     "KIT-11"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "One table holds the words for a save that failed (owner, 2026-12-24). The error page says \"Your sign-in is kept\" only when there is a session; the plain page that is drawn without the app cannot know, and always says it."
   },
   {
    "id": "HB-34",
@@ -3309,8 +3339,8 @@
     "visits-toast-deleted": "all"
    },
    "same_as": [],
-   "status": "deferred",
-   "resolution": "Waits for the owner. Without an answer the design stays."
+   "status": "fixed",
+   "resolution": "Medication and Visits have the grey headings and the dashed empty state of the other pages (owner, 2026-12-24)."
   },
   {
    "id": "HB-35",
@@ -3331,7 +3361,8 @@
     "undo-toast": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Sleep and tummy time have their start at the right, like every other row."
   },
   {
    "id": "HB-36",
@@ -3349,7 +3380,8 @@
     "timeline-empty": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The strip has its key and the total of each day. The total counts symptoms and visits too, for which the contract got new fields."
   },
   {
    "id": "HB-37",
@@ -3375,7 +3407,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "On a phone the notes and records of a visit come before its buttons, and Delete is last. Cancel visit is not there once a visit has notes or records (owner, 2026-12-24)."
   },
   {
    "id": "HB-38",
@@ -3418,7 +3451,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The note on the time zone stands right under the title, and the gaps under it are gone."
   },
   {
    "id": "HB-39",
@@ -3436,7 +3470,8 @@
     "growth-selected": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The first range follows the oldest measurement: 0 to 6, 0 to 12 or 0 to 24 months. Reset returns to it."
   },
   {
    "id": "HB-40",
@@ -3480,7 +3515,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The choices have short names, \"WHO (2006, 2007)\", \"CDC (2000)\", \"United States (CDC)\", and the hint under each field has the full ones. The edition of the schedule stands on Vaccines."
   },
   {
    "id": "HB-41",
@@ -3498,7 +3534,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The buttons of a visit’s sheet have their full width on a wide screen too."
   },
   {
    "id": "HB-42",
@@ -3542,7 +3579,8 @@
    "same_as": [
     "KIT-24"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Parents is a tab of the admin’s phone, beside Account."
   },
   {
    "id": "HB-43",
@@ -3560,7 +3598,8 @@
    "same_as": [
     "KIT-48"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Export refuses a blank or wrong date itself, under the field."
   },
   {
    "id": "HB-44",
@@ -4015,8 +4054,9 @@
    "same_as": [
     "KIT-05"
    ],
-   "status": "open",
-   "here": "In happybabytracker: nothing to build; lib/nav-icons.ts keeps the icons of its own entries."
+   "status": "fixed",
+   "here": "In happybabytracker: nothing to build; lib/nav-icons.ts keeps the icons of its own entries.",
+   "resolution": "Came with tenant kit v1.7.0: its own entries have icons, and an entry without one gets a dot."
   },
   {
    "id": "HB-45",
@@ -4040,8 +4080,9 @@
    "same_as": [
     "KIT-06"
    ],
-   "status": "open",
-   "here": "In happybabytracker: the My profile baseline has Details and the password at the left and the devices and the children at the right. So Details stays left, above Change password, and Devices, Children and Notifications go right. Details names its column (`column: 'main'`); the others need nothing."
+   "status": "fixed",
+   "here": "In happybabytracker: the My profile baseline has Details and the password at the left and the devices and the children at the right. So Details stays left, above Change password, and Devices, Children and Notifications go right. Details names its column (`column: 'main'`); the others need nothing.",
+   "resolution": "Came with tenant kit v1.7.0: Account has the kit’s two columns, with this app’s cards in them."
   },
   {
    "id": "HB-46",
@@ -4077,7 +4118,8 @@
     "log-signed-out": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "The app’s own pages, the installed app and the error pages say \"Happy baby\" (owner, 2026-12-24). The card of Sign in and the titles of the kit’s own pages still show \"happybabytracker\"; they wait for a display name in the kit’s next version."
   },
   {
    "id": "HB-47",
@@ -4096,8 +4138,9 @@
    "same_as": [
     "KIT-11"
    ],
-   "status": "open",
-   "here": "In happybabytracker: the wording of DESIGN 8.4 and 8.2 here is \"Incorrect username or password\" and \"Too many attempts, try again in a minute\"; the kit's sentences replace the two of the generated login."
+   "status": "fixed",
+   "here": "In happybabytracker: the wording of DESIGN 8.4 and 8.2 here is \"Incorrect username or password\" and \"Too many attempts, try again in a minute\"; the kit's sentences replace the two of the generated login.",
+   "resolution": "Came with tenant kit v1.7.0: sign-in says its failures in the fixed sentences."
   },
   {
    "id": "HB-48",
@@ -4116,7 +4159,8 @@
    "same_as": [
     "KIT-43"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Came with tenant kit v1.7.0: the hint steps aside while the message says the same rule."
   },
   {
    "id": "HB-49",
@@ -4344,7 +4388,8 @@
    "same_as": [
     "KIT-13"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Came with tenant kit v1.7.0: Close stands on the line of the title."
   },
   {
    "id": "HB-50",
@@ -4363,7 +4408,8 @@
    "same_as": [
     "KIT-48"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Sign in, Change password and Details refuse a blank field under itself, in the app’s words."
   },
   {
    "id": "HB-51",
@@ -4381,7 +4427,8 @@
    "same_as": [
     "KIT-36"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Came with tenant kit v1.7.0: a wrong current password is said under its own field, and the rule for the new one stands on the form."
   },
   {
    "id": "HB-52",
@@ -4399,7 +4446,8 @@
     "account-profile-saved": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "/account/profile is only the answer to a refusal without JavaScript. /account/sessions leads to Account, which has the list."
   },
   {
    "id": "HB-53",
@@ -4417,7 +4465,8 @@
     "account-notifications-saved": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The sentence is said once, under the cards."
   },
   {
    "id": "HB-54",
@@ -4438,7 +4487,8 @@
     "log-bottle-offline": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Every tile has a second line, and Milestones names its open list. The app’s own sentences have curved apostrophes (owner, 2026-12-24); \"Couldn't save.\" on Account belongs to a page of the kit and changes with its next version."
   },
   {
    "id": "HB-55",
@@ -4465,7 +4515,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "An odd last figure takes the full width, in Today and in Since last."
   },
   {
    "id": "HB-56",
@@ -4634,8 +4685,9 @@
    "same_as": [
     "KIT-40"
    ],
-   "status": "open",
-   "here": "In happybabytracker: the design has no full stop in a toast of one phrase either."
+   "status": "fixed",
+   "here": "In happybabytracker: the design has no full stop in a toast of one phrase either.",
+   "resolution": "Came with tenant kit v1.7.0: a toast of one phrase has one height and no full stop."
   },
   {
    "id": "HB-57",
@@ -4658,7 +4710,8 @@
    "same_as": [
     "KIT-03"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The page for a server that is down has the app’s look, light and dark, with the titles of the prototype."
   },
   {
    "id": "HB-58",
@@ -4675,7 +4728,8 @@
     "dose-logged-twice": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "A logged dose is confirmed with \"Dose logged\" and Undo, also without JavaScript."
   },
   {
    "id": "HB-59",
@@ -4693,7 +4747,8 @@
     "dose-toast-deleted": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "A dose that is taken back or moved leaves no trace on its reminders, so the due time is open again (owner, 2026-12-24; this reverses rule D7 of the design handoff)."
   },
   {
    "id": "HB-60",
@@ -4712,7 +4767,8 @@
    "same_as": [
     "KIT-61"
    ],
-   "status": "open"
+   "status": "open",
+   "resolution": "A second tap on Save, or on any other button that writes, is dropped while the first is under way. Still open: a second Save after a lost answer can store an entry twice. That needs a request key on each method that adds an entry, which the owner put off on 2026-12-24 as work of its own."
   },
   {
    "id": "HB-61",
@@ -4730,8 +4786,8 @@
     "home-dose-taken-back": "all"
    },
    "same_as": [],
-   "status": "deferred",
-   "resolution": "Waits for the owner. Without an answer the design stays."
+   "status": "fixed",
+   "resolution": "Latest says \"Yesterday 19:10\" (owner, 2026-12-24)."
   },
   {
    "id": "HB-62",
@@ -4748,8 +4804,8 @@
     "account-notifications-saved": "all"
    },
    "same_as": [],
-   "status": "deferred",
-   "resolution": "Waits for the owner. Without an answer the design stays."
+   "status": "fixed",
+   "resolution": "Turning ntfy on ticks every child, and with none ticked the card says \"No child is chosen, so no reminders are sent.\" (owner, 2026-12-24)."
   },
   {
    "id": "HB-63",
@@ -4765,7 +4821,8 @@
     "log-err-symptom": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "A refused select has the red border and ring of the other fields."
   },
   {
    "id": "HB-64",
@@ -4784,7 +4841,8 @@
     "growth-err-range": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Each measurement has one label with its unit, \"Weight, kilograms\". The tab of Growth says \"Head\" (owner, 2026-12-24); headings and lists keep \"Head circumference\"."
   },
   {
    "id": "HB-65",
@@ -4817,7 +4875,8 @@
     "vaccines-err-query": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The sheet lists the open shots, a row for each, and leads to the full form for the rest. Record on a visit ticks what is due there, but never RSV (owner, 2026-12-24); the general form ticks nothing."
   },
   {
    "id": "HB-66",
@@ -4834,8 +4893,8 @@
     "timeline-filtered": "all"
    },
    "same_as": [],
-   "status": "deferred",
-   "resolution": "Waits for the owner. Without an answer the design stays."
+   "status": "fixed",
+   "resolution": "No chip is pressed at first, which shows everything; one tap and Show give one tracker (owner, 2026-12-24)."
   },
   {
    "id": "HB-67",
@@ -4851,8 +4910,8 @@
     "milestones-toddler": "all"
    },
    "same_as": [],
-   "status": "deferred",
-   "resolution": "Waits for the owner. Without an answer the design stays."
+   "status": "fixed",
+   "resolution": "With the module off the lists and their buttons are hidden, as on Medication (owner, 2026-12-24)."
   },
   {
    "id": "HB-68",
@@ -4870,7 +4929,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The note is one sentence with a button of its own under it for a guardian."
   },
   {
    "id": "HB-69",
@@ -4888,7 +4948,8 @@
    "same_as": [
     "KIT-23"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "The admin’s Home has the title \"Home\" and one button, Parents."
   },
   {
    "id": "HB-70",
@@ -5324,8 +5385,9 @@
    "same_as": [
     "KIT-04"
    ],
-   "status": "open",
-   "here": "In happybabytracker: nothing to build; the upgrade brings it in. It is part of owner question 13."
+   "status": "fixed",
+   "here": "In happybabytracker: nothing to build; the upgrade brings it in. It is part of owner question 13.",
+   "resolution": "Came with tenant kit v1.7.0: the current page has the filled and bordered mark in the side navigation and in More."
   },
   {
    "id": "HB-71",
@@ -5382,7 +5444,8 @@
    "same_as": [
     "KIT-14"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Came with tenant kit v1.7.0: the header row is drawn only when it holds something."
   },
   {
    "id": "HB-72",
@@ -5419,8 +5482,9 @@
    "same_as": [
     "KIT-15"
    ],
-   "status": "open",
-   "here": "In happybabytracker: the pages of a child draw their own title row, as their baselines do, each with the button in another place. Owner question 13 asks whether they take the kit's one rule. Without an answer they stay as drawn."
+   "status": "fixed",
+   "here": "In happybabytracker: the pages of a child draw their own title row, as their baselines do, each with the button in another place. Owner question 13 asks whether they take the kit's one rule. Without an answer they stay as drawn.",
+   "resolution": "Timeline, Growth, Medication and Visits take the kit’s PageHeader too, so the button stands beside its title at one height everywhere (owner, 2026-12-24)."
   },
   {
    "id": "HB-73",
@@ -5438,7 +5502,8 @@
    "same_as": [
     "KIT-16"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Came with tenant kit v1.7.0: the space under the page header is that of the other parts."
   },
   {
    "id": "HB-74",
@@ -5484,8 +5549,9 @@
    "same_as": [
     "KIT-20"
    ],
-   "status": "open",
-   "here": "In happybabytracker: RadioField.svelte:48, BottleFields.svelte:23 and KidForm.svelte:186 draw their own legends, and stay as they are without an answer. Owner question: may this app's design take the kit's changes to shared parts: the mark of the current page (KIT-04) and of the current tab (KIT-31), the group labels (KIT-20), one place for the button beside a title (KIT-15) and \"Repeat the password\" (KIT-37)?"
+   "status": "fixed",
+   "here": "In happybabytracker: RadioField.svelte:48, BottleFields.svelte:23 and KidForm.svelte:186 draw their own legends, and stay as they are without an answer. Owner question: may this app's design take the kit's changes to shared parts: the mark of the current page (KIT-04) and of the current tab (KIT-31), the group labels (KIT-20), one place for the button beside a title (KIT-15) and \"Repeat the password\" (KIT-37)?",
+   "resolution": "The groups of a form have the kit’s label style (owner, 2026-12-24)."
   },
   {
    "id": "HB-75",
@@ -5514,8 +5580,9 @@
    "same_as": [
     "KIT-37"
    ],
-   "status": "open",
-   "here": "In happybabytracker: \"Confirm password\" on the invite and reset pages is fixed by pages/set-password.md, so it is part of owner question 13. Without an answer SetPasswordPage.svelte passes that label to the kit's form (labels.confirm)."
+   "status": "fixed",
+   "here": "In happybabytracker: \"Confirm password\" on the invite and reset pages is fixed by pages/set-password.md, so it is part of owner question 13. Without an answer SetPasswordPage.svelte passes that label to the kit's form (labels.confirm).",
+   "resolution": "\"Repeat the password\" on the invite and reset pages too (owner, 2026-12-24)."
   },
   {
    "id": "HB-76",
@@ -5533,8 +5600,9 @@
    "same_as": [
     "KIT-38"
    ],
-   "status": "open",
-   "here": "In happybabytracker: the app's own savedAs calls failedSave, so the kit's change reaches it; HB-04 covers the forms that do not use it."
+   "status": "fixed",
+   "here": "In happybabytracker: the app's own savedAs calls failedSave, so the kit's change reaches it; HB-04 covers the forms that do not use it.",
+   "resolution": "Came with tenant kit v1.7.0: a save that failed on a page is told in an alert that stays above the form."
   },
   {
    "id": "HB-77",
@@ -5553,7 +5621,8 @@
    "same_as": [
     "KIT-49"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Came with tenant kit v1.7.0: only a wrong password clears the field."
   },
   {
    "id": "HB-78",
@@ -5572,8 +5641,9 @@
    "same_as": [
     "KIT-50"
    ],
-   "status": "open",
-   "here": "In happybabytracker: HB-18 has the same for its medication forms."
+   "status": "fixed",
+   "here": "In happybabytracker: HB-18 has the same for its medication forms.",
+   "resolution": "Came with tenant kit v1.7.0: Change password and the invite and reset pages have a summary above the fields. The app’s own forms say \"Check the fields with a message.\" there."
   },
   {
    "id": "HB-80",
@@ -5742,7 +5812,8 @@
    "same_as": [
     "KIT-62"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Came with tenant kit v1.7.0: from 768 px a toast stands in the middle of the page’s column."
   },
   {
    "id": "HB-81",
@@ -5761,8 +5832,9 @@
    "same_as": [
     "KIT-63"
    ],
-   "status": "open",
-   "here": "In happybabytracker: DevicesSection replaces both lists. Its page spec fixes words that the kit has otherwise: the title \"Signed-in devices\", \"Active now\" and \"Last active …\" (the kit: \"Last used …\"), \"Sign out all other devices\" with a second step that names the number, \"No other devices are signed in.\", and the toasts \"Signed out {device}\" and \"Signed out of all other devices\". The part should take these words, or the owner accepts the kit's."
+   "status": "fixed",
+   "here": "In happybabytracker: DevicesSection replaces both lists. Its page spec fixes words that the kit has otherwise: the title \"Signed-in devices\", \"Active now\" and \"Last active …\" (the kit: \"Last used …\"), \"Sign out all other devices\" with a second step that names the number, \"No other devices are signed in.\", and the toasts \"Signed out {device}\" and \"Signed out of all other devices\". The part should take these words, or the owner accepts the kit's.",
+   "resolution": "Came with tenant kit v1.7.0: Account has its list of signed-in devices, which this app’s page became."
   },
   {
    "id": "HB-82",
@@ -5792,8 +5864,9 @@
    "same_as": [
     "KIT-64"
    ],
-   "status": "open",
-   "here": "In happybabytracker: nothing to build; the sheets are the kit's."
+   "status": "fixed",
+   "here": "In happybabytracker: nothing to build; the sheets are the kit's.",
+   "resolution": "Came with tenant kit v1.7.0: the alert stays in sight at the top of a long sheet, and Save stays under the finger."
   },
   {
    "id": "HB-83",
@@ -5812,7 +5885,8 @@
    "same_as": [
     "KIT-65"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "A refusal leaves the sheet and its address as they are."
   },
   {
    "id": "HB-84",
@@ -5833,7 +5907,8 @@
    "same_as": [
     "KIT-66"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "A save without a session is never told as saved: the form stays with everything typed and says \"You’ve been signed out, so this wasn’t saved. Sign in, then save again.\" When somebody else has signed in since, nothing is sent (words: owner, 2026-12-24)."
   },
   {
    "id": "HB-85",
@@ -5851,7 +5926,8 @@
    "same_as": [
     "KIT-67"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "A lost answer is told as one: \"No answer. We can’t tell whether it worked. Check before you try again.\" (owner, 2026-12-24). That also holds when the API takes longer than its time limit."
   },
   {
    "id": "HB-86",
@@ -5869,7 +5945,8 @@
    "same_as": [
     "KIT-67"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "After an Undo the page behind the sheet loads again when the sheet closes, and the sheet keeps what was typed."
   }
  ]
 }

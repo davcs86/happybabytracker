@@ -12,11 +12,11 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| critical | [HB-02](../../README.md#hb-02) A refused form in a long sheet looks as if Save did nothing | open |
-| minor | [HB-16](../../README.md#hb-16) A refusal looks like a notice | open |
-| minor | [HB-32](../../README.md#hb-32) Words from the code reach the parent | open |
-| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
-| minor | [HB-65](../../README.md#hb-65) Recording a vaccine starts with a list of 27 | open |
+| critical | [HB-02](../../README.md#hb-02) A refused form in a long sheet looks as if Save did nothing | fixed |
+| minor | [HB-16](../../README.md#hb-16) A refusal looks like a notice | fixed |
+| minor | [HB-32](../../README.md#hb-32) Words from the code reach the parent | fixed |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | fixed |
+| minor | [HB-65](../../README.md#hb-65) Recording a vaccine starts with a list of 27 | fixed |
 
 ## Screenshots
 

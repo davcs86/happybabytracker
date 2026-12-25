@@ -12,15 +12,15 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | open |
-| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | open |
-| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | open |
-| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
-| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
-| minor | [HB-33](../../README.md#hb-33) "The server is not reachable" is said in three ways | open |
-| minor | [HB-76](../../README.md#hb-76) A failed save on a page is told in a toast that leaves | open |
-| polish | [HB-56](../../README.md#hb-56) Toasts have two heights | open |
-| polish | [HB-80](../../README.md#hb-80) From 768 px a toast is centered on the window, not on the page | open |
+| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | fixed |
+| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | fixed |
+| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | fixed |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | fixed |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | fixed |
+| minor | [HB-33](../../README.md#hb-33) "The server is not reachable" is said in three ways | fixed |
+| minor | [HB-76](../../README.md#hb-76) A failed save on a page is told in a toast that leaves | fixed |
+| polish | [HB-56](../../README.md#hb-56) Toasts have two heights | fixed |
+| polish | [HB-80](../../README.md#hb-80) From 768 px a toast is centered on the window, not on the page | fixed |
 
 ## Screenshots
 

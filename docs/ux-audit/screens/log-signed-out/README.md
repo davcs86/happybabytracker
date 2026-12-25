@@ -12,9 +12,9 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| critical | [HB-84](../../README.md#hb-84) After the session has ended, a save that was lost is announced as saved | open |
+| critical | [HB-84](../../README.md#hb-84) After the session has ended, a save that was lost is announced as saved | fixed |
 | minor | [HB-46](../../README.md#hb-46) The product has three names | open |
-| minor | [HB-75](../../README.md#hb-75) One thing has several names | open |
+| minor | [HB-75](../../README.md#hb-75) One thing has several names | fixed |
 
 ## Screenshots
 

@@ -12,14 +12,14 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | open |
-| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | open |
-| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
-| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
-| minor | [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details | open |
-| minor | [HB-23](../../README.md#hb-23) Sickness and Medication share one icon and one color | deferred |
-| polish | [HB-56](../../README.md#hb-56) Toasts have two heights | open |
-| polish | [HB-80](../../README.md#hb-80) From 768 px a toast is centered on the window, not on the page | open |
+| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | fixed |
+| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | fixed |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | fixed |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | fixed |
+| minor | [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details | fixed |
+| minor | [HB-23](../../README.md#hb-23) Sickness and Medication share one icon and one color | fixed |
+| polish | [HB-56](../../README.md#hb-56) Toasts have two heights | fixed |
+| polish | [HB-80](../../README.md#hb-80) From 768 px a toast is centered on the window, not on the page | fixed |
 
 ## Screenshots
 

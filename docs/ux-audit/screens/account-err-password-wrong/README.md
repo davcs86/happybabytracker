@@ -12,12 +12,12 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | open |
-| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
-| major | [HB-45](../../README.md#hb-45) The Account page does not follow the layout of the other pages | open |
-| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
-| minor | [HB-51](../../README.md#hb-51) A refused password change does not say which password is wrong | open |
-| minor | [HB-78](../../README.md#hb-78) Refused forms have no summary | open |
+| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | fixed |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | fixed |
+| major | [HB-45](../../README.md#hb-45) The Account page does not follow the layout of the other pages | fixed |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | fixed |
+| minor | [HB-51](../../README.md#hb-51) A refused password change does not say which password is wrong | fixed |
+| minor | [HB-78](../../README.md#hb-78) Refused forms have no summary | fixed |
 
 ## Screenshots
 

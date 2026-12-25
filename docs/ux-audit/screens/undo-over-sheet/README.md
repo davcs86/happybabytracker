@@ -12,11 +12,11 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | open |
-| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
-| minor | [HB-86](../../README.md#hb-86) Undo over an open sheet empties that sheet | open |
-| polish | [HB-56](../../README.md#hb-56) Toasts have two heights | open |
-| polish | [HB-80](../../README.md#hb-80) From 768 px a toast is centered on the window, not on the page | open |
+| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | fixed |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | fixed |
+| minor | [HB-86](../../README.md#hb-86) Undo over an open sheet empties that sheet | fixed |
+| polish | [HB-56](../../README.md#hb-56) Toasts have two heights | fixed |
+| polish | [HB-80](../../README.md#hb-80) From 768 px a toast is centered on the window, not on the page | fixed |
 
 ## Screenshots
 

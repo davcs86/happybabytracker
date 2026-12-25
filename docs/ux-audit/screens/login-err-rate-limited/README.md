@@ -12,9 +12,9 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [HB-47](../../README.md#hb-47) Sign-in does not use the design's fixed sentences | open |
-| minor | [HB-75](../../README.md#hb-75) One thing has several names | open |
-| minor | [HB-77](../../README.md#hb-77) Sign in clears the password when the connection was the problem | open |
+| minor | [HB-47](../../README.md#hb-47) Sign-in does not use the design's fixed sentences | fixed |
+| minor | [HB-75](../../README.md#hb-75) One thing has several names | fixed |
+| minor | [HB-77](../../README.md#hb-77) Sign in clears the password when the connection was the problem | fixed |
 
 ## Screenshots
 

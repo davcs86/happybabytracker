@@ -12,15 +12,15 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | open |
-| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | open |
-| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
-| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
-| minor | [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details | open |
-| minor | [HB-19](../../README.md#hb-19) Home does not say which vaccine is due | open |
-| minor | [HB-21](../../README.md#hb-21) The age line of a baby born early is cut on every phone page | open |
-| minor | [HB-23](../../README.md#hb-23) Sickness and Medication share one icon and one color | deferred |
-| minor | [HB-27](../../README.md#hb-27) A change outside a sheet is not confirmed | open |
+| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | fixed |
+| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | fixed |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | fixed |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | fixed |
+| minor | [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details | fixed |
+| minor | [HB-19](../../README.md#hb-19) Home does not say which vaccine is due | fixed |
+| minor | [HB-21](../../README.md#hb-21) The age line of a baby born early is cut on every phone page | fixed |
+| minor | [HB-23](../../README.md#hb-23) Sickness and Medication share one icon and one color | fixed |
+| minor | [HB-27](../../README.md#hb-27) A change outside a sheet is not confirmed | fixed |
 
 ## Screenshots
 

@@ -12,11 +12,11 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | open |
-| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
-| major | [HB-45](../../README.md#hb-45) The Account page does not follow the layout of the other pages | open |
-| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
-| polish | [HB-52](../../README.md#hb-52) Details and Signed-in devices exist twice | open |
+| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | fixed |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | fixed |
+| major | [HB-45](../../README.md#hb-45) The Account page does not follow the layout of the other pages | fixed |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | fixed |
+| polish | [HB-52](../../README.md#hb-52) Details and Signed-in devices exist twice | fixed |
 
 ## Screenshots
 

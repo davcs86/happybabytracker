@@ -12,9 +12,9 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [HB-24](../../README.md#hb-24) Some deletes do not look like one, and most confirms have no Cancel | open |
-| minor | [HB-38](../../README.md#hb-38) The head of a log sheet takes about 100 px before the first field | open |
-| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
+| minor | [HB-24](../../README.md#hb-24) Some deletes do not look like one, and most confirms have no Cancel | fixed |
+| minor | [HB-38](../../README.md#hb-38) The head of a log sheet takes about 100 px before the first field | fixed |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | fixed |
 
 ## Screenshots
 

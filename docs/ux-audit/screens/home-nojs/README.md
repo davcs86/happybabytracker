@@ -12,9 +12,9 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | open |
-| minor | [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details | open |
-| minor | [HB-19](../../README.md#hb-19) Home does not say which vaccine is due | open |
+| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | fixed |
+| minor | [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details | fixed |
+| minor | [HB-19](../../README.md#hb-19) Home does not say which vaccine is due | fixed |
 
 ## Screenshots
 

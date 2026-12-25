@@ -13,8 +13,8 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [HB-46](../../README.md#hb-46) The product has three names | open |
-| minor | [HB-48](../../README.md#hb-48) The password field says its rule twice when it is broken | open |
-| minor | [HB-75](../../README.md#hb-75) One thing has several names | open |
+| minor | [HB-48](../../README.md#hb-48) The password field says its rule twice when it is broken | fixed |
+| minor | [HB-75](../../README.md#hb-75) One thing has several names | fixed |
 
 ## Screenshots
 
