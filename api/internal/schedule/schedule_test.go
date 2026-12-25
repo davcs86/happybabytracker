@@ -496,6 +496,22 @@ func TestLeapDayAndYearEnd(t *testing.T) {
 	}
 }
 
+func TestNightEnd(t *testing.T) {
+	for _, c := range []struct{ zone, t, want string }{
+		{"Europe/Madrid", "2026-06-01 23:59 +0200", "2026-06-02 05:00 +0200"},
+		{"Europe/Madrid", "2026-06-01 05:00 +0200", "2026-06-02 05:00 +0200"},
+		{"Europe/Madrid", "2026-06-01 04:59 +0200", "2026-06-02 00:00 +0200"},
+		{"Europe/Madrid", "2026-06-01 00:00 +0200", "2026-06-02 00:00 +0200"},
+		{"Europe/Madrid", "2026-10-24 23:00 +0200", "2026-10-25 05:00 +0100"},
+		{"Europe/Madrid", "2026-03-28 23:00 +0100", "2026-03-29 05:00 +0200"},
+		{"UTC", "2026-12-31 23:59 +0000", "2027-01-01 05:00 +0000"},
+	} {
+		if got := NightEnd(mustLoc(t, c.zone), at(t, c.t)); !got.Equal(at(t, c.want)) {
+			t.Errorf("%s %s: NightEnd = %s, want %s", c.zone, c.t, got, c.want)
+		}
+	}
+}
+
 func TestDayEnd(t *testing.T) {
 	cases := []struct{ zone, t, want string }{
 		{"Europe/Madrid", "2026-06-01 12:00 +0200", "2026-06-02 00:00 +0200"},

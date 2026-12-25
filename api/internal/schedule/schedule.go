@@ -232,6 +232,17 @@ func DayEnd(loc *time.Location, t time.Time) time.Time {
 	return resolve(loc, time.Date(y, m, d+1, 0, 0, 0, 0, time.UTC))
 }
 
+// NightEnd is where the night to come ends: NightEndsHour of the kid-local day after t's. Before that hour the night is
+// still the last one, and it is DayEnd.
+func NightEnd(loc *time.Location, t time.Time) time.Time {
+	local := t.In(loc)
+	if local.Hour() < constants.NightEndsHour {
+		return DayEnd(loc, t)
+	}
+	y, m, d := local.Date()
+	return resolve(loc, time.Date(y, m, d+1, constants.NightEndsHour, 0, 0, 0, time.UTC))
+}
+
 // walk yields, ascending and without repeats, each occurrence ≥ from until yield returns false.
 func walk(c Course, loc *time.Location, from time.Time, yield func(time.Time) bool) {
 	if !c.Active || usable(c.Schedule) != nil {

@@ -152,6 +152,7 @@ const (
 	PushEndpointMaxLen   = 2048
 	DefaultPushLabel     = "This device" // a new device's name when the upsert sends none
 
+	NightEndsHour       = 5 // On the kid's clock: what is due before it is still tonight's, as the UI's NIGHT_ENDS says it.
 	ReminderTick        = 30 * time.Second
 	ReminderExpiry      = 30 * time.Minute
 	DoseDoneLead        = 30 * time.Minute

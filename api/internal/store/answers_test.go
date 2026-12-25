@@ -139,8 +139,8 @@ func TestHomeMedicationAndPushesAgree(t *testing.T) {
 					}
 				}
 				sent := h.tick(t, now)
-				dayEnd := schedule.DayEnd(h.loc, now)
-				home, err := h.s.DueEntries(ctx, h.kid.ID, overdue, now, dayEnd)
+				nightEnd := schedule.NightEnd(h.loc, now)
+				home, err := h.s.DueEntries(ctx, h.kid.ID, overdue, now, nightEnd)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -173,7 +173,7 @@ func TestHomeMedicationAndPushesAgree(t *testing.T) {
 						due, _ = schedule.Next(course, h.loc, due)
 					}
 					next = append(next, due.String())
-					if due.Before(dayEnd) {
+					if due.Before(nightEnd) {
 						listed = append(listed, due.String())
 					}
 					past, _ := schedule.Previous(course, h.loc, now.Add(time.Second))
@@ -319,6 +319,7 @@ func listsOfADay(t *testing.T, s *Store, kidID string, from time.Time) string {
 		if err := s.Expire(ctx, now); err != nil {
 			t.Fatal(err)
 		}
+		// As far ahead as Home looked in the version before.
 		home, err := s.DueEntries(ctx, kidID, time.Hour, now, schedule.DayEnd(time.UTC, now))
 		if err != nil {
 			t.Fatal(err)
