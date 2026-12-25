@@ -118,7 +118,7 @@ var Methods = map[string]rpc.MethodAccess{
 	"/happybabytracker.v1.HappybabytrackerService/GetVisit":                       {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
 	"/happybabytracker.v1.HappybabytrackerService/UpdateVisit":                    {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
 	"/happybabytracker.v1.HappybabytrackerService/DeleteVisit":                    {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
-	"/happybabytracker.v1.HappybabytrackerService/RecordVisitOutcome":             {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id"},
+	"/happybabytracker.v1.HappybabytrackerService/RecordVisitOutcome":             {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id", OwnIdempotencyKey: true},
 	"/happybabytracker.v1.HappybabytrackerService/ListSymptoms":                   {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},
 	"/happybabytracker.v1.HappybabytrackerService/CreateSymptom":                  {Permission: PermEntryWrite, ResourceType: "kid", ResourceField: "kid_id", OwnIdempotencyKey: true},
 	"/happybabytracker.v1.HappybabytrackerService/GetSymptom":                     {Permission: PermEntryRead, ResourceType: "kid", ResourceField: "kid_id"},

@@ -164,6 +164,44 @@ func TestARepeatedRequestIsNotRefused(t *testing.T) {
 	}
 }
 
+// TestARepeatedOutcomeIsStoredOnce: also at the revision that the first one left behind, and with entries of other modules.
+func TestARepeatedOutcomeIsStoredOnce(t *testing.T) {
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
+	k := mustKid(t, s, ana.ID, "Lía")
+	v := mustVisit(t, s, k.ID, ana.ID, newVisit(t0.Add(-time.Hour)))
+	growth := newGrowth(t, "2026-11-20")
+	record := func(ctx context.Context, revision int, now time.Time) (VisitDetail, error) {
+		return s.RecordOutcome(ctx, k.ID, ana.ID, v.ID, revision, VisitOutcome{NotesSet: true, Notes: strp("Healthy"), Growth: &growth,
+			Vaccinations: []model.Administration{newAdministration("2026-11-20", "polio")}, Medications: []model.Medication{timesCourse(t0, "08:00")}}, now)
+	}
+	first, err := record(keyed("key-1", "one"), 0, t0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, err := record(keyed("key-1", "one"), 0, t0.Add(time.Minute))
+	if err != nil || !reflect.DeepEqual(again, first) {
+		t.Errorf("the repeat got %+v, %v; want the stored %+v", again, err, first)
+	}
+	if _, err := record(keyed("key-1", "two"), 1, t0); !errors.Is(err, ErrKeyReused) {
+		t.Errorf("the same key with other content: %v, want ErrKeyReused", err)
+	}
+	if _, err := record(keyed("key-2", "one"), 0, t0); !errors.Is(err, ErrStale) {
+		t.Errorf("another request at the revision of before: %v, want ErrStale", err)
+	}
+	for _, table := range []string{"growth_measurements", "vaccine_doses", "medications"} {
+		if n := countRows(t, s, table, k.ID); n != 1 {
+			t.Errorf("%d rows in %s, want 1", n, table)
+		}
+	}
+	if _, err := s.RecordOutcome(keyed("key-2", "three"), k.ID, ana.ID, v.ID, 1, VisitOutcome{Medications: []model.Medication{timesCourse(t0, "08:00")}}, t0); err != nil {
+		t.Errorf("another outcome: %v", err)
+	}
+	if n := countRows(t, s, "medications", k.ID); n != 2 {
+		t.Errorf("%d courses after another outcome, want 2", n)
+	}
+}
+
 // TestARefusedRequestKeepsNoKey: a save that was refused is sent again with the same key and a correction.
 func TestARefusedRequestKeepsNoKey(t *testing.T) {
 	s, k, ana, course := doseCourse(t)

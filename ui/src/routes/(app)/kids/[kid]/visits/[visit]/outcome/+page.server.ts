@@ -15,6 +15,7 @@ import {
 	type OutcomeSections
 } from '#lib/server/outcome-form.js';
 import { VISIT_REFUSALS } from '#lib/server/visit-form.js';
+import { newRequestKey, requestKey } from '#lib/server/request-key.js';
 import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -56,24 +57,27 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 		blanks,
 		values: outcomeCreateValues(blanks, visit),
 		current: outcomeCurrent(visit),
-		notPast: visit.status === 'past' ? null : VISIT_REFUSALS.not_past
+		notPast: visit.status === 'past' ? null : VISIT_REFUSALS.not_past,
+		key: newRequestKey()
 	};
 };
 
 export const actions: Actions = {
 	save: async ({ request, locals, params }) => {
 		const { kid, visit, sections } = await stored(locals, params);
-		const { values, input, field, fields } = readOutcomeForm(await request.formData(), {
+		const posted = await request.formData();
+		const { values, input, field, fields } = readOutcomeForm(posted, {
 			zone: kid.timeZone,
 			sections
 		});
-		const extra = { form: 'save' as const };
+		const key = requestKey(posted);
+		const extra = { form: 'save' as const, key };
 		const current = outcomeCurrent(visit);
 		if (!input) {
 			if (field === 'revision') return outcomeStale(values, current, extra);
 			return outcomeFieldsFailure(values, fields, extra);
 		}
-		const r = await locals.api.visits.outcome(kid.id, visit.id, input);
+		const r = await locals.api.visits.outcome(kid.id, visit.id, input, key);
 		if (!r.ok) return outcomeApiFailure(values, r, current, extra);
 		redirectSaved(request, visitPath(kid.id, visit.id), 'Visit recorded');
 	}

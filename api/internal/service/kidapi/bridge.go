@@ -150,7 +150,7 @@ func serve[Res any, PRes interface {
 var requestKeyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{22,64}$`)
 
 // serveOnce is serve for a method that adds an entry: the store keeps the request's Idempotency-Key, if it has one, with
-// the entry, and answers a repeat with it.
+// the entry (an outcome's with its visit), and answers a repeat with it.
 func serveOnce[Res any, PRes interface {
 	*Res
 	proto.Message

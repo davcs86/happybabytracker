@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/davcs86/happybabytracker/api/internal/constants"
 	apiv1 "github.com/davcs86/happybabytracker/gen/happybabytracker/v1"
 )
 
@@ -37,6 +38,8 @@ func TestEveryNewEntryTakesARequestKey(t *testing.T) {
 		"CreateDose":        {"medication-doses", nil}, // of a course of its own
 		"CreateVaccination": {"vaccinations", map[string]any{"given_on": "2026-11-20", "antigens": []string{"polio", "hib"}}},
 		"CreateMilestone":   {"milestones", map[string]any{"item": firstItem(t, 2).ID, "reached_on": "2026-11-01"}},
+		// It adds entries to a visit of its own.
+		"RecordVisitOutcome": {"", map[string]any{"medications": []any{medBody(nil)}}},
 	}
 	var marked []string
 	for procedure, rule := range apiv1.Methods {
@@ -56,19 +59,24 @@ func TestEveryNewEntryTakesARequestKey(t *testing.T) {
 			}
 			k := newKit(t)
 			kid, ana, _ := k.trackerKid()
-			path, body := "/v1/kids/"+kid+"/"+c.path, c.body
-			if body == nil {
+			path, body, status, note := "/v1/kids/"+kid+"/"+c.path, c.body, http.StatusCreated, "note"
+			switch rpc {
+			case "CreateDose":
 				body = map[string]any{"medication": k.createMedication(ana, kid, medBody(nil))["id"]}
+			case "RecordVisitOutcome":
+				one, revision := k.pastVisit(ana, kid, t0.Add(-2*time.Hour))
+				path, status, note = one+"/outcome", http.StatusOK, "outcome_notes"
+				body = withOverrides(body, map[string]any{"revision": revision})
 			}
 			k.key = keyOne
 			first := k.do(http.MethodPost, path, ana, body)
-			if first.Code != http.StatusCreated {
+			if first.Code != status {
 				t.Fatalf("first: %d %s", first.Code, first.Body)
 			}
-			if again := k.do(http.MethodPost, path, ana, body); again.Code != http.StatusCreated || again.Body.String() != first.Body.String() {
+			if again := k.do(http.MethodPost, path, ana, body); again.Code != status || again.Body.String() != first.Body.String() {
 				t.Errorf("the repeat got %d %s, want the stored %s", again.Code, again.Body, first.Body)
 			}
-			wantErr(t, k.do(http.MethodPost, path, ana, withOverrides(body, map[string]any{"note": "another"})), http.StatusConflict, "idempotency_key_reused")
+			wantErr(t, k.do(http.MethodPost, path, ana, withOverrides(body, map[string]any{note: "another"})), http.StatusConflict, "idempotency_key_reused")
 			// The kit passes the header on unread.
 			for _, bad := range []string{"short", keyOne + "!", strings.Repeat("a", 65)} {
 				k.key = bad
@@ -77,6 +85,22 @@ func TestEveryNewEntryTakesARequestKey(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestARepeatedOutcomeLogsNoNewRows: the log line counts what an outcome added.
+func TestARepeatedOutcomeLogsNoNewRows(t *testing.T) {
+	k := newKit(t)
+	kid, ana, _ := k.trackerKid()
+	one, revision := k.pastVisit(ana, kid, t0.Add(-2*time.Hour))
+	k.key = keyOne
+	for range 2 {
+		if rec := k.do(http.MethodPost, one+"/outcome", ana, map[string]any{"revision": revision, "medications": []any{medBody(nil)}}); rec.Code != http.StatusOK {
+			t.Fatalf("outcome: %d %s", rec.Code, rec.Body)
+		}
+	}
+	if n := strings.Count(k.Log.String(), `"`+constants.LogFieldOutcomeMedications+`"`); n != 1 {
+		t.Errorf("%d log lines say what was added, want 1", n)
 	}
 }
 

@@ -434,7 +434,7 @@ var specRecordVisitOutcome = &spec{route: "POST /v1/kids/{kid}/visits/{entry}/ou
 
 // RecordVisitOutcome serves POST /v1/kids/{kid}/visits/{entry}/outcome.
 func (a *API) RecordVisitOutcome(ctx context.Context, req *connect.Request[apiv1.RecordVisitOutcomeRequest]) (*connect.Response[apiv1.RecordVisitOutcomeResponse], error) {
-	return serve[apiv1.RecordVisitOutcomeResponse](ctx, a, req.Msg, specRecordVisitOutcome, Deps.recordOutcome)
+	return serveOnce[apiv1.RecordVisitOutcomeResponse](ctx, a, req, specRecordVisitOutcome, Deps.recordOutcome)
 }
 
 var specListSymptoms = &spec{route: "GET /v1/kids/{kid}/symptoms", path: []pathValue{{"kid_id", "kid"}}, place: placeQuery, wrap: "", out: outJSON}

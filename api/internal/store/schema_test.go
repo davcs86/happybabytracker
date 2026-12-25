@@ -125,6 +125,9 @@ func withRequestKey(name string, w tableShape) tableShape {
 	w.Columns = append(w.Columns, "request_key TEXT notnull=0 dflt=<nil> pk=0", "request_hash BLOB notnull=0 dflt=<nil> pk=0")
 	w.Indexes = append(w.Indexes, normalise(fmt.Sprintf("CREATE UNIQUE INDEX %[1]s_request ON %[1]s (%[2]s) WHERE request_key IS NOT NULL", name, unique)))
 	slices.Sort(w.Indexes)
+	if name == "visits" {
+		w.Columns = append(w.Columns, "outcome_key TEXT notnull=0 dflt=<nil> pk=0", "outcome_hash BLOB notnull=0 dflt=<nil> pk=0")
+	}
 	return w
 }
 

@@ -30,6 +30,8 @@ test.beforeAll(async ({ browser }) => {
 });
 
 const NO_ANSWER = 'No answer. We can’t tell whether it worked. Check before you try again.';
+const ALREADY_SAVED =
+	'This was already saved, with the values from before your change. You can change it in the list.';
 const toasts = (page: Page) => page.locator('[data-sonner-toast]');
 const toast = (page: Page, text: string) => toasts(page).filter({ hasText: text });
 const action = (name: string) => (url: URL) => url.search.startsWith(`?/${name}`);
@@ -278,6 +280,45 @@ for (const [form, { list, entry, fill }] of Object.entries(ADDS)) {
 	});
 }
 
+for (const changed of [false, true]) {
+	test(`a visit recorded again after its answer was lost${changed ? ' and a change' : ''} adds its course once`, async ({
+		page
+	}) => {
+		const kid = await anasKid(page);
+		const visits = `/kids/${kid.id}/visits`;
+		await postRedirect(page, `${visits}/new?/save`, {
+			starts_at: new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 16),
+			duration_min: '30',
+			kind: 'well_child'
+		});
+		const html = await (await page.request.get(visits)).text();
+		const [visit] = html.match(new RegExp(`${visits}/[0-9a-f-]{36}`))!;
+		const link = (p: Page) => p.getByRole('link', { name: 'Record the visit' });
+		const sheet = await openSheet(page, visit, link, 'After the visit');
+		await sheet.getByRole('checkbox', { name: 'Add a medication', exact: true }).check();
+		const course = sheet.getByRole('group', { name: 'Medication 1', exact: true });
+		await course.getByLabel('Name', { exact: true }).fill('Amoxicillin');
+		await course.getByLabel('Dose', { exact: true }).fill('5 ml');
+		const save = sheet.getByRole('button', { name: 'Save', exact: true });
+		await page.route(action('save'), lose);
+		await save.click();
+		await expect(sheet.getByRole('alert')).toHaveText(NO_ANSWER);
+		await page.unrouteAll({ behavior: 'wait' });
+		if (changed) await course.getByLabel('Dose', { exact: true }).fill('7 ml');
+		await save.click();
+		if (changed) {
+			await expect(sheet.getByRole('alert')).toHaveText(ALREADY_SAVED);
+			await expect(course.getByLabel('Dose', { exact: true })).toHaveValue('7 ml');
+		} else {
+			await expect(toast(page, 'Visit recorded')).toBeVisible();
+			await expect(sheet).toHaveCount(0);
+		}
+		await page.goto(`/kids/${kid.id}/medication`);
+		await expect(page.getByRole('heading', { level: 3, name: 'Amoxicillin' })).toHaveCount(1);
+		await expect(page.getByRole('main')).toContainText('5 ml');
+	});
+}
+
 test('a bottle saved again after a change says that it was saved before, with the old values', async ({
 	page
 }) => {
@@ -289,9 +330,7 @@ test('a bottle saved again after a change says that it was saved before, with th
 	await page.unrouteAll({ behavior: 'wait' });
 	await volume.fill('120');
 	await save.click();
-	await expect(sheet.getByRole('alert')).toHaveText(
-		'This was already saved, with the values from before your change. You can change it in the list.'
-	);
+	await expect(sheet.getByRole('alert')).toHaveText(ALREADY_SAVED);
 	await expect(volume).toHaveValue('120');
 	await sheet.getByRole('button', { name: 'Close' }).click();
 	await expect(page.getByRole('region', { name: 'Today' })).toContainText('95 ml');

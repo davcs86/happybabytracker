@@ -193,11 +193,18 @@ describe('calls', () => {
 		const answer = () => {
 			throw refuse(Code.Unavailable, 'away');
 		};
-		const { api, calls } = fake({ createBottle: answer, createDose: answer, createGrowth: answer });
+		const { api, calls } = fake({
+			createBottle: answer,
+			createDose: answer,
+			recordVisitOutcome: answer,
+			createGrowth: answer
+		});
 		await api.tracker('bottles').create('k1', {}, 'a-key');
 		await api.doses.create('k1', {}, 'a-key');
+		await api.visits.outcome('k1', 'v1', {}, 'a-key');
 		await api.createGrowth('k1', {});
 		expect(calls.map((c) => c.headers)).toEqual([
+			{ 'Idempotency-Key': 'a-key' },
 			{ 'Idempotency-Key': 'a-key' },
 			{ 'Idempotency-Key': 'a-key' },
 			undefined

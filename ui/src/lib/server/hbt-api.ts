@@ -1808,14 +1808,14 @@ export function createApi(clients: ApiClients) {
 						call('delete_visit', M.deleteVisit, { kid_id: k, entry_id: i, linked }, NONE)
 					)
 				),
-			outcome: (kidId: string, id: string, input: EntryBody) =>
+			outcome: (kidId: string, id: string, input: EntryBody, key?: string) =>
 				withKidEntry(kidId, id, (k, i) =>
 					call(
 						'visit_outcome',
 						M.recordVisitOutcome,
 						{ ...object(input), kid_id: k, entry_id: i },
 						toVisitDetail,
-						{ wrap: 'visit' }
+						{ wrap: 'visit', key }
 					)
 				),
 			calendar: (kidId: string, id: string, detail: VisitCalendarDetail): Promise<ExportResult> =>

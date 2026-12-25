@@ -281,9 +281,11 @@ func (e *OutcomeRowError) Error() string { return "store: outcome " + e.Section 
 func (e *OutcomeRowError) Unwrap() error { return e.Err }
 
 // RecordOutcome adds o to the visit in one transaction: ErrStale unless revision is the stored one, ErrNotPast for
-// a visit that is not past, an OutcomeRowError for a refused row. It adds 1 to the revision.
+// a visit that is not past, an OutcomeRowError for a refused row. It adds 1 to the revision. A repeat of the visit's last
+// outcome, as WithRequestKey has it, adds nothing, at whatever revision.
 func (s *Store) RecordOutcome(ctx context.Context, kidID, actorID, visitID string, revision int, o VisitOutcome, now time.Time) (VisitDetail, error) {
 	var out VisitDetail
+	req, keyed := ctx.Value(requestKeyCtx{}).(requestKey)
 	err := s.inTx(ctx, func(tx *sql.Tx) error {
 		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
 			return err
@@ -291,6 +293,16 @@ func (s *Store) RecordOutcome(ctx context.Context, kidID, actorID, visitID strin
 		v, err := readVisit(ctx, tx, kidID, visitID)
 		if err != nil {
 			return err
+		}
+		if keyed {
+			again, err := req.recorded(ctx, tx, kidID, visitID)
+			if err != nil {
+				return err
+			}
+			if again {
+				out, err = readVisitDetail(ctx, tx, kidID, visitID)
+				return err
+			}
 		}
 		if v.Revision != revision {
 			return ErrStale
@@ -321,6 +333,11 @@ func (s *Store) RecordOutcome(ctx context.Context, kidID, actorID, visitID strin
 			WHERE kid_id = ? AND id = ?`, notes, actorID, now.Unix(), kidID, visitID)
 		if err := oneRow(res, err); err != nil {
 			return err
+		}
+		if keyed {
+			if err := req.keepOutcome(ctx, tx, kidID, visitID); err != nil {
+				return err
+			}
 		}
 		out, err = readVisitDetail(ctx, tx, kidID, visitID)
 		return err

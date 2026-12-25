@@ -109,7 +109,7 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"*happybabytracker/v1/happybabytracker.proto\x12\x13happybabytracker.v1\x1a happybabytracker/v1/access.proto\x1a\x1fhappybabytracker/v1/admin.proto\x1a!happybabytracker/v1/catalog.proto\x1a happybabytracker/v1/export.proto\x1a happybabytracker/v1/health.proto\x1a(happybabytracker/v1/health_records.proto\x1a!happybabytracker/v1/invites.proto\x1a\x1ehappybabytracker/v1/kids.proto\x1a\x1chappybabytracker/v1/me.proto\x1a'happybabytracker/v1/notifications.proto\x1a\"happybabytracker/v1/timeline.proto\x1a\"happybabytracker/v1/trackers.proto\x1a\x1ftenantkit/auth/v1/options.proto\"\x12\n" +
 	"\x10GetStatusRequest\"#\n" +
 	"\x11GetStatusResponse\x12\x0e\n" +
-	"\x02ok\x18\x01 \x01(\bR\x02ok2\x9fy\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok2\xa3y\n" +
 	"\x17HappybabytrackerService\x12b\n" +
 	"\tGetStatus\x12%.happybabytracker.v1.GetStatusRequest\x1a&.happybabytracker.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12s\n" +
 	"\vListParents\x12'.happybabytracker.v1.ListParentsRequest\x1a(.happybabytracker.v1.ListParentsResponse\"\x11\x8a\xb5\x18\r\n" +
@@ -327,9 +327,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\vUpdateVisit\x12'.happybabytracker.v1.UpdateVisitRequest\x1a(.happybabytracker.v1.UpdateVisitResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\ventry:write\x12s\n" +
 	"\vDeleteVisit\x12'.happybabytracker.v1.DeleteVisitRequest\x1a(.happybabytracker.v1.DeleteVisitResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12\x88\x01\n" +
-	"\x12RecordVisitOutcome\x12..happybabytracker.v1.RecordVisitOutcomeRequest\x1a/.happybabytracker.v1.RecordVisitOutcomeResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12u\n" +
+	"\ventry:write\x12\x8c\x01\n" +
+	"\x12RecordVisitOutcome\x12..happybabytracker.v1.RecordVisitOutcomeRequest\x1a/.happybabytracker.v1.RecordVisitOutcomeResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12u\n" +
 	"\fListSymptoms\x12(.happybabytracker.v1.ListSymptomsRequest\x1a).happybabytracker.v1.ListSymptomsResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12}\n" +

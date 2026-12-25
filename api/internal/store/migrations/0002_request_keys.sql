@@ -37,6 +37,10 @@ ALTER TABLE visits ADD COLUMN request_key TEXT;
 ALTER TABLE visits ADD COLUMN request_hash BLOB;
 CREATE UNIQUE INDEX visits_request ON visits (created_by, request_key) WHERE request_key IS NOT NULL;
 
+-- The same of the last request that recorded the visit's outcome, which may have added entries of several tables.
+ALTER TABLE visits ADD COLUMN outcome_key TEXT;
+ALTER TABLE visits ADD COLUMN outcome_hash BLOB;
+
 ALTER TABLE symptoms ADD COLUMN request_key TEXT;
 ALTER TABLE symptoms ADD COLUMN request_hash BLOB;
 CREATE UNIQUE INDEX symptoms_request ON symptoms (created_by, request_key) WHERE request_key IS NOT NULL;

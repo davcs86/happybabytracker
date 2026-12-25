@@ -108,6 +108,7 @@
 					{form.message}
 				</Alert.Root>
 			{/if}
+			<input type="hidden" name="idempotency-key" value={form?.key ?? data.key} />
 			<input type="hidden" name="revision" value={current.revision} />
 			<input type="hidden" name="outcome_notes_original" value={current.notes} />
 

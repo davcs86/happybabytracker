@@ -488,6 +488,7 @@ service HappybabytrackerService {
   // Records a past visit's outcome and the records it creates.
   rpc RecordVisitOutcome(RecordVisitOutcomeRequest) returns (RecordVisitOutcomeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Lists a kid's symptoms, newest first.

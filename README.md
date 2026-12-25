@@ -497,10 +497,10 @@ contract change and the image that implements it arrive together, and a commit w
 `EXPOSE` lines.
 
 Deploy and rollback: both images ship together (the bump PR pins both). Migration 0002 (the request
-key of an entry) is forward-only: the API before it does not start on the new database, neither `serve` nor
-`admin` (`migrate: stream "tenant" is at version 2, newer than this binary's 1`). Take an `edge-backup` archive
-right before the deploy. A rollback is both pins back plus a restore of the last `edge-backup` archive; anything
-written since it is lost.
+keys of an entry and of a visit's outcome) is forward-only: the API before it does not start on the
+new database, neither `serve` nor `admin` (`migrate: stream "tenant" is at version 2, newer than
+this binary's 1`). Take an `edge-backup` archive right before the deploy. A rollback is both pins
+back plus a restore of the last `edge-backup` archive; anything written since it is lost.
 
 ## Third-party data
 
