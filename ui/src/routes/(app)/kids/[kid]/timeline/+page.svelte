@@ -17,7 +17,7 @@
 
 	let { data }: PageProps = $props();
 
-	const clock = ticking(Date.now, SECOND);
+	const clock = ticking(() => data.now, SECOND);
 	const now = $derived(new Date(clock.now));
 	const since = $derived(data.last && data.running ? sinceLast(data.last, data.running, now) : []);
 	const timers = $derived<Timer[]>([

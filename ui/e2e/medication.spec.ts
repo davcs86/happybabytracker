@@ -406,6 +406,43 @@ test('a page left open past midnight names its days anew, also once a phone has 
 	await expect(iron).toContainText(/Last dose logged \d+ \w{3}/);
 });
 
+// A zone where it is that hour now, to stand near midnight at any time of the day.
+const zoneAt = (hour: string) =>
+	Intl.supportedValuesOf('timeZone').find(
+		(z) => z.includes('/') && instantToLocalInput(minute(0), z).slice(11, 13) === hour
+	)!;
+
+for (const [name, off, hour] of [
+	['a day ahead', 24 * H, '12'],
+	['a day behind', -24 * H, '12'],
+	['an hour ahead, late in the evening', H, '23'],
+	['an hour behind, just past midnight', -H, '00']
+] as const) {
+	test(`a phone ${name} names today's dose as today's`, async ({ page }) => {
+		const timeZone = zoneAt(hour);
+		const left = 60 - Number(instantToLocalInput(minute(0), timeZone).slice(14));
+		test.skip(hour === '23' && left < 3, 'the day would be over before the page has opened');
+		await asParent(page, ana);
+		const kid = await newKid(page, { name: 'Mia', birthDate: MIA_BIRTH, timeZone });
+		const { id } = await seedCourse(page, kid, { name: 'Iron drops' });
+		await seedDose(page, kid, id);
+		await page.clock.install({ time: Date.now() + off });
+		await page.goto(pageUrl(kid));
+		const iron = card(page, 'Iron drops');
+		await untilHydrated(amountOf(iron));
+		await page.clock.runFor(2 * MS_PER_MINUTE);
+		await expect(iron).toContainText(/Last dose logged at \d\d:\d\d/);
+		await expect(doseLinks(page).first()).not.toContainText(/yesterday|tomorrow/i);
+
+		// The phone puts its clock right: the load after a save takes the difference anew.
+		await page.clock.setSystemTime(Date.now());
+		await submit(logNow(iron));
+		await expect(doseLinks(page)).toHaveCount(2);
+		await page.clock.runFor(2 * MS_PER_MINUTE);
+		await expect(iron).toContainText(/Last dose logged at \d\d:\d\d/);
+	});
+}
+
 const toast = (page: Page, text: string) =>
 	page.locator('[data-sonner-toast]').filter({ hasText: text });
 

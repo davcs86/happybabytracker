@@ -35,6 +35,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 	const list = milestones.ok ? openChecklist(milestones.data.checklists) : null;
 	return {
 		kid: kid.data,
+		now: Date.now(),
 		running: home.data.running,
 		quickLog: quickLog(home.data.band, home.data.modules, home.data.running, home.data.last),
 		milestoneList: list && checklistTitle(list.ageMonths),

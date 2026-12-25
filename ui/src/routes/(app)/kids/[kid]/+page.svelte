@@ -23,7 +23,7 @@
 	const forms = pageForms();
 
 	// One clock for every "x ago" and running timer on the page.
-	const clock = ticking(Date.now, SECOND);
+	const clock = ticking(() => data.now, SECOND);
 	const now = $derived(new Date(clock.now));
 
 	const timers = $derived<Timer[]>([

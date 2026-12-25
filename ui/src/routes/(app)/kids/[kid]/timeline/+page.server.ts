@@ -45,6 +45,7 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies, paren
 	const day = (date: string) =>
 		timelineSearch({ ...filter, from: date, to: date, cursor: null }, null);
 	const view = {
+		now: now.getTime(),
 		week: weekR.ok
 			? weekCells(weekR.data, now, zone, unit).map((c) => ({
 					...c,

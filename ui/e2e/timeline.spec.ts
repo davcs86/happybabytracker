@@ -565,10 +565,30 @@ test.describe('as Ana', () => {
 			.toEqual(['22:00 Sleep 22:00–06:00 +1 day (8 h)']);
 	});
 
+	test('a phone a day ahead: Timeline and Home go by the server’s clock', async ({ page }) => {
+		test.skip(new Date().getUTCHours() < 1, 'the entry would fall on yesterday');
+		const kid = await addKid(page);
+		const at = instantToLocalInput(new Date(Date.now() - 30 * MS_PER_MINUTE).toISOString(), 'UTC');
+		await logEntry(page, kid.id, 'diapers', { kind: 'wet', at });
+		await page.clock.install({ time: Date.now() + 24 * 60 * MS_PER_MINUTE });
+		await page.goto(`/kids/${kid.id}/timeline`);
+		await untilHydrated(page.getByLabel('From', { exact: true }));
+		await page.clock.runFor(2000);
+		await expect(dayHeadings(page)).toHaveText(['Today']);
+		await expect(page.getByRole('region', { name: 'Since last' })).toContainText(/3\d min ago/);
+
+		// A link of the page that runs already, so Home runs, too, once it is there.
+		await page.getByRole('link', { name: 'Home', exact: true }).first().click();
+		const tiles = page.getByRole('region', { name: 'Quick log' }).getByRole('listitem');
+		await expect(tiles.first()).toBeVisible();
+		await page.clock.runFor(2000);
+		await expect(tiles.filter({ hasText: 'Diaper' })).toContainText(/3\d min ago/);
+	});
+
 	test('Since last, the week strip, the age line and the day filter', async ({ page }) => {
 		test.skip(new Date().getUTCHours() < 2, 'entries would fall on yesterday');
 		const kid = await addKid(page);
-		// One whole minute for both entries and the browser's clock, so "30 min ago" cannot tick to 31 mid-test.
+		// The page goes by the server's clock, so the next minute may begin before it has loaded.
 		const base = Math.floor(Date.now() / MS_PER_MINUTE) * MS_PER_MINUTE;
 		const at = (m: number) =>
 			instantToLocalInput(new Date(base - m * MS_PER_MINUTE).toISOString(), 'UTC');
@@ -579,7 +599,6 @@ test.describe('as Ana', () => {
 			volume_unit: 'ml',
 			at: at(30)
 		});
-		await page.clock.setFixedTime(base + 20_000);
 		await page.goto(`/kids/${kid.id}/timeline`);
 
 		await expect(page.getByRole('heading', { name: 'Timeline', level: 1 })).toBeVisible();
@@ -588,8 +607,8 @@ test.describe('as Ana', () => {
 
 		const since = page.getByRole('region', { name: 'Since last' });
 		await expect(since).toContainText('Last feed');
-		await expect(since).toContainText(/30 min ago/);
-		await expect(since).toContainText(/1 h 30 min ago/);
+		await expect(since).toContainText(/3[01] min ago/);
+		await expect(since).toContainText(/1 h 3[01] min ago/);
 
 		const strip = page.getByRole('region', { name: 'Last 7 days' });
 		await expect(strip.getByRole('listitem').getByRole('link')).toHaveCount(7);
