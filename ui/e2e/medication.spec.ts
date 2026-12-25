@@ -443,6 +443,26 @@ for (const [name, off, hour] of [
 	});
 }
 
+// A scroll that begins on a link touches it: an answer fetched then would still be shown hours later.
+test('a link that was only touched before opens with what is true now', async ({ page }) => {
+	const kid = await mia(page);
+	const { id } = await seedCourse(page, kid, { name: 'Iron drops', every: 24 });
+	await seedDose(page, kid, id);
+	await page.goto(`/kids/${kid.id}`);
+	const link = page.locator(`a[href="${pageUrl(kid)}"]`).first();
+	await untilHydrated(link);
+	const early = page
+		.waitForResponse((r) => r.url().includes(`${pageUrl(kid)}/__data.json`), { timeout: 1000 })
+		.catch(() => null);
+	await link.dispatchEvent('touchstart');
+	await early;
+	// Another device logs a dose meanwhile.
+	await seedDose(page, kid, id);
+	await link.click();
+	await onMedication(page, kid);
+	await expect(doseLinks(page)).toHaveCount(2);
+});
+
 const toast = (page: Page, text: string) =>
 	page.locator('[data-sonner-toast]').filter({ hasText: text });
 
