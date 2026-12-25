@@ -28,6 +28,7 @@ const adminMay = (path: string) =>
 	isAdminArea(path) ||
 	path === '/' ||
 	path === '/account' ||
+	path === '/account/sessions' ||
 	path === '/api/session' ||
 	path.startsWith('/account/tokens');
 

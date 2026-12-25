@@ -10,6 +10,20 @@ import { addKid, adminPage, newLink, signedInParent, signInParent } from './hbt'
 const sessions = (page: import('@playwright/test').Page) =>
 	page.getByRole('list', { name: 'Signed-in devices' }).getByRole('listitem');
 
+test('the old address of the signed-in devices leads to Account, for a parent and for the admin', async ({
+	page,
+	browser
+}) => {
+	await signedInParent(page, 'Ana');
+	const admin = await adminPage(browser);
+	for (const person of [page, admin]) {
+		await person.goto('/account/sessions');
+		await expect(person).toHaveURL('/account');
+		await expect(person.getByRole('heading', { name: 'Signed-in devices' })).toBeVisible();
+	}
+	await admin.context().close();
+});
+
 test('units and display name persist', async ({ page }) => {
 	await signedInParent(page, 'Ana');
 	await page.goto('/account');
