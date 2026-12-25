@@ -551,6 +551,7 @@ for (const [name, off, hour] of [
 		const data = '**/__data.json*';
 		if (off > 0) await page.route(data, (route) => route.abort());
 		await amountOf(iron).fill('7 ml');
+		await seedDose(page, kid, id);
 		await page.clock.setSystemTime(Date.now());
 		await page.clock.runFor(2 * MS_PER_MINUTE);
 		await expect(iron).toContainText(/Last dose logged at \d\d:\d\d/);
@@ -558,9 +559,14 @@ for (const [name, off, hour] of [
 		await expect(amountOf(iron)).toHaveValue('7 ml');
 		await page.unroute(data);
 
+		// Once the answer is there, half a second passes until a button answers.
+		await page.clock.runFor(2 * MS_PER_MINUTE);
+		await expect(doseLinks(page)).toHaveCount(2);
+		await page.clock.runFor(500);
+
 		// The load after a save takes the difference anew.
 		await submit(logNow(iron));
-		await expect(doseLinks(page)).toHaveCount(2);
+		await expect(doseLinks(page)).toHaveCount(3);
 		await page.clock.runFor(2 * MS_PER_MINUTE);
 		await expect(iron).toContainText(/Last dose logged at \d\d:\d\d/);
 	});
