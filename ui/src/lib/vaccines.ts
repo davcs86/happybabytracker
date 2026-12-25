@@ -14,9 +14,9 @@ import type {
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const before = (n: number, one: string) => `${n}-${one}`;
 
-// A schedule counts weeks or months in the first year; from there an age is in years and months.
+// An age is said as the schedules say it: one year, but else in months below two years, then in years and months.
 function visitAge({ n, unit }: VaccineAge, part: typeof count): string {
-	if (unit !== 'm' || n < 12) return part(n, VACCINE_UNIT_LABEL[unit].one);
+	if (unit !== 'm' || (n < 24 && n !== 12)) return part(n, VACCINE_UNIT_LABEL[unit].one);
 	const months = n % 12;
 	return [part((n - months) / 12, 'year'), months && part(months, 'month')]
 		.filter(Boolean)
@@ -25,7 +25,7 @@ function visitAge({ n, unit }: VaccineAge, part: typeof count): string {
 
 const visitName = (from: VaccineAge) => (from.n === 0 ? 'Birth' : visitAge(from, count));
 
-// "2-month vaccines", "1-year 6-month vaccines"; groupTitle of the PDF (export/vaccines.go) says the same ages.
+// "2-month vaccines", "18-month vaccines", "3-year 4-month vaccines"; groupTitle of the PDF (export/vaccines.go) says the same ages.
 export const groupTitle = ({ from }: Pick<VaccineGroup, 'from'>) =>
 	`${from.n === 0 ? 'Birth' : visitAge(from, before)} vaccines`;
 

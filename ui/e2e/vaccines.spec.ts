@@ -177,8 +177,8 @@ test('a kid on a schedule sees the visits in age order with status texts', async
 		/4-month vaccines.*Overdue/,
 		/6-month vaccines.*Overdue/,
 		/1-year vaccines.*Due/,
-		/1-year 3-month vaccines.*Upcoming/,
-		/1-year 6-month vaccines.*Upcoming/,
+		/15-month vaccines.*Upcoming/,
+		/18-month vaccines.*Upcoming/,
 		/4-year vaccines.*Upcoming/,
 		/11-year vaccines.*Upcoming/,
 		/11-year 6-month vaccines.*Upcoming/,
@@ -192,7 +192,7 @@ test('a kid on a schedule sees the visits in age order with status texts', async
 	await expect(rsv).toHaveAccessibleName(/Available/);
 	await expect(rsv).toContainText('May not be needed, depending on the product. Usual window');
 	await expect(line(group(page, '1-year vaccines'), 'MMR · dose 1')).toHaveAccessibleName(/Due/);
-	await expect(line(group(page, '1-year 3-month vaccines'), 'DTaP · dose 4')).toHaveAccessibleName(
+	await expect(line(group(page, '15-month vaccines'), 'DTaP · dose 4')).toHaveAccessibleName(
 		/Upcoming/
 	);
 	// Dates are the short ones; the code form is nowhere on the page.

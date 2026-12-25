@@ -66,14 +66,15 @@ var (
 	}
 )
 
-// groupTitle says ages as vaccines.ts does: "Birth", "2-month vaccines", and from a year on "1-year 6-month vaccines".
+// groupTitle says ages as vaccines.ts does: "Birth", "2-month vaccines", "1-year vaccines", "18-month vaccines", and from
+// two years on "3-year 4-month vaccines".
 func groupTitle(a vaccines.Age) string {
 	if a.N == 0 {
 		return birthGroup
 	}
 	part := func(n int, u vaccines.Unit) string { return strconv.Itoa(n) + "-" + unitOne[u] + " " }
 	age := part(a.N, a.Unit)
-	if a.Unit == vaccines.UnitMonth && a.N >= 12 {
+	if a.Unit == vaccines.UnitMonth && (a.N == 12 || a.N >= 24) {
 		age = part(a.N/12, vaccines.UnitYear)
 		if m := a.N % 12; m > 0 {
 			age += part(m, vaccines.UnitMonth)

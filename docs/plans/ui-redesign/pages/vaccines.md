@@ -116,8 +116,11 @@ Phone frame 390 px wide, content height 2100 px; side-nav frame 980 px wide, con
 ## Owner decision 2026-12-24: names of the visits
 
 - A visit is "2-month vaccines", "12-week vaccines", "1-year vaccines", and its button "Record 2-month vaccines"; in
-  place of "Record 12 weeks vaccines" and the like above. The PDF uses the same names. A visit from 12 months on is in
-  years and months, "1-year 6-month vaccines". An age that stands alone stays "2 months".
+  place of "Record 12 weeks vaccines" and the like above. The PDF uses the same names. An age that stands alone stays
+  "2 months".
+- An age below two years is in months, as the official schedules have it: "15-month vaccines", but 12 months is
+  "1-year vaccines". From two years on it is in years and months, "3-year 4-month vaccines" (2026-12-25; before:
+  "1-year 3-month vaccines").
 
 ## Owner decision 2026-12-24: the open doses first
 
