@@ -496,12 +496,11 @@ contract change and the image that implements it arrive together, and a commit w
 `scripts/platform-manifest-test.sh` (CI job `platform-manifest`) checks it against the platform's schema and the Dockerfiles'
 `EXPOSE` lines.
 
-Deploy and rollback: both images ship together (the bump PR pins both). Migrations 0006 (sickness, medication,
-reminders) and 0007 (milestones) are forward-only: an older API refuses a database whose schema is newer than
-its own, and the previous UI rejects the home list's medication entries, so rolling back the UI alone breaks
-the home page of a kid whose Due list has a medication entry. Take an `edge-backup` archive right before the
-deploy. A rollback is both pins back plus a restore of the last `edge-backup` archive; anything written since
-it is lost.
+Deploy and rollback: both images ship together (the bump PR pins both). Migration 0002 (the request
+key of an entry) is forward-only: the API before it does not start on the new database, neither `serve` nor
+`admin` (`migrate: stream "tenant" is at version 2, newer than this binary's 1`). Take an `edge-backup` archive
+right before the deploy. A rollback is both pins back plus a restore of the last `edge-backup` archive; anything
+written since it is lost.
 
 ## Third-party data
 
