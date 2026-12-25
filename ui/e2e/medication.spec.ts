@@ -420,6 +420,51 @@ test('a page left open past midnight names its days anew, also once a phone has 
 	await expect(iron).toContainText(/Last dose logged \d+ \w{3}/);
 });
 
+test('a page seen again after a while shows what was logged meanwhile, and keeps what was typed', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	const { id } = await seedCourse(page, kid, { name: 'Calpol' });
+	await page.clock.install();
+	await page.goto(pageUrl(kid));
+	const amount = amountOf(card(page, 'Calpol'));
+	await untilHydrated(amount);
+	await amount.fill('7 ml');
+	const sight = (hidden: boolean) =>
+		page.evaluate((hidden) => {
+			Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
+			document.dispatchEvent(new Event('visibilitychange'));
+		}, hidden);
+
+	// Out of sight the page asks for nothing, and for nothing after a short look elsewhere.
+	await seedDose(page, kid, id);
+	for (const [minutes, doses] of [
+		[2, 0],
+		[6, 1]
+	]) {
+		await sight(true);
+		await page.clock.runFor(minutes * MS_PER_MINUTE);
+		await expect(doseLinks(page)).toHaveCount(0);
+		await sight(false);
+		await page.waitForTimeout(1000);
+		await expect(doseLinks(page)).toHaveCount(doses);
+	}
+	await expect(amount).toHaveValue('7 ml');
+
+	// A phone asleep runs no timer. An open sheet stays, and the list under it is new once it closes.
+	await page.getByRole('link', { name: 'Add a course' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Add a course' });
+	const name = sheet.getByLabel('Name', { exact: true });
+	await name.fill('Vitamin D');
+	await seedDose(page, kid, id);
+	await page.clock.fastForward(12 * H);
+	await page.waitForTimeout(1000);
+	await expect(name).toHaveValue('Vitamin D');
+	await sheet.getByRole('button', { name: 'Close' }).click();
+	await expect(doseLinks(page)).toHaveCount(2);
+	await expect(amount).toHaveValue('7 ml');
+});
+
 // A zone where it is that hour now, to stand near midnight at any time of the day.
 const zoneAt = (hour: string) =>
 	Intl.supportedValuesOf('timeZone').find(
