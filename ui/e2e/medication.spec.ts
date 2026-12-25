@@ -435,7 +435,7 @@ for (const [name, off, hour] of [
 	test(`a phone ${name} names today's dose as today's`, async ({ page }) => {
 		const timeZone = zoneAt(hour);
 		const left = 60 - Number(instantToLocalInput(minute(0), timeZone).slice(14));
-		test.skip(hour === '23' && left < 3, 'the day would be over before the page has opened');
+		test.skip(hour === '23' && left < 6, 'the day would be over before the test is');
 		await asParent(page, ana);
 		const kid = await newKid(page, { name: 'Mia', birthDate: MIA_BIRTH, timeZone });
 		const { id } = await seedCourse(page, kid, { name: 'Iron drops' });
