@@ -154,6 +154,7 @@ const (
 	ReminderTick        = 30 * time.Second
 	ReminderExpiry      = 30 * time.Minute
 	DoseDoneLead        = 30 * time.Minute
+	EarlyDoseShare      = 4 // With the one before missed, a dose is early for a due time only in the last 1/4 of the gap.
 	ReminderHealthStale = 15 * time.Minute
 	WorkerStaleAfter    = 60 * time.Second
 	// A settle outlives the worker's cancelled context by at most this, so a send cut off by shutdown is still stored.

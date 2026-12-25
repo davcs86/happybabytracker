@@ -330,8 +330,14 @@ func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medi
 		if !ok {
 			continue
 		}
-		last := list[i].LastDose
-		missed := !e.Next.IsZero() && (last == nil || !givenFor(last.GivenAt, e, timingOf(list[i]).course(), loc))
+		missed := !e.Next.IsZero()
+		if missed && list[i].LastDose != nil {
+			given, err := givenFor(ctx, q, list[i], e, loc)
+			if err != nil {
+				return err
+			}
+			missed = !given
+		}
 		if e.DueAt.After(listed) || missed {
 			list[i].Overdue = &e.DueAt
 		}
@@ -339,11 +345,27 @@ func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medi
 	return nil
 }
 
-// givenFor reports whether a dose given at givenAt belongs to e: at or after it, or nearer to it than to the due
-// time before in c's schedule, whether c had begun by then or not. The middle is the earlier one's.
-func givenFor(givenAt time.Time, e DueEntry, c schedule.Course, loc *time.Location) bool {
-	before, ok := schedule.Previous(c, loc, e.DueAt)
-	return ok && givenAt.Sub(before) > e.DueAt.Sub(givenAt)
+// givenFor reports whether v's last dose belongs to e: given at or after it, or early for it. A dose is early from the last
+// 1/EarlyDoseShare of the time since the due time before on, while no other dose accounts for that one; else once it is
+// nearer to e, as it is when v had not begun by then. A border is the earlier one's.
+func givenFor(ctx context.Context, q querier, v model.Medication, e DueEntry, loc *time.Location) (bool, error) {
+	early := e.DueAt.Sub(v.LastDose.GivenAt)
+	if early <= 0 {
+		return true, nil
+	}
+	before, ok := schedule.Previous(timingOf(v).course(), loc, e.DueAt)
+	if !ok {
+		return false, nil
+	}
+	share := 2
+	if !before.Before(v.StartAt) {
+		if other, err := accounted(ctx, q, v, loc, model.Reminder{DueAt: before}, v.LastDose.ID); err != nil {
+			return false, err
+		} else if !other {
+			share = constants.EarlyDoseShare
+		}
+	}
+	return early*time.Duration(share) < e.DueAt.Sub(before), nil
 }
 
 // prefixed puts prefix before each column of a comma-separated list.

@@ -31,12 +31,12 @@ func scanMedicationDose(row rowScanner) (model.MedicationDose, error) {
 // occurrenceOf finds the materialised occurrence a dose given at givenAt belongs to: the latest one due at most
 // DoseDoneLead after it, before the following one. A done row the current timing does not produce is passed over.
 // With onlyDone the other rows are passed over too: an open one after the row a dose marked was not there yet.
-func occurrenceOf(ctx context.Context, tx *sql.Tx, v model.Medication, loc *time.Location, givenAt time.Time, onlyDone bool) (r model.Reminder, found bool, err error) {
+func occurrenceOf(ctx context.Context, q querier, v model.Medication, loc *time.Location, givenAt time.Time, onlyDone bool) (r model.Reminder, found bool, err error) {
 	current := timingOf(v).course()
 	current.Active = true
 	var due int64
 	for bound := givenAt.Add(constants.DoseDoneLead).Unix(); ; bound = due - 1 {
-		err := tx.QueryRowContext(ctx, `SELECT id, due_at, state FROM reminders WHERE medication_id = ? AND due_at <= ? AND (state = 'done' OR NOT ?)
+		err := q.QueryRowContext(ctx, `SELECT id, due_at, state FROM reminders WHERE medication_id = ? AND due_at <= ? AND (state = 'done' OR NOT ?)
 			ORDER BY due_at DESC LIMIT 1`, v.ID, bound, onlyDone).Scan(&r.ID, &due, &r.State)
 		if errors.Is(err, sql.ErrNoRows) {
 			return model.Reminder{}, false, nil
@@ -81,10 +81,10 @@ func markDone(ctx context.Context, tx *sql.Tx, medicationID string, givenAt, now
 
 // accounted reports whether a dose other than doseID is left for r. Done occurrences at most DoseDoneLead apart share the
 // doses that are early for both, so those that lead up to r take theirs first, each dose the earliest one left to it.
-func accounted(ctx context.Context, tx *sql.Tx, v model.Medication, loc *time.Location, r model.Reminder, doseID string) (bool, error) {
+func accounted(ctx context.Context, q querier, v model.Medication, loc *time.Location, r model.Reminder, doseID string) (bool, error) {
 	run := []time.Time{r.DueAt}
 	for {
-		before, found, err := occurrenceOf(ctx, tx, v, loc, run[0].Add(-constants.DoseDoneLead-time.Second), true)
+		before, found, err := occurrenceOf(ctx, q, v, loc, run[0].Add(-constants.DoseDoneLead-time.Second), true)
 		if err != nil {
 			return false, err
 		}
@@ -99,7 +99,7 @@ func accounted(ctx context.Context, tx *sql.Tx, v model.Medication, loc *time.Lo
 		query, args = query+` AND given_at < ?`, append(args, following.Unix())
 	}
 	var doses []time.Time
-	if err := eachRow(ctx, tx, query+` ORDER BY given_at`, args, func(row rowScanner) error {
+	if err := eachRow(ctx, q, query+` ORDER BY given_at`, args, func(row rowScanner) error {
 		var given int64
 		err := row.Scan(&given)
 		doses = append(doses, unixTime(given))
@@ -109,7 +109,7 @@ func accounted(ctx context.Context, tx *sql.Tx, v model.Medication, loc *time.Lo
 	}
 	i := 0
 	for _, given := range doses {
-		latest, found, err := occurrenceOf(ctx, tx, v, loc, given, true)
+		latest, found, err := occurrenceOf(ctx, q, v, loc, given, true)
 		if err != nil {
 			return false, err
 		}

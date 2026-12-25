@@ -755,9 +755,11 @@ object; the timeline filtered to sickness shows the course **(call)**.
   screen it stays until a dose is logged or the next one is due **(owner, 2026-12-24)**. After a
   course's last day that is the time at which its next dose would have been due, on both screens; a
   course that has become "as needed" has no such time, and its missed dose leaves both together. Once
-  the "Due" list has dropped it, a dose settles it that was given at or after the due time, or before
-  it and nearer to it than to the due time before; the middle counts for the earlier one. The due time
-  before is the schedule's own, also when the course had not begun by then **(call, 2026-12-25)**.
+  the "Due" list has dropped it, a dose settles it that was given at or after the due time. A late dose
+  counts for the time that was missed, unless the next one is nearly due: one given before the due time
+  counts for the due time before while no other dose accounts for that, until the last quarter of the
+  time between the two begins. When another dose does, or the course had not begun by then, it counts
+  for the nearer of the two. A border counts for the earlier one **(call, 2026-12-25)**.
 - On iOS the settings screen explains that notifications need the app added to the home screen.
 - The service worker handles install, push and notificationclick only, with no fetch handler **(owner,
   2026-11-23)**. It caches no kid data **(owner: online-only)**. The offline page planned here is

@@ -923,10 +923,12 @@ func TestMedicationOverdue(t *testing.T) {
 	}
 }
 
-// Once the Due list has dropped it, a missed dose is settled by a dose at or after it, or by one nearer to it than to the
-// due time before; the middle is the earlier one's.
+// Once the Due list has dropped it, a missed dose is settled by a dose at or after it. One given before it counts for the
+// due time before while no other dose accounts for that, but for the last quarter of the time between the two; else for
+// the nearer one. A border counts for the earlier one.
 func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
-	daily, twice, eightHours := timesCourse(clock(-72, 0), "09:00"), timesCourse(clock(-72, 0), "08:00", "20:00"), everyCourse(clock(-64, 0), 8)
+	daily, twice, thrice := timesCourse(clock(-72, 0), "09:00"), timesCourse(clock(-72, 0), "08:00", "20:00"), timesCourse(clock(-72, 0), "08:00", "14:00", "22:00")
+	eightHours, sixHours := everyCourse(clock(-64, 0), 8), everyCourse(clock(-64, 0), 6)
 	in := func(zone, day, hhmm string) time.Time {
 		loc, err := time.LoadLocation(zone)
 		if err != nil {
@@ -944,18 +946,26 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 		zone     string
 		course   model.Medication
 		due      time.Time
+		other    time.Time // A dose for the due time before, when set.
 		given    time.Time
 		open     bool // Still overdue once the Due list has dropped it.
 		reminded bool // The dose has marked the reminder done: it is never overdue.
 	}{
 		"30 minutes early":                        {course: daily, due: clock(9, 0), given: clock(8, 30), reminded: true},
 		"35 minutes early":                        {course: daily, due: clock(9, 0), given: clock(8, 25)},
-		"late for the one before":                 {course: twice, due: clock(20, 0), given: clock(10, 0), open: true},
-		"five hours early":                        {course: twice, due: clock(20, 0), given: clock(15, 0)},
-		"in the middle":                           {course: twice, due: clock(20, 0), given: clock(14, 0), open: true},
-		"just past the middle":                    {course: twice, due: clock(20, 0), given: clock(14, 1)},
-		"every 8 hours, nearer to it":             {course: eightHours, due: clock(16, 0), given: clock(12, 30)},
-		"every 8 hours, nearer to the one before": {course: eightHours, due: clock(16, 0), given: clock(11, 30), open: true},
+		"08:00 late, three a day":                 {course: thrice, due: clock(14, 0), given: clock(11, 5), open: true},
+		"08:00 late, every 8 hours":               {course: eightHours, due: clock(16, 0), given: clock(12, 30), open: true},
+		"08:00 late, every 6 hours":               {course: sixHours, due: clock(14, 0), given: clock(11, 10), open: true},
+		"08:00 late, twice a day":                 {course: twice, due: clock(20, 0), given: clock(16, 30), open: true},
+		"08:00 missed, a quarter before 20:00":    {course: twice, due: clock(20, 0), given: clock(17, 0), open: true},
+		"08:00 missed, in the last quarter":       {course: twice, due: clock(20, 0), given: clock(17, 1)},
+		"08:00 missed, 20:00 early":               {course: twice, due: clock(20, 0), given: clock(17, 30)},
+		"one more after 08:00, nearer to 14:00":   {course: thrice, due: clock(14, 0), other: clock(8, 5), given: clock(11, 5)},
+		"one more after 08:00, in the middle":     {course: thrice, due: clock(14, 0), other: clock(8, 5), given: clock(11, 0), open: true},
+		"one more after 08:00, nearer to 08:00":   {course: twice, due: clock(20, 0), other: clock(8, 5), given: clock(10, 0), open: true},
+		"one more after 08:00, five hours early":  {course: twice, due: clock(20, 0), other: clock(8, 5), given: clock(15, 0)},
+		"every 8 hours, nearer to it":             {course: eightHours, due: clock(16, 0), other: clock(8, 5), given: clock(12, 30)},
+		"every 8 hours, nearer to the one before": {course: eightHours, due: clock(16, 0), other: clock(8, 5), given: clock(11, 30), open: true},
 		// The time before a course's first one is the schedule's, though the course had not begun: 19:00 the day before.
 		"the first one, past the middle": {course: timesCourse(clock(0, 0), "09:00", "19:00"), due: clock(9, 0), given: clock(2, 1)},
 		"the first one, in the middle":   {course: timesCourse(clock(0, 0), "09:00", "19:00"), due: clock(9, 0), given: clock(2, 0), open: true},
@@ -980,14 +990,19 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 		}(), due: clock(9, 0), given: clock(2, 0)},
 		// 23 hours lie between the two, so the middle is 20:30.
 		"the day the clocks go forward": {zone: "Europe/Madrid", course: timesCourse(madrid("2027-03-20", "00:00"), "09:00"),
-			due: madrid("2027-03-28", "09:00"), given: madrid("2027-03-27", "20:45")},
+			due: madrid("2027-03-28", "09:00"), other: madrid("2027-03-27", "09:05"), given: madrid("2027-03-27", "20:45")},
 		"the day the clocks go forward, nearer to the one before": {zone: "Europe/Madrid", course: timesCourse(madrid("2027-03-20", "00:00"), "09:00"),
-			due: madrid("2027-03-28", "09:00"), given: madrid("2027-03-27", "20:15"), open: true},
+			due: madrid("2027-03-28", "09:00"), other: madrid("2027-03-27", "09:05"), given: madrid("2027-03-27", "20:15"), open: true},
+		// The last quarter begins at 03:15.
+		"the day the clocks go forward, the day before missed": {zone: "Europe/Madrid", course: timesCourse(madrid("2027-03-20", "00:00"), "09:00"),
+			due: madrid("2027-03-28", "09:00"), given: madrid("2027-03-28", "03:20")},
+		"the day the clocks go forward, the day before late": {zone: "Europe/Madrid", course: timesCourse(madrid("2027-03-20", "00:00"), "09:00"),
+			due: madrid("2027-03-28", "09:00"), given: madrid("2027-03-28", "03:10"), open: true},
 		// 25 hours: the middle is 21:30.
 		"the day the clocks go back": {zone: "Europe/Madrid", course: timesCourse(madrid("2026-10-20", "00:00"), "09:00"),
-			due: madrid("2026-10-25", "09:00"), given: madrid("2026-10-24", "21:45")},
+			due: madrid("2026-10-25", "09:00"), other: madrid("2026-10-24", "09:05"), given: madrid("2026-10-24", "21:45")},
 		"the day the clocks go back, nearer to the one before": {zone: "Europe/Madrid", course: timesCourse(madrid("2026-10-20", "00:00"), "09:00"),
-			due: madrid("2026-10-25", "09:00"), given: madrid("2026-10-24", "21:15"), open: true},
+			due: madrid("2026-10-25", "09:00"), other: madrid("2026-10-24", "09:05"), given: madrid("2026-10-24", "21:15"), open: true},
 		// 22:00 to 08:00 is nine hours in that night: the middle is 03:30, summer time.
 		"begun in the night the clocks go forward": {zone: "Europe/London", course: timesCourse(london("2027-03-28", "03:40"), "08:00", "22:00"),
 			due: london("2027-03-28", "08:00"), given: london("2027-03-28", "03:40")},
@@ -1008,29 +1023,35 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 				tc.zone = "UTC"
 			}
 			k := mustKidIn(t, s, ana.ID, "Mia", tc.zone)
-			made := tc.given.Add(-time.Hour)
+			loc, err := time.LoadLocation(tc.zone)
+			if err != nil {
+				t.Fatal(err)
+			}
+			before, ok := schedule.Previous(timingOf(tc.course).endless(), loc, tc.due)
+			next, ok2 := schedule.Next(timingOf(tc.course).endless(), loc, tc.due)
+			if !ok || !ok2 {
+				t.Fatal("no due time before or after it")
+			}
+			made := before.Add(-time.Hour)
 			v := mustCourse(t, s, k.ID, ana.ID, tc.course, made)
 			run := func(from, to time.Time) {
 				t.Helper()
-				for at := from; !at.After(to); at = at.Add(10 * time.Minute) {
+				for at := from; !at.After(to); at = at.Add(30 * time.Minute) {
 					mustMaterialise(t, s, at)
 					if err := s.Expire(ctx, at); err != nil {
 						t.Fatal(err)
 					}
 				}
 			}
+			if !tc.other.IsZero() {
+				run(made, tc.other)
+				mustDose(t, s, k.ID, ana.ID, doseOf(v.ID, tc.other), tc.other)
+				made = tc.other
+			}
 			run(made, tc.given)
 			mustDose(t, s, k.ID, ana.ID, doseOf(v.ID, tc.given), tc.given)
 			window := time.Duration(k.ReminderOverdueMinutes) * time.Minute
 			run(tc.given, tc.due.Add(window))
-			loc, err := time.LoadLocation(tc.zone)
-			if err != nil {
-				t.Fatal(err)
-			}
-			next, ok := schedule.Next(timingOf(v).endless(), loc, tc.due)
-			if !ok {
-				t.Fatal("no due time after it")
-			}
 			for _, at := range []struct {
 				now  time.Time
 				open bool
@@ -1051,4 +1072,48 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 			}
 		})
 	}
+}
+
+// With 08:05 and 11:05 the second dose is an early 14:00; without the first it is the 08:00 one, and 14:00 is missed.
+func TestMedicationOverdueFollowsTheOtherDose(t *testing.T) {
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
+	k := mustKidIn(t, s, ana.ID, "Mia", "UTC")
+	v := mustCourse(t, s, k.ID, ana.ID, timesCourse(clock(7, 0), "08:00", "14:00", "22:00"), clock(7, 0))
+	tick := func(at time.Time) {
+		mustMaterialise(t, s, at)
+		if err := s.Expire(ctx, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tick(clock(8, 0))
+	first := mustDose(t, s, k.ID, ana.ID, doseOf(v.ID, clock(8, 5)), clock(8, 5))
+	second := mustDose(t, s, k.ID, ana.ID, doseOf(v.ID, clock(11, 5)), clock(11, 5))
+	tick(clock(14, 0))
+	tick(clock(15, 30))
+	overdue := func(name string, want bool) {
+		t.Helper()
+		got, err := s.Medication(ctx, k.ID, v.ID, clock(15, 30))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if (got.Overdue != nil) != want || (want && !got.Overdue.Equal(clock(14, 0))) {
+			t.Errorf("%s: overdue %v, want %v of 14:00", name, got.Overdue, want)
+		}
+	}
+	overdue("both", false)
+	mustDeleteDose(t, s, k.ID, ana.ID, first.ID, clock(15, 30))
+	overdue("the first deleted", true)
+	first = mustDose(t, s, k.ID, ana.ID, doseOf(v.ID, clock(8, 5)), clock(15, 30))
+	overdue("the first logged again", false)
+	first.GivenAt = clock(1, 0)
+	if err := s.UpdateDose(ctx, k.ID, ana.ID, first, clock(15, 30)); err != nil {
+		t.Fatal(err)
+	}
+	overdue("the first moved to the night", true)
+	second.GivenAt = clock(13, 0)
+	if err := s.UpdateDose(ctx, k.ID, ana.ID, second, clock(15, 30)); err != nil {
+		t.Fatal(err)
+	}
+	overdue("the second moved to 13:00", false)
 }

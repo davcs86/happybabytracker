@@ -1848,7 +1848,7 @@
    },
    "same_as": [],
    "status": "fixed",
-   "resolution": "The course’s card has a line and the badge \"Overdue\" for a missed dose, until a dose for that time is logged or the next one is due (owner, 2026-12-24). A dose counts for the due time it is nearest to, and a course with a missed dose stands first. Home keeps its own window of 60 minutes."
+   "resolution": "The course’s card has a line and the badge \"Overdue\" for a missed dose, until a dose for that time is logged or the next one is due (owner, 2026-12-24). A late dose counts for the time that was missed, unless the next one is nearly due, and a course with a missed dose stands first. Home keeps its own window of 60 minutes."
   },
   {
    "id": "HB-02",
