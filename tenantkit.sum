@@ -61,7 +61,7 @@ d49126a983ea68b93f1b45dd8f6c7ef8f0a7f9e2a370bab477aa0540735cf19f  ui/e2e/visual/
 54639c11345b976b2e25acffffdb621d0c2bd00fe1cdc36bf5441e1b398aecbe  ui/src/env.ts
 020e32013faa956f35e54a3e09afc282dc0f880b31937644a2f61eb5b4583a0a  ui/src/hooks.server.ts
 180c39c9ec614bb94a2f60730de0c137c09ec9ef07409beecfcafe77e3bb2d98  ui/src/lib/account-sections.ts
-636ecf5eabce43b695b376c966f7736a731d12c7e2328b8869e6c5209099ba7b  ui/src/lib/app.ts
+77c262b6563a051128d6ca5aba18fc9d93cb6c2a61e0325aab2bb0ac4ec64a3b  ui/src/lib/app.ts
 7fb461e94122a1c49f0c7db9d215d1ed2c480571d770ca011dc924dc0a9a8041  ui/src/lib/devices-section.ts
 a41ba36edf820103cb58dbd7781233d4b660dcbdab3bc68686b390b750dc0b47  ui/src/lib/server/api.ts
 e56894247520644a8b3d996d2e07f8621a99f9849e9e8ef73c995661b385f401  ui/src/routes/(app)/+layout.server.ts

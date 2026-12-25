@@ -17,7 +17,7 @@ The app is usable with one thumb, holds up in light and dark, and no page scroll
 - The visit conflict message, the used-link page and the two steps to delete a child.
 - The order of Home, the age-based tiles and the two columns at 1280 px.
 
-**Progress.** 84 of the 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, and the answers of the owner of 2026-12-24. Each finding says what was built. One is open: "Sign in" and the titles of the kit's pages still show "happybabytracker", until the kit has a display name (HB-46). Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
+**Progress.** All 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, the answers of the owner of 2026-12-24, and kit v1.9.0. Each finding says what was built. Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
 
 The points under "What matters most" describe the app as it was before the fixes.
 

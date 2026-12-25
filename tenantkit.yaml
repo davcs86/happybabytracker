@@ -15,6 +15,7 @@ audit: {usernames: hashed}
 directory: {ldap: true}
 sessions: {ttl: 12h, roles: {parent: {ttl: 720h, sliding: true, touch_interval: 1h}}}
 ui:
+  product_name: Happy baby
   user_screens: false
   token_screen: false
   public_paths: ['/invite/*', '/reset/*', '/healthz/reminders', '/theme']

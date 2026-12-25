@@ -19,7 +19,7 @@ The app is usable with one thumb, holds up in light and dark, and no page scroll
 - The visit conflict message, the used-link page and the two steps to delete a child.
 - The order of Home, the age-based tiles and the two columns at 1280 px.
 
-**Progress.** 84 of the 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, and the answers of the owner of 2026-12-24. Each finding says what was built. One is open: "Sign in" and the titles of the kit's pages still show "happybabytracker", until the kit has a display name (HB-46). Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
+**Progress.** All 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, the answers of the owner of 2026-12-24, and kit v1.9.0. Each finding says what was built. Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
 
 The points under "What matters most" describe the app as it was before the fixes.
 
@@ -56,7 +56,7 @@ The points under "What matters most" describe the app as it was before the fixes
 |---|---|---|---|---|---|---|
 | critical | 0 | 5 | 0 | 0 | 0 | 5 |
 | major | 0 | 18 | 0 | 0 | 0 | 18 |
-| minor | 1 | 54 | 0 | 0 | 0 | 55 |
+| minor | 0 | 55 | 0 | 0 | 0 | 55 |
 | polish | 0 | 7 | 0 | 0 | 0 | 7 |
 
 ## Consolidated: one cause, several screens
@@ -748,13 +748,13 @@ The points under "What matters most" describe the app as it was before the fixes
 
 ### HB-46
 
-**The product has three names** · content · this repository · **open**
+**The product has three names** · content · this repository · **fixed**
 
 - **Seen:** "happybabytracker" on sign-in, in the side navigation and in every browser title. "Happy baby" on the error, invite and reset pages. "Happy Baby Tracker" on the admin's Home and on the installed app.
 - **Why it matters:** A parent who opens an invite link signs in to something with another name.
 - **Fix:** One constant with the display name, in a file of the tenant, for everything that is the tenant's: slots/Layout.svelte passes it to AppShell, and +error.svelte, SetPasswordPage.svelte, the admin's Home and the web manifest read it. lib/app.ts stays: it is generated, and its name also names the session cookie. The card of Sign in and the browser titles of the kit's pages keep the slug until the kit has a display name. Owner question: which name, "Happy baby" as in the prototype or "Happy Baby Tracker"?
 - **Code:** ui/src/lib/slots/Layout.svelte; ui/src/routes/+error.svelte:27; ui/src/lib/components/SetPasswordPage.svelte:44; ui/src/routes/(app)/+page.svelte:27
-- **Resolution:** The app’s own pages, the installed app and the error pages say "Happy baby" (owner, 2026-12-24). The card of Sign in and the titles of the kit’s own pages still show "happybabytracker"; they wait for a display name in the kit’s next version.
+- **Resolution:** Every screen, the browser titles, the installed app and the error pages say "Happy baby" (owner, 2026-12-24). The card of Sign in and the titles of the kit’s own pages took it from the kit’s display name, which came with tenant kit v1.9.0.
 - **Screens:** [Sign in](screens/login/README.md), [Sign in, wrong password](screens/login-refused/README.md), [Invite link, set a password](screens/invite/README.md), [Invite link, refused](screens/invite-refused/README.md), [A link that no longer works](screens/invite-invalid/README.md), [Open an invite link while the API is unreachable](screens/invite-err-server/README.md), [Reset link](screens/reset/README.md), [Reset link, refused](screens/reset-err-refused/README.md), [Reset link, used already](screens/reset-err-used/README.md), [Unknown page, signed in](screens/not-found/README.md), [A child this parent cannot see](screens/kid-not-found/README.md), [Save an entry someone else deleted](screens/entry-err-gone/README.md), [End a timer while the API is unreachable](screens/home-err-timer/README.md), [Save your details while the API is unreachable](screens/account-err-server/README.md), [Log a dose while the API is unreachable](screens/medication-err-log-dose/README.md), [Tap Reached while the API is unreachable](screens/milestones-err-reached/README.md), [Dismiss a vaccine line while the API is unreachable](screens/vaccines-err-server/README.md), [Cancel a visit with no connection](screens/visits-err-offline/README.md), [Admin home](screens/admin-home/README.md), [Home, a parent with no child](screens/home-new-parent/README.md), [Save a bottle after the session has ended](screens/log-signed-out/README.md)
 
 ### HB-47
@@ -1070,7 +1070,7 @@ The points under "What matters most" describe the app as it was before the fixes
 - **Why it matters:** Each is small. Together they make the cards look unfinished.
 - **Fix:** A second line on every tile, "None yet", the words that Today uses for the same thing. The title of the open list on the Milestones tile. Curly apostrophes in lib/drawer.ts:44 and :45. The course line "08:00, 14:00, 20:00" is the baseline's and stays.
 - **Code:** ui/src/lib/components/QuickLog.svelte; ui/src/lib/home.ts; ui/src/lib/drawer.ts:44
-- **Resolution:** Every tile has a second line, and Milestones names its open list. The app’s own sentences have curved apostrophes (owner, 2026-12-24); "Couldn't save." on Account belongs to a page of the kit and changes with its next version.
+- **Resolution:** Every tile has a second line, and Milestones names its open list. The app’s own sentences have curved apostrophes (owner, 2026-12-24); the kit’s sentences have them since tenant kit v1.9.0.
 - **Screens:** [Home, a dense day](screens/home/README.md), [Home, as a caregiver](screens/home-caregiver/README.md), [Home, a dose overdue](screens/home-overdue/README.md), [Home, a 2-year-old with a long name](screens/home-sparse/README.md), [Save a bottle while the API is unreachable](screens/log-err-api-down/README.md), [Log a bottle, no connection](screens/log-bottle-offline/README.md)
 
 ### HB-55

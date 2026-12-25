@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | major | [HB-05](../../README.md#hb-05) Saving an entry that someone else deleted opens the Not found page | fixed |
-| minor | [HB-46](../../README.md#hb-46) The product has three names | open |
+| minor | [HB-46](../../README.md#hb-46) The product has three names | fixed |
 
 ## Screenshots
 

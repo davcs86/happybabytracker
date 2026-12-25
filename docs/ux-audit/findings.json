@@ -4118,8 +4118,8 @@
     "log-signed-out": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "The app’s own pages, the installed app and the error pages say \"Happy baby\" (owner, 2026-12-24). The card of Sign in and the titles of the kit’s own pages still show \"happybabytracker\"; they wait for a display name in the kit’s next version."
+   "status": "fixed",
+   "resolution": "Every screen, the browser titles, the installed app and the error pages say \"Happy baby\" (owner, 2026-12-24). The card of Sign in and the titles of the kit’s own pages took it from the kit’s display name, which came with tenant kit v1.9.0."
   },
   {
    "id": "HB-47",
@@ -4488,7 +4488,7 @@
    },
    "same_as": [],
    "status": "fixed",
-   "resolution": "Every tile has a second line, and Milestones names its open list. The app’s own sentences have curved apostrophes (owner, 2026-12-24); \"Couldn't save.\" on Account belongs to a page of the kit and changes with its next version."
+   "resolution": "Every tile has a second line, and Milestones names its open list. The app’s own sentences have curved apostrophes (owner, 2026-12-24); the kit’s sentences have them since tenant kit v1.9.0."
   },
   {
    "id": "HB-55",

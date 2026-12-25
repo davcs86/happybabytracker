@@ -14,7 +14,7 @@
 |---|---|---|
 | major | [HB-04](../../README.md#hb-04) One failed tap on a page replaces the whole page with an error page | fixed |
 | minor | [HB-33](../../README.md#hb-33) "The server is not reachable" is said in three ways | fixed |
-| minor | [HB-46](../../README.md#hb-46) The product has three names | open |
+| minor | [HB-46](../../README.md#hb-46) The product has three names | fixed |
 
 ## Screenshots
 

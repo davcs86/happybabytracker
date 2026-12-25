@@ -2,7 +2,7 @@
 /** The app's name in tenantkit.yaml: it names the session cookie and what the app keeps on a device. */
 export const appName = 'happybabytracker';
 /** The name people read: tenantkit.yaml's ui.product_name, or else the app's name. */
-export const productName = 'happybabytracker';
+export const productName = 'Happy baby';
 
 /** local (passwords), oidc (single sign-on) or both. */
 export type AuthMode = 'local' | 'oidc' | 'both';
