@@ -118,7 +118,8 @@ Phone frame 390 px wide, content height 1666 px; side-nav frame 980 px wide, con
 The dates measured above ("Calpol, 2026-11-23 20:05") take the one form of DESIGN 9: "Calpol, Yesterday 20:05",
 "Next due tomorrow 09:00". "Last dose logged at 09:37" is for today; with a day named it is "Last dose logged
 yesterday 09:37". A dose of an earlier year keeps its clock for 30 days, "31 Dec 2026, 09:37" (owner, 2026-12-25).
-A dose that is due before 05:00 of tomorrow is due tonight, "Next due tonight 00:00" (owner, 2026-12-25).
+A dose that is due before 05:00 of tomorrow is due tonight, "Next due tonight 00:00" (owner, 2026-12-25); between 00:00 and
+05:00 it is due tomorrow, as the night to come has not begun (call, 2026-12-25).
 
 ## Owner decision 2026-12-24: headings and empty lists
 

@@ -341,7 +341,9 @@ test('a dose at midnight is due tonight, one at five in the morning tomorrow', a
 	await seedCourse(page, kid, { name: 'Iron drops', times: ['05:00'] });
 	const beforeFive = clock(Date.now()) < '05:00';
 	await page.goto(pageUrl(kid));
-	await expect(card(page, 'Calpol')).toContainText('Next due tonight 00:00');
+	await expect(card(page, 'Calpol')).toContainText(
+		`Next due ${beforeFive ? 'tomorrow' : 'tonight'} 00:00`
+	);
 	await expect(card(page, 'Iron drops')).toContainText(
 		`Next due ${beforeFive ? '' : 'tomorrow '}05:00`
 	);

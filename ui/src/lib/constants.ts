@@ -56,7 +56,7 @@ export const SEEN_AGAIN_MS = 5 * 60_000;
 export const SHOWN_WITHIN_MS = 5000;
 /** How many days back a time of an earlier year still has its clock (DESIGN 9). */
 export const EARLIER_YEAR_CLOCK_DAYS = 30;
-/** Before this time of tomorrow a medicine is due tonight (DESIGN 9). */
+/** From this time on, what is due before it tomorrow is due tonight (DESIGN 9). */
 export const NIGHT_ENDS = '05:00';
 export const UNREACHABLE = 'The app can’t reach its server right now';
 /** What an alert or a toast says of a save that did not happen, and the step it offers, if there is one. */
