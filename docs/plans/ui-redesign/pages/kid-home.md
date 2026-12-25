@@ -131,4 +131,4 @@ does the same: "Asleep since yesterday 22:10". In January an entry of the last d
 Medication, then a visit of the next 24 hours, then the vaccines, the overdue ones too, then the later visits.
 
 A medicine is listed when its next time is today or in the night to come, before 05:00: at 23:30 a dose due at 00:00 is
-"Calpol · Tonight 00:00" (call, 2026-12-25). Between 00:00 and 05:00 the list ends with the day.
+"Calpol · Tonight 00:00" (owner, 2026-12-25). Between 00:00 and 05:00 the list ends with the day.

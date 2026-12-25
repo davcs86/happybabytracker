@@ -193,13 +193,13 @@ Toast action colour is its own token (`--toast-link`) because the toast surface 
 | Signed out | "You’ve been signed out, so this wasn’t saved. Sign in, then save again." with the link Sign in, in a new tab *(owner, 2026-12-24)* |
 | Somebody else is signed in | "Someone else is signed in on this device." with the button Reload; nothing is sent *(owner, 2026-12-24)* |
 | No answer | "No answer. We can’t tell whether it worked. Check before you try again." It is never told as not saved *(owner, 2026-12-24)* |
-| Saved again after no answer | Unchanged, it adds nothing and reads as any save. Changed: "This was already saved, with the values from before your change. You can change it in the list." *(owner, 2026-12-25)* |
+| Saved again after no answer | Unchanged, it adds nothing and reads as any save. Changed: "This was already saved, with the values from before your change. You can change it in the list." *(owner, 2026-12-24)* |
 
 Offline and server error MUST be distinguishable only by cause and keep the typed values. Optimistic UI is not used for writes whose refusal is possible; the control shows its busy state until the server answers.
 
 ### 8.3 Page states
 Every page defines: **normal**, **empty**, **module off**, **not found** (one page for unknown, no grant and wrong role, never revealing existence), **can't reach the server** (503: session kept, "Try again"). Pages outside the shell have their own copies.
-A page about a child that was out of sight for more than five minutes loads its data again once it is seen; typed values and an open sheet stay. For half a second after that load a press on a button of the page does nothing, as another button may have come under the finger *(call, 2026-12-25)*.
+A page about a child that was out of sight for more than five minutes loads its data again once it is seen; typed values and an open sheet stay. For half a second after that load a press on a button of the page does nothing, as another button may have come under the finger *(owner, 2026-12-25)*.
 
 ### 8.4 Authentication outcomes
 Wrong username or password is **one** message ("Incorrect username or password"), username kept, password cleared. Blank fields are refused on the field. Used, expired and unknown links are one message ("This link is no longer valid. Ask the person who sent it for a new one.") with how long that kind of link lasts. No "show password" toggle, no "forgot password" link (a guardian or admin issues reset links).

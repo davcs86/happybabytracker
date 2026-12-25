@@ -764,7 +764,7 @@ object; the timeline filtered to sickness shows the course **(call)**.
   sent any more, however early the dose was given **(owner, 2026-12-25)**. The home screen's "Due" list
   and each course's "next due" read the same `reminders`
   rows, so the list and the pushes never disagree. The Due list looks ahead to the end of the night to come,
-  05:00 on the kid's clock **(call, 2026-12-25)**. A missed dose stays `overdue` on the Due list until
+  05:00 on the kid's clock **(owner, 2026-12-25)**. A missed dose stays `overdue` on the Due list until
   its due time plus the kid's `reminder_overdue_minutes` (a guardian's kid setting, 5 to 1440, default
   60) or the course's next occurrence, whichever comes first **(owner, 2026-11-23)**. On the Medication
   screen it stays until a dose is logged or the next one is due **(owner, 2026-12-24)**. After a
@@ -785,7 +785,7 @@ object; the timeline filtered to sickness shows the course **(call)**.
   for. The cost: with 13:00 and 14:01, a late dose for 13:00 that is logged at 13:29 and at 13:57
   settles 14:01 too. A course with two due times an hour or less apart, over midnight too, has no such
   group: there a late dose and the next one can lie that close, and asking again for a dose that was
-  given is the worse mistake **(call, 2026-12-25)**.
+  given is the worse mistake **(owner, 2026-12-25)**.
 - A due time that has no dose when one was given after it was missed: it is on no list and not sent any
   more. Its row is `expired`, never `done`, as nothing may say that it was given. Other times for a course
   bring no time back that has passed and was done. Of the times ahead, the first that no dose answers is
