@@ -246,12 +246,14 @@ func TestDoseMarksOneReminderDone(t *testing.T) {
 			want: map[time.Time]string{pend(8, 0): "done", pend(14, 0): "pending"}},
 		{name: "08:01 marks 08:00", given: clock(8, 1), now: clock(10, 0),
 			want: map[time.Time]string{pend(8, 0): "done", pend(14, 0): "pending"}},
-		{name: "07:29 marks nothing", given: clock(7, 29), now: clock(10, 0),
-			want: map[time.Time]string{pend(8, 0): "pending", pend(14, 0): "pending"}},
-		{name: "a dose older than every row marks nothing", given: clock(3, 0), now: clock(10, 0),
-			want: map[time.Time]string{pend(8, 0): "pending", pend(14, 0): "pending"}},
-		{name: "13:40 marks only 14:00 and keeps a next row", given: clock(13, 40), now: clock(13, 45),
-			want: map[time.Time]string{pend(8, 0): "pending", pend(14, 0): "done", next: "pending"}},
+		{name: "03:00 marks 08:00, the first of the course", given: clock(3, 0), now: clock(10, 0),
+			want: map[time.Time]string{pend(8, 0): "done", pend(14, 0): "pending"}},
+		{name: "13:40 marks only 14:00 and keeps a next row, 08:00 was missed", given: clock(13, 40), now: clock(13, 45),
+			want: map[time.Time]string{pend(8, 0): "expired", pend(14, 0): "done", next: "pending"}},
+		{name: "12:31 marks 14:00, 08:00 was missed", given: clock(12, 31), now: clock(12, 31),
+			want: map[time.Time]string{pend(8, 0): "expired", pend(14, 0): "done", next: "pending"}},
+		{name: "12:30 marks 08:00", given: clock(12, 30), now: clock(12, 30),
+			want: map[time.Time]string{pend(8, 0): "done", pend(14, 0): "pending"}},
 		{name: "an expired row becomes done", given: clock(8, 5), now: clock(10, 0),
 			setup: func(t *testing.T, s *Store, _ model.Kid, course model.Medication) {
 				execOK(t, s, `UPDATE reminders SET state = 'expired' WHERE medication_id = ? AND due_at = ?`, course.ID, clock(8, 0).Unix())
@@ -292,17 +294,16 @@ func TestDoseDoneWindowBoundary(t *testing.T) {
 		"one second outside lead": {constants.DoseDoneLead + time.Second, false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			s, k, ana, course := doseCourse(t)
-			mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, clock(8, 0).Add(-c.before)), clock(10, 0))
+			// 40 minutes apart, the lead reaches further than the middle.
+			s, k, ana, course := liveCourse(t, clock(8, 0), "08:00", "08:40")
+			mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, clock(8, 0)), clock(8, 0))
+			mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, clock(8, 40).Add(-c.before)), clock(8, 30))
 			want := "pending"
 			if c.done {
 				want = "done"
 			}
-			if got := states(t, s, course.ID)[clock(8, 0)]; got != want {
-				t.Errorf("08:00 is %s, want %s", got, want)
-			}
-			if got := states(t, s, course.ID)[clock(14, 0)]; got != "pending" {
-				t.Errorf("14:00 is %s, want pending", got)
+			if got := states(t, s, course.ID); got[clock(8, 0)] != "done" || got[clock(8, 40)] != want {
+				t.Errorf("08:40 is to be %s: %v", want, got)
 			}
 		})
 	}
@@ -408,7 +409,9 @@ func TestEditingADoseReopensOnlyAnOccurrenceWithoutADose(t *testing.T) {
 	}{
 		"within its occurrence": {nil, moved{clock(8, 0), clock(8, 20)}, clock(8, 25),
 			map[time.Time]string{clock(8, 0): "done", clock(14, 0): "pending"}},
-		"to a time that marks nothing": {nil, moved{clock(8, 0), clock(7, 0)}, clock(8, 25),
+		"to an earlier time": {nil, moved{clock(8, 0), clock(7, 0)}, clock(8, 25),
+			map[time.Time]string{clock(8, 0): "done", clock(14, 0): "pending"}},
+		"to a time for the day before": {nil, moved{clock(8, 0), day.Add(-7 * time.Hour)}, clock(8, 25),
 			map[time.Time]string{clock(8, 0): "pending", clock(14, 0): "pending"}},
 		"another dose is left": {timep(clock(8, 10)), moved{clock(8, 0), clock(7, 0)}, clock(8, 25),
 			map[time.Time]string{clock(8, 0): "done", clock(14, 0): "pending"}},
@@ -449,7 +452,7 @@ func TestDeleteDoseReopensDone(t *testing.T) {
 		"at the last instant":             {clock(8, 0), clock(8, 0).Add(constants.ReminderExpiry), clock(8, 0), "pending"},
 		"a second after the last instant": {clock(8, 0), clock(8, 0).Add(constants.ReminderExpiry + time.Second), clock(8, 0), "expired"},
 		"hours later":                     {clock(8, 0), clock(10, 0), clock(8, 0), "expired"},
-		"before it is due":                {clock(13, 40), clock(13, 45), clock(14, 0), "pending"},
+		"hours before it is due":          {clock(12, 31), clock(12, 31), clock(14, 0), "pending"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			s, k, ana, course := doseCourse(t)
@@ -462,8 +465,10 @@ func TestDeleteDoseReopensDone(t *testing.T) {
 			if got[c.due] != c.want {
 				t.Errorf("after the delete: %v, want %v %s", got, c.due, c.want)
 			}
+			// The row of 08:00 was missed when the dose was given for 14:00, and is late by now.
+			delete(got, c.due)
 			for due, state := range got {
-				if due != c.due && state != "pending" {
+				if state != "pending" && !(due.Equal(clock(8, 0)) && state == "expired") {
 					t.Errorf("%v became %s", due, state)
 				}
 			}
@@ -559,7 +564,7 @@ func TestDeleteDoseReopensTheOccurrenceItMarked(t *testing.T) {
 	if got := states(t, s, course.ID); got[clock(8, 0)] != "done" || got[clock(12, 0)] != "pending" {
 		t.Errorf("after the delete: %v", got)
 	}
-	// 07:29 marks nothing, so taking it back opens nothing.
+	// 08:00 has another dose, so taking this one back opens nothing.
 	early := mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, clock(7, 29)), clock(11, 45))
 	mustDeleteDose(t, s, k.ID, ana.ID, early.ID, clock(11, 45))
 	if got := states(t, s, course.ID); got[clock(8, 0)] != "done" {
@@ -786,7 +791,7 @@ func TestDoseDoesNotTouchOtherRowsOrDeliveries(t *testing.T) {
 	if n := countOf(t, s, "reminder_deliveries"); n != 1 {
 		t.Errorf("%d deliveries, want the one kept", n)
 	}
-	if got := states(t, s, course.ID); got[clock(8, 0)] != "pending" || got[clock(14, 0)] != "done" {
+	if got := states(t, s, course.ID); got[clock(8, 0)] != "expired" || got[clock(14, 0)] != "done" {
 		t.Errorf("reminders = %v", got)
 	}
 }
@@ -808,9 +813,10 @@ func TestDoseOnADSTDay(t *testing.T) {
 		if got := states(t, s, course.ID); got[gapEnd] != "pending" {
 			t.Fatalf("rows before the dose: %v", got)
 		}
-		mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, gapEnd.Add(-constants.DoseDoneLead-time.Second)), now)
+		// Its last quarter begins three and a half hours before 03:00 EDT, 14 hours after 12:00 EST.
+		mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, gapEnd.Add(-3*time.Hour-30*time.Minute)), now)
 		if got := states(t, s, course.ID)[gapEnd]; got != "pending" {
-			t.Errorf("a dose 30 minutes and a second before 03:00 EDT: %s", got)
+			t.Errorf("a dose when the last quarter begins: %s", got)
 		}
 		mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, gapEnd.Add(-constants.DoseDoneLead)), now)
 		got := states(t, s, course.ID)
@@ -866,7 +872,7 @@ func TestFollowingOccurrenceComesFromTheEngineNotTheRows(t *testing.T) {
 	s, k, ana, course := doseCourse(t)
 	execOK(t, s, `DELETE FROM reminders WHERE medication_id = ? AND due_at = ?`, course.ID, clock(14, 0).Unix())
 	mustDose(t, s, k.ID, ana.ID, doseOf(course.ID, clock(15, 0)), clock(15, 0))
-	if got := states(t, s, course.ID)[clock(8, 0)]; got != "pending" {
+	if got := states(t, s, course.ID)[clock(8, 0)]; got != "expired" {
 		t.Errorf("a dose after the unmaterialised 14:00 marked 08:00 %s", got)
 	}
 }

@@ -28,10 +28,21 @@ Each course card shows:
 - the name and the dose, for example "Calpol" and "2.5 ml";
 - the schedule: "As needed", the times such as "08:00, 20:00", or "Every 8 hours from 06:00";
 - "Last dose logged at 08:10", or "Last dose logged yesterday 20:05" for an earlier day, or "No dose logged yet";
-- "10:06 · overdue" with the badge "Overdue" for a missed dose, until a dose is logged or the next one is due, so also after Home's Due list has dropped it. A late dose counts for the time that was missed, unless the next one is nearly due: with 08:00 and 20:00 and nothing given at 08:00, a dose at 16:30 is the late 08:00 one and 20:00 stays due, and a dose after 17:00, in the last quarter of the time between, is an early 20:00 one. If the 08:00 dose was given as well, a further dose counts for the nearer time. Until Home's Due list drops the missed dose, this page says what Home says. That course's card comes first;
+- "10:06 · overdue" with the badge "Overdue" for a missed dose, until a dose is logged or the next one is due, so also after Home's Due list has dropped it. That course's card comes first;
 - "Next due 20:00" for a course that has a schedule. An "As needed" course never shows a next due.
 
 A time that is not today names its day first, for example "Yesterday 20:05" or "19 Nov, 09:00", so a time is never read as today's.
+
+### Which time does a dose count for?
+
+Each dose counts for one due time. That time is then on neither Home nor this page any more, and no reminder comes for it. With 08:00, 14:00 and 22:00:
+
+- **On time or late**: a dose at 08:20 or 10:00 is the 08:00 one.
+- **Early, with the time before given**: it counts for the nearer time. With 08:00 given, a dose at 11:30 is an early 14:00 one.
+- **With the time before missed**: it is the late one until the next time is nearly due. With 08:00 missed, a dose at 11:30 is the late 08:00 one and 14:00 stays due; a dose after 12:30, in the last quarter of the time between, is an early 14:00 one.
+- **Logged twice**: when both of you log the same dose, the second entry counts for no time of its own. The app takes every dose less than 30 minutes after another as the same one, unless the course has two times an hour or less apart.
+
+Once a dose was given after a missed time, that time is not asked for any more. Nothing says that it was given. When you move or delete a dose, the app works the times out again from the doses that are left.
 
 ### How do I add a course?
 

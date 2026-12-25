@@ -220,7 +220,7 @@ score or a chart. The app records and displays; it never interprets a weight, a 
   before vaccines) and as "Next due" on the Medication page, read from the same rows the sender uses. A
   missed dose shows `overdue` until the kid's "Show a missed dose as overdue for (minutes)" setting runs
   out (guardians, on the kid's settings page; 5 to 1440, default 60) or the course's next occurrence is
-  due, whichever comes first. A dose logged from 30 minutes before a due time marks that occurrence done.
+  due, whichever comes first. A dose settles the due time it was given for, an early one too.
 - What a reminder sends: only "Medication due for <kid's name>", opening the kid's Medication page. It
   never names the medication, the dose or a note. It goes only to devices or ntfy topics a parent opted in
   for that kid, while that parent is enabled and has access, and never later than 30 minutes after the due

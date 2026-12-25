@@ -943,15 +943,14 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 	madrid := func(day, hhmm string) time.Time { return in("Europe/Madrid", day, hhmm) }
 	london := func(day, hhmm string) time.Time { return in("Europe/London", day, hhmm) }
 	for name, tc := range map[string]struct {
-		zone     string
-		course   model.Medication
-		due      time.Time
-		other    time.Time // A dose for the due time before, when set.
-		given    time.Time
-		open     bool // Still overdue once the Due list has dropped it.
-		reminded bool // The dose has marked the reminder done: it is never overdue.
+		zone   string
+		course model.Medication
+		due    time.Time
+		other  time.Time // A dose for the due time before, when set.
+		given  time.Time
+		open   bool // The dose is not for it: it is overdue.
 	}{
-		"30 minutes early":                        {course: daily, due: clock(9, 0), given: clock(8, 30), reminded: true},
+		"30 minutes early":                        {course: daily, due: clock(9, 0), given: clock(8, 30)},
 		"35 minutes early":                        {course: daily, due: clock(9, 0), given: clock(8, 25)},
 		"08:00 late, three a day":                 {course: thrice, due: clock(14, 0), given: clock(11, 5), open: true},
 		"08:00 late, every 8 hours":               {course: eightHours, due: clock(16, 0), given: clock(12, 30), open: true},
@@ -976,7 +975,7 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 		"begun with a dose at 10:05, late for 08:00": {course: timesCourse(clock(10, 5), "08:00", "14:00", "22:00"), due: clock(14, 0),
 			given: clock(10, 5), open: true},
 		"begun with a dose at 18:30, early for 19:00": {course: timesCourse(clock(18, 30), "08:00", "13:00", "19:00"), due: clock(19, 0),
-			given: clock(18, 30), reminded: true},
+			given: clock(18, 30)},
 		"begun with a dose at 18:20, early for 19:00": {course: timesCourse(clock(18, 20), "08:00", "13:00", "19:00"), due: clock(19, 0),
 			given: clock(18, 20)},
 		"once a day, begun with a dose at 09:00": {course: timesCourse(clock(9, 0), "20:00"), due: clock(20, 0), given: clock(9, 0)},
@@ -1051,12 +1050,13 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 			run(made, tc.given)
 			mustDose(t, s, k.ID, ana.ID, doseOf(v.ID, tc.given), tc.given)
 			window := time.Duration(k.ReminderOverdueMinutes) * time.Minute
-			run(tc.given, tc.due.Add(window))
+			run(tc.given, tc.due.Add(-time.Minute))
 			for _, at := range []struct {
 				now  time.Time
 				open bool
 			}{
-				{tc.due.Add(window - time.Minute), !tc.reminded},
+				{tc.due, tc.open},
+				{tc.due.Add(window - time.Minute), tc.open},
 				{tc.due.Add(window), tc.open},
 				{tc.due.Add(window + time.Minute), tc.open},
 				{next.Add(-time.Minute), tc.open},
@@ -1068,6 +1068,13 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 				}
 				if (got.Overdue != nil) != at.open || (at.open && !got.Overdue.Equal(tc.due)) {
 					t.Errorf("at %v: overdue %v, want %v of %v", at.now, got.Overdue, at.open, tc.due)
+				}
+				home, err := s.DueEntries(ctx, k.ID, window, at.now, at.now.Add(time.Second))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if listed := at.open && at.now.Before(tc.due.Add(window)); (len(home) > 0) != listed || (listed && !home[0].DueAt.Equal(tc.due)) {
+					t.Errorf("at %v: Home lists %+v, want %v of %v", at.now, home, listed, tc.due)
 				}
 			}
 		})

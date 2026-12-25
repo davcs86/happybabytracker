@@ -143,6 +143,77 @@ func Previous(c Course, loc *time.Location, t time.Time) (time.Time, bool) {
 	return earlier[len(earlier)-1], true
 }
 
+// Answered is the set of the course's due times, in unix seconds, that the doses given at these times, ascending, answer:
+// each dose at most one, the due time after it when it is early for that, else the one before. The same dose logged again,
+// less than SameDoseWithin after the first of its group, answers none.
+func Answered(c Course, loc *time.Location, doses []time.Time) map[int64]bool {
+	answered := map[int64]bool{}
+	apart := closest(c.Schedule) > constants.CloseDueTimes
+	var first time.Time
+	for i, given := range doses {
+		if apart && i > 0 && given.Sub(first) < constants.SameDoseWithin {
+			continue
+		}
+		first = given
+		due, ok := Next(c, loc, given)
+		until := due
+		if !ok {
+			until = given.Add(time.Nanosecond)
+		}
+		before, own := Previous(c, loc, until)
+		own = own && !before.Before(c.StartAt)
+		if !ok || !early(given, before, due, own && !answered[before.Unix()]) {
+			if own {
+				answered[before.Unix()] = true
+			}
+			continue
+		}
+		// Due times closer together than the lead: a further dose answers the next one that it is within the lead of.
+		for ok && answered[due.Unix()] {
+			due, ok = Next(c, loc, due)
+			ok = ok && due.Sub(given) <= constants.DoseDoneLead
+		}
+		if ok {
+			answered[due.Unix()] = true
+		}
+	}
+	return answered
+}
+
+// closest is the shortest time between two of s's due times on the clock, over midnight too.
+func closest(s Schedule) time.Duration {
+	if s.Kind == KindEvery {
+		return time.Duration(s.EveryHours) * time.Hour
+	}
+	const day = 24 * 60
+	clocks := make([]int, len(s.Times))
+	for i, v := range s.Times {
+		clocks[i], _ = clockMinutes(v)
+	}
+	slices.Sort(clocks)
+	least := day
+	for i, cm := range clocks[min(1, len(clocks)):] {
+		least = min(least, cm-clocks[i])
+	}
+	if len(clocks) > 1 {
+		least = min(least, clocks[0]+day-clocks[len(clocks)-1])
+	}
+	return time.Duration(least) * time.Minute
+}
+
+// early reports whether a dose given between before and due is for due; open says that before is the course's own and has
+// no dose yet.
+func early(given, before, due time.Time, open bool) bool {
+	ahead, gap := due.Sub(given), due.Sub(before)
+	switch {
+	case ahead <= constants.DoseDoneLead:
+		return !open || 2*ahead <= gap
+	case open:
+		return constants.EarlyDoseShare*ahead < gap
+	}
+	return 2*ahead < gap
+}
+
 // DayEnd is the first valid instant of the kid-local day after t's.
 func DayEnd(loc *time.Location, t time.Time) time.Time {
 	y, m, d := t.In(loc).Date()

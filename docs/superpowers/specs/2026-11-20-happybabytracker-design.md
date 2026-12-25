@@ -750,20 +750,29 @@ object; the timeline filtered to sickness shows the course **(call)**.
   medication screen.
 - Delivery: a 404 or 410 from the push service deletes that subscription; a 429 or 5xx is retried
   with backoff; a reminder not sent within 30 minutes of its due time is marked `expired` and never
-  sent late **(call)**. A dose logged for that medication from 30 minutes before the due time until
-  the next occurrence marks that occurrence done; a dose logged before the push goes out cancels it
-  **(call)**. The home screen's "Due" list and each course's "next due" read the same `reminders`
+  sent late **(call)**. A dose marks the due time that it counts for done, and it is neither listed nor
+  sent any more, however early the dose was given **(owner, 2026-12-25)**. The home screen's "Due" list
+  and each course's "next due" read the same `reminders`
   rows, so the list and the pushes never disagree. A missed dose stays `overdue` on the Due list until
   its due time plus the kid's `reminder_overdue_minutes` (a guardian's kid setting, 5 to 1440, default
   60) or the course's next occurrence, whichever comes first **(owner, 2026-11-23)**. On the Medication
   screen it stays until a dose is logged or the next one is due **(owner, 2026-12-24)**. After a
   course's last day that is the time at which its next dose would have been due, on both screens; a
-  course that has become "as needed" has no such time, and its missed dose leaves both together. Once
-  the "Due" list has dropped it, a dose settles it that was given at or after the due time. A late dose
-  counts for the time that was missed, unless the next one is nearly due: one given before the due time
-  counts for the due time before while no other dose accounts for that, until the last quarter of the
-  time between the two begins. When another dose does, or the course had not begun by then, it counts
-  for the nearer of the two. A border counts for the earlier one **(call, 2026-12-25)**.
+  course that has become "as needed" has no such time, and its missed dose leaves both together.
+- Each dose counts for one due time at most **(call, 2026-12-25)**. One given between two due times counts
+  for the first while no other dose does, until the last quarter of the time between the two begins, and
+  for the second from then on. When another dose counts for the first, or the course had not begun by
+  then, it counts for the nearer of the two. From 30 minutes before the second on it counts for that one,
+  if the first has its dose or lies further away. A border counts for the earlier one. The due times that
+  are done are worked out from the course's last 50 doses, whatever the order in which they were logged,
+  and again when one is moved or deleted; before the first of the 50 no time counts as given.
+- A dose less than 30 minutes after another is the same dose, logged by both parents, and counts for no
+  time of its own; the 30 minutes run from the first of such a group. A course with two due times an hour
+  or less apart, over midnight too, has no such group: there a late dose and the next one can lie that
+  close, and asking again for a dose that was given is the worse mistake **(call, 2026-12-25)**.
+- A due time that has no dose when one was given after it was missed: it is on no list and not sent any
+  more. Its row is `expired`, never `done`, as nothing may say that it was given. Other times for a course
+  bring no time back that was done **(call, 2026-12-25)**.
 - On iOS the settings screen explains that notifications need the app added to the home screen.
 - The service worker handles install, push and notificationclick only, with no fetch handler **(owner,
   2026-11-23)**. It caches no kid data **(owner: online-only)**. The offline page planned here is

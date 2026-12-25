@@ -123,7 +123,7 @@ func kidZone(ctx context.Context, q querier, kidID string) (*time.Location, erro
 }
 
 // materialiseCourse is the only code that inserts reminder rows: one per occurrence in [now - ReminderExpiry, now],
-// then the first occurrence after now whose row is not done. Existing rows stay as they are.
+// then the first occurrence after now whose row is not done. Existing rows stay as they are, but for what the doses say.
 func materialiseCourse(ctx context.Context, tx *sql.Tx, medicationID string, loc *time.Location, now time.Time) error {
 	if loc == nil {
 		return errKidZone
@@ -132,7 +132,7 @@ func materialiseCourse(ctx context.Context, tx *sql.Tx, medicationID string, loc
 	if err != nil {
 		return err
 	}
-	if !v.Active || v.Kind == schedule.KindNone {
+	if v.Kind == schedule.KindNone {
 		return nil
 	}
 	course := timingOf(v).course()
@@ -147,24 +147,30 @@ func materialiseCourse(ctx context.Context, tx *sql.Tx, medicationID string, loc
 			return err
 		}
 	}
+	answers, err := courseAnswers(ctx, tx, v, loc)
+	if err != nil {
+		return err
+	}
 	after := now
 	for range constants.MaxScheduleOccurrences {
 		due, ok := schedule.Next(course, loc, after)
 		if !ok {
-			return nil
+			break
 		}
 		var state string
 		err := tx.QueryRowContext(ctx, `SELECT state FROM reminders WHERE medication_id = ? AND due_at = ?`, v.ID, due.Unix()).Scan(&state)
-		if err == nil && state == "done" {
-			after = due
-			continue
-		}
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return err
 		}
-		return insert(due)
+		if err := insert(due); err != nil {
+			return err
+		}
+		if state != "done" && !answers.due[due.Unix()] {
+			break
+		}
+		after = due
 	}
-	return nil
+	return answers.settle(ctx, tx, v.ID, now)
 }
 
 // rematerialise drops the course's undelivered pending rows that are due after now, or in the lookback window and no
@@ -306,8 +312,8 @@ func readMedications(ctx context.Context, q querier, kidID, id string, now time.
 	return out, nil
 }
 
-// readOverdue fills in each course's missed dose at now: while the kid's Due list has it, and after that until its dose is
-// given or its Next is due. at is a course's place in list, which has its last doses already.
+// readOverdue fills in each course's missed dose at now: while the kid's Due list has it, and after that until its Next is
+// due. at is a course's place in list.
 func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medication, at map[string]int, now time.Time) error {
 	var (
 		zone    string
@@ -326,49 +332,13 @@ func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medi
 	}
 	listed := now.Add(-time.Duration(minutes) * time.Minute)
 	for _, e := range due {
-		i, ok := at[e.MedicationID]
-		if !ok {
-			continue
-		}
-		missed := !e.Next.IsZero()
-		if missed && list[i].LastDose != nil {
-			given, err := givenFor(ctx, q, list[i], e, loc)
-			if err != nil {
-				return err
-			}
-			missed = !given
-		}
-		if e.DueAt.After(listed) || missed {
+		if i, ok := at[e.MedicationID]; ok && (e.DueAt.After(listed) || !e.Next.IsZero()) {
 			list[i].Overdue = &e.DueAt
 		}
 	}
 	return nil
 }
 
-// givenFor reports whether v's last dose belongs to e: given at or after it, or early for it. A dose is early from the last
-// 1/EarlyDoseShare of the time since the due time before on, while no other dose accounts for that one; else once it is
-// nearer to e, as it is when v had not begun by then. A border is the earlier one's.
-func givenFor(ctx context.Context, q querier, v model.Medication, e DueEntry, loc *time.Location) (bool, error) {
-	early := e.DueAt.Sub(v.LastDose.GivenAt)
-	if early <= 0 {
-		return true, nil
-	}
-	before, ok := schedule.Previous(timingOf(v).course(), loc, e.DueAt)
-	if !ok {
-		return false, nil
-	}
-	share := 2
-	if !before.Before(v.StartAt) {
-		if other, err := accounted(ctx, q, v, loc, model.Reminder{DueAt: before}, v.LastDose.ID); err != nil {
-			return false, err
-		} else if !other {
-			share = constants.EarlyDoseShare
-		}
-	}
-	return early*time.Duration(share) < e.DueAt.Sub(before), nil
-}
-
-// prefixed puts prefix before each column of a comma-separated list.
 func prefixed(prefix, columns string) string {
 	parts := strings.Split(columns, ", ")
 	for i, c := range parts {

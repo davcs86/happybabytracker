@@ -387,13 +387,13 @@ func TestDoseMarksTheCourseNextDue(t *testing.T) {
 		return bodyMap(t, k.do(http.MethodGet, "/v1/kids/"+kid+"/medications/"+course, ana, nil))["next_due"]
 	}
 	k.now = t0.Add(50 * time.Minute) // 12:50Z, ten minutes before the occurrence
-	// 31 minutes before: not this occurrence's.
-	k.createDose(ana, kid, doseBody(course, map[string]any{"given_at": ts(time.Date(2026, 11, 20, 12, 29, 0, 0, time.UTC))}))
+	// 11:00 in Europe/Madrid, half way from 08:00: not this occurrence's.
+	k.createDose(ana, kid, doseBody(course, map[string]any{"given_at": ts(time.Date(2026, 11, 20, 10, 0, 0, 0, time.UTC))}))
 	if got := nextDue(); !equalJSON(got, map[string]any{"due_at": due}) {
-		t.Errorf("a dose 31 minutes early moved next due to %v", got)
+		t.Errorf("a dose half way moved next due to %v", got)
 	}
-	// 15 minutes before: it is.
-	k.createDose(ana, kid, doseBody(course, map[string]any{"given_at": ts(time.Date(2026, 11, 20, 12, 45, 0, 0, time.UTC))}))
+	// 31 minutes before: it is.
+	k.createDose(ana, kid, doseBody(course, map[string]any{"given_at": ts(time.Date(2026, 11, 20, 12, 29, 0, 0, time.UTC))}))
 	if got, want := nextDue(), map[string]any{"due_at": ts(time.Date(2026, 11, 21, 7, 0, 0, 0, time.UTC))}; !equalJSON(got, want) {
 		t.Errorf("next due after the dose = %v, want %v (08:00 the next day, Madrid)", got, want)
 	}
