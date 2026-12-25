@@ -593,22 +593,26 @@ func TestTheOrderOfEntryChangesNothing(t *testing.T) {
 	}
 }
 
-// Each dose at 60 % of the way to the next time is for the one or the other, as the dose before it was. The look back ends
-// at AnsweringDoses: there the time before the first dose counts as unanswered.
-func TestALongRunOfDosesEndsTheLookBack(t *testing.T) {
-	for doses, want := range map[int]time.Time{
-		constants.AnsweringDoses - 1: clock(8, 0), // The first dose was on time, so each one after it was early.
-		constants.AnsweringDoses:     clock(4, 0),
-		6 * 365:                      clock(4, 0),
+// Each dose at 60 % of the way to the next time is for the one or the other, as the dose before it was: the first was on time,
+// so each one after it was early, however many there are. With one on time again, the look back begins there.
+func TestALongRunOfDosesIsReadToItsStart(t *testing.T) {
+	const step = 4 * time.Hour
+	for _, tc := range []struct{ doses, onTime int }{
+		{constants.AnsweringDoses - 1, 0}, {constants.AnsweringDoses, 0}, {constants.AnsweringDoses + 1, 0}, {6 * 365, 0},
+		{6 * 365, 20}, {6 * 365, constants.AnsweringDoses - 2}, {6 * 365, constants.AnsweringDoses},
 	} {
 		s := openMem(t)
 		ana := mustParent(t, s, "ana")
 		k := mustKidIn(t, s, ana.ID, "Mia", "UTC")
 		last := clock(2, 24)
-		first := last.Add(-time.Duration(doses-1) * 4 * time.Hour)
-		v := mustCourse(t, s, k.ID, ana.ID, everyCourse(clock(0, 0).Add(-time.Duration(doses)*4*time.Hour), 4), clock(-1, 0))
+		first := last.Add(-time.Duration(tc.doses-1) * step)
+		v := mustCourse(t, s, k.ID, ana.ID, everyCourse(clock(0, 0).Add(-time.Duration(tc.doses)*step), 4), clock(-1, 0))
 		seedDose(t, s, k.ID, v.ID, ana.ID, first.Add(-144*time.Minute), nil)
-		for at := first; !at.After(last); at = at.Add(4 * time.Hour) {
+		for i := range tc.doses {
+			at := first.Add(time.Duration(i) * step)
+			if left := tc.doses - 1 - i; left > 0 && left == tc.onTime {
+				at = at.Add(96 * time.Minute)
+			}
 			seedDose(t, s, k.ID, v.ID, ana.ID, at, nil)
 		}
 		mustMaterialise(t, s, last)
@@ -616,8 +620,8 @@ func TestALongRunOfDosesEndsTheLookBack(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got.NextDue == nil || !got.NextDue.Equal(want) {
-			t.Errorf("after %d doses the next one is due %v, want %v", doses, got.NextDue, want)
+		if got.NextDue == nil || !got.NextDue.Equal(clock(8, 0)) {
+			t.Errorf("after %d doses, one on time %d before the last, the next one is due %v, want 08:00", tc.doses, tc.onTime, got.NextDue)
 		}
 	}
 }

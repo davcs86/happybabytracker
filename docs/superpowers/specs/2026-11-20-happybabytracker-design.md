@@ -775,8 +775,9 @@ object; the timeline filtered to sickness shows the course **(call)**.
   for the second from then on. When another dose counts for the first, or the course had not begun by
   then, it counts for the nearer of the two. From 30 minutes before the second on it counts for that one,
   if the first has its dose or lies further away. A border counts for the earlier one. The due times that
-  are done are worked out from the course's last 50 doses, whatever the order in which they were logged,
-  and again when one is moved or deleted; before the first of the 50 no time counts as given.
+  are done are worked out from the course's doses, whatever the order in which they were logged, and again
+  when one is moved or deleted. Of the last 50 the look back begins at the first that counts for the same time
+  whatever was given before it, such as one given on time; without one, all doses of the course are read.
 - A dose less than 30 minutes after another is the same dose, logged by both parents, and counts for no
   time of its own; the 30 minutes run from the first of such a group. One entry of it can settle a
   second due time: when the first counts for the time before, a later one at most 30 minutes before the

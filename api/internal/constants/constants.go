@@ -159,7 +159,7 @@ const (
 	EarlyDoseShare      = 4                // With the one before missed, a dose is early for a due time only in the last 1/4 of the gap.
 	SameDoseWithin      = 30 * time.Minute // A dose less than this after another is the same one, logged twice.
 	CloseDueTimes       = time.Hour        // In a course with times this close no dose is: a late one and the next may be that near.
-	AnsweringDoses      = 50               // A course's latest doses that decide which due times are answered; before them none is.
+	AnsweringDoses      = 50               // A course's latest doses that decide which due times are answered; all, when none of them stands alone.
 	ReminderHealthStale = 15 * time.Minute
 	WorkerStaleAfter    = 60 * time.Second
 	// A settle outlives the worker's cancelled context by at most this, so a send cut off by shutdown is still stored.

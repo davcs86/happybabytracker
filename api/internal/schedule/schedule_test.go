@@ -391,7 +391,8 @@ func TestAnswered(t *testing.T) {
 
 // Whatever the doses, each answers one due time at most and with a reason, and one more dose takes no answer away unless it
 // is the same one as another. One logged again answers a due time at most 30 minutes after it too, when the first entry of its
-// group lies past the middle between that time and the one before; no other due time so soon after a dose stays open.
+// group lies past the middle between that time and the one before; no other due time so soon after a dose stays open. A dose
+// that stands alone needs none of those before it.
 func TestAnsweredProperties(t *testing.T) {
 	madrid := mustLoc(t, "Europe/Madrid")
 	rnd := rand.New(rand.NewPCG(1, 2))
@@ -452,6 +453,15 @@ func TestAnsweredProperties(t *testing.T) {
 				t.Fatalf("%+v: %v answers %v", c, doses, d.In(madrid))
 			}
 			free = slices.Delete(free, i, i+1)
+		}
+		if i, ok := StandsAlone(c, madrid, doses); ok {
+			alone := Answered(c, madrid, doses[i:])
+			maps.DeleteFunc(alone, func(due int64, _ bool) bool { return due < doses[i].Unix() })
+			after := maps.Clone(all)
+			maps.DeleteFunc(after, func(due int64, _ bool) bool { return due < doses[i].Unix() })
+			if !maps.Equal(alone, after) {
+				t.Fatalf("%+v: %v answer %v from %v on, alone %v", c, doses, after, doses[i], alone)
+			}
 		}
 		for i, given := range doses {
 			due, ok := Next(c, madrid, given)

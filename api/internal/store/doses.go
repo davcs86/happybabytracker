@@ -36,22 +36,33 @@ type answers struct {
 }
 
 func courseAnswers(ctx context.Context, q querier, v model.Medication, loc *time.Location) (answers, error) {
+	doses, err := latestDoses(ctx, q, v.ID, constants.AnsweringDoses)
+	if err != nil {
+		return answers{}, err
+	}
+	var from time.Time
+	if len(doses) == constants.AnsweringDoses {
+		if i, ok := schedule.StandsAlone(running(v), loc, doses); ok {
+			doses, from = doses[i:], doses[i]
+		} else if doses, err = latestDoses(ctx, q, v.ID, constants.MaxMedicationDosesPerKid); err != nil {
+			return answers{}, err
+		}
+	}
+	return answers{doses: doses, due: schedule.Answered(running(v), loc, doses), from: from}, nil
+}
+
+// latestDoses are when the course's last doses were given, ascending, at most limit of them.
+func latestDoses(ctx context.Context, q querier, medicationID string, limit int) ([]time.Time, error) {
 	var doses []time.Time
-	if err := eachRow(ctx, q, `SELECT given_at FROM medication_doses WHERE medication_id = ? ORDER BY given_at DESC LIMIT ?`,
-		[]any{v.ID, constants.AnsweringDoses}, func(row rowScanner) error {
+	err := eachRow(ctx, q, `SELECT given_at FROM medication_doses WHERE medication_id = ? ORDER BY given_at DESC LIMIT ?`,
+		[]any{medicationID, limit}, func(row rowScanner) error {
 			var given int64
 			err := row.Scan(&given)
 			doses = append(doses, unixTime(given))
 			return err
-		}); err != nil {
-		return answers{}, err
-	}
+		})
 	slices.Reverse(doses)
-	a := answers{doses: doses, due: schedule.Answered(running(v), loc, doses)}
-	if len(doses) == constants.AnsweringDoses {
-		a.from = doses[0]
-	}
-	return a, nil
+	return doses, err
 }
 
 // running is v's course as if it were not paused.

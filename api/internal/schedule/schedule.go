@@ -167,13 +167,7 @@ func Answered(c Course, loc *time.Location, doses []time.Time) map[int64]bool {
 		if !again {
 			first = given
 		}
-		due, ok := Next(c, loc, given)
-		until := due
-		if !ok {
-			until = given.Add(time.Nanosecond)
-		}
-		before, own := Previous(c, loc, until)
-		own = own && !before.Before(c.StartAt)
+		before, own, due, ok := around(c, loc, given)
 		if again {
 			// The one dose may have been for either time, and asking again for one that was given is the worse mistake.
 			if ok && due.Sub(given) <= constants.DoseDoneLead && 2*due.Sub(first) < due.Sub(before) {
@@ -197,6 +191,31 @@ func Answered(c Course, loc *time.Location, doses []time.Time) map[int64]bool {
 		}
 	}
 	return answered
+}
+
+// around is the schedule's last due time up to given and whether it is the course's own, and the course's next one, if any.
+func around(c Course, loc *time.Location, given time.Time) (before time.Time, own bool, due time.Time, ok bool) {
+	due, ok = Next(c, loc, given)
+	until := due
+	if !ok {
+		until = given.Add(time.Nanosecond)
+	}
+	before, own = Previous(c, loc, until)
+	return before, own && !before.Before(c.StartAt), due, ok
+}
+
+// StandsAlone is the index of the first of the doses, ascending, but not of the first of all, that answers the same due time
+// whatever was given before it: Answered needs none of those for the due times after it. False when there is none.
+func StandsAlone(c Course, loc *time.Location, doses []time.Time) (int, bool) {
+	for i := 1; i < len(doses); i++ {
+		given, last := doses[i], doses[i-1]
+		before, own, due, ok := around(c, loc, given)
+		if !last.After(before) && given.Sub(last) >= max(constants.SameDoseWithin, constants.DoseDoneLead) &&
+			(!ok || !own || early(given, before, due, true) == early(given, before, due, false)) {
+			return i, true
+		}
+	}
+	return 0, false
 }
 
 // closest is the shortest time between two of s's due times on the clock, over midnight too.
