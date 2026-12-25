@@ -220,7 +220,7 @@ score or a chart. The app records and displays; it never interprets a weight, a 
   before vaccines) and as "Next due" on the Medication page, read from the same rows the sender uses. A
   missed dose shows `overdue` until the kid's "Show a missed dose as overdue for (minutes)" setting runs
   out (guardians, on the kid's settings page; 5 to 1440, default 60) or the course's next occurrence is
-  due, whichever comes first. A dose logged from 30 minutes before a due time marks that occurrence done.
+  due, whichever comes first. A dose settles the due time it was given for, an early one too.
 - What a reminder sends: only "Medication due for <kid's name>", opening the kid's Medication page. It
   never names the medication, the dose or a note. It goes only to devices or ntfy topics a parent opted in
   for that kid, while that parent is enabled and has access, and never later than 30 minutes after the due
@@ -464,7 +464,7 @@ and open `http://localhost:5173` (browsers accept the `Secure` cookie on `localh
 ```sh
 cd api && gofmt -l . && go vet ./... && \
   GOTOOLCHAIN=$(go env GOVERSION) go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./... && \
-  go test ./... -race
+  go test ./... -race && go test ./internal/store
 cd ui && pnpm install --frozen-lockfile && pnpm check && pnpm lint && pnpm test && pnpm test:e2e
 docker build -t hbt-api:dev api && docker build -t hbt-ui:dev ui && \
   scripts/smoke.sh hbt-api:dev hbt-ui:dev
@@ -496,12 +496,11 @@ contract change and the image that implements it arrive together, and a commit w
 `scripts/platform-manifest-test.sh` (CI job `platform-manifest`) checks it against the platform's schema and the Dockerfiles'
 `EXPOSE` lines.
 
-Deploy and rollback: both images ship together (the bump PR pins both). Migrations 0006 (sickness, medication,
-reminders) and 0007 (milestones) are forward-only: an older API refuses a database whose schema is newer than
-its own, and the previous UI rejects the home list's medication entries, so rolling back the UI alone breaks
-the home page of a kid whose Due list has a medication entry. Take an `edge-backup` archive right before the
-deploy. A rollback is both pins back plus a restore of the last `edge-backup` archive; anything written since
-it is lost.
+Deploy and rollback: both images ship together (the bump PR pins both). Migration 0002 (the request
+keys of an entry and of a visit's outcome) is forward-only: the API before it does not start on the
+new database, neither `serve` nor `admin` (`migrate: stream "tenant" is at version 2, newer than
+this binary's 1`). Take an `edge-backup` archive right before the deploy. A rollback is both pins
+back plus a restore of the last `edge-backup` archive; anything written since it is lost.
 
 ## Third-party data
 

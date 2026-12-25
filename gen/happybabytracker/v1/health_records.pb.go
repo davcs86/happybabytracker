@@ -4742,8 +4742,10 @@ type RecordVisitOutcomeRequest struct {
 	Revision     *int64                 `protobuf:"varint,3,opt,name=revision,proto3,oneof" json:"revision,omitempty"`
 	OutcomeNotes *string                `protobuf:"bytes,4,opt,name=outcome_notes,json=outcomeNotes,proto3,oneof" json:"outcome_notes,omitempty"`
 	Growth       *GrowthFields          `protobuf:"bytes,5,opt,name=growth,proto3" json:"growth,omitempty"`
-	Vaccinations []*VaccinationFields   `protobuf:"bytes,6,rep,name=vaccinations,proto3" json:"vaccinations,omitempty"`
-	Medications  []*MedicationFields    `protobuf:"bytes,7,rep,name=medications,proto3" json:"medications,omitempty"`
+	// An antigen but "other" that the child has on that date already, one in two elements included, is refused as
+	// recorded, naming the element's antigens; nothing is stored.
+	Vaccinations []*VaccinationFields `protobuf:"bytes,6,rep,name=vaccinations,proto3" json:"vaccinations,omitempty"`
+	Medications  []*MedicationFields  `protobuf:"bytes,7,rep,name=medications,proto3" json:"medications,omitempty"`
 	// The fields set to null.
 	Clear         []string `protobuf:"bytes,8,rep,name=clear,proto3" json:"clear,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -6907,7 +6909,7 @@ type CreateVaccinationRequest struct {
 	// The fields set to null.
 	Clear []string `protobuf:"bytes,7,rep,name=clear,proto3" json:"clear,omitempty"`
 	// The schedule's lines that the form listed as open: refused as stale, storing nothing, once one of them is given or
-	// dismissed, else as recorded when the child has one of their antigens given here on that date already. None: no check.
+	// dismissed. Listed or not, an antigen but "other" that the child has on that date already is refused as recorded.
 	OpenLines     []string `protobuf:"bytes,8,rep,name=open_lines,json=openLines,proto3" json:"open_lines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

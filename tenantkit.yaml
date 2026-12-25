@@ -1,4 +1,4 @@
-kit: v1.7.0
+kit: v1.9.0
 name: happybabytracker
 repository: github.com/davcs86/happybabytracker
 image: {registry: ghcr.io/davcs86}
@@ -15,8 +15,9 @@ audit: {usernames: hashed}
 directory: {ldap: true}
 sessions: {ttl: 12h, roles: {parent: {ttl: 720h, sliding: true, touch_interval: 1h}}}
 ui:
+  product_name: Happy baby
   user_screens: false
   token_screen: false
   public_paths: ['/invite/*', '/reset/*', '/healthz/reminders', '/theme']
 admin_cli: {unlink: false}
-codegen_digest: sha256:82b91623297d575964f7f950009e342054e4066363c8f445166f5ce9275e1584
+codegen_digest: sha256:46f728d740106dfbf9a3e20e3a3c909c785ef66edc47f6c834629c301daa20f7

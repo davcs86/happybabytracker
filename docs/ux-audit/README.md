@@ -19,9 +19,9 @@ The app is usable with one thumb, holds up in light and dark, and no page scroll
 - The visit conflict message, the used-link page and the two steps to delete a child.
 - The order of Home, the age-based tiles and the two columns at 1280 px.
 
-**Progress.** 83 of the 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, and the answers of the owner of 2026-12-24. Each finding says what was built. Two are open. "Sign in" and the titles of the kit's pages still show "happybabytracker", until the kit has a display name (HB-46). A second Save after a lost answer can still store an entry twice (HB-60, question 15). Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
+**Progress.** All 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, the answers of the owner of 2026-12-24, and kit v1.9.0. Each finding says what was built. Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
 
-The points under "What matters most" describe the app as it was before the fixes.
+The points under "What matters most" describe the app as it was before the fixes, and so do the titles of the screens and the pictures under "before". The pictures under "after" show the app with all fixes on kit 1.9.0: every screen at 390 and 1280 px, in light and dark; the sheet "More" exists on a phone only.
 
 **Questions for the owner**, answered on 2026-12-24. After each stands what became of it.
 
@@ -39,14 +39,14 @@ The points under "What matters most" describe the app as it was before the fixes
 12. Milestones off: hide the lists, or keep them (HB-67)? **Hide,** as DESIGN 8.5 says and Medication does.
 13. Shared parts: may this app's design take the kit's changes (HB-70, HB-15, HB-74, HB-72, HB-75)? **Yes.**
 14. Words for a lost save: may DESIGN 8.2 take three sentences for "signed out", "somebody else is signed in" and "no answer" (HB-84, HB-85, HB-28, HB-33)? **Yes,** as they stand in DESIGN 8.2.
-15. Doubles after a lost answer: may the methods that add an entry take a request key, medicine doses first (HB-60, HB-85)? **Not now;** it is work of its own. The app would store the key with each entry, which takes a migration in 14 tables and one new sentence.
+15. Doubles after a lost answer: may the methods that add an entry take a request key, medicine doses first (HB-60, HB-85)? **Not now,** on 2026-12-24; **yes,** on 2026-12-25. The app stores the key with each entry, in 14 tables, and those of the outcomes of visits in a table of their own, and has the one new sentence of DESIGN 8.2.
 
 **Found while the fixes were built**
 
 16. A combined vaccine can stand on two cards. The British schedule gives one injection of MMRV at 3 years 4 months; the app shows it as dose 3 (measles, mumps, rubella) and as dose 2 (varicella), since it counts each disease by itself. One card for one injection: **refused by the owner** on 2026-12-24, so it stays.
 17. UKHSA changed its schedule page on 7 December 2026, after the app's copy of 22 November. Only the row of MMRV was compared. Comparing the whole table: **refused by the owner** on 2026-12-24, so the app keeps its copy, whose date it shows.
 18. "Record birth vaccines" ticked RSV when it was open, though its card says "May not be needed, depending on the product". **Fixed:** it starts unticked (owner, 2026-12-24).
-19. With two reminder times less than 30 minutes apart, a dose logged between them can count for the later one. **Open:** the app still takes such times. Recommended: refuse them when the course is set up.
+19. With two reminder times less than 30 minutes apart, a dose logged between them can count for the later one. **Fixed:** a course asks for at least 30 minutes between two times, over midnight too (owner, 2026-12-25). One that has closer times keeps them until it is saved again.
 
 **Not covered:** expired links (they need time to pass; used and unknown links were captured), single sign-on refusals and Web Push that really fails (no provider here; blocked and failed were made in the browser), and the caps on children and entries. An ended session was made by dropping the cookie, and a lost answer in the browser. The API's time limit was only read in the code. The app has no offline page, so that view is the browser's. No real phone, Safari or screen reader was used.
 
@@ -55,8 +55,8 @@ The points under "What matters most" describe the app as it was before the fixes
 | Severity | open | fixed | kit | deferred | rejected | total |
 |---|---|---|---|---|---|---|
 | critical | 0 | 5 | 0 | 0 | 0 | 5 |
-| major | 1 | 17 | 0 | 0 | 0 | 18 |
-| minor | 1 | 54 | 0 | 0 | 0 | 55 |
+| major | 0 | 18 | 0 | 0 | 0 | 18 |
+| minor | 0 | 55 | 0 | 0 | 0 | 55 |
 | polish | 0 | 7 | 0 | 0 | 0 | 7 |
 
 ## Consolidated: one cause, several screens
@@ -359,14 +359,14 @@ The points under "What matters most" describe the app as it was before the fixes
 
 ### HB-60
 
-**A second tap on Save logs the feed twice** · state · this repository · **open**
+**A second tap on Save logs the feed twice** · state · this repository · **fixed**
 
 - **Seen:** While an answer is on its way Save is not off, has no aria-busy and looks as before. With the answer held back by 1.5 s and a second tap after 0.4 s, a bottle, a diaper, a measurement, a visit, a course and a vaccination were each stored twice. One toast, "Entry added", and Today says "Bottles 2 · 240 ml". Start and End of a timer send two requests as well, and the server keeps one. Log dose now has a guard. New reset link and New invite link have none (read in the code): a second tap issues a second link.
 - **Why it matters:** The day's total is what the parent tells the doctor. A double feed or a double vaccination is found only by reading the Timeline.
 - **Fix:** Waits for the kit release that exports once(submit) (KIT-61); the order is that release, the upgrade here, then this. The app has its own savedAs, so the upgrade alone changes nothing. Wrap savedAs in once(submit), and the plain use:enhance forms too: the timers, the milestones, the vaccines, and the admin's two links. The second submit is dropped, and the button that sent it gets aria-busy and aria-disabled. A test holds the answer back, taps twice and finds one entry. A second Save after a lost answer can still make a double (HB-85). That is work of its own and not part of this. The kit only passes an Idempotency-Key header on to a method marked own_idempotency_key (v1.5.1). The app has to build the rest: a key in each form that adds an entry, the key and a hash of what was sent stored with the entry, a migration with a unique index per person in 14 tables, and the lookup. No request of the contract changes. A second save with changed values is refused with the kit's new sentence, "This was already saved, with the values from before your change. You can change it in the list." (KIT-61). The other way is `replay`: the kit stores and looks up, and keeps every answer for 90 days. Owner question: may the methods that add an entry take such a key, medicine doses first?
 - **Code:** ui/src/lib/drawer.ts (savedAs); ui/src/lib/components/RunningTimer.svelte:60; ui/src/lib/components/milestones/Checklist.svelte; ui/src/lib/components/vaccines/VaccineGroup.svelte; ui/src/routes/(app)/admin/parents/+page.svelte:246
 - **Same cause as:** KIT-61
-- **Resolution:** A second tap on Save, or on any other button that writes, is dropped while the first is under way. Still open: a second Save after a lost answer can store an entry twice. That needs a request key on each method that adds an entry, which the owner put off on 2026-12-24 as work of its own.
+- **Resolution:** A second tap on Save, or on any other button that writes, is dropped while the first is under way. A second Save after a lost answer adds nothing either: each form that adds an entry sends a key, which the API stores with the entry (owner, 2026-12-25). Saved again with other values, it says "This was already saved, with the values from before your change. You can change it in the list."
 - **Screens:** [Save tapped, the answer still on its way](screens/log-saving/README.md), [Save tapped twice while the first is on its way: two bottles](screens/log-saved-twice/README.md)
 
 ### HB-70
@@ -402,7 +402,7 @@ The points under "What matters most" describe the app as it was before the fixes
 - **Fix:** savedAs, takeBack and the handler of HB-04 ask the kit's saveFailure(result, online) (KIT-67), with navigator.onLine read as the button is pressed. The words for its outcome "no answer" stand in the table of HB-84. Until the owner answers question 14: "The app can’t reach its server right now", the 503 title of Error.dc.html, without "Couldn't save." and without "Try again in a moment.". With a yes: "No answer. We can't tell whether it worked. Check before you try again." The API's time limit is this app's own part, because hbt-api.ts maps the API's answers itself: DeadlineExceeded gets the code "no_answer" and keeps its reason, and failAction answers that code with fail(504) and the same words. Then the list must show what is stored. The rule is KIT-67's: a lost answer loads what a stored one would have loaded, through the kit's loadAgain(). So Log dose now loads its page at once, also with an amount filled in, and so do the actions of Notifications, except its two Save forms, and those of the admin's Parents. The page under a sheet loads when the sheet closes. A page of formRoutes that is open as a page does not load, and neither do the Details card and the two Save forms of Notifications (a device, and Reminders through ntfy for), whose second Save sets the same values. Access gives loadAgain its own load, because its list is in the sheet or on the form page itself: refreshDrawer in the sheet, refreshAll as a page (HB-86). It then loads at once, but like every other load only after GET /api/session has answered 200: without a connection refreshAll would put an error page in the place of Access, and refreshDrawer would do nothing and not try again. If Access is closed before that, its load is dropped and the page under it loads: refreshDrawer runs only while the sheet that asked is still the open one. Where a page loads, the lost answer, the 504 included, is shown by the handler of HB-04 and not put into page.form, because the load clears that: on Account the alert of Devices would go. Accepted: the invite and reset forms answer a time-out as today. If the password was stored, the second try says "This link is no longer valid.", and the button under it, "Go to sign in", is the way out. Waits for the same kit release as HB-84. A second Save can still store twice (HB-60, owner question 15). Tests: drop the answer after the entry is stored; refuse the connection; hold the API past its limit, let it go without an `online` event, close the sheet and find the entry; type an amount, drop the answer of Log dose now, and find the dose under "Recent doses" and the amount in its field; drop the answer of Remove access and find the person gone, in the sheet and on the page; keep the connection away after Remove access, find Access and the typed username still there, let it come back, and find the person gone; the same, but close Access, open Log a bottle and type a volume before the connection returns, and find that sheet and the volume still there. Owner question: may DESIGN 8.2 take the sentence?
 - **Code:** ui/src/lib/drawer.ts:44, :45, takeBack and savedAs; ui/src/lib/server/hbt-api.ts:1298 to :1300; ui/src/lib/server/outcome.ts:26; ui/src/lib/server/set-password.ts:73
 - **Same cause as:** KIT-67
-- **Resolution:** A lost answer is told as one: "No answer. We can’t tell whether it worked. Check before you try again." (owner, 2026-12-24). That also holds when the API takes longer than its time limit.
+- **Resolution:** A lost answer is told as one: "No answer. We can’t tell whether it worked. Check before you try again." (owner, 2026-12-24). That also holds when the API takes longer than its time limit. Pressing Save again then stores nothing twice (HB-60).
 - **Screens:** [Log a bottle, stored, the answer lost on the way](screens/log-err-lost-answer/README.md)
 
 ## Minor
@@ -748,13 +748,13 @@ The points under "What matters most" describe the app as it was before the fixes
 
 ### HB-46
 
-**The product has three names** · content · this repository · **open**
+**The product has three names** · content · this repository · **fixed**
 
 - **Seen:** "happybabytracker" on sign-in, in the side navigation and in every browser title. "Happy baby" on the error, invite and reset pages. "Happy Baby Tracker" on the admin's Home and on the installed app.
 - **Why it matters:** A parent who opens an invite link signs in to something with another name.
 - **Fix:** One constant with the display name, in a file of the tenant, for everything that is the tenant's: slots/Layout.svelte passes it to AppShell, and +error.svelte, SetPasswordPage.svelte, the admin's Home and the web manifest read it. lib/app.ts stays: it is generated, and its name also names the session cookie. The card of Sign in and the browser titles of the kit's pages keep the slug until the kit has a display name. Owner question: which name, "Happy baby" as in the prototype or "Happy Baby Tracker"?
 - **Code:** ui/src/lib/slots/Layout.svelte; ui/src/routes/+error.svelte:27; ui/src/lib/components/SetPasswordPage.svelte:44; ui/src/routes/(app)/+page.svelte:27
-- **Resolution:** The app’s own pages, the installed app and the error pages say "Happy baby" (owner, 2026-12-24). The card of Sign in and the titles of the kit’s own pages still show "happybabytracker"; they wait for a display name in the kit’s next version.
+- **Resolution:** Every screen, the browser titles, the installed app and the error pages say "Happy baby" (owner, 2026-12-24). The card of Sign in and the titles of the kit’s own pages took it from the kit’s display name, which came with tenant kit v1.9.0.
 - **Screens:** [Sign in](screens/login/README.md), [Sign in, wrong password](screens/login-refused/README.md), [Invite link, set a password](screens/invite/README.md), [Invite link, refused](screens/invite-refused/README.md), [A link that no longer works](screens/invite-invalid/README.md), [Open an invite link while the API is unreachable](screens/invite-err-server/README.md), [Reset link](screens/reset/README.md), [Reset link, refused](screens/reset-err-refused/README.md), [Reset link, used already](screens/reset-err-used/README.md), [Unknown page, signed in](screens/not-found/README.md), [A child this parent cannot see](screens/kid-not-found/README.md), [Save an entry someone else deleted](screens/entry-err-gone/README.md), [End a timer while the API is unreachable](screens/home-err-timer/README.md), [Save your details while the API is unreachable](screens/account-err-server/README.md), [Log a dose while the API is unreachable](screens/medication-err-log-dose/README.md), [Tap Reached while the API is unreachable](screens/milestones-err-reached/README.md), [Dismiss a vaccine line while the API is unreachable](screens/vaccines-err-server/README.md), [Cancel a visit with no connection](screens/visits-err-offline/README.md), [Admin home](screens/admin-home/README.md), [Home, a parent with no child](screens/home-new-parent/README.md), [Save a bottle after the session has ended](screens/log-signed-out/README.md)
 
 ### HB-47
@@ -1070,7 +1070,7 @@ The points under "What matters most" describe the app as it was before the fixes
 - **Why it matters:** Each is small. Together they make the cards look unfinished.
 - **Fix:** A second line on every tile, "None yet", the words that Today uses for the same thing. The title of the open list on the Milestones tile. Curly apostrophes in lib/drawer.ts:44 and :45. The course line "08:00, 14:00, 20:00" is the baseline's and stays.
 - **Code:** ui/src/lib/components/QuickLog.svelte; ui/src/lib/home.ts; ui/src/lib/drawer.ts:44
-- **Resolution:** Every tile has a second line, and Milestones names its open list. The app’s own sentences have curved apostrophes (owner, 2026-12-24); "Couldn't save." on Account belongs to a page of the kit and changes with its next version.
+- **Resolution:** Every tile has a second line, and Milestones names its open list. The app’s own sentences have curved apostrophes (owner, 2026-12-24); the kit’s sentences have them since tenant kit v1.9.0.
 - **Screens:** [Home, a dense day](screens/home/README.md), [Home, as a caregiver](screens/home-caregiver/README.md), [Home, a dose overdue](screens/home-overdue/README.md), [Home, a 2-year-old with a long name](screens/home-sparse/README.md), [Save a bottle while the API is unreachable](screens/log-err-api-down/README.md), [Log a bottle, no connection](screens/log-bottle-offline/README.md)
 
 ### HB-55
@@ -1130,199 +1130,199 @@ The points under "What matters most" describe the app as it was before the fixes
 | [More sheet](screens/more-sheet/README.md) | `/account` | 3 | 0 | 1 | 1 | 0 |
 | [Change theme sheet](screens/theme-sheet/README.md) | `/account` | 7 | 0 | 0 | 1 | 0 |
 | [Home, a dense day](screens/home/README.md) | `/kids/{kid}` | 7 | 0 | 4 | 6 | 1 |
-| [Home, as a caregiver](screens/home-caregiver/README.md) | `/kids/{kid}` | 4 | 0 | 4 | 6 | 1 |
-| [Leave this child, confirm](screens/home-leave/README.md) | `/kids/{kid}` | 2 | 0 | 4 | 5 | 0 |
+| [Home, as a caregiver](screens/home-caregiver/README.md) | `/kids/{kid}` | 5 | 0 | 4 | 6 | 1 |
+| [Leave this child, confirm](screens/home-leave/README.md) | `/kids/{kid}` | 4 | 0 | 4 | 5 | 0 |
 | [Home, a 2-year-old with a long name](screens/home-sparse/README.md) | `/kids/{kid}` | 7 | 0 | 4 | 5 | 2 |
 | [Home, a parent with no child](screens/home-new-parent/README.md) | `/` | 7 | 0 | 2 | 2 | 0 |
 | [Home, two timers running](screens/home-running/README.md) | `/kids/{kid}` | 7 | 0 | 4 | 5 | 0 |
-| [Switch child sheet](screens/kid-switcher/README.md) | `/kids/{kid}` | 4 | 0 | 0 | 1 | 0 |
-| [Choose child (no-JS page)](screens/choose-child/README.md) | `/kids` | 4 | 0 | 4 | 1 | 0 |
-| [Log a bottle sheet](screens/log-bottle/README.md) | `/kids/{kid}/log/bottles` | 4 | 0 | 1 | 3 | 0 |
-| [Log a bottle, volume per source](screens/log-bottle-sources/README.md) | `/kids/{kid}/log/bottles` | 3 | 0 | 1 | 2 | 0 |
-| [Log a bottle, refused](screens/log-bottle-refused/README.md) | `/kids/{kid}/log/bottles` | 4 | 0 | 1 | 2 | 0 |
-| [Log a bottle, no connection](screens/log-bottle-offline/README.md) | `/kids/{kid}/log/bottles` | 4 | 0 | 1 | 1 | 1 |
-| [Log a bottle, as a page (no-JS route)](screens/log-bottle-page/README.md) | `/kids/{kid}/log/bottles` | 4 | 0 | 5 | 1 | 0 |
-| [Log nursing sheet](screens/log-nursing/README.md) | `/kids/{kid}/log/nursing` | 5 | 0 | 1 | 3 | 0 |
-| [Log pumping sheet](screens/log-pumping/README.md) | `/kids/{kid}/log/pumping` | 4 | 0 | 1 | 2 | 0 |
-| [Log a diaper sheet](screens/log-diaper/README.md) | `/kids/{kid}/log/diapers` | 4 | 0 | 0 | 2 | 0 |
-| [Log a meal sheet](screens/log-meal/README.md) | `/kids/{kid}/log/meals` | 2 | 0 | 0 | 3 | 0 |
-| [Log a symptom sheet, fever](screens/log-symptom/README.md) | `/kids/{kid}/log/symptoms` | 5 | 0 | 0 | 3 | 0 |
-| [Log sleep, as a page](screens/log-sleep-page/README.md) | `/kids/{kid}/log/sleep` | 2 | 0 | 4 | 1 | 0 |
-| [Edit bottle sheet](screens/edit-bottle/README.md) | `/kids/{kid}/log/bottles/{id}` | 4 | 0 | 1 | 2 | 0 |
-| [Edit nursing sheet](screens/edit-nursing-weighed/README.md) | `/kids/{kid}/log/nursing/{id}` | 2 | 0 | 1 | 1 | 0 |
-| [Edit sleep sheet](screens/edit-sleep/README.md) | `/kids/{kid}/log/sleep/{id}` | 2 | 0 | 0 | 2 | 0 |
-| [Delete an entry, confirm](screens/edit-delete-confirm/README.md) | `/kids/{kid}/log/diapers/{id}` | 5 | 0 | 0 | 3 | 0 |
-| [Entry deleted, Undo toast](screens/undo-toast/README.md) | `/kids/{kid}/timeline` | 4 | 0 | 5 | 2 | 2 |
+| [Switch child sheet](screens/kid-switcher/README.md) | `/kids/{kid}` | 5 | 0 | 0 | 1 | 0 |
+| [Choose child (no-JS page)](screens/choose-child/README.md) | `/kids` | 5 | 0 | 4 | 1 | 0 |
+| [Log a bottle sheet](screens/log-bottle/README.md) | `/kids/{kid}/log/bottles` | 5 | 0 | 1 | 3 | 0 |
+| [Log a bottle, volume per source](screens/log-bottle-sources/README.md) | `/kids/{kid}/log/bottles` | 5 | 0 | 1 | 2 | 0 |
+| [Log a bottle, refused](screens/log-bottle-refused/README.md) | `/kids/{kid}/log/bottles` | 5 | 0 | 1 | 2 | 0 |
+| [Log a bottle, no connection](screens/log-bottle-offline/README.md) | `/kids/{kid}/log/bottles` | 5 | 0 | 1 | 1 | 1 |
+| [Log a bottle, as a page (no-JS route)](screens/log-bottle-page/README.md) | `/kids/{kid}/log/bottles` | 5 | 0 | 5 | 1 | 0 |
+| [Log nursing sheet](screens/log-nursing/README.md) | `/kids/{kid}/log/nursing` | 6 | 0 | 1 | 3 | 0 |
+| [Log pumping sheet](screens/log-pumping/README.md) | `/kids/{kid}/log/pumping` | 5 | 0 | 1 | 2 | 0 |
+| [Log a diaper sheet](screens/log-diaper/README.md) | `/kids/{kid}/log/diapers` | 5 | 0 | 0 | 2 | 0 |
+| [Log a meal sheet](screens/log-meal/README.md) | `/kids/{kid}/log/meals` | 4 | 0 | 0 | 3 | 0 |
+| [Log a symptom sheet, fever](screens/log-symptom/README.md) | `/kids/{kid}/log/symptoms` | 6 | 0 | 0 | 3 | 0 |
+| [Log sleep, as a page](screens/log-sleep-page/README.md) | `/kids/{kid}/log/sleep` | 4 | 0 | 4 | 1 | 0 |
+| [Edit bottle sheet](screens/edit-bottle/README.md) | `/kids/{kid}/log/bottles/{id}` | 5 | 0 | 1 | 2 | 0 |
+| [Edit nursing sheet](screens/edit-nursing-weighed/README.md) | `/kids/{kid}/log/nursing/{id}` | 4 | 0 | 1 | 1 | 0 |
+| [Edit sleep sheet](screens/edit-sleep/README.md) | `/kids/{kid}/log/sleep/{id}` | 4 | 0 | 0 | 2 | 0 |
+| [Delete an entry, confirm](screens/edit-delete-confirm/README.md) | `/kids/{kid}/log/diapers/{id}` | 6 | 0 | 0 | 3 | 0 |
+| [Entry deleted, Undo toast](screens/undo-toast/README.md) | `/kids/{kid}/timeline` | 5 | 0 | 5 | 2 | 2 |
 | [Timeline](screens/timeline/README.md) | `/kids/{kid}/timeline` | 7 | 0 | 5 | 7 | 0 |
-| [Timeline, one day, bottles and sleep only](screens/timeline-filtered/README.md) | `/kids/{kid}/timeline` | 4 | 0 | 4 | 4 | 0 |
-| [Timeline, range refused](screens/timeline-refused/README.md) | `/kids/{kid}/timeline` | 2 | 0 | 4 | 1 | 0 |
-| [Timeline, nothing in range](screens/timeline-empty/README.md) | `/kids/{kid}/timeline` | 4 | 0 | 4 | 1 | 1 |
+| [Timeline, one day, bottles and sleep only](screens/timeline-filtered/README.md) | `/kids/{kid}/timeline` | 5 | 0 | 4 | 4 | 0 |
+| [Timeline, range refused](screens/timeline-refused/README.md) | `/kids/{kid}/timeline` | 4 | 0 | 4 | 1 | 0 |
+| [Timeline, nothing in range](screens/timeline-empty/README.md) | `/kids/{kid}/timeline` | 5 | 0 | 4 | 1 | 1 |
 | [Growth, weight](screens/growth/README.md) | `/kids/{kid}/growth` | 7 | 0 | 6 | 3 | 0 |
-| [Growth, head circumference](screens/growth-head/README.md) | `/kids/{kid}/growth` | 4 | 0 | 6 | 2 | 0 |
-| [Growth, a measurement selected](screens/growth-selected/README.md) | `/kids/{kid}/growth` | 4 | 0 | 6 | 2 | 0 |
-| [Growth, two measurements](screens/growth-sparse/README.md) | `/kids/{kid}/growth` | 4 | 0 | 6 | 0 | 0 |
-| [Add a measurement sheet](screens/growth-add/README.md) | `/kids/{kid}/growth/new` | 4 | 0 | 0 | 2 | 0 |
-| [Add a measurement, refused](screens/growth-add-refused/README.md) | `/kids/{kid}/growth/new` | 2 | 0 | 0 | 4 | 0 |
-| [Edit measurement sheet](screens/growth-edit/README.md) | `/kids/{kid}/growth/{id}` | 2 | 0 | 0 | 3 | 0 |
+| [Growth, head circumference](screens/growth-head/README.md) | `/kids/{kid}/growth` | 5 | 0 | 6 | 2 | 0 |
+| [Growth, a measurement selected](screens/growth-selected/README.md) | `/kids/{kid}/growth` | 5 | 0 | 6 | 2 | 0 |
+| [Growth, two measurements](screens/growth-sparse/README.md) | `/kids/{kid}/growth` | 5 | 0 | 6 | 0 | 0 |
+| [Add a measurement sheet](screens/growth-add/README.md) | `/kids/{kid}/growth/new` | 5 | 0 | 0 | 2 | 0 |
+| [Add a measurement, refused](screens/growth-add-refused/README.md) | `/kids/{kid}/growth/new` | 4 | 0 | 0 | 4 | 0 |
+| [Edit measurement sheet](screens/growth-edit/README.md) | `/kids/{kid}/growth/{id}` | 4 | 0 | 0 | 3 | 0 |
 | [Vaccines](screens/vaccines/README.md) | `/kids/{kid}/vaccines` | 7 | 0 | 5 | 6 | 0 |
-| [Vaccines, a 2-year-old with one record](screens/vaccines-behind/README.md) | `/kids/{kid}/vaccines` | 4 | 0 | 5 | 5 | 0 |
-| [Vaccines, as a caregiver](screens/vaccines-caregiver/README.md) | `/kids/{kid}/vaccines` | 2 | 0 | 5 | 4 | 0 |
-| [Record a vaccination sheet](screens/vaccines-record/README.md) | `/kids/{kid}/vaccines/new` | 5 | 0 | 0 | 4 | 0 |
-| [Edit vaccination sheet](screens/vaccines-edit/README.md) | `/kids/{kid}/vaccines/{id}` | 3 | 0 | 0 | 3 | 0 |
+| [Vaccines, a 2-year-old with one record](screens/vaccines-behind/README.md) | `/kids/{kid}/vaccines` | 5 | 0 | 5 | 5 | 0 |
+| [Vaccines, as a caregiver](screens/vaccines-caregiver/README.md) | `/kids/{kid}/vaccines` | 4 | 0 | 5 | 4 | 0 |
+| [Record a vaccination sheet](screens/vaccines-record/README.md) | `/kids/{kid}/vaccines/new` | 6 | 0 | 0 | 4 | 0 |
+| [Edit vaccination sheet](screens/vaccines-edit/README.md) | `/kids/{kid}/vaccines/{id}` | 5 | 0 | 0 | 3 | 0 |
 | [Medication](screens/medication/README.md) | `/kids/{kid}/medication` | 7 | 0 | 4 | 5 | 0 |
-| [Medication, doses of one course](screens/medication-filtered/README.md) | `/kids/{kid}/medication` | 2 | 0 | 5 | 4 | 0 |
-| [Medication, switched off](screens/medication-off/README.md) | `/kids/{kid}/medication` | 4 | 0 | 4 | 1 | 0 |
-| [Add a course sheet](screens/medication-add/README.md) | `/kids/{kid}/medication/new` | 5 | 0 | 0 | 1 | 0 |
-| [Edit course sheet](screens/medication-edit/README.md) | `/kids/{kid}/medication/{id}` | 3 | 0 | 0 | 2 | 0 |
-| [Edit dose sheet](screens/dose-edit/README.md) | `/kids/{kid}/medication/doses/{id}` | 2 | 0 | 0 | 2 | 0 |
-| [Log dose now tapped a second time](screens/dose-logged-twice/README.md) | `/kids/{kid}/medication` | 2 | 0 | 5 | 1 | 0 |
-| [Dose logged](screens/dose-logged/README.md) | `/kids/{kid}/medication` | 2 | 0 | 5 | 3 | 0 |
+| [Medication, doses of one course](screens/medication-filtered/README.md) | `/kids/{kid}/medication` | 4 | 0 | 5 | 4 | 0 |
+| [Medication, switched off](screens/medication-off/README.md) | `/kids/{kid}/medication` | 5 | 0 | 4 | 1 | 0 |
+| [Add a course sheet](screens/medication-add/README.md) | `/kids/{kid}/medication/new` | 6 | 0 | 0 | 1 | 0 |
+| [Edit course sheet](screens/medication-edit/README.md) | `/kids/{kid}/medication/{id}` | 5 | 0 | 0 | 2 | 0 |
+| [Edit dose sheet](screens/dose-edit/README.md) | `/kids/{kid}/medication/doses/{id}` | 4 | 0 | 0 | 2 | 0 |
+| [Log dose now tapped a second time](screens/dose-logged-twice/README.md) | `/kids/{kid}/medication` | 4 | 0 | 5 | 1 | 0 |
+| [Dose logged](screens/dose-logged/README.md) | `/kids/{kid}/medication` | 4 | 0 | 5 | 3 | 0 |
 | [Visits](screens/visits/README.md) | `/kids/{kid}/visits` | 7 | 0 | 4 | 4 | 0 |
-| [Visits, none yet](screens/visits-empty/README.md) | `/kids/{kid}/visits` | 2 | 0 | 4 | 2 | 0 |
+| [Visits, none yet](screens/visits-empty/README.md) | `/kids/{kid}/visits` | 4 | 0 | 4 | 2 | 0 |
 | [A visit to come](screens/visit-upcoming/README.md) | `/kids/{kid}/visits/{id}` | 7 | 0 | 4 | 2 | 0 |
-| [A past visit, recorded](screens/visit-recorded/README.md) | `/kids/{kid}/visits/{id}` | 4 | 0 | 4 | 3 | 0 |
-| [Delete a visit, confirm](screens/visit-delete/README.md) | `/kids/{kid}/visits/{id}` | 2 | 0 | 4 | 3 | 0 |
-| [Add a visit sheet](screens/visit-add/README.md) | `/kids/{kid}/visits/new` | 5 | 0 | 0 | 2 | 0 |
-| [Edit visit sheet](screens/visit-edit/README.md) | `/kids/{kid}/visits/{id}/edit` | 3 | 0 | 0 | 1 | 0 |
-| [After the visit sheet](screens/visit-outcome/README.md) | `/kids/{kid}/visits/{id}/outcome` | 4 | 0 | 0 | 1 | 0 |
+| [A past visit, recorded](screens/visit-recorded/README.md) | `/kids/{kid}/visits/{id}` | 5 | 0 | 4 | 3 | 0 |
+| [Delete a visit, confirm](screens/visit-delete/README.md) | `/kids/{kid}/visits/{id}` | 4 | 0 | 4 | 3 | 0 |
+| [Add a visit sheet](screens/visit-add/README.md) | `/kids/{kid}/visits/new` | 6 | 0 | 0 | 2 | 0 |
+| [Edit visit sheet](screens/visit-edit/README.md) | `/kids/{kid}/visits/{id}/edit` | 5 | 0 | 0 | 1 | 0 |
+| [After the visit sheet](screens/visit-outcome/README.md) | `/kids/{kid}/visits/{id}/outcome` | 5 | 0 | 0 | 1 | 0 |
 | [Milestones](screens/milestones/README.md) | `/kids/{kid}/milestones` | 7 | 0 | 4 | 3 | 0 |
-| [Milestones, a 2-year-old](screens/milestones-toddler/README.md) | `/kids/{kid}/milestones` | 2 | 0 | 4 | 2 | 1 |
-| [Mark as reached sheet](screens/milestone-reached/README.md) | `/kids/{kid}/milestones/new` | 4 | 0 | 0 | 1 | 0 |
-| [Edit milestone sheet](screens/milestone-edit/README.md) | `/kids/{kid}/milestones/{id}` | 2 | 0 | 0 | 2 | 0 |
-| [Add a milestone sheet](screens/milestone-add/README.md) | `/kids/{kid}/milestones/new` | 2 | 0 | 0 | 1 | 0 |
+| [Milestones, a 2-year-old](screens/milestones-toddler/README.md) | `/kids/{kid}/milestones` | 4 | 0 | 4 | 2 | 1 |
+| [Mark as reached sheet](screens/milestone-reached/README.md) | `/kids/{kid}/milestones/new` | 5 | 0 | 0 | 1 | 0 |
+| [Edit milestone sheet](screens/milestone-edit/README.md) | `/kids/{kid}/milestones/{id}` | 4 | 0 | 0 | 2 | 0 |
+| [Add a milestone sheet](screens/milestone-add/README.md) | `/kids/{kid}/milestones/new` | 4 | 0 | 0 | 1 | 0 |
 | [Export PDF](screens/export/README.md) | `/kids/{kid}/export` | 7 | 0 | 4 | 3 | 0 |
-| [Export PDF, refused](screens/export-refused/README.md) | `/kids/{kid}/export` | 2 | 0 | 4 | 1 | 0 |
+| [Export PDF, refused](screens/export-refused/README.md) | `/kids/{kid}/export` | 4 | 0 | 4 | 1 | 0 |
 | [Child profile](screens/kid-profile/README.md) | `/kids/{kid}/profile` | 7 | 0 | 4 | 4 | 0 |
-| [Delete a child, reached from the profile, confirm open](screens/kid-delete/README.md) | `/kids/{kid}/settings` | 4 | 0 | 5 | 3 | 0 |
-| [Edit details sheet](screens/kid-settings/README.md) | `/kids/{kid}/settings` | 5 | 0 | 0 | 4 | 0 |
-| [Child settings, as a page](screens/kid-settings-page/README.md) | `/kids/{kid}/settings` | 4 | 0 | 4 | 5 | 0 |
-| [Access sheet](screens/access-sheet/README.md) | `/kids/{kid}/access` | 5 | 0 | 0 | 1 | 0 |
-| [Access page](screens/access/README.md) | `/kids/{kid}/access` | 4 | 0 | 4 | 3 | 0 |
-| [Give access, unknown username](screens/access-refused/README.md) | `/kids/{kid}/access` | 3 | 0 | 0 | 1 | 0 |
-| [Modules sheet](screens/modules-sheet/README.md) | `/kids/{kid}/modules` | 5 | 0 | 0 | 1 | 0 |
-| [Modules page](screens/modules/README.md) | `/kids/{kid}/modules` | 4 | 0 | 4 | 2 | 0 |
-| [Add a child sheet](screens/kid-new/README.md) | `/kids/new` | 5 | 0 | 0 | 1 | 0 |
-| [Add a child, refused](screens/kid-new-refused/README.md) | `/kids/new` | 3 | 1 | 0 | 4 | 0 |
-| [Your details](screens/account-profile/README.md) | `/account/profile` | 4 | 0 | 4 | 1 | 1 |
-| [Signed-in devices](screens/account-sessions/README.md) | `/account/sessions` | 4 | 0 | 4 | 2 | 1 |
+| [Delete a child, reached from the profile, confirm open](screens/kid-delete/README.md) | `/kids/{kid}/settings` | 5 | 0 | 5 | 3 | 0 |
+| [Edit details sheet](screens/kid-settings/README.md) | `/kids/{kid}/settings` | 6 | 0 | 0 | 4 | 0 |
+| [Child settings, as a page](screens/kid-settings-page/README.md) | `/kids/{kid}/settings` | 5 | 0 | 4 | 5 | 0 |
+| [Access sheet](screens/access-sheet/README.md) | `/kids/{kid}/access` | 6 | 0 | 0 | 1 | 0 |
+| [Access page](screens/access/README.md) | `/kids/{kid}/access` | 5 | 0 | 4 | 3 | 0 |
+| [Give access, unknown username](screens/access-refused/README.md) | `/kids/{kid}/access` | 5 | 0 | 0 | 1 | 0 |
+| [Modules sheet](screens/modules-sheet/README.md) | `/kids/{kid}/modules` | 6 | 0 | 0 | 1 | 0 |
+| [Modules page](screens/modules/README.md) | `/kids/{kid}/modules` | 5 | 0 | 4 | 2 | 0 |
+| [Add a child sheet](screens/kid-new/README.md) | `/kids/new` | 6 | 0 | 0 | 1 | 0 |
+| [Add a child, refused](screens/kid-new-refused/README.md) | `/kids/new` | 5 | 1 | 0 | 4 | 0 |
+| [Your details](screens/account-profile/README.md) | `/account/profile` | 5 | 0 | 4 | 1 | 1 |
+| [Signed-in devices](screens/account-sessions/README.md) | `/account/sessions` | 5 | 0 | 4 | 2 | 1 |
 | [Notifications](screens/account-notifications/README.md) | `/account/notifications` | 7 | 0 | 4 | 2 | 1 |
-| [Admin home](screens/admin-home/README.md) | `/` | 2 | 0 | 3 | 4 | 0 |
+| [Admin home](screens/admin-home/README.md) | `/` | 4 | 0 | 3 | 4 | 0 |
 | [Admin parents](screens/admin-parents/README.md) | `/admin/parents` | 7 | 0 | 3 | 3 | 0 |
-| [Create parent, refused](screens/admin-parents-create/README.md) | `/admin/parents` | 4 | 0 | 3 | 3 | 0 |
-| [One-time link shown once](screens/admin-parents-link/README.md) | `/admin/parents` | 4 | 1 | 3 | 3 | 0 |
-| [New reset link from a lower row, what the screen shows](screens/admin-parents-link-low/README.md) | `/admin/parents` | 2 | 1 | 3 | 1 | 0 |
-| [A parent disabled, what the screen shows](screens/admin-parents-disabled/README.md) | `/admin/parents` | 2 | 1 | 3 | 1 | 0 |
-| [Disable a parent, confirm](screens/admin-parents-disable/README.md) | `/admin/parents` | 2 | 0 | 3 | 3 | 0 |
+| [Create parent, refused](screens/admin-parents-create/README.md) | `/admin/parents` | 5 | 0 | 3 | 3 | 0 |
+| [One-time link shown once](screens/admin-parents-link/README.md) | `/admin/parents` | 5 | 1 | 3 | 3 | 0 |
+| [New reset link from a lower row, what the screen shows](screens/admin-parents-link-low/README.md) | `/admin/parents` | 4 | 1 | 3 | 1 | 0 |
+| [A parent disabled, what the screen shows](screens/admin-parents-disabled/README.md) | `/admin/parents` | 4 | 1 | 3 | 1 | 0 |
+| [Disable a parent, confirm](screens/admin-parents-disable/README.md) | `/admin/parents` | 4 | 0 | 3 | 3 | 0 |
 | [Invite link, set a password](screens/invite/README.md) | `/invite/{token}` | 7 | 0 | 0 | 2 | 0 |
-| [Invite link, refused](screens/invite-refused/README.md) | `/invite/{token}` | 2 | 0 | 0 | 3 | 0 |
-| [Reset link](screens/reset/README.md) | `/reset/{token}` | 2 | 0 | 0 | 2 | 0 |
-| [A link that no longer works](screens/invite-invalid/README.md) | `/invite/{token}` | 4 | 0 | 0 | 1 | 0 |
-| [A child this parent cannot see](screens/kid-not-found/README.md) | `/kids/{kid}` | 4 | 0 | 0 | 1 | 0 |
-| [Parents list, as a parent](screens/admin-refused/README.md) | `/admin/parents` | 2 | 0 | 1 | 0 | 0 |
-| [Home without JavaScript](screens/home-nojs/README.md) | `/kids/{kid}` | 1 | 0 | 1 | 2 | 0 |
-| [Toast: Entry added](screens/log-toast-added/README.md) | `/kids/{kid}` | 4 | 0 | 4 | 3 | 2 |
-| [Toast: Entry saved](screens/log-toast-saved/README.md) | `/kids/{kid}/timeline` | 4 | 0 | 4 | 0 | 2 |
-| [Toast: Entry restored](screens/log-toast-restored/README.md) | `/kids/{kid}/timeline` | 4 | 0 | 4 | 0 | 2 |
-| [Toast: Could not undo that](screens/log-toast-undo-failed/README.md) | `/kids/{kid}/timeline` | 4 | 0 | 4 | 1 | 2 |
-| [Toast: Measurement added](screens/growth-toast-added/README.md) | `/kids/{kid}/growth` | 4 | 0 | 6 | 0 | 2 |
-| [Toast: Measurement saved](screens/growth-toast-saved/README.md) | `/kids/{kid}/growth` | 4 | 0 | 4 | 0 | 2 |
-| [Toast: Measurement deleted](screens/growth-toast-deleted/README.md) | `/kids/{kid}/growth` | 4 | 0 | 5 | 0 | 2 |
-| [Save tapped, the answer still on its way](screens/log-saving/README.md) | `/kids/{kid}/log/bottles` | 3 | 0 | 2 | 1 | 0 |
-| [Save tapped twice while the first is on its way: two bottles](screens/log-saved-twice/README.md) | `/kids/{kid}/timeline` | 2 | 0 | 5 | 0 | 0 |
-| [Toast: Vaccination recorded](screens/vaccines-toast-recorded/README.md) | `/kids/{kid}/vaccines` | 4 | 0 | 4 | 3 | 2 |
-| [Toast: Vaccination saved](screens/vaccines-toast-saved/README.md) | `/kids/{kid}/vaccines` | 4 | 0 | 4 | 2 | 2 |
-| [Toast: Vaccination deleted](screens/vaccines-toast-deleted/README.md) | `/kids/{kid}/vaccines` | 4 | 0 | 4 | 1 | 2 |
-| [Toast: Course added](screens/medication-toast-added/README.md) | `/kids/{kid}/medication` | 4 | 0 | 4 | 1 | 2 |
-| [Toast: Course saved](screens/medication-toast-saved/README.md) | `/kids/{kid}/medication` | 4 | 0 | 4 | 1 | 2 |
-| [Toast: Course deleted](screens/medication-toast-deleted/README.md) | `/kids/{kid}/medication` | 4 | 0 | 4 | 1 | 2 |
-| [Toast: Dose saved](screens/dose-toast-saved/README.md) | `/kids/{kid}/medication` | 4 | 0 | 4 | 1 | 2 |
-| [Toast: Dose deleted](screens/dose-toast-deleted/README.md) | `/kids/{kid}/medication` | 4 | 1 | 4 | 1 | 2 |
-| [Toast: Visit added](screens/visits-toast-added/README.md) | `/kids/{kid}/visits` | 4 | 0 | 4 | 0 | 2 |
-| [Toast: Visit saved](screens/visits-toast-saved/README.md) | `/kids/{kid}/visits/{id}` | 4 | 0 | 4 | 0 | 2 |
-| [Toast: Visit recorded](screens/visits-toast-recorded/README.md) | `/kids/{kid}/visits/{id}` | 4 | 0 | 4 | 1 | 2 |
-| [Toast: Visit cancelled](screens/visits-toast-cancelled/README.md) | `/kids/{kid}/visits/{id}` | 4 | 0 | 4 | 0 | 2 |
-| [Toast: Visit restored](screens/visits-toast-restored/README.md) | `/kids/{kid}/visits/{id}` | 4 | 0 | 4 | 1 | 2 |
-| [Toast: Visit deleted](screens/visits-toast-deleted/README.md) | `/kids/{kid}/visits` | 4 | 0 | 4 | 1 | 2 |
-| [Toast: Milestone saved](screens/milestones-toast-saved/README.md) | `/kids/{kid}/milestones` | 4 | 0 | 4 | 0 | 2 |
-| [Toast: Milestone removed](screens/milestones-toast-removed/README.md) | `/kids/{kid}/milestones` | 4 | 0 | 4 | 0 | 2 |
-| [Toast: Milestone restored](screens/milestones-toast-restored/README.md) | `/kids/{kid}/milestones` | 4 | 0 | 4 | 0 | 2 |
-| [Toast: Modules saved](screens/modules-toast-saved/README.md) | `/kids/{kid}/profile` | 4 | 0 | 4 | 0 | 2 |
-| [Toast: Details saved](screens/kid-toast-saved/README.md) | `/kids/{kid}/profile` | 4 | 0 | 4 | 0 | 2 |
-| [Toast: Child added](screens/kid-toast-added/README.md) | `/kids/{kid}` | 4 | 0 | 4 | 2 | 2 |
-| [Toast: Child deleted](screens/kid-toast-deleted/README.md) | `/` | 4 | 0 | 1 | 0 | 2 |
-| [Child deleted from the page the profile links to](screens/kid-deleted-from-page/README.md) | `/` | 4 | 0 | 1 | 1 | 0 |
-| [Delete a child, the name does not match](screens/kid-err-delete-name/README.md) | `/kids/{kid}/settings` | 4 | 0 | 5 | 2 | 0 |
-| [Toast: Access added](screens/access-toast-added/README.md) | `/kids/{kid}/access` | 5 | 0 | 0 | 2 | 2 |
-| [Toast: Role changed](screens/access-toast-role/README.md) | `/kids/{kid}/access` | 5 | 0 | 0 | 1 | 2 |
-| [Toast: Access removed](screens/access-toast-removed/README.md) | `/kids/{kid}/access` | 5 | 0 | 0 | 2 | 2 |
-| [Toast after Undo of a removed grant](screens/access-toast-undone/README.md) | `/kids/{kid}/access` | 5 | 0 | 0 | 2 | 2 |
-| [Leave a child from Home: no message](screens/access-toast-left/README.md) | `/` | 4 | 0 | 1 | 1 | 0 |
-| [Toast: You left](screens/access-toast-left-sheet/README.md) | `/` | 4 | 0 | 4 | 0 | 2 |
-| [Log nursing, end before start](screens/log-err-nursing/README.md) | `/kids/{kid}/log/nursing` | 5 | 0 | 1 | 2 | 0 |
-| [Log pumping, blank](screens/log-err-pumping/README.md) | `/kids/{kid}/log/pumping` | 5 | 0 | 1 | 2 | 0 |
-| [Log a diaper, no kind](screens/log-err-diaper/README.md) | `/kids/{kid}/log/diapers` | 4 | 0 | 0 | 3 | 0 |
-| [Log a meal, blank](screens/log-err-meal/README.md) | `/kids/{kid}/log/meals` | 4 | 0 | 0 | 2 | 0 |
-| [Log a symptom, blank](screens/log-err-symptom/README.md) | `/kids/{kid}/log/symptoms` | 4 | 0 | 0 | 4 | 0 |
-| [Log a bottle, volume and time out of range](screens/log-err-bottle-range/README.md) | `/kids/{kid}/log/bottles` | 4 | 0 | 1 | 3 | 0 |
-| [Start sleep while a sleep timer runs](screens/log-err-timer-running/README.md) | `/kids/{kid}/log/sleep` | 4 | 0 | 4 | 1 | 0 |
-| [Add a measurement, out of range and in the future](screens/growth-err-range/README.md) | `/kids/{kid}/growth/new` | 4 | 0 | 0 | 5 | 0 |
-| [Record a vaccination, nothing ticked](screens/vaccines-err-blank/README.md) | `/kids/{kid}/vaccines/new` | 5 | 1 | 0 | 4 | 0 |
-| [Dismiss older lines, no date](screens/vaccines-err-dismiss/README.md) | `/kids/{kid}/vaccines` | 4 | 0 | 4 | 2 | 0 |
-| [Add a course, blank](screens/medication-err-course/README.md) | `/kids/{kid}/medication/new` | 5 | 0 | 0 | 2 | 0 |
-| [Edit dose, time in the future](screens/medication-err-dose/README.md) | `/kids/{kid}/medication/doses/{id}` | 4 | 0 | 0 | 2 | 0 |
-| [Add a visit, blank](screens/visits-err-blank/README.md) | `/kids/{kid}/visits/new` | 5 | 1 | 0 | 4 | 0 |
-| [After the visit, someone else saved first](screens/visits-err-conflict/README.md) | `/kids/{kid}/visits/{id}/outcome` | 4 | 0 | 0 | 1 | 0 |
-| [After the visit, blank](screens/visits-err-outcome/README.md) | `/kids/{kid}/visits/{id}/outcome` | 4 | 0 | 0 | 2 | 0 |
-| [Provider search, registry not reachable](screens/visits-err-provider/README.md) | `/kids/{kid}/visits/new` | 5 | 0 | 0 | 2 | 0 |
-| [Record a vaccination, no connection, seen from Save](screens/vaccines-err-offline/README.md) | `/kids/{kid}/vaccines/new` | 4 | 0 | 1 | 2 | 0 |
-| [Add a visit, no connection, seen from Save](screens/visits-err-save-offline/README.md) | `/kids/{kid}/visits/new` | 4 | 0 | 1 | 1 | 0 |
-| [Log nursing, no connection, seen from Save](screens/log-err-save-offline/README.md) | `/kids/{kid}/log/nursing` | 4 | 0 | 2 | 1 | 0 |
-| [Log a bottle, advanced, refused: the sheet is gone](screens/log-err-query/README.md) | `/kids/{kid}/log/bottles` | 2 | 0 | 5 | 2 | 0 |
-| [Record a group of vaccines, refused: the sheet is gone](screens/vaccines-err-query/README.md) | `/kids/{kid}/vaccines/new` | 2 | 0 | 4 | 4 | 0 |
-| [Save a bottle after the session has ended](screens/log-signed-out/README.md) | `/login` | 2 | 1 | 0 | 2 | 0 |
-| [Signed in again: Entry added, and no entry](screens/log-signed-out-after/README.md) | `/kids/{kid}` | 2 | 1 | 4 | 0 | 2 |
-| [Signed in again after Undo: Entry restored, and no entry](screens/undo-signed-out-after/README.md) | `/kids/{kid}/timeline` | 2 | 1 | 4 | 0 | 2 |
-| [Log a bottle, stored, the answer lost on the way](screens/log-err-lost-answer/README.md) | `/kids/{kid}/log/bottles` | 2 | 0 | 2 | 1 | 0 |
-| [Signed in again after Cancel visit: Visit cancelled, and it is not](screens/visits-signed-out-after/README.md) | `/kids/{kid}` | 2 | 1 | 4 | 0 | 2 |
-| [Undo tapped over an open sheet: what was typed is gone](screens/undo-over-sheet/README.md) | `/kids/{kid}/log/bottles` | 2 | 0 | 1 | 2 | 2 |
-| [Home, the overdue dose logged by mistake and deleted](screens/home-dose-taken-back/README.md) | `/kids/{kid}` | 2 | 1 | 4 | 1 | 0 |
-| [Medication, the overdue dose logged by mistake and deleted](screens/medication-dose-taken-back/README.md) | `/kids/{kid}/medication` | 2 | 2 | 4 | 0 | 0 |
-| [Home, a dose overdue](screens/home-overdue/README.md) | `/kids/{kid}` | 4 | 1 | 4 | 4 | 1 |
-| [Medication, the same dose overdue](screens/medication-overdue/README.md) | `/kids/{kid}/medication` | 4 | 1 | 4 | 1 | 0 |
-| [Add a milestone, blank](screens/milestones-err-blank/README.md) | `/kids/{kid}/milestones/new` | 4 | 0 | 0 | 3 | 0 |
-| [Mark as reached, date in the future](screens/milestones-err-date/README.md) | `/kids/{kid}/milestones/new` | 4 | 0 | 0 | 3 | 0 |
-| [Export PDF, start before birth](screens/export-err-range/README.md) | `/kids/{kid}/export` | 4 | 0 | 4 | 1 | 0 |
-| [Edit details, name blank and born in the future](screens/kid-err-settings/README.md) | `/kids/{kid}/settings` | 5 | 1 | 0 | 4 | 0 |
-| [The only guardian leaves](screens/access-err-last-guardian/README.md) | `/kids/{kid}/access` | 5 | 0 | 0 | 3 | 0 |
-| [Save an entry someone else deleted](screens/entry-err-gone/README.md) | `/kids/{kid}/log/diapers/{id}` | 4 | 0 | 1 | 1 | 0 |
-| [Change password, current one wrong](screens/account-err-password-wrong/README.md) | `/account` | 4 | 0 | 4 | 2 | 0 |
-| [Change password, the two differ](screens/account-err-password-mismatch/README.md) | `/account` | 4 | 0 | 4 | 2 | 0 |
-| [Change password, blank](screens/account-err-password-blank/README.md) | `/account` | 4 | 0 | 4 | 1 | 0 |
-| [Your details, saved](screens/account-profile-saved/README.md) | `/account/profile` | 4 | 0 | 4 | 0 | 1 |
-| [Notifications, blocked by the browser](screens/account-notifications-err-blocked/README.md) | `/account/notifications` | 4 | 0 | 4 | 1 | 0 |
-| [Notifications, could not be turned on](screens/account-notifications-err-failed/README.md) | `/account/notifications` | 4 | 0 | 4 | 1 | 0 |
-| [Notifications, ntfy on and New topic open](screens/account-notifications-ntfy-on/README.md) | `/account/notifications` | 4 | 0 | 4 | 1 | 1 |
-| [Notifications, ntfy children saved](screens/account-notifications-saved/README.md) | `/account/notifications` | 4 | 0 | 4 | 1 | 1 |
-| [Create parent, username taken](screens/admin-err-taken/README.md) | `/admin/parents` | 4 | 0 | 3 | 4 | 0 |
-| [Disable the only guardian of a child](screens/admin-err-sole-guardian/README.md) | `/admin/parents` | 4 | 1 | 3 | 4 | 0 |
-| [Reset link, refused](screens/reset-err-refused/README.md) | `/reset/{token}` | 4 | 0 | 0 | 3 | 0 |
-| [Reset link, used already](screens/reset-err-used/README.md) | `/reset/{token}` | 4 | 0 | 0 | 1 | 0 |
-| [Sign in, blank](screens/login-err-blank/README.md) | `/login` | 4 | 0 | 0 | 2 | 0 |
-| [Sign in, too many attempts](screens/login-err-rate-limited/README.md) | `/login` | 4 | 0 | 0 | 3 | 0 |
-| [Tap Timeline with no connection](screens/nav-err-offline/README.md) | `/timeline` | 4 | 0 | 0 | 0 | 0 |
-| [Cancel a visit with no connection](screens/visits-err-offline/README.md) | `/kids/{kid}/visits/{id}` | 4 | 0 | 1 | 1 | 0 |
-| [Open the app while the API is unreachable](screens/home-err-api-down/README.md) | `/` | 4 | 0 | 1 | 0 | 0 |
-| [Tap Timeline while the API is unreachable](screens/timeline-err-api-down/README.md) | `/timeline` | 4 | 0 | 1 | 0 | 0 |
-| [Open the app while the API answers 500](screens/home-err-api-500/README.md) | `/` | 4 | 0 | 1 | 0 | 0 |
-| [Save a bottle while the API is unreachable](screens/log-err-api-down/README.md) | `/kids/{kid}/log/bottles` | 4 | 0 | 1 | 2 | 1 |
-| [Save a bottle on the page while the API is unreachable](screens/log-err-page-api-down/README.md) | `/kids/{kid}/log/bottles` | 4 | 0 | 5 | 2 | 2 |
-| [Open a log sheet while the API is unreachable](screens/log-err-sheet-api-down/README.md) | `/kids/{kid}/log/bottles` | 4 | 0 | 1 | 0 | 0 |
-| [End a timer while the API is unreachable](screens/home-err-timer/README.md) | `/kids/{kid}` | 4 | 0 | 1 | 2 | 0 |
-| [Log a dose while the API is unreachable](screens/medication-err-log-dose/README.md) | `/kids/{kid}/medication` | 4 | 0 | 1 | 1 | 0 |
-| [Download the PDF while the API is unreachable](screens/export-err-server/README.md) | `/kids/{kid}/export/pdf` | 4 | 0 | 1 | 0 | 0 |
-| [Give access while the API is unreachable](screens/access-err-server/README.md) | `/kids/{kid}/access` | 5 | 0 | 0 | 3 | 0 |
-| [Tap Reached while the API is unreachable](screens/milestones-err-reached/README.md) | `/kids/{kid}/milestones` | 4 | 0 | 1 | 1 | 0 |
-| [Dismiss a vaccine line while the API is unreachable](screens/vaccines-err-server/README.md) | `/kids/{kid}/vaccines` | 4 | 0 | 1 | 1 | 0 |
-| [Save your details while the API is unreachable](screens/account-err-server/README.md) | `/account` | 4 | 0 | 1 | 1 | 0 |
-| [Sign in while the API is unreachable](screens/login-err-server/README.md) | `/login` | 4 | 0 | 0 | 3 | 0 |
-| [Open an invite link while the API is unreachable](screens/invite-err-server/README.md) | `/invite/{token}` | 4 | 0 | 0 | 2 | 0 |
+| [Invite link, refused](screens/invite-refused/README.md) | `/invite/{token}` | 4 | 0 | 0 | 3 | 0 |
+| [Reset link](screens/reset/README.md) | `/reset/{token}` | 4 | 0 | 0 | 2 | 0 |
+| [A link that no longer works](screens/invite-invalid/README.md) | `/invite/{token}` | 5 | 0 | 0 | 1 | 0 |
+| [A child this parent cannot see](screens/kid-not-found/README.md) | `/kids/{kid}` | 5 | 0 | 0 | 1 | 0 |
+| [Parents list, as a parent](screens/admin-refused/README.md) | `/admin/parents` | 4 | 0 | 1 | 0 | 0 |
+| [Home without JavaScript](screens/home-nojs/README.md) | `/kids/{kid}` | 4 | 0 | 1 | 2 | 0 |
+| [Toast: Entry added](screens/log-toast-added/README.md) | `/kids/{kid}` | 5 | 0 | 4 | 3 | 2 |
+| [Toast: Entry saved](screens/log-toast-saved/README.md) | `/kids/{kid}/timeline` | 5 | 0 | 4 | 0 | 2 |
+| [Toast: Entry restored](screens/log-toast-restored/README.md) | `/kids/{kid}/timeline` | 5 | 0 | 4 | 0 | 2 |
+| [Toast: Could not undo that](screens/log-toast-undo-failed/README.md) | `/kids/{kid}/timeline` | 5 | 0 | 4 | 1 | 2 |
+| [Toast: Measurement added](screens/growth-toast-added/README.md) | `/kids/{kid}/growth` | 5 | 0 | 6 | 0 | 2 |
+| [Toast: Measurement saved](screens/growth-toast-saved/README.md) | `/kids/{kid}/growth` | 5 | 0 | 4 | 0 | 2 |
+| [Toast: Measurement deleted](screens/growth-toast-deleted/README.md) | `/kids/{kid}/growth` | 5 | 0 | 5 | 0 | 2 |
+| [Save tapped, the answer still on its way](screens/log-saving/README.md) | `/kids/{kid}/log/bottles` | 4 | 0 | 2 | 1 | 0 |
+| [Save tapped twice while the first is on its way: two bottles](screens/log-saved-twice/README.md) | `/kids/{kid}/timeline` | 4 | 0 | 5 | 0 | 0 |
+| [Toast: Vaccination recorded](screens/vaccines-toast-recorded/README.md) | `/kids/{kid}/vaccines` | 5 | 0 | 4 | 3 | 2 |
+| [Toast: Vaccination saved](screens/vaccines-toast-saved/README.md) | `/kids/{kid}/vaccines` | 5 | 0 | 4 | 2 | 2 |
+| [Toast: Vaccination deleted](screens/vaccines-toast-deleted/README.md) | `/kids/{kid}/vaccines` | 5 | 0 | 4 | 1 | 2 |
+| [Toast: Course added](screens/medication-toast-added/README.md) | `/kids/{kid}/medication` | 5 | 0 | 4 | 1 | 2 |
+| [Toast: Course saved](screens/medication-toast-saved/README.md) | `/kids/{kid}/medication` | 5 | 0 | 4 | 1 | 2 |
+| [Toast: Course deleted](screens/medication-toast-deleted/README.md) | `/kids/{kid}/medication` | 5 | 0 | 4 | 1 | 2 |
+| [Toast: Dose saved](screens/dose-toast-saved/README.md) | `/kids/{kid}/medication` | 5 | 0 | 4 | 1 | 2 |
+| [Toast: Dose deleted](screens/dose-toast-deleted/README.md) | `/kids/{kid}/medication` | 5 | 1 | 4 | 1 | 2 |
+| [Toast: Visit added](screens/visits-toast-added/README.md) | `/kids/{kid}/visits` | 5 | 0 | 4 | 0 | 2 |
+| [Toast: Visit saved](screens/visits-toast-saved/README.md) | `/kids/{kid}/visits/{id}` | 5 | 0 | 4 | 0 | 2 |
+| [Toast: Visit recorded](screens/visits-toast-recorded/README.md) | `/kids/{kid}/visits/{id}` | 5 | 0 | 4 | 1 | 2 |
+| [Toast: Visit cancelled](screens/visits-toast-cancelled/README.md) | `/kids/{kid}/visits/{id}` | 5 | 0 | 4 | 0 | 2 |
+| [Toast: Visit restored](screens/visits-toast-restored/README.md) | `/kids/{kid}/visits/{id}` | 5 | 0 | 4 | 1 | 2 |
+| [Toast: Visit deleted](screens/visits-toast-deleted/README.md) | `/kids/{kid}/visits` | 5 | 0 | 4 | 1 | 2 |
+| [Toast: Milestone saved](screens/milestones-toast-saved/README.md) | `/kids/{kid}/milestones` | 5 | 0 | 4 | 0 | 2 |
+| [Toast: Milestone removed](screens/milestones-toast-removed/README.md) | `/kids/{kid}/milestones` | 5 | 0 | 4 | 0 | 2 |
+| [Toast: Milestone restored](screens/milestones-toast-restored/README.md) | `/kids/{kid}/milestones` | 5 | 0 | 4 | 0 | 2 |
+| [Toast: Modules saved](screens/modules-toast-saved/README.md) | `/kids/{kid}/profile` | 5 | 0 | 4 | 0 | 2 |
+| [Toast: Details saved](screens/kid-toast-saved/README.md) | `/kids/{kid}/profile` | 5 | 0 | 4 | 0 | 2 |
+| [Toast: Child added](screens/kid-toast-added/README.md) | `/kids/{kid}` | 5 | 0 | 4 | 2 | 2 |
+| [Toast: Child deleted](screens/kid-toast-deleted/README.md) | `/` | 5 | 0 | 1 | 0 | 2 |
+| [Child deleted from the page the profile links to](screens/kid-deleted-from-page/README.md) | `/` | 5 | 0 | 1 | 1 | 0 |
+| [Delete a child, the name does not match](screens/kid-err-delete-name/README.md) | `/kids/{kid}/settings` | 5 | 0 | 5 | 2 | 0 |
+| [Toast: Access added](screens/access-toast-added/README.md) | `/kids/{kid}/access` | 6 | 0 | 0 | 2 | 2 |
+| [Toast: Role changed](screens/access-toast-role/README.md) | `/kids/{kid}/access` | 6 | 0 | 0 | 1 | 2 |
+| [Toast: Access removed](screens/access-toast-removed/README.md) | `/kids/{kid}/access` | 6 | 0 | 0 | 2 | 2 |
+| [Toast after Undo of a removed grant](screens/access-toast-undone/README.md) | `/kids/{kid}/access` | 6 | 0 | 0 | 2 | 2 |
+| [Leave a child from Home: no message](screens/access-toast-left/README.md) | `/` | 5 | 0 | 1 | 1 | 0 |
+| [Toast: You left](screens/access-toast-left-sheet/README.md) | `/` | 5 | 0 | 4 | 0 | 2 |
+| [Log nursing, end before start](screens/log-err-nursing/README.md) | `/kids/{kid}/log/nursing` | 6 | 0 | 1 | 2 | 0 |
+| [Log pumping, blank](screens/log-err-pumping/README.md) | `/kids/{kid}/log/pumping` | 6 | 0 | 1 | 2 | 0 |
+| [Log a diaper, no kind](screens/log-err-diaper/README.md) | `/kids/{kid}/log/diapers` | 5 | 0 | 0 | 3 | 0 |
+| [Log a meal, blank](screens/log-err-meal/README.md) | `/kids/{kid}/log/meals` | 5 | 0 | 0 | 2 | 0 |
+| [Log a symptom, blank](screens/log-err-symptom/README.md) | `/kids/{kid}/log/symptoms` | 5 | 0 | 0 | 4 | 0 |
+| [Log a bottle, volume and time out of range](screens/log-err-bottle-range/README.md) | `/kids/{kid}/log/bottles` | 5 | 0 | 1 | 3 | 0 |
+| [Start sleep while a sleep timer runs](screens/log-err-timer-running/README.md) | `/kids/{kid}/log/sleep` | 5 | 0 | 4 | 1 | 0 |
+| [Add a measurement, out of range and in the future](screens/growth-err-range/README.md) | `/kids/{kid}/growth/new` | 5 | 0 | 0 | 5 | 0 |
+| [Record a vaccination, nothing ticked](screens/vaccines-err-blank/README.md) | `/kids/{kid}/vaccines/new` | 6 | 1 | 0 | 4 | 0 |
+| [Dismiss older lines, no date](screens/vaccines-err-dismiss/README.md) | `/kids/{kid}/vaccines` | 5 | 0 | 4 | 2 | 0 |
+| [Add a course, blank](screens/medication-err-course/README.md) | `/kids/{kid}/medication/new` | 6 | 0 | 0 | 2 | 0 |
+| [Edit dose, time in the future](screens/medication-err-dose/README.md) | `/kids/{kid}/medication/doses/{id}` | 5 | 0 | 0 | 2 | 0 |
+| [Add a visit, blank](screens/visits-err-blank/README.md) | `/kids/{kid}/visits/new` | 6 | 1 | 0 | 4 | 0 |
+| [After the visit, someone else saved first](screens/visits-err-conflict/README.md) | `/kids/{kid}/visits/{id}/outcome` | 5 | 0 | 0 | 1 | 0 |
+| [After the visit, blank](screens/visits-err-outcome/README.md) | `/kids/{kid}/visits/{id}/outcome` | 5 | 0 | 0 | 2 | 0 |
+| [Provider search, registry not reachable](screens/visits-err-provider/README.md) | `/kids/{kid}/visits/new` | 6 | 0 | 0 | 2 | 0 |
+| [Record a vaccination, no connection, seen from Save](screens/vaccines-err-offline/README.md) | `/kids/{kid}/vaccines/new` | 6 | 0 | 1 | 2 | 0 |
+| [Add a visit, no connection, seen from Save](screens/visits-err-save-offline/README.md) | `/kids/{kid}/visits/new` | 6 | 0 | 1 | 1 | 0 |
+| [Log nursing, no connection, seen from Save](screens/log-err-save-offline/README.md) | `/kids/{kid}/log/nursing` | 6 | 0 | 2 | 1 | 0 |
+| [Log a bottle, advanced, refused: the sheet is gone](screens/log-err-query/README.md) | `/kids/{kid}/log/bottles` | 5 | 0 | 5 | 2 | 0 |
+| [Record a group of vaccines, refused: the sheet is gone](screens/vaccines-err-query/README.md) | `/kids/{kid}/vaccines/new` | 5 | 0 | 4 | 4 | 0 |
+| [Save a bottle after the session has ended](screens/log-signed-out/README.md) | `/login` | 4 | 1 | 0 | 2 | 0 |
+| [Signed in again: Entry added, and no entry](screens/log-signed-out-after/README.md) | `/kids/{kid}` | 4 | 1 | 4 | 0 | 2 |
+| [Signed in again after Undo: Entry restored, and no entry](screens/undo-signed-out-after/README.md) | `/kids/{kid}/timeline` | 4 | 1 | 4 | 0 | 2 |
+| [Log a bottle, stored, the answer lost on the way](screens/log-err-lost-answer/README.md) | `/kids/{kid}/log/bottles` | 4 | 0 | 2 | 1 | 0 |
+| [Signed in again after Cancel visit: Visit cancelled, and it is not](screens/visits-signed-out-after/README.md) | `/kids/{kid}` | 4 | 1 | 4 | 0 | 2 |
+| [Undo tapped over an open sheet: what was typed is gone](screens/undo-over-sheet/README.md) | `/kids/{kid}/log/bottles` | 4 | 0 | 1 | 2 | 2 |
+| [Home, the overdue dose logged by mistake and deleted](screens/home-dose-taken-back/README.md) | `/kids/{kid}` | 4 | 1 | 4 | 1 | 0 |
+| [Medication, the overdue dose logged by mistake and deleted](screens/medication-dose-taken-back/README.md) | `/kids/{kid}/medication` | 4 | 2 | 4 | 0 | 0 |
+| [Home, a dose overdue](screens/home-overdue/README.md) | `/kids/{kid}` | 5 | 1 | 4 | 4 | 1 |
+| [Medication, the same dose overdue](screens/medication-overdue/README.md) | `/kids/{kid}/medication` | 5 | 1 | 4 | 1 | 0 |
+| [Add a milestone, blank](screens/milestones-err-blank/README.md) | `/kids/{kid}/milestones/new` | 5 | 0 | 0 | 3 | 0 |
+| [Mark as reached, date in the future](screens/milestones-err-date/README.md) | `/kids/{kid}/milestones/new` | 5 | 0 | 0 | 3 | 0 |
+| [Export PDF, start before birth](screens/export-err-range/README.md) | `/kids/{kid}/export` | 5 | 0 | 4 | 1 | 0 |
+| [Edit details, name blank and born in the future](screens/kid-err-settings/README.md) | `/kids/{kid}/settings` | 6 | 1 | 0 | 4 | 0 |
+| [The only guardian leaves](screens/access-err-last-guardian/README.md) | `/kids/{kid}/access` | 6 | 0 | 0 | 3 | 0 |
+| [Save an entry someone else deleted](screens/entry-err-gone/README.md) | `/kids/{kid}/log/diapers/{id}` | 5 | 0 | 1 | 1 | 0 |
+| [Change password, current one wrong](screens/account-err-password-wrong/README.md) | `/account` | 5 | 0 | 4 | 2 | 0 |
+| [Change password, the two differ](screens/account-err-password-mismatch/README.md) | `/account` | 5 | 0 | 4 | 2 | 0 |
+| [Change password, blank](screens/account-err-password-blank/README.md) | `/account` | 5 | 0 | 4 | 1 | 0 |
+| [Your details, saved](screens/account-profile-saved/README.md) | `/account/profile` | 5 | 0 | 4 | 0 | 1 |
+| [Notifications, blocked by the browser](screens/account-notifications-err-blocked/README.md) | `/account/notifications` | 5 | 0 | 4 | 1 | 0 |
+| [Notifications, could not be turned on](screens/account-notifications-err-failed/README.md) | `/account/notifications` | 5 | 0 | 4 | 1 | 0 |
+| [Notifications, ntfy on and New topic open](screens/account-notifications-ntfy-on/README.md) | `/account/notifications` | 5 | 0 | 4 | 1 | 1 |
+| [Notifications, ntfy children saved](screens/account-notifications-saved/README.md) | `/account/notifications` | 5 | 0 | 4 | 1 | 1 |
+| [Create parent, username taken](screens/admin-err-taken/README.md) | `/admin/parents` | 5 | 0 | 3 | 4 | 0 |
+| [Disable the only guardian of a child](screens/admin-err-sole-guardian/README.md) | `/admin/parents` | 5 | 1 | 3 | 4 | 0 |
+| [Reset link, refused](screens/reset-err-refused/README.md) | `/reset/{token}` | 5 | 0 | 0 | 3 | 0 |
+| [Reset link, used already](screens/reset-err-used/README.md) | `/reset/{token}` | 5 | 0 | 0 | 1 | 0 |
+| [Sign in, blank](screens/login-err-blank/README.md) | `/login` | 5 | 0 | 0 | 2 | 0 |
+| [Sign in, too many attempts](screens/login-err-rate-limited/README.md) | `/login` | 5 | 0 | 0 | 3 | 0 |
+| [Tap Timeline with no connection](screens/nav-err-offline/README.md) | `/timeline` | 5 | 0 | 0 | 0 | 0 |
+| [Cancel a visit with no connection](screens/visits-err-offline/README.md) | `/kids/{kid}/visits/{id}` | 5 | 0 | 1 | 1 | 0 |
+| [Open the app while the API is unreachable](screens/home-err-api-down/README.md) | `/` | 5 | 0 | 1 | 0 | 0 |
+| [Tap Timeline while the API is unreachable](screens/timeline-err-api-down/README.md) | `/timeline` | 5 | 0 | 1 | 0 | 0 |
+| [Open the app while the API answers 500](screens/home-err-api-500/README.md) | `/` | 5 | 0 | 1 | 0 | 0 |
+| [Save a bottle while the API is unreachable](screens/log-err-api-down/README.md) | `/kids/{kid}/log/bottles` | 5 | 0 | 1 | 2 | 1 |
+| [Save a bottle on the page while the API is unreachable](screens/log-err-page-api-down/README.md) | `/kids/{kid}/log/bottles` | 5 | 0 | 5 | 2 | 2 |
+| [Open a log sheet while the API is unreachable](screens/log-err-sheet-api-down/README.md) | `/kids/{kid}/log/bottles` | 5 | 0 | 1 | 0 | 0 |
+| [End a timer while the API is unreachable](screens/home-err-timer/README.md) | `/kids/{kid}` | 5 | 0 | 1 | 2 | 0 |
+| [Log a dose while the API is unreachable](screens/medication-err-log-dose/README.md) | `/kids/{kid}/medication` | 5 | 0 | 1 | 1 | 0 |
+| [Download the PDF while the API is unreachable](screens/export-err-server/README.md) | `/kids/{kid}/export/pdf` | 5 | 0 | 1 | 0 | 0 |
+| [Give access while the API is unreachable](screens/access-err-server/README.md) | `/kids/{kid}/access` | 6 | 0 | 0 | 3 | 0 |
+| [Tap Reached while the API is unreachable](screens/milestones-err-reached/README.md) | `/kids/{kid}/milestones` | 5 | 0 | 1 | 1 | 0 |
+| [Dismiss a vaccine line while the API is unreachable](screens/vaccines-err-server/README.md) | `/kids/{kid}/vaccines` | 5 | 0 | 1 | 1 | 0 |
+| [Save your details while the API is unreachable](screens/account-err-server/README.md) | `/account` | 5 | 0 | 1 | 1 | 0 |
+| [Sign in while the API is unreachable](screens/login-err-server/README.md) | `/login` | 5 | 0 | 0 | 3 | 0 |
+| [Open an invite link while the API is unreachable](screens/invite-err-server/README.md) | `/invite/{token}` | 5 | 0 | 0 | 2 | 0 |

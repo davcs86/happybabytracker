@@ -462,8 +462,13 @@ func (d Deps) recordOutcome(w http.ResponseWriter, r *http.Request) {
 		respondInvalid(w, rowField(row.Section, row.Index, "antigens"))
 	case errors.As(err, &row) && errors.Is(err, store.ErrInvalidSchedule):
 		respondInvalid(w, rowField(row.Section, row.Index, "schedule"))
+	case errors.As(err, &row) && errors.Is(err, store.ErrRecorded):
+		respondError(w, http.StatusConflict, "recorded", rowField(row.Section, row.Index, "antigens"))
 	case visitOK(w, err):
-		noteOutcomeCounts(w, o)
+		// A repeat of a stored outcome added nothing.
+		if visit.Revision == *in.Revision {
+			noteOutcomeCounts(w, o)
+		}
 		respondJSON(w, http.StatusOK, newVisitDetailView(out, now))
 	}
 }

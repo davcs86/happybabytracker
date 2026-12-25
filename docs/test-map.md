@@ -1066,7 +1066,7 @@ Counts: kept 685, moved 370, replaced (§4.2) 46, dropped 24. Names repeat acros
 | `medications_test.go` `TestMaterialiseCourseIsIdempotentAndSkipsDone` | kept | `api/internal/store/medications_test.go` `TestMaterialiseCourseIsIdempotentAndSkipsDone` |
 | `medications_test.go` `TestMaterialiseCourseRefusesANilZone` | kept | `api/internal/store/medications_test.go` `TestMaterialiseCourseRefusesANilZone` |
 | `medications_test.go` `TestEditReplacesPendingRows` | kept | `api/internal/store/medications_test.go` `TestEditReplacesPendingRows` |
-| `medications_test.go` `TestEditKeepsDoneAndDeliveredRows` | kept | `api/internal/store/medications_test.go` `TestEditKeepsDoneAndDeliveredRows` |
+| `medications_test.go` `TestEditKeepsDoneAndDeliveredRows` | kept | `api/internal/store/medications_test.go` `TestEditKeepsDeliveredRows` (a done row ahead goes too: the doses say anew what is done) |
 | `medications_test.go` `TestNoteOnlyEditRewritesNothing` | kept | `api/internal/store/medications_test.go` `TestNoteOnlyEditRewritesNothing` |
 | `medications_test.go` `TestInactiveHasNoNextDue` | kept | `api/internal/store/medications_test.go` `TestInactiveHasNoNextDue` |
 | `medications_test.go` `TestKidZoneChangeRematerialises` | kept | `api/internal/store/medications_test.go` `TestKidZoneChangeRematerialises` |

@@ -54,12 +54,17 @@ describe('dueLines', () => {
 	it('shows the time in the kid zone, with the date when it is not the kid-local today', () => {
 		const at = '2026-11-23T23:30:00Z';
 		expect(dueLines([med(1, 'due', at)], 3, KID, 'Europe/Madrid', NOON)[0].text).toBe(
-			'Med 1 · Tomorrow 00:30'
+			'Med 1 · Tonight 00:30'
 		);
 		expect(
 			dueLines([med(1, 'due', at)], 3, KID, 'Europe/Madrid', Date.parse('2026-11-24T12:00:00Z'))[0]
 				.text
 		).toBe('Med 1 · 00:30');
+	});
+
+	it('names a visit of the small hours tomorrow, as only a medicine is due tonight', () => {
+		const [line] = dueLines([visit(1, '2026-11-24T00:30:00Z')], 3, KID, 'UTC', NOON);
+		expect(line.text).toBe('Well-child visit, tomorrow 00:30');
 	});
 
 	it('reads a vaccine dose as its name, where it leads and its status', () => {

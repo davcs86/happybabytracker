@@ -10,10 +10,7 @@
 	<p class="text-[13.5px] leading-normal text-muted-foreground">
 		Choose which devices get reminders for which children.
 	</p>
-	<a
-		href={notificationsPath}
-		class={cn(buttonVariants({ variant: 'outline' }), 'self-start whitespace-normal')}
-	>
+	<a href={notificationsPath} class={cn(buttonVariants({ variant: 'outline' }), 'self-start')}>
 		Manage notifications
 	</a>
 {:else}

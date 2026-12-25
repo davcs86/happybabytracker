@@ -24,6 +24,7 @@ import { fieldsFailure } from './refused';
 import {
 	VACCINE_FIELD_MESSAGES,
 	readVaccineForm,
+	recordedMessage,
 	vaccineCreateValues,
 	type VaccineFormValues
 } from './vaccine-form';
@@ -195,7 +196,9 @@ export function readOutcomeForm(form: FormData, mode: OutcomeMode): Read {
 	}
 	if (add.medications) {
 		medications.forEach((m, i) =>
-			Object.keys(m.fields).forEach((f) => refuse(medicationPath(i, f)))
+			Object.entries(m.fields).forEach(([f, message]) =>
+				refuse(medicationPath(i, f), `Medication ${i + 1}: ${message}`)
+			)
 		);
 		if (medications.length > 0) input.medications = medications.map((m) => m.input);
 	}
@@ -233,7 +236,7 @@ export const outcomeStale = <T extends object>(
 		current
 	});
 
-// A refused field lands in its block; a visit rule or a cap on the form.
+// A refused field and a vaccine that is already recorded land in their block; a visit rule or a cap on the form.
 export function outcomeApiFailure<T extends object>(
 	values: OutcomeFormValues,
 	r: ApiFailure,
@@ -246,6 +249,13 @@ export function outcomeApiFailure<T extends object>(
 		if (r.field === 'revision') return outcomeStale(values, current, extra);
 	}
 	if (r.reason === 'conflict' && r.code === 'stale') return outcomeStale(values, current, extra);
+	const recorded = /^vaccinations\[(\d+)\]/.exec(r.field ?? '');
+	if (r.reason === 'conflict' && r.code === 'recorded' && recorded) {
+		const i = Number(recorded[1]);
+		const message = `Vaccine ${i + 1}: ${recordedMessage(values.vaccinations[i])}`;
+		const refused = { ...extra, current: null as OutcomeCurrent | null };
+		return fieldsFailure(values, { [vaccinePath(i, 'antigens')]: message }, refused, 409);
+	}
 	const base = {
 		...extra,
 		values,

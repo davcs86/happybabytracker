@@ -1,8 +1,16 @@
 roles:
-  admin: [parent:read, parent:manage, invite:issue]
-  parent: [kid:create, profile:read, profile:update, push:manage, ntfy:manage, session:manage, catalog:read]
-  guardian: [kid:read, kid:update, kid:delete, kid:share, entry:read, entry:write, module:manage, dismissal:manage]
-  caregiver: [kid:read, entry:read, entry:write, kid:leave]
+  admin:
+    description: Manages the parents’ accounts and never sees a child
+    permissions: [parent:read, parent:manage, invite:issue]
+  parent:
+    description: Adds children, and sees those they were given access to
+    permissions: [kid:create, profile:read, profile:update, push:manage, ntfy:manage, session:manage, catalog:read]
+  guardian:
+    description: Logs, views and exports, and changes the child’s details, modules and access
+    permissions: [kid:read, kid:update, kid:delete, kid:share, entry:read, entry:write, module:manage, dismissal:manage]
+  caregiver:
+    description: Logs, views and exports
+    permissions: [kid:read, entry:read, entry:write, kid:leave]
 resource_types: {kid: {deny_as_not_found: true}}
 grant_only: {guardian: {holders: [parent]}, caregiver: {holders: [parent]}}
 exclusive: [[admin, parent]]

@@ -363,11 +363,11 @@ func TestDoseCap(t *testing.T) {
 	base := "/v1/kids/" + kid + "/medication-doses"
 	course := k.createMedication(ana, kid, medBody(map[string]any{"schedule": map[string]any{"kind": "none"}}))["id"].(string)
 	parent := k.parentID("ana")
-	for i := range constants.MaxMedicationDosesPerKid {
-		_, err := k.Store.CreateDose(context.Background(), kid, parent, model.MedicationDose{MedicationID: course, GivenAt: t0.Add(-time.Duration(i) * time.Second)}, t0)
-		if err != nil {
-			t.Fatal(err)
-		}
+	if _, err := k.Store.DB().Writer().Exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?)
+		INSERT INTO medication_doses(id, kid_id, created_by, updated_by, created_at, updated_at, medication_id, given_at)
+		SELECT 'dose-' || i, ?, ?, ?, ?, ?, ?, ? - i FROM n`,
+		constants.MaxMedicationDosesPerKid, kid, parent, parent, t0.Unix(), t0.Unix(), course, t0.Unix()); err != nil {
+		t.Fatal(err)
 	}
 	wantErr(t, k.do(http.MethodPost, base, ana, doseBody(course, nil)), http.StatusConflict, "limit")
 	// A refused body is a 422 before the cap is looked at.
@@ -387,13 +387,13 @@ func TestDoseMarksTheCourseNextDue(t *testing.T) {
 		return bodyMap(t, k.do(http.MethodGet, "/v1/kids/"+kid+"/medications/"+course, ana, nil))["next_due"]
 	}
 	k.now = t0.Add(50 * time.Minute) // 12:50Z, ten minutes before the occurrence
-	// 31 minutes before: not this occurrence's.
-	k.createDose(ana, kid, doseBody(course, map[string]any{"given_at": ts(time.Date(2026, 11, 20, 12, 29, 0, 0, time.UTC))}))
+	// 11:00 in Europe/Madrid, half way from 08:00: not this occurrence's.
+	k.createDose(ana, kid, doseBody(course, map[string]any{"given_at": ts(time.Date(2026, 11, 20, 10, 0, 0, 0, time.UTC))}))
 	if got := nextDue(); !equalJSON(got, map[string]any{"due_at": due}) {
-		t.Errorf("a dose 31 minutes early moved next due to %v", got)
+		t.Errorf("a dose half way moved next due to %v", got)
 	}
-	// 15 minutes before: it is.
-	k.createDose(ana, kid, doseBody(course, map[string]any{"given_at": ts(time.Date(2026, 11, 20, 12, 45, 0, 0, time.UTC))}))
+	// 31 minutes before: it is.
+	k.createDose(ana, kid, doseBody(course, map[string]any{"given_at": ts(time.Date(2026, 11, 20, 12, 29, 0, 0, time.UTC))}))
 	if got, want := nextDue(), map[string]any{"due_at": ts(time.Date(2026, 11, 21, 7, 0, 0, 0, time.UTC))}; !equalJSON(got, want) {
 		t.Errorf("next due after the dose = %v, want %v (08:00 the next day, Madrid)", got, want)
 	}

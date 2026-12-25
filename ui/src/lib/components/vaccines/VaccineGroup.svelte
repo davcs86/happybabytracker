@@ -206,7 +206,7 @@
 					href={vaccineNewPath(kidId, visitKey(group))}
 					data-drawer={recordTitle(group)}
 					variant="outline"
-					class="w-full text-center whitespace-normal"
+					class="w-full"
 				>
 					{recordTitle(group)}
 				</Button>

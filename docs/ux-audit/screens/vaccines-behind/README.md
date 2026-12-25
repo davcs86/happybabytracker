@@ -6,7 +6,7 @@
 
 **What works:** One action can dismiss everything before a date, and each can be undone.
 
-**Verdict:** Too long to work through: about 14 phone screens.
+**Verdict before the fixes:** Too long to work through: about 14 phone screens.
 
 ## Findings on this screen
 
@@ -30,14 +30,18 @@
 - **major:** [HB-06](../../README.md#hb-06) The one overdue vaccine is buried under the ones already given; [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find
 - **minor:** [HB-15](../../README.md#hb-15) The current tab is marked by color alone, and More never; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms; [HB-25](../../README.md#hb-25) "Note" on a vaccine does not look like something that opens; [HB-32](../../README.md#hb-32) Words from the code reach the parent
 
-<img src="before/phone-390-light.webp" width="260" alt="Vaccines, a 2-year-old with one record, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Vaccines, a 2-year-old with one record, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Vaccines, a 2-year-old with one record, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **major:** [HB-06](../../README.md#hb-06) The one overdue vaccine is buried under the ones already given; [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find
 - **minor:** [HB-15](../../README.md#hb-15) The current tab is marked by color alone, and More never; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms; [HB-25](../../README.md#hb-25) "Note" on a vaccine does not look like something that opens; [HB-32](../../README.md#hb-32) Words from the code reach the parent
 
-<img src="before/phone-390-dark.webp" width="260" alt="Vaccines, a 2-year-old with one record, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Vaccines, a 2-year-old with one record, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Vaccines, a 2-year-old with one record, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -51,4 +55,13 @@
 - **major:** [HB-06](../../README.md#hb-06) The one overdue vaccine is buried under the ones already given; [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find; [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block; [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation; [HB-70](../../README.md#hb-70) The current page is not marked in the navigation
 - **minor:** [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms; [HB-25](../../README.md#hb-25) "Note" on a vaccine does not look like something that opens; [HB-32](../../README.md#hb-32) Words from the code reach the parent
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Vaccines, a 2-year-old with one record, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Vaccines, a 2-year-old with one record, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Vaccines, a 2-year-old with one record, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **major:** [HB-06](../../README.md#hb-06) The one overdue vaccine is buried under the ones already given; [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find
+- **minor:** [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms; [HB-25](../../README.md#hb-25) "Note" on a vaccine does not look like something that opens; [HB-32](../../README.md#hb-32) Words from the code reach the parent
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Vaccines, a 2-year-old with one record, desktop-1280-dark, after">

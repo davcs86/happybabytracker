@@ -104,7 +104,7 @@ If something is wrong, the sheet stays open, a box at the top says "Check the fi
 ### How do I edit or delete a vaccination?
 
 1. Tap the "Given ..." link of a card, a link under **Every season** or **Other recorded vaccinations**. The **Edit vaccination** sheet opens over the page and shows the date, the ticked vaccines, the lot, the product and the note as saved (shot `13-edit-administration`).
-2. Change what you need and tap **Save**. The sheet closes and the message "Vaccination saved" appears. Emptying the lot number, product name or note clears it.
+2. Change what you need and tap **Save**. The sheet closes and the message "Vaccination saved" appears. Emptying the lot number, product name or note clears it. A date on which another record has one of these vaccines already is refused with the message from [above](#how-do-i-record-a-vaccination), and what you typed stays.
 3. To remove the record, tap **Delete this vaccination**. A box opens that says "This removes the dose for everyone with access to Ivy." Tap **Yes, delete this vaccination** to confirm.
 
 | Phone |

@@ -6,13 +6,14 @@
 	import { Button } from '@hom3lab/tenant-kit-ui';
 	import { inSentence, when } from '#lib/dates.js';
 	import { overdueDose } from '#lib/due.js';
-	import { lastDoseLabel, scheduleLabel } from '#lib/medication.js';
+	import { dueTime, lastDoseLabel, scheduleLabel } from '#lib/medication.js';
 	import { medicationEntryPath, medicationPath } from '#lib/paths.js';
 	import type { Medication } from '#lib/types.js';
 
 	let {
 		course,
 		kidId,
+		requestKey,
 		zone,
 		now,
 		filtered = false,
@@ -21,6 +22,7 @@
 	}: {
 		course: Medication;
 		kidId: string;
+		requestKey: string;
 		zone: string;
 		now: number;
 		// The list beside the cards shows this course's doses only.
@@ -76,16 +78,16 @@
 			{/if}
 		</p>
 		{#if course.nextDue}
-			<p>Next due {inSentence(when(course.nextDue.dueAt, now, zone))}</p>
+			<p>Next due {inSentence(dueTime(course.nextDue.dueAt, now, zone))}</p>
 		{/if}
 	</div>
-	<DoseForm id={course.id} name={course.name} value={amount} {error}>
+	<DoseForm id={course.id} name={course.name} {requestKey} value={amount} {error}>
 		{#snippet actions()}
 			<Button
 				href="{medicationPath(kidId)}?medication={course.id}#doses-heading"
 				aria-current={filtered ? 'true' : undefined}
 				variant="outline"
-				class="max-w-full px-4 text-center whitespace-normal aria-[current=true]:border-primary aria-[current=true]:bg-accent"
+				class="aria-[current=true]:border-primary aria-[current=true]:bg-accent"
 			>
 				Show doses<span class="sr-only"> of {course.name}</span>
 			</Button>

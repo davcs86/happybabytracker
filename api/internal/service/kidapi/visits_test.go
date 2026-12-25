@@ -315,6 +315,31 @@ func TestOutcomeFieldPaths(t *testing.T) {
 		map[string]any{"revision": 0, "outcome_notes": "x"}), http.StatusConflict, "not_past")
 }
 
+// The refusal names the block, and nothing of the outcome is stored; the other way round the Vaccines page refuses.
+func TestOutcomeRefusesARecordedVaccine(t *testing.T) {
+	k := newKit(t)
+	kid, ana, _ := k.trackerKid()
+	one, rev := k.pastVisit(ana, kid, t0.Add(-time.Hour))
+	vaccines := "/v1/kids/" + kid + "/vaccinations"
+	given := func(antigens ...string) map[string]any { return map[string]any{"antigens": antigens} }
+	if rec := k.do(http.MethodPost, vaccines, ana, map[string]any{"given_on": "2026-11-20", "antigens": []string{"polio"}}); rec.Code != http.StatusCreated {
+		t.Fatalf("the Vaccines page: %d %q", rec.Code, rec.Body.String())
+	}
+	body := map[string]any{"revision": rev, "outcome_notes": "Healthy", "growth": map[string]any{"weight": amountBody("kg", 6400)}}
+	rec := k.do(http.MethodPost, one+"/outcome", ana, withOverrides(body, map[string]any{"vaccinations": []any{given("measles"), given("tetanus", "polio")}}))
+	if b := bodyMap(t, rec); rec.Code != http.StatusConflict || b["error"] != "recorded" || b["field"] != "vaccinations[1].antigens" {
+		t.Errorf("got %d %v, want 409 recorded for the second block's vaccines", rec.Code, b)
+	}
+	m := bodyMap(t, k.do(http.MethodGet, one, ana, nil))
+	if n := len(m["linked"].(map[string]any)["growth"].([]any)); m["outcome_notes"] != nil || m["revision"] != rev || n != 0 {
+		t.Errorf("a refused outcome left notes %v, revision %v and %d measurements", m["outcome_notes"], m["revision"], n)
+	}
+	if rec := k.do(http.MethodPost, one+"/outcome", ana, withOverrides(body, map[string]any{"vaccinations": []any{given("measles")}})); rec.Code != http.StatusOK {
+		t.Fatalf("another vaccine: %d %q", rec.Code, rec.Body.String())
+	}
+	wantErr(t, k.do(http.MethodPost, vaccines, ana, map[string]any{"given_on": "2026-11-20", "antigens": []string{"measles"}}), http.StatusConflict, "recorded")
+}
+
 func TestOutcomeWithoutSchedules(t *testing.T) {
 	k := newKit(t)
 	kid, ana, _ := k.trackerKid()

@@ -17,6 +17,7 @@
 	// target's list renders open, so a page without JavaScript shows the item it returns to.
 	let {
 		kidId,
+		requestKey,
 		checklist,
 		marker,
 		target,
@@ -25,6 +26,7 @@
 		now
 	}: {
 		kidId: string;
+		requestKey: string;
 		checklist: MilestoneChecklist;
 		marker: string | null;
 		target: string | null;
@@ -63,7 +65,10 @@
 			{@const items = checklist.items.filter((i) => i.domain === domain)}
 			{#if items.length > 0}
 				<div class="flex flex-col gap-2">
-					<h3 class="text-sm font-semibold">{domainLabel(domain)}</h3>
+					<!-- "Language/Communication" is wider than its card with large text: it may break after the slash. -->
+					<h3 class="text-sm font-semibold">
+						{#each domainLabel(domain).split(/(?<=\/)/) as part (part)}{part}<wbr />{/each}
+					</h3>
 					<ul class="flex flex-col gap-2">
 						{#each items as item (item.id)}
 							<li
@@ -100,6 +105,7 @@
 										class="flex flex-wrap items-center gap-2"
 										use:enhance={forms.stays({ at: item.id })}
 									>
+										<input type="hidden" name="idempotency-key" value={requestKey} />
 										<input type="hidden" name="item" value={item.id} />
 										<Button type="submit" variant="outline" class="px-5"
 											>Reached<span class="sr-only"> {item.text}</span></Button

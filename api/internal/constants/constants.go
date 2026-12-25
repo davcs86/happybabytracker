@@ -129,6 +129,7 @@ const (
 	MaxMedicationsPerKid     = 50
 	MaxMedicationDosesPerKid = 5000
 	MaxScheduleTimes         = 12
+	MinTimesApart            = 30 * time.Minute // Between two times of one course, over midnight too.
 	MinEveryHours            = 1
 	MaxEveryHours            = 168
 	MaxScheduleOccurrences   = 1000 // Occurrences returns the earliest this many, truncated silently.
@@ -151,10 +152,14 @@ const (
 	PushEndpointMaxLen   = 2048
 	DefaultPushLabel     = "This device" // a new device's name when the upsert sends none
 
+	NightEndsHour       = 5 // On the kid's clock: what is due before it is still tonight's, as the UI's NIGHT_ENDS says it.
 	ReminderTick        = 30 * time.Second
 	ReminderExpiry      = 30 * time.Minute
 	DoseDoneLead        = 30 * time.Minute
-	EarlyDoseShare      = 4 // With the one before missed, a dose is early for a due time only in the last 1/4 of the gap.
+	EarlyDoseShare      = 4                // With the one before missed, a dose is early for a due time only in the last 1/4 of the gap.
+	SameDoseWithin      = 30 * time.Minute // A dose less than this after another is the same one, logged twice.
+	CloseDueTimes       = time.Hour        // In a course with times this close no dose is: a late one and the next may be that near.
+	AnsweringDoses      = 50               // A course's latest doses that decide which due times are answered; all, when none of them stands alone.
 	ReminderHealthStale = 15 * time.Minute
 	WorkerStaleAfter    = 60 * time.Second
 	// A settle outlives the worker's cancelled context by at most this, so a send cut off by shutdown is still stored.

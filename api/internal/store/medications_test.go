@@ -2,10 +2,12 @@ package store
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"reflect"
 	"slices"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -47,6 +49,29 @@ func mustCourse(t *testing.T, s *Store, kidID, actorID string, v model.Medicatio
 	return got
 }
 
+// oldCourse is a course stored before its times had to lie 30 minutes apart.
+func oldCourse(t *testing.T, s *Store, kidID, actorID string, start, now time.Time, times ...string) model.Medication {
+	t.Helper()
+	v := mustCourse(t, s, kidID, actorID, timesCourse(start, times[0]), now)
+	err := s.inTx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.Exec(`UPDATE medications SET schedule_times = ? WHERE id = ?`, strings.Join(times, ","), v.ID); err != nil {
+			return err
+		}
+		loc, err := kidZone(ctx, tx, kidID)
+		if err != nil {
+			return err
+		}
+		return rematerialise(ctx, tx, kidID, v.ID, loc, now)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err = s.Medication(ctx, kidID, v.ID, now); err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
+
 type reminderRow struct {
 	DueAt int64
 	State string
@@ -83,6 +108,21 @@ func seedDose(t *testing.T, s *Store, kidID, medicationID, by string, givenAt ti
 		t.Fatal(err)
 	}
 	return id
+}
+
+// seedDoses is seedDose for many doses, in one statement.
+func seedDoses(t *testing.T, s *Store, kidID, medicationID, by string, givenAt []time.Time) {
+	t.Helper()
+	seconds := make([]int64, len(givenAt))
+	for i, at := range givenAt {
+		seconds[i] = at.Unix()
+	}
+	list, err := json.Marshal(seconds)
+	if err != nil {
+		t.Fatal(err)
+	}
+	execOK(t, s, `INSERT INTO medication_doses(id, kid_id, created_by, updated_by, created_at, updated_at, medication_id, given_at)
+		SELECT ? || '-' || key, ?, ?, ?, ?, ?, ?, value FROM json_each(?)`, model.NewID(), kidID, by, by, t0.Unix(), t0.Unix(), medicationID, string(list))
 }
 
 func execOK(t *testing.T, s *Store, query string, args ...any) {
@@ -182,6 +222,7 @@ func TestMedicationRefusesAnInvalidSchedule(t *testing.T) {
 		"no kind":       {},
 		"times empty":   {Kind: schedule.KindTimes},
 		"times 7:05":    {Kind: schedule.KindTimes, Times: []string{"7:05"}},
+		"times close":   {Kind: schedule.KindTimes, Times: []string{"23:50", "00:10"}},
 		"every 0":       {Kind: schedule.KindEvery},
 		"every 169":     {Kind: schedule.KindEvery, EveryHours: constants.MaxEveryHours + 1},
 		"none and hour": {Kind: schedule.KindNone, EveryHours: 1},
@@ -194,6 +235,26 @@ func TestMedicationRefusesAnInvalidSchedule(t *testing.T) {
 	}
 	if list, err := s.ListMedications(ctx, k.ID, t0); err != nil || len(list) != 0 {
 		t.Errorf("list = %+v, %v; want none", list, err)
+	}
+}
+
+// Such a course goes on as it is; any save of it asks for times 30 minutes apart.
+func TestACourseWithCloseTimesStaysUntilItIsSavedAgain(t *testing.T) {
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
+	k := mustKidIn(t, s, ana.ID, "Lía", "UTC")
+	v := oldCourse(t, s, k.ID, ana.ID, clock(0, 0), clock(7, 0), "14:00", "14:20")
+	mustMaterialise(t, s, clock(14, 0))
+	if got := states(t, s, v.ID); got[clock(14, 0)] != "pending" || got[clock(14, 20)] != "pending" {
+		t.Errorf("reminders = %v", got)
+	}
+	v.Name = "Iron drops"
+	if _, err := s.UpdateMedication(ctx, k.ID, ana.ID, v, clock(14, 1)); !errors.Is(err, ErrInvalidSchedule) {
+		t.Errorf("saved with its times: %v, want ErrInvalidSchedule", err)
+	}
+	v.Times = []string{"14:00", "14:30"}
+	if got, err := s.UpdateMedication(ctx, k.ID, ana.ID, v, clock(14, 1)); err != nil || got.Name != "Iron drops" {
+		t.Errorf("saved with other times: %+v, %v", got, err)
 	}
 }
 
@@ -383,12 +444,12 @@ func TestEditReplacesPendingRows(t *testing.T) {
 	}
 }
 
-func TestEditKeepsDoneAndDeliveredRows(t *testing.T) {
+func TestEditKeepsDeliveredRows(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")
 	k := mustKidIn(t, s, ana.ID, "Lía", "UTC")
 	v := mustCourse(t, s, k.ID, ana.ID, everyCourse(at10, 2), at10)
-	// Seeded rows: 10:00 and 12:00 pending; 12:00 gets a delivery, 14:00 is added done and 16:00 pending.
+	// Seeded rows: 10:00 and 12:00 pending; 12:00 gets a delivery, 14:00 is added done, without a dose, and 16:00 pending.
 	two, four, six := at10.Add(2*time.Hour), at10.Add(4*time.Hour), at10.Add(6*time.Hour)
 	var rid string
 	if err := s.w.QueryRow(`SELECT id FROM reminders WHERE medication_id = ? AND due_at = ?`, v.ID, two.Unix()).Scan(&rid); err != nil {
@@ -406,9 +467,9 @@ func TestEditKeepsDoneAndDeliveredRows(t *testing.T) {
 	if _, err := s.UpdateMedication(ctx, k.ID, ana.ID, edit, at10); err != nil {
 		t.Fatal(err)
 	}
-	want := []reminderRow{pending(at10), pending(two), {four.Unix(), "done"}, pending(at10.Add(5 * time.Hour))}
+	want := []reminderRow{pending(at10), pending(two), pending(at10.Add(5 * time.Hour))}
 	if got := reminderRows(t, s, v.ID); !reflect.DeepEqual(got, want) {
-		t.Errorf("rows = %v, want %v (the due one, the delivered and the done stay; the undelivered pending 16:00 went)", got, want)
+		t.Errorf("rows = %v, want %v (the due one and the delivered stay; the undelivered 14:00 and 16:00 went)", got, want)
 	}
 }
 
@@ -943,15 +1004,14 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 	madrid := func(day, hhmm string) time.Time { return in("Europe/Madrid", day, hhmm) }
 	london := func(day, hhmm string) time.Time { return in("Europe/London", day, hhmm) }
 	for name, tc := range map[string]struct {
-		zone     string
-		course   model.Medication
-		due      time.Time
-		other    time.Time // A dose for the due time before, when set.
-		given    time.Time
-		open     bool // Still overdue once the Due list has dropped it.
-		reminded bool // The dose has marked the reminder done: it is never overdue.
+		zone   string
+		course model.Medication
+		due    time.Time
+		other  time.Time // A dose for the due time before, when set.
+		given  time.Time
+		open   bool // The dose is not for it: it is overdue.
 	}{
-		"30 minutes early":                        {course: daily, due: clock(9, 0), given: clock(8, 30), reminded: true},
+		"30 minutes early":                        {course: daily, due: clock(9, 0), given: clock(8, 30)},
 		"35 minutes early":                        {course: daily, due: clock(9, 0), given: clock(8, 25)},
 		"08:00 late, three a day":                 {course: thrice, due: clock(14, 0), given: clock(11, 5), open: true},
 		"08:00 late, every 8 hours":               {course: eightHours, due: clock(16, 0), given: clock(12, 30), open: true},
@@ -976,7 +1036,7 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 		"begun with a dose at 10:05, late for 08:00": {course: timesCourse(clock(10, 5), "08:00", "14:00", "22:00"), due: clock(14, 0),
 			given: clock(10, 5), open: true},
 		"begun with a dose at 18:30, early for 19:00": {course: timesCourse(clock(18, 30), "08:00", "13:00", "19:00"), due: clock(19, 0),
-			given: clock(18, 30), reminded: true},
+			given: clock(18, 30)},
 		"begun with a dose at 18:20, early for 19:00": {course: timesCourse(clock(18, 20), "08:00", "13:00", "19:00"), due: clock(19, 0),
 			given: clock(18, 20)},
 		"once a day, begun with a dose at 09:00": {course: timesCourse(clock(9, 0), "20:00"), due: clock(20, 0), given: clock(9, 0)},
@@ -1051,12 +1111,13 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 			run(made, tc.given)
 			mustDose(t, s, k.ID, ana.ID, doseOf(v.ID, tc.given), tc.given)
 			window := time.Duration(k.ReminderOverdueMinutes) * time.Minute
-			run(tc.given, tc.due.Add(window))
+			run(tc.given, tc.due.Add(-time.Minute))
 			for _, at := range []struct {
 				now  time.Time
 				open bool
 			}{
-				{tc.due.Add(window - time.Minute), !tc.reminded},
+				{tc.due, tc.open},
+				{tc.due.Add(window - time.Minute), tc.open},
 				{tc.due.Add(window), tc.open},
 				{tc.due.Add(window + time.Minute), tc.open},
 				{next.Add(-time.Minute), tc.open},
@@ -1068,6 +1129,13 @@ func TestMedicationOverdueAfterAnEarlyDose(t *testing.T) {
 				}
 				if (got.Overdue != nil) != at.open || (at.open && !got.Overdue.Equal(tc.due)) {
 					t.Errorf("at %v: overdue %v, want %v of %v", at.now, got.Overdue, at.open, tc.due)
+				}
+				home, err := s.DueEntries(ctx, k.ID, window, at.now, at.now.Add(time.Second))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if listed := at.open && at.now.Before(tc.due.Add(window)); (len(home) > 0) != listed || (listed && !home[0].DueAt.Equal(tc.due)) {
+					t.Errorf("at %v: Home lists %+v, want %v of %v", at.now, home, listed, tc.due)
 				}
 			}
 		})

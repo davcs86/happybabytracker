@@ -394,6 +394,60 @@ func TestOutcomeRefusals(t *testing.T) {
 	}
 }
 
+// A vaccine is the same dose whichever page it comes from: the outcome and the Vaccines page refuse each other's.
+func TestAnOutcomeDoesNotRecordAVaccineTwice(t *testing.T) {
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
+	k := mustKid(t, s, ana.ID, "Lía")
+	v := mustVisit(t, s, k.ID, ana.ID, newVisit(t0.Add(-time.Hour)))
+	given := func(antigens ...string) model.Administration {
+		return model.Administration{GivenOn: "2026-11-20", Antigens: antigens}
+	}
+	if _, err := s.CreateAdministration(ctx, k.ID, ana.ID, given("ipv", "other"), t0); err != nil {
+		t.Fatal(err)
+	}
+	g := newGrowth(t, "2026-11-20")
+	outcome := func(revision int, vaccines ...model.Administration) (VisitDetail, error) {
+		return s.RecordOutcome(ctx, k.ID, ana.ID, v.ID, revision, VisitOutcome{NotesSet: true, Notes: strp("Healthy"),
+			Growth: &g, Vaccinations: vaccines}, t0)
+	}
+	refused := func(what string, index int, revision int, vaccines ...model.Administration) {
+		t.Helper()
+		_, err := outcome(revision, vaccines...)
+		var row *OutcomeRowError
+		if !errors.As(err, &row) || row.Section != "vaccinations" || row.Index != index || !errors.Is(err, ErrRecorded) {
+			t.Errorf("%s: %v, want ErrRecorded for vaccine %d", what, err, index)
+		}
+	}
+	refused("one that the Vaccines page recorded", 1, 0, given("pcv"), given("hib", "ipv"))
+	refused("one in two blocks", 1, 0, given("pcv"), given("pcv"))
+	if d, err := s.Visit(ctx, k.ID, v.ID); err != nil || d.OutcomeNotes != nil || d.Revision != 0 || len(d.Links.Growth)+len(d.Links.Vaccinations) != 0 {
+		t.Errorf("a refused outcome left %+v (%v), want nothing", d, err)
+	}
+
+	d, err := outcome(0, given("pcv", "other"), model.Administration{GivenOn: "2026-11-19", Antigens: []string{"ipv"}})
+	if err != nil || len(d.Links.Vaccinations) != 2 {
+		t.Fatalf("another vaccine, another date and a second \"other\": %v, %d stored", err, len(d.Links.Vaccinations))
+	}
+	if _, err := s.CreateAdministration(ctx, k.ID, ana.ID, given("pcv"), t0); !errors.Is(err, ErrRecorded) {
+		t.Errorf("the Vaccines page after the outcome: %v, want ErrRecorded", err)
+	}
+	refused("the outcome's own once more", 0, 1, given("pcv"))
+	if _, err := outcome(1); err != nil {
+		t.Errorf("the outcome saved again without a vaccine: %v", err)
+	}
+	for _, linked := range d.Links.Vaccinations {
+		own, err := s.Administration(ctx, k.ID, linked.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		own.Lot = strp("A1")
+		if err := s.UpdateAdministration(ctx, k.ID, ana.ID, own, t0); err != nil {
+			t.Errorf("an edit of the outcome's own %v: %v", own.Antigens, err)
+		}
+	}
+}
+
 func TestUpdateVisitMergesOnTheRowReadInTheWrite(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")

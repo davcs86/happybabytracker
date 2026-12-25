@@ -394,16 +394,16 @@ type prependScanner struct {
 
 func (p prependScanner) Scan(dest ...any) error { return p.row.Scan(append(p.head, dest...)...) }
 
-// DueEntries lists the kid's pending or expired reminders that their courses cover, due before dayEnd, by due then course;
-// a past one only as its course's latest past row in any state while now < min(due + overdue, Next). Module: caller.
-func (s *Store) DueEntries(ctx context.Context, kidID string, overdue time.Duration, now, dayEnd time.Time) ([]DueEntry, error) {
+// DueEntries lists the kid's pending or expired reminders that their courses cover, due before until, by due then course; a
+// past one only as its course's latest past row, with no dose since, while now < min(due + overdue, Next). Module: caller.
+func (s *Store) DueEntries(ctx context.Context, kidID string, overdue time.Duration, now, until time.Time) ([]DueEntry, error) {
 	var out []DueEntry
 	err := s.inReadTx(ctx, func(q querier) error {
 		loc, err := kidZone(ctx, q, kidID)
 		if err != nil {
 			return err
 		}
-		out, err = dueEntries(ctx, q, kidID, loc, now.Add(-overdue), now, dayEnd)
+		out, err = dueEntries(ctx, q, kidID, loc, now.Add(-overdue), now, until)
 		return err
 	})
 	if err != nil {
@@ -413,13 +413,14 @@ func (s *Store) DueEntries(ctx context.Context, kidID string, overdue time.Durat
 }
 
 // dueEntries is DueEntries through q, for a kid whose zone is loc and for past reminders due after since.
-func dueEntries(ctx context.Context, q querier, kidID string, loc *time.Location, since, now, dayEnd time.Time) ([]DueEntry, error) {
+func dueEntries(ctx context.Context, q querier, kidID string, loc *time.Location, since, now, until time.Time) ([]DueEntry, error) {
 	out := []DueEntry{}
 	err := eachRow(ctx, q, `SELECT r.id, r.due_at, r.state, `+prefixed("m.", medicationColumns)+`
 		FROM reminders r JOIN medications m ON m.id = r.medication_id
 		WHERE r.kid_id = ? AND m.active = 1 AND r.due_at < ? AND r.due_at > ?
 			AND r.due_at >= COALESCE((SELECT MAX(p.due_at) FROM reminders p WHERE p.medication_id = m.id AND p.due_at <= ?), 0)
-		ORDER BY r.due_at, m.id`, []any{kidID, dayEnd.Unix(), since.Unix(), now.Unix()}, func(row rowScanner) error {
+			AND NOT EXISTS (SELECT 1 FROM medication_doses d WHERE d.medication_id = m.id AND d.given_at >= r.due_at)
+		ORDER BY r.due_at, m.id`, []any{kidID, until.Unix(), since.Unix(), now.Unix()}, func(row rowScanner) error {
 		var (
 			e   DueEntry
 			due int64

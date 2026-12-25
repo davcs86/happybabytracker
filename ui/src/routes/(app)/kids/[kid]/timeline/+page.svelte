@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { resolve } from '$app/paths';
@@ -42,6 +44,12 @@
 	const path = $derived(resolve('/(app)/kids/[kid]/timeline', { kid: data.kid.id }));
 	const home = $derived(resolve('/(app)/kids/[kid]', { kid: data.kid.id }));
 	const error = (name: string) => (data.error?.field === name ? data.error.message : null);
+
+	// Set by the filter that is shown, not by each load of its data, which must not close what the reader opened.
+	let filterOpen = $state(untrack(() => data.fold.open));
+	afterNavigate(({ shallow }) => {
+		if (!shallow) filterOpen = data.fold.open;
+	});
 </script>
 
 <svelte:head>
@@ -134,7 +142,7 @@
 		<!-- Folded on a phone and a tablet only: from 1280 px the form shows whether the details are open or not. -->
 		<details
 			class="group xl:[&::details-content]:[content-visibility:visible]"
-			open={data.fold.open}
+			bind:open={filterOpen}
 		>
 			<summary
 				class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2.5 rounded-xl border bg-card px-3.5 py-2 text-sm font-semibold [overflow-wrap:anywhere] xl:supports-[selector(::details-content)]:hidden [&::-webkit-details-marker]:hidden"

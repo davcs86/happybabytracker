@@ -29,7 +29,9 @@ test.beforeAll(async ({ browser }) => {
 	uma = await parentSession(browser, 'Uma');
 });
 
-const NO_ANSWER = "No answer. We can't tell whether it worked. Check before you try again.";
+const NO_ANSWER = 'No answer. We can’t tell whether it worked. Check before you try again.';
+const ALREADY_SAVED =
+	'This was already saved, with the values from before your change. You can change it in the list.';
 const toasts = (page: Page) => page.locator('[data-sonner-toast]');
 const toast = (page: Page, text: string) => toasts(page).filter({ hasText: text });
 const action = (name: string) => (url: URL) => url.search.startsWith(`?/${name}`);
@@ -39,7 +41,8 @@ async function anasKid(page: Page, kid: NewKid = {}) {
 	return newKid(page, kid);
 }
 async function openBottle(page: Page, kid: { id: string }) {
-	const link = (p: Page) => p.getByRole('link', { name: 'Bottle' });
+	const link = (p: Page) =>
+		p.getByRole('region', { name: 'Quick log' }).getByRole('link', { name: 'Bottle' });
 	const sheet = await openSheet(page, `/kids/${kid.id}`, link, 'Log a bottle');
 	await sheet.getByRole('checkbox', { name: 'Formula' }).check();
 	const volume = sheet.getByLabel('Volume', { exact: true });
@@ -219,6 +222,143 @@ test('a bottle whose answer was lost is not told as not saved, and is on Home on
 	expect(await bottles(page, kid)).toBe(1);
 });
 
+// The forms that add an entry, the least each one takes, and the list and the path that show what it stored.
+const ADDS: Record<
+	string,
+	{ list: string; entry: string; fill: (page: Page) => Promise<unknown> }
+> = {
+	'log/diapers': {
+		list: 'timeline',
+		entry: 'log/diapers',
+		fill: (page) => page.getByRole('radio', { name: 'Wet' }).check()
+	},
+	'growth/new': {
+		list: 'growth',
+		entry: 'growth',
+		fill: (page) => page.getByRole('textbox', { name: 'Head circumference' }).fill('40')
+	},
+	'medication/new': {
+		list: 'medication',
+		entry: 'medication',
+		fill: async (page) => {
+			await page.getByLabel('Name', { exact: true }).fill('Vitamin D');
+			await page.getByLabel('Dose', { exact: true }).fill('400 IU');
+		}
+	},
+	'milestones/new': {
+		list: 'milestones',
+		entry: 'milestones',
+		fill: (page) => page.locator('[name="text"]').fill('Waves')
+	},
+	'vaccines/new': {
+		list: 'vaccines',
+		entry: 'vaccines',
+		fill: (page) => page.locator('[name="antigens"][value="typhoid"]').check()
+	},
+	'visits/new': {
+		list: 'visits',
+		entry: 'visits',
+		fill: (page) => page.locator('[name="kind"][value="other"]').check()
+	}
+};
+for (const [form, { list, entry, fill }] of Object.entries(ADDS)) {
+	test(`saved again after its answer was lost, ${form} stores one entry`, async ({ page }) => {
+		const kid = await anasKid(page);
+		await page.goto(`/kids/${kid.id}/${form}`);
+		await page.waitForLoadState('networkidle');
+		await fill(page);
+		const save = page.getByRole('main').getByRole('button', { name: 'Save', exact: true });
+		await page.route(action('save'), lose);
+		await save.click();
+		await expect(page.getByRole('main').getByRole('alert')).toHaveText(NO_ANSWER);
+		await page.unrouteAll({ behavior: 'wait' });
+		await save.click();
+		await expect(page).not.toHaveURL((url) => url.pathname.endsWith(form));
+		const html = await (await page.request.get(`/kids/${kid.id}/${list}`)).text();
+		const stored = html.matchAll(new RegExp(`href="[^"]*/${entry}/([0-9a-f-]{36})["?]`, 'g'));
+		expect(new Set([...stored].map(([, id]) => id)).size).toBe(1);
+	});
+}
+
+for (const [when, changed, cleos] of [
+	['after its answer was lost', false, false],
+	['after its answer was lost and a change', true, false],
+	['after its answer was lost and an outcome of Cleo', false, true],
+	['after its answer was lost, an outcome of Cleo and a change', true, true]
+] as const) {
+	test(`a visit recorded again ${when} adds its course once`, async ({ page, browser }) => {
+		const kid = await anasKid(page);
+		if (cleos) await share(page, kid.id, cleo.username, 'Caregiver');
+		const visits = `/kids/${kid.id}/visits`;
+		await postRedirect(page, `${visits}/new?/save`, {
+			starts_at: new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 16),
+			duration_min: '30',
+			kind: 'well_child'
+		});
+		const html = await (await page.request.get(visits)).text();
+		const [visit] = html.match(new RegExp(`${visits}/[0-9a-f-]{36}`))!;
+		const link = (p: Page) => p.getByRole('link', { name: 'Record the visit' });
+		const sheet = await openSheet(page, visit, link, 'After the visit');
+		await sheet.getByRole('checkbox', { name: 'Add a medication', exact: true }).check();
+		const course = sheet.getByRole('group', { name: 'Medication 1', exact: true });
+		await course.getByLabel('Name', { exact: true }).fill('Amoxicillin');
+		await course.getByLabel('Dose', { exact: true }).fill('5 ml');
+		const save = sheet.getByRole('button', { name: 'Save', exact: true });
+		await page.route(action('save'), lose);
+		await save.click();
+		await expect(sheet.getByRole('alert')).toHaveText(NO_ANSWER);
+		await page.unrouteAll({ behavior: 'wait' });
+		if (cleos) {
+			const context = await browser.newContext({ storageState: cleo.state });
+			await postRedirect(await context.newPage(), `${visit}/outcome?/save`, {
+				'idempotency-key': crypto.randomUUID(),
+				revision: '1',
+				outcome_notes: 'Ear infection'
+			});
+			await context.close();
+		}
+		if (changed) await course.getByLabel('Dose', { exact: true }).fill('7 ml');
+		await save.click();
+		if (changed) {
+			await expect(sheet.getByRole('alert')).toHaveText(ALREADY_SAVED);
+			await expect(course.getByLabel('Dose', { exact: true })).toHaveValue('7 ml');
+		} else {
+			await expect(toast(page, 'Visit recorded')).toBeVisible();
+			await expect(sheet).toHaveCount(0);
+		}
+		if (cleos) {
+			await page.goto(visit);
+			await expect(page.getByRole('main')).toContainText('Ear infection');
+		}
+		await page.goto(`/kids/${kid.id}/medication`);
+		await expect(page.getByRole('heading', { level: 3, name: 'Amoxicillin' })).toHaveCount(1);
+		await expect(page.getByRole('main')).toContainText('5 ml');
+	});
+}
+
+test('a bottle saved again after a change says that it was saved before, with the old values', async ({
+	page
+}) => {
+	const kid = await anasKid(page);
+	const { sheet, volume, save } = await openBottle(page, kid);
+	await page.route(action('save'), lose);
+	await save.click();
+	await expect(sheet.getByRole('alert')).toHaveText(NO_ANSWER);
+	await page.unrouteAll({ behavior: 'wait' });
+	await volume.fill('120');
+	await save.click();
+	await expect(sheet.getByRole('alert')).toHaveText(ALREADY_SAVED);
+	await expect(volume).toHaveValue('120');
+	await sheet.getByRole('button', { name: 'Close' }).click();
+	await expect(page.getByRole('region', { name: 'Today' })).toContainText('95 ml');
+	expect(await bottles(page, kid)).toBe(1);
+	// The next sheet adds a bottle of its own.
+	const next = await openBottle(page, kid);
+	await next.save.click();
+	await expect(toast(page, 'Bottle logged · 95 ml')).toBeVisible();
+	expect(await bottles(page, kid)).toBe(2);
+});
+
 test('the advanced form of a bottle keeps its sheet when it is refused', async ({ page }) => {
 	const kid = await anasKid(page);
 	await openHome(page, kid);
@@ -268,7 +408,7 @@ test('nothing is sent once somebody else has signed in on this device', async ({
 	await save.click();
 	const alert = sheet.getByRole('alert');
 	await expect(alert).toHaveText(
-		/^\s*Couldn't save\.\s*Someone else is signed in on this device\.\s*Reload\s*$/
+		/^\s*Couldn’t save\.\s*Someone else is signed in on this device\.\s*Reload\s*$/
 	);
 	await expect(alert.getByRole('link')).toHaveCount(0);
 	await expect(volume).toHaveValue('95');
@@ -596,6 +736,26 @@ test.describe('without JavaScript', () => {
 		await page.goto(`/kids/${kid.id}?saved=Call+me`);
 		await expect(status).toHaveCount(0);
 		await expect(page.getByText('Call me')).toHaveCount(0);
+	});
+
+	test('a refused bottle that is saved again and sent twice is one bottle', async ({ page }) => {
+		const kid = await anasKid(page);
+		const path = `/kids/${kid.id}/log/bottles`;
+		await page.goto(path);
+		const key = page.locator('input[name="idempotency-key"]');
+		const sent = await key.inputValue();
+		await page.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(page.getByRole('alert').first()).toBeVisible();
+		await expect(key).toHaveValue(sent);
+		const fields = {
+			'idempotency-key': sent,
+			at: `${new Date().toISOString().slice(0, 10)}T00:00`,
+			contents: 'formula',
+			volume: '95',
+			volume_unit: 'ml'
+		};
+		for (let n = 0; n < 2; n++) await postRedirect(page, `${path}?/save`, fields);
+		expect(await bottles(page, kid)).toBe(1);
 	});
 
 	test('a refused course names what to do above its fields', async ({ page }) => {

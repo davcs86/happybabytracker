@@ -10,7 +10,7 @@ You cannot create one yourself: the sign-in page has no sign-up button and no li
 
 ### How do I sign in?
 
-1. Open the app's address. If you are not signed in you land on the sign-in page, a card titled **happybabytracker** with the line "Sign in to continue".
+1. Open the app's address. If you are not signed in you land on the sign-in page, a card titled **Happy baby** with the line "Sign in to continue".
 2. Type your username and your password.
 3. Press **Sign in**.
 
@@ -22,7 +22,7 @@ You stay signed in on that device for 30 days (12 hours for the administrator). 
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/auth/01-login-empty-mobile.png" alt="The sign-in page on a phone: a card with the heading happybabytracker, the line Sign in to continue, a username field, a password field and a Sign in button" width="260"> | <img src="../screenshots/auth/01-login-empty-desktop.png" alt="The same sign-in page on a desktop: one centred card about 400 pixels wide on an empty page" width="460"> |
+| <img src="../screenshots/auth/01-login-empty-mobile.png" alt="The sign-in page on a phone: a card with the heading Happy baby, the line Sign in to continue, a username field, a password field and a Sign in button" width="260"> | <img src="../screenshots/auth/01-login-empty-desktop.png" alt="The same sign-in page on a desktop: one centred card about 400 pixels wide on an empty page" width="460"> |
 
 The page has no "show password" button and no "forgot password" link. A forgotten password is fixed with a reset link ([How do I reset my password?](#how-do-i-reset-my-password)).
 
@@ -34,7 +34,7 @@ The page has no "show password" button and no "forgot password" link. A forgotte
 | "Incorrect username or password" | The username or the password is wrong. The page does not say which, and says the same for a username that does not exist. Your username stays in the field; the password field is cleared. |
 | "Too many attempts, try again in a minute" | The server limits sign-in attempts. Wait a minute and try again. |
 | "Something went wrong on our side. Try again in a moment." | The app's server is down or unreachable. Nothing is wrong with your details; the password stays as you typed it. |
-| "No connection. Try again when you're back online." | Your device is offline. |
+| "No connection. Try again when you’re back online." | Your device is offline. |
 | "Your session ended, sign in again" | You were signed in and the session ended. Sign in as usual. |
 
 | Phone |

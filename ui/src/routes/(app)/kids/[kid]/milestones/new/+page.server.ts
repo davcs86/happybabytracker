@@ -8,6 +8,7 @@ import {
 } from '#lib/server/milestone-form.js';
 import { fieldsFailure } from '#lib/server/refused.js';
 import { failPage } from '#lib/server/outcome.js';
+import { newRequestKey, requestKey } from '#lib/server/request-key.js';
 import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -28,21 +29,23 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies }) => 
 	const { kid, item } = await chosen(locals, params.kid, url);
 	setKidCookie(cookies, kid.id);
 	const today = todayInOrUtc(kid.timeZone);
-	return { kid, item, today, values: milestoneCreateValues(today, item?.id) };
+	return { kid, item, today, key: newRequestKey(), values: milestoneCreateValues(today, item?.id) };
 };
 
 export const actions: Actions = {
 	save: async ({ request, locals, params }) => {
 		const kid = await locals.api.getKid(params.kid);
 		if (!kid.ok) failPage(kid);
+		const posted = await request.formData();
 		const { values, input, fields } = readMilestoneForm(
-			await request.formData(),
+			posted,
 			{ kind: 'create' },
 			kid.data.timeZone
 		);
-		const extra = { form: 'save' as const };
+		const key = requestKey(posted);
+		const extra = { form: 'save' as const, key };
 		if (!input) return fieldsFailure(values, fields, extra);
-		const r = await locals.api.milestones.create(kid.data.id, input);
+		const r = await locals.api.milestones.create(kid.data.id, input, key);
 		if (!r.ok) return milestoneApiFailure(values, r, extra);
 		// The Undo in the toast reads the new entry's id from the address.
 		redirectSaved(request, `${milestonesPath(kid.data.id)}#${r.data.id}`, 'Milestone saved');

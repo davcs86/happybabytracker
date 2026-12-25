@@ -16,6 +16,7 @@ import {
 	pageAs,
 	parentsTest as test,
 	postRedirect,
+	seenAgain,
 	setModules,
 	setUnits,
 	share,
@@ -743,6 +744,23 @@ test.describe('as Ana', () => {
 			const to = page.getByLabel('To', { exact: true });
 			await expectFieldError(to, 'The end date is before the start date');
 			await expect(to).toBeVisible();
+		});
+
+		test('the open filter stays open and as it was filled in when the page loads its data again', async ({
+			page
+		}) => {
+			const kid = await addKid(page);
+			await page.clock.install();
+			await page.goto(`/kids/${kid.id}/timeline`);
+			const fold = page.locator('summary', { hasText: 'Filter: 7 days, all' });
+			await untilHydrated(fold);
+			await fold.click();
+			await box(page, 'Solids').check();
+			await logEntry(page, kid.id, 'diapers', { kind: 'wet' });
+			await seenAgain(page);
+			await expect(link(page, /Diaper wet$/)).toBeVisible();
+			await expect(box(page, 'Solids')).toBeVisible();
+			await expect(box(page, 'Solids')).toBeChecked();
 		});
 	});
 

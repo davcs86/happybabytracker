@@ -1,5 +1,6 @@
 import { VISIT_KIND_LABEL } from './constants';
 import { inSentence, when } from './dates';
+import { dueTime } from './medication';
 import { medicationPath, vaccinesPath, visitPath, visitsPath } from './paths';
 import type { HomeDue, HomeDueVaccine } from './types';
 import { groupTitle } from './vaccines';
@@ -76,7 +77,7 @@ export function dueLines(
 					}
 				];
 			case 'medication': {
-				const dose = `${entry.medication.name} · ${when(entry.dueAt, now, zone)}`;
+				const dose = `${entry.medication.name} · ${dueTime(entry.dueAt, now, zone)}`;
 				const text = entry.state === 'overdue' ? overdueDose(dose) : dose;
 				return [{ kind: entry.kind, text, href: pages.medication }];
 			}

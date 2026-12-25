@@ -1,3 +1,4 @@
+import { NIGHT_ENDS } from './constants';
 import { inSentence, when } from './dates';
 import { formatClock } from './time-zone';
 import type { Medication, Schedule } from './types';
@@ -14,6 +15,14 @@ export function scheduleLabel(schedule: Schedule, startAt: string, zone: string)
 			return `Every ${every} from ${formatClock(startAt, zone)}`;
 		}
 	}
+}
+
+/** When a medicine is due, as `when` says it; in the night to come, which begins at NIGHT_ENDS, "Tonight 00:00". */
+export function dueTime(dueAt: string, now: Date | number, zone: string): string {
+	const at = when(dueAt, now, zone);
+	const [day, clock] = at.split(' ');
+	const night = formatClock(new Date(now).toISOString(), zone) >= NIGHT_ENDS;
+	return night && day === 'Tomorrow' && clock < NIGHT_ENDS ? `Tonight ${clock}` : at;
 }
 
 /** "Last dose logged at 09:37", and "Last dose logged yesterday 09:37" where the day is named. */

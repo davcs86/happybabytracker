@@ -6,7 +6,7 @@
 
 **What works:** The age decides the tiles: no nursing or diaper tiles for a 2-year-old, and the long name is cut in the header only.
 
-**Verdict:** Adapts well to age and to little data.
+**Verdict before the fixes:** Adapts well to age and to little data.
 
 ## Findings on this screen
 
@@ -32,7 +32,9 @@
 - **minor:** [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-22](../../README.md#hb-22) One tracker has up to three names; [HB-35](../../README.md#hb-35) Sleep and tummy time rows have no time in the time column; [HB-61](../../README.md#hb-61) Latest shows yesterday's times without the day
 - **polish:** [HB-54](../../README.md#hb-54) Small gaps in the words of cards; [HB-55](../../README.md#hb-55) An odd number of figures leaves an empty half card
 
-<img src="before/phone-390-light.webp" width="260" alt="Home, a 2-year-old with a long name, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Home, a 2-year-old with a long name, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Home, a 2-year-old with a long name, phone-390-light, after"> |
 
 ### phone-390-dark
 
@@ -40,7 +42,9 @@
 - **minor:** [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-22](../../README.md#hb-22) One tracker has up to three names; [HB-35](../../README.md#hb-35) Sleep and tummy time rows have no time in the time column; [HB-61](../../README.md#hb-61) Latest shows yesterday's times without the day
 - **polish:** [HB-54](../../README.md#hb-54) Small gaps in the words of cards; [HB-55](../../README.md#hb-55) An odd number of figures leaves an empty half card
 
-<img src="before/phone-390-dark.webp" width="260" alt="Home, a 2-year-old with a long name, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Home, a 2-year-old with a long name, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Home, a 2-year-old with a long name, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -64,7 +68,9 @@
 - **minor:** [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-22](../../README.md#hb-22) One tracker has up to three names; [HB-35](../../README.md#hb-35) Sleep and tummy time rows have no time in the time column; [HB-61](../../README.md#hb-61) Latest shows yesterday's times without the day
 - **polish:** [HB-54](../../README.md#hb-54) Small gaps in the words of cards; [HB-55](../../README.md#hb-55) An odd number of figures leaves an empty half card
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Home, a 2-year-old with a long name, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Home, a 2-year-old with a long name, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Home, a 2-year-old with a long name, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
@@ -72,7 +78,9 @@
 - **minor:** [HB-14](../../README.md#hb-14) No tab is marked on a child's Home, Access or Edit details; [HB-19](../../README.md#hb-19) Home does not say which vaccine is due; [HB-22](../../README.md#hb-22) One tracker has up to three names; [HB-35](../../README.md#hb-35) Sleep and tummy time rows have no time in the time column; [HB-61](../../README.md#hb-61) Latest shows yesterday's times without the day
 - **polish:** [HB-54](../../README.md#hb-54) Small gaps in the words of cards; [HB-55](../../README.md#hb-55) An odd number of figures leaves an empty half card
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Home, a 2-year-old with a long name, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Home, a 2-year-old with a long name, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Home, a 2-year-old with a long name, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { buttonVariants, Field, Input, Sheet } from '@hom3lab/tenant-kit-ui';
@@ -19,8 +20,8 @@
 	);
 	const guardian = $derived(shell.kids.some((k) => k.role === 'guardian'));
 
-	$effect(() => {
-		void page.url.pathname;
+	// Not by page.url: a load of the page's data makes a new one.
+	afterNavigate(() => {
 		open = false;
 	});
 </script>
@@ -52,9 +53,7 @@
 			>
 			{#if age.corrected}
 				<!-- Wraps: the weeks at birth at its end are why there is a corrected age. -->
-				<span
-					class="text-(length:--font-size-meta-sm) font-normal whitespace-normal text-muted-foreground"
-				>
+				<span class="text-(length:--font-size-meta-sm) font-normal text-muted-foreground">
 					<span class="sr-only">, </span>{age.corrected}
 				</span>
 			{/if}

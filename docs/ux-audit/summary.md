@@ -17,9 +17,9 @@ The app is usable with one thumb, holds up in light and dark, and no page scroll
 - The visit conflict message, the used-link page and the two steps to delete a child.
 - The order of Home, the age-based tiles and the two columns at 1280 px.
 
-**Progress.** 83 of the 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, and the answers of the owner of 2026-12-24. Each finding says what was built. Two are open. "Sign in" and the titles of the kit's pages still show "happybabytracker", until the kit has a display name (HB-46). A second Save after a lost answer can still store an entry twice (HB-60, question 15). Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
+**Progress.** All 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, the answers of the owner of 2026-12-24, and kit v1.9.0. Each finding says what was built. Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
 
-The points under "What matters most" describe the app as it was before the fixes.
+The points under "What matters most" describe the app as it was before the fixes, and so do the titles of the screens and the pictures under "before". The pictures under "after" show the app with all fixes on kit 1.9.0: every screen at 390 and 1280 px, in light and dark; the sheet "More" exists on a phone only.
 
 **Questions for the owner**, answered on 2026-12-24. After each stands what became of it.
 
@@ -37,13 +37,13 @@ The points under "What matters most" describe the app as it was before the fixes
 12. Milestones off: hide the lists, or keep them (HB-67)? **Hide,** as DESIGN 8.5 says and Medication does.
 13. Shared parts: may this app's design take the kit's changes (HB-70, HB-15, HB-74, HB-72, HB-75)? **Yes.**
 14. Words for a lost save: may DESIGN 8.2 take three sentences for "signed out", "somebody else is signed in" and "no answer" (HB-84, HB-85, HB-28, HB-33)? **Yes,** as they stand in DESIGN 8.2.
-15. Doubles after a lost answer: may the methods that add an entry take a request key, medicine doses first (HB-60, HB-85)? **Not now;** it is work of its own. The app would store the key with each entry, which takes a migration in 14 tables and one new sentence.
+15. Doubles after a lost answer: may the methods that add an entry take a request key, medicine doses first (HB-60, HB-85)? **Not now,** on 2026-12-24; **yes,** on 2026-12-25. The app stores the key with each entry, in 14 tables, and those of the outcomes of visits in a table of their own, and has the one new sentence of DESIGN 8.2.
 
 **Found while the fixes were built**
 
 16. A combined vaccine can stand on two cards. The British schedule gives one injection of MMRV at 3 years 4 months; the app shows it as dose 3 (measles, mumps, rubella) and as dose 2 (varicella), since it counts each disease by itself. One card for one injection: **refused by the owner** on 2026-12-24, so it stays.
 17. UKHSA changed its schedule page on 7 December 2026, after the app's copy of 22 November. Only the row of MMRV was compared. Comparing the whole table: **refused by the owner** on 2026-12-24, so the app keeps its copy, whose date it shows.
 18. "Record birth vaccines" ticked RSV when it was open, though its card says "May not be needed, depending on the product". **Fixed:** it starts unticked (owner, 2026-12-24).
-19. With two reminder times less than 30 minutes apart, a dose logged between them can count for the later one. **Open:** the app still takes such times. Recommended: refuse them when the course is set up.
+19. With two reminder times less than 30 minutes apart, a dose logged between them can count for the later one. **Fixed:** a course asks for at least 30 minutes between two times, over midnight too (owner, 2026-12-25). One that has closer times keeps them until it is saved again.
 
 **Not covered:** expired links (they need time to pass; used and unknown links were captured), single sign-on refusals and Web Push that really fails (no provider here; blocked and failed were made in the browser), and the caps on children and entries. An ended session was made by dropping the cookie, and a lost answer in the browser. The API's time limit was only read in the code. The app has no offline page, so that view is the browser's. No real phone, Safari or screen reader was used.

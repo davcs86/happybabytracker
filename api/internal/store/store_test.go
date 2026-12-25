@@ -38,8 +38,8 @@ func TestOpenAppliesMigrations(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := tenantVersion(t, s); v != 1 {
-		t.Fatalf("tenant version = %d, want 1", v)
+	if v := tenantVersion(t, s); v != 2 {
+		t.Fatalf("tenant version = %d, want 2", v)
 	}
 	want := []string{"users", "identities", "sessions", "assignments", "grants", "profiles"}
 	for _, name := range wantTables {
@@ -62,8 +62,8 @@ func TestOpenIsIdempotent(t *testing.T) {
 		if err != nil {
 			t.Fatalf("open %d: %v", i, err)
 		}
-		if v := tenantVersion(t, s); v != 1 {
-			t.Fatalf("open %d: tenant version = %d, want 1", i, v)
+		if v := tenantVersion(t, s); v != 2 {
+			t.Fatalf("open %d: tenant version = %d, want 2", i, v)
 		}
 		if err := s.Close(); err != nil {
 			t.Fatal(err)
@@ -461,8 +461,8 @@ func TestVaccineTablesCascadeWithKid(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")
 	k1, k2 := mustKid(t, s, ana.ID, "Lía"), mustKid(t, s, ana.ID, "Noa")
-	for _, kid := range []string{k1.ID, k1.ID, k2.ID} {
-		if _, err := s.CreateAdministration(ctx, kid, ana.ID, model.Administration{GivenOn: "2026-03-01", Antigens: []string{"dtap", "hib"}}, t0); err != nil {
+	for i, kid := range []string{k1.ID, k1.ID, k2.ID} {
+		if _, err := s.CreateAdministration(ctx, kid, ana.ID, model.Administration{GivenOn: []string{"2026-03-01", "2026-03-02", "2026-03-01"}[i], Antigens: []string{"dtap", "hib"}}, t0); err != nil {
 			t.Fatal(err)
 		}
 		if err := s.SetDismissal(ctx, kid, ana.ID, "us", []string{model.NewID()}, "not_needed", t0); err != nil {

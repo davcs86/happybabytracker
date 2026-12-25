@@ -88,7 +88,7 @@ func insertDoses(ctx context.Context, tx *sql.Tx, a model.Administration, antige
 }
 
 // CreateAdministration stores one row per antigen of a for kidID as actorID, who needs an active grant (else
-// ErrNotFound); ErrConflict when the kid already holds MaxVaccineAdministrationsPerKid. The caller validates the rest.
+// ErrNotFound); ErrRecorded, and ErrConflict at MaxVaccineAdministrationsPerKid. The caller validates the rest.
 func (s *Store) CreateAdministration(ctx context.Context, kidID, actorID string, a model.Administration, now time.Time) (model.Administration, error) {
 	return s.CreateAdministrationIf(ctx, kidID, actorID, a, "", nil, now)
 }
@@ -101,31 +101,47 @@ func (s *Store) CreateAdministrationIf(ctx context.Context, kidID, actorID strin
 		return model.Administration{}, ErrInvalidAntigens
 	}
 	var out model.Administration
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "vaccine_doses", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		if refuse != nil {
 			doses, err := kidDoses(ctx, tx, kidID)
 			if err != nil {
-				return err
+				return "", err
 			}
 			dismissed, err := dismissals(ctx, tx, kidID, schema)
 			if err != nil {
-				return err
+				return "", err
 			}
 			if err := refuse(doses, dismissed); err != nil {
-				return err
+				return "", err
 			}
 		}
 		var err error
 		out, err = createAdministrationTx(ctx, tx, kidID, actorID, a, nil, now)
-		return err
+		return out.ID, err
 	})
 	if err != nil {
 		return model.Administration{}, err
 	}
+	if again != "" {
+		return s.Administration(ctx, kidID, again)
+	}
 	return out, nil
+}
+
+// notRecorded is ErrRecorded when an administration of the kid other than id has one of antigens on the date givenOn. The
+// antigen "other" stands for any product, so it may come twice.
+func notRecorded(ctx context.Context, q querier, kidID, id, givenOn string, antigens []string) error {
+	return eachRow(ctx, q, `SELECT antigen FROM vaccine_doses WHERE kid_id = ? AND given_on = ? AND administration <> ? AND antigen <> 'other'`,
+		[]any{kidID, givenOn, id}, func(row rowScanner) error {
+			var antigen string
+			if err := row.Scan(&antigen); err != nil {
+				return err
+			}
+			if slices.Contains(antigens, antigen) {
+				return ErrRecorded
+			}
+			return nil
+		})
 }
 
 // createAdministrationTx is CreateAdministration inside tx, every row linked to visitID when set; the caller has
@@ -135,6 +151,9 @@ func createAdministrationTx(ctx context.Context, tx *sql.Tx, kidID, actorID stri
 	set, ok := canonicalAntigens(a.Antigens)
 	if !ok {
 		return model.Administration{}, ErrInvalidAntigens
+	}
+	if err := notRecorded(ctx, tx, kidID, "", a.GivenOn, set); err != nil {
+		return model.Administration{}, err
 	}
 	a.ID, a.KidID, a.Antigens, a.CreatedBy, a.UpdatedBy, a.VisitID = model.NewID(), kidID, set, actorID, actorID, visitID
 	a.CreatedAt, a.UpdatedAt = unixTime(now.Unix()), unixTime(now.Unix())
@@ -184,7 +203,7 @@ func kidDoses(ctx context.Context, q querier, kidID string) ([]model.VaccineDose
 }
 
 // UpdateAdministration replaces every editable field and the antigen set of a.ID, which must belong to kidID; kept
-// antigens keep their row ids. actorID needs an active grant.
+// antigens keep their row ids. actorID needs an active grant; ErrRecorded for an antigen that is new on its date.
 func (s *Store) UpdateAdministration(ctx context.Context, kidID, actorID string, a model.Administration, now time.Time) error {
 	set, ok := canonicalAntigens(a.Antigens)
 	if !ok {
@@ -195,18 +214,22 @@ func (s *Store) UpdateAdministration(ctx context.Context, kidID, actorID string,
 			return err
 		}
 		rows, err := tx.QueryContext(ctx,
-			`SELECT antigen, created_by, created_at, visit_id FROM vaccine_doses WHERE kid_id = ? AND administration = ?`, kidID, a.ID)
+			`SELECT antigen, given_on, created_by, created_at, visit_id, request_key, request_hash FROM vaccine_doses
+			 WHERE kid_id = ? AND administration = ?`, kidID, a.ID)
 		if err != nil {
 			return err
 		}
 		var (
 			stored    []string
+			givenOn   string
 			createdAt int64
 			visit     sql.NullString
+			key       sql.NullString
+			hash      []byte
 		)
 		for rows.Next() {
 			var antigen string
-			if err := rows.Scan(&antigen, &a.CreatedBy, &createdAt, &visit); err != nil {
+			if err := rows.Scan(&antigen, &givenOn, &a.CreatedBy, &createdAt, &visit, &key, &hash); err != nil {
 				rows.Close()
 				return err
 			}
@@ -221,18 +244,25 @@ func (s *Store) UpdateAdministration(ctx context.Context, kidID, actorID string,
 		if len(stored) == 0 {
 			return ErrNotFound
 		}
+		var added []string
+		for _, antigen := range set {
+			if !slices.Contains(stored, antigen) {
+				added = append(added, antigen)
+			}
+		}
+		moved := added
+		if a.GivenOn != givenOn {
+			moved = set
+		}
+		if err := notRecorded(ctx, tx, kidID, a.ID, a.GivenOn, moved); err != nil {
+			return err
+		}
 		for _, antigen := range stored {
 			if !slices.Contains(set, antigen) {
 				if _, err := tx.ExecContext(ctx,
 					`DELETE FROM vaccine_doses WHERE kid_id = ? AND administration = ? AND antigen = ?`, kidID, a.ID, antigen); err != nil {
 					return err
 				}
-			}
-		}
-		var added []string
-		for _, antigen := range set {
-			if !slices.Contains(stored, antigen) {
-				added = append(added, antigen)
 			}
 		}
 		if _, err := tx.ExecContext(ctx,
@@ -243,7 +273,10 @@ func (s *Store) UpdateAdministration(ctx context.Context, kidID, actorID string,
 		}
 		a.KidID, a.UpdatedBy, a.CreatedAt, a.UpdatedAt = kidID, actorID, unixTime(createdAt), unixTime(now.Unix())
 		a.VisitID = nullableString(visit)
-		return insertDoses(ctx, tx, a, added)
+		if err := insertDoses(ctx, tx, a, added); err != nil || !key.Valid {
+			return err
+		}
+		return requestKey{key: key.String, hash: hash}.keep(ctx, tx, "vaccine_doses", a.ID)
 	})
 }
 

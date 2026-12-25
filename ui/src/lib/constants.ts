@@ -48,10 +48,18 @@ export const leaveText = (kid: string) =>
 	`You will stop seeing ${kid}. Entries stay for everyone else, and a guardian can invite you again.`;
 /** A second tap this soon after the first one is the same tap: the button stays busy and its list where it is. */
 export const SECOND_TAP_MS = 1000;
+/** After a lost answer, a press within this long is the same one again (SameDoseWithin of constants.go). */
+export const SAME_PRESS_MS = 30 * 60_000;
+/** A page about a child that was out of sight for longer than this loads again once it is seen. */
+export const SEEN_AGAIN_MS = 5 * 60_000;
+/** How long after such a load no button in the page answers: it may have come under the finger on its way. */
+export const HELD_PRESSES_MS = 500;
 /** How long a button waits for the list that shows its change, before it can be pressed again without it. */
 export const SHOWN_WITHIN_MS = 5000;
 /** How many days back a time of an earlier year still has its clock (DESIGN 9). */
 export const EARLIER_YEAR_CLOCK_DAYS = 30;
+/** From this time on, what is due before it tomorrow is due tonight (DESIGN 9). */
+export const NIGHT_ENDS = '05:00';
 export const UNREACHABLE = 'The app can’t reach its server right now';
 /** What an alert or a toast says of a save that did not happen, and the step it offers, if there is one. */
 export type Told = Pick<SaveFailure, 'title' | 'sentence' | 'offer'>;
@@ -137,6 +145,8 @@ export const PUSH_LABEL_MAX_LEN = 40;
 export const PUSH_OFF_MESSAGE = 'Web Push is not configured on this server.';
 // MaxScheduleTimes.
 export const MAX_SCHEDULE_TIMES = 12;
+// MinTimesApart, in minutes.
+export const MIN_TIMES_APART = 30;
 // MinEveryHours and MaxEveryHours.
 export const MIN_EVERY_HOURS = 1;
 export const MAX_EVERY_HOURS = 168;

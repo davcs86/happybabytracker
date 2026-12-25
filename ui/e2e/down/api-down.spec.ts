@@ -63,7 +63,7 @@ for (const [title, last, outcome, sentence] of [
 		'breaks once the API has the save',
 		'CreateBottle',
 		'no-answer',
-		"No answer. We can't tell whether it worked. Check before you try again."
+		'No answer. We can’t tell whether it worked. Check before you try again.'
 	],
 	['is never made', 'GetKid', 'server-error', SAVE_FAILED['server-error'].sentence]
 ] as const) {

@@ -81,7 +81,7 @@
 >
 	<input type="hidden" name="device" value={device.id} />
 	<SaveAlert told={forms.told()} />
-	<Button type="submit" variant="outline" class={editable ? 'w-full whitespace-normal' : ''}>
+	<Button type="submit" variant="outline" class={editable ? 'w-full' : ''}>
 		{#if editable}Turn off on this device{:else}Remove<span class="sr-only">
 				{device.label}
 			</span>{/if}

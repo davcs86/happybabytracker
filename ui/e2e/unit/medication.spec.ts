@@ -3,9 +3,41 @@ import {
 	courseCurrent,
 	courseEnded,
 	doseCountLabel,
+	dueTime,
 	lastDoseLabel,
 	scheduleLabel
 } from '../../src/lib/medication';
+
+describe('dueTime', () => {
+	const MADRID = 'Europe/Madrid';
+	const at = (dueAt: string, now = '2026-12-24T19:00:00+01:00') =>
+		dueTime(dueAt, new Date(now), MADRID);
+
+	it('is tonight before 05:00 of tomorrow on the kid clock, and tomorrow from then on', () => {
+		expect(at('2026-12-25T00:00:00+01:00')).toBe('Tonight 00:00');
+		expect(at('2026-12-25T04:59:00+01:00')).toBe('Tonight 04:59');
+		expect(at('2026-12-25T05:00:00+01:00')).toBe('Tomorrow 05:00');
+		expect(at('2026-12-25T13:00:00+01:00')).toBe('Tomorrow 13:00');
+	});
+
+	it('is tonight from 05:00 on only: before that tomorrow is the day after this night', () => {
+		expect(at('2026-12-25T04:00:00+01:00', '2026-12-24T03:46:00+01:00')).toBe('Tomorrow 04:00');
+		expect(at('2026-12-25T00:00:00+01:00', '2026-12-24T04:59:00+01:00')).toBe('Tomorrow 00:00');
+		expect(at('2026-12-25T00:00:00+01:00', '2026-12-24T05:00:00+01:00')).toBe('Tonight 00:00');
+		expect(at('2026-12-24T04:00:00+01:00', '2026-12-24T03:46:00+01:00')).toBe('04:00');
+	});
+
+	it('is the clock alone on the day itself, and has its date on another day', () => {
+		expect(at('2026-12-24T23:59:00+01:00')).toBe('23:59');
+		expect(at('2026-12-25T00:00:00+01:00', '2026-12-25T00:00:00+01:00')).toBe('00:00');
+		expect(at('2026-12-26T00:00:00+01:00')).toBe('26 Dec, 00:00');
+		expect(at('2026-12-24T00:30:00+01:00', '2026-12-25T00:10:00+01:00')).toBe('Yesterday 00:30');
+	});
+
+	it('is tonight across the turn of the year', () => {
+		expect(at('2027-01-01T00:00:00+01:00', '2026-12-31T22:00:00+01:00')).toBe('Tonight 00:00');
+	});
+});
 
 describe('scheduleLabel', () => {
 	const START = '2026-11-20T08:00:00Z';

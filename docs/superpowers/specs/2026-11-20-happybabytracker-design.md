@@ -479,6 +479,12 @@ logs in.
   the binary and applied at start.
 - Every tracker has its own table with typed columns (6.3). Every entry row carries `kid_id`,
   `created_by`, `updated_by` (parent ids), `created_at`, `updated_at`, and an optional `note`.
+- A method that adds an entry takes an `Idempotency-Key` (22 to 64 letters, digits, `-` or `_`) and keeps it with the
+  entry, with a SHA-256 of what was sent; a key is one per person and table. A repeat answers with the entry as it is
+  now and adds nothing; the same key with other content is 409 `idempotency_key_reused`. The key goes with its entry:
+  once that is deleted, a repeat adds it again **(owner, 2026-12-25)**. A visit keeps the key of each of its outcomes in
+  the same way, so a repeat adds no second course, vaccine or measurement, also after an outcome that somebody else
+  recorded meanwhile **(call, 2026-12-25)**.
 - Instants are stored in UTC. Calendar dates (birth date, vaccination date, measurement date) are
   stored as dates. Each kid has an IANA time zone, set at creation from the creating device and
   editable; "today", day boundaries and reminder clock times use it **(call)**.
@@ -681,9 +687,10 @@ phone and desktop width **(owner: no functionality gaps)**.
   2026-12-25)**. A dose given a few days before its own line was due then counts for the dismissed
   line, and its line stays due: it shows too much rather than too little.
   The record form names the lines that it lists. Its save is refused, with nothing stored, once one of them is
-  given or dismissed **(owner, 2026-12-24)**, and also when it gives one of them an antigen that the kid has on the
-  same date already, since the first save may not have closed the line **(call, 2026-12-25)**. Two dates are two
-  injections.
+  given or dismissed **(owner, 2026-12-24)**. Whatever it lists, a save is also refused when it gives an antigen that the
+  kid has on the same date already: the first save may not have closed its line, and a line that is not due yet is not
+  listed **(call, 2026-12-25)**. An edit that gives a record such a date or antigen is refused alike. "Other" stands for
+  any product and may come twice. Two dates are two injections.
   The app never judges whether a dose was valid, too early or too late **(call)**.
 - Where a series length depends on the product (rotavirus, Hib), the file lists the longest series and
   marks the product-dependent lines "may not be needed". Recurring doses (seasonal influenza) are
@@ -720,6 +727,9 @@ object; the timeline filtered to sickness shows the course **(call)**.
 
 - A medication is a course: name, dose as text ("2.5 ml"), start, optional end, and a schedule that
   is one of: none (as needed), fixed times of day, or every N hours from a start time **(call)**.
+- Two fixed times are at least 30 minutes apart, over midnight too, as a second dose within 30 minutes
+  counts as the same one **(owner, 2026-12-25)**. A course stored with closer times keeps them, and its
+  reminders, until it is saved again.
 - "Every N hours" is a fixed grid from the start time. It is not re-anchored to the dose actually
   logged: the app does not compute a safe interval (non-goals). Instead the "next due" line shows
   when the last dose was logged, so the parent decides **(owner: do not recompute)**.
@@ -750,20 +760,36 @@ object; the timeline filtered to sickness shows the course **(call)**.
   medication screen.
 - Delivery: a 404 or 410 from the push service deletes that subscription; a 429 or 5xx is retried
   with backoff; a reminder not sent within 30 minutes of its due time is marked `expired` and never
-  sent late **(call)**. A dose logged for that medication from 30 minutes before the due time until
-  the next occurrence marks that occurrence done; a dose logged before the push goes out cancels it
-  **(call)**. The home screen's "Due" list and each course's "next due" read the same `reminders`
-  rows, so the list and the pushes never disagree. A missed dose stays `overdue` on the Due list until
+  sent late **(call)**. A dose marks the due time that it counts for done, and it is neither listed nor
+  sent any more, however early the dose was given **(owner, 2026-12-25)**. The home screen's "Due" list
+  and each course's "next due" read the same `reminders`
+  rows, so the list and the pushes never disagree. The Due list looks ahead to the end of the night to come,
+  05:00 on the kid's clock **(owner, 2026-12-25)**. A missed dose stays `overdue` on the Due list until
   its due time plus the kid's `reminder_overdue_minutes` (a guardian's kid setting, 5 to 1440, default
   60) or the course's next occurrence, whichever comes first **(owner, 2026-11-23)**. On the Medication
   screen it stays until a dose is logged or the next one is due **(owner, 2026-12-24)**. After a
   course's last day that is the time at which its next dose would have been due, on both screens; a
-  course that has become "as needed" has no such time, and its missed dose leaves both together. Once
-  the "Due" list has dropped it, a dose settles it that was given at or after the due time. A late dose
-  counts for the time that was missed, unless the next one is nearly due: one given before the due time
-  counts for the due time before while no other dose accounts for that, until the last quarter of the
-  time between the two begins. When another dose does, or the course had not begun by then, it counts
-  for the nearer of the two. A border counts for the earlier one **(call, 2026-12-25)**.
+  course that has become "as needed" has no such time, and its missed dose leaves both together.
+- Each dose counts for one due time at most **(call, 2026-12-25)**. One given between two due times counts
+  for the first while no other dose does, until the last quarter of the time between the two begins, and
+  for the second from then on. When another dose counts for the first, or the course had not begun by
+  then, it counts for the nearer of the two. From 30 minutes before the second on it counts for that one,
+  if the first has its dose or lies further away. A border counts for the earlier one. The due times that
+  are done are worked out from the course's doses, whatever the order in which they were logged, and again
+  when one is moved or deleted. Of the last 50 the look back begins at the first that counts for the same time
+  whatever was given before it, such as one given on time; without one, all doses of the course are read.
+- A dose less than 30 minutes after another is the same dose, logged by both parents, and counts for no
+  time of its own; the 30 minutes run from the first of such a group. When one of its entries lies at
+  most 30 minutes before the next time, that time is done too, as the dose may have been for it. Every
+  3 hours from 08:00, with 08:00 missed and one dose logged at 10:10 and at 10:35, 11:00 is not asked
+  for. The cost: with 13:00 and 14:01, a late dose for 13:00 that is logged at 13:29 and at 13:57
+  settles 14:01 too. A course with two due times an hour or less apart, over midnight too, has no such
+  group: there a late dose and the next one can lie that close, and asking again for a dose that was
+  given is the worse mistake **(owner, 2026-12-25)**.
+- A due time that has no dose when one was given after it was missed: it is on no list and not sent any
+  more. Its row is `expired`, never `done`, as nothing may say that it was given. Other times for a course
+  bring no time back that has passed and was done. Of the times ahead, the first that no dose answers is
+  open after every change of the times or the doses, as if all of them were made anew **(call, 2026-12-25)**.
 - On iOS the settings screen explains that notifications need the app added to the home screen.
 - The service worker handles install, push and notificationclick only, with no fetch handler **(owner,
   2026-11-23)**. It caches no kid data **(owner: online-only)**. The offline page planned here is

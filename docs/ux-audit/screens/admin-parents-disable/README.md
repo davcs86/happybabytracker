@@ -6,7 +6,7 @@
 
 **What works:** Says what disabling does before the second button.
 
-**Verdict:** Clear.
+**Verdict before the fixes:** Clear.
 
 ## Findings on this screen
 
@@ -25,11 +25,27 @@
 
 - **minor:** [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms; [HB-42](../../README.md#hb-42) The admin's phone has a tab bar with one tab
 
-<img src="before/phone-390-light.webp" width="260" alt="Disable a parent, confirm, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Disable a parent, confirm, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Disable a parent, confirm, phone-390-light, after"> |
+
+### phone-390-dark
+
+- **minor:** [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms
+
+<img src="after/phone-390-dark.webp" width="260" alt="Disable a parent, confirm, phone-390-dark, after">
 
 ### desktop-1280-light
 
 - **major:** [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block; [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation; [HB-70](../../README.md#hb-70) The current page is not marked in the navigation
 - **minor:** [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms; [HB-71](../../README.md#hb-71) A blank 48 px row sits above every title from 768 px up
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Disable a parent, confirm, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Disable a parent, confirm, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Disable a parent, confirm, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **minor:** [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Disable a parent, confirm, desktop-1280-dark, after">

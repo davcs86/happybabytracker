@@ -4118,8 +4118,8 @@
     "log-signed-out": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "The app’s own pages, the installed app and the error pages say \"Happy baby\" (owner, 2026-12-24). The card of Sign in and the titles of the kit’s own pages still show \"happybabytracker\"; they wait for a display name in the kit’s next version."
+   "status": "fixed",
+   "resolution": "Every screen, the browser titles, the installed app and the error pages say \"Happy baby\" (owner, 2026-12-24). The card of Sign in and the titles of the kit’s own pages took it from the kit’s display name, which came with tenant kit v1.9.0."
   },
   {
    "id": "HB-47",
@@ -4488,7 +4488,7 @@
    },
    "same_as": [],
    "status": "fixed",
-   "resolution": "Every tile has a second line, and Milestones names its open list. The app’s own sentences have curved apostrophes (owner, 2026-12-24); \"Couldn't save.\" on Account belongs to a page of the kit and changes with its next version."
+   "resolution": "Every tile has a second line, and Milestones names its open list. The app’s own sentences have curved apostrophes (owner, 2026-12-24); the kit’s sentences have them since tenant kit v1.9.0."
   },
   {
    "id": "HB-55",
@@ -4767,8 +4767,8 @@
    "same_as": [
     "KIT-61"
    ],
-   "status": "open",
-   "resolution": "A second tap on Save, or on any other button that writes, is dropped while the first is under way. Still open: a second Save after a lost answer can store an entry twice. That needs a request key on each method that adds an entry, which the owner put off on 2026-12-24 as work of its own."
+   "status": "fixed",
+   "resolution": "A second tap on Save, or on any other button that writes, is dropped while the first is under way. A second Save after a lost answer adds nothing either: each form that adds an entry sends a key, which the API stores with the entry (owner, 2026-12-25). Saved again with other values, it says \"This was already saved, with the values from before your change. You can change it in the list.\""
   },
   {
    "id": "HB-61",
@@ -5927,7 +5927,7 @@
     "KIT-67"
    ],
    "status": "fixed",
-   "resolution": "A lost answer is told as one: \"No answer. We can’t tell whether it worked. Check before you try again.\" (owner, 2026-12-24). That also holds when the API takes longer than its time limit."
+   "resolution": "A lost answer is told as one: \"No answer. We can’t tell whether it worked. Check before you try again.\" (owner, 2026-12-24). That also holds when the API takes longer than its time limit. Pressing Save again then stores nothing twice (HB-60)."
   },
   {
    "id": "HB-86",

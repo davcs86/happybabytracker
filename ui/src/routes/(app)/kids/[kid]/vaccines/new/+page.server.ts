@@ -9,6 +9,7 @@ import {
 	vaccineApiFailure,
 	vaccineCreateValues
 } from '#lib/server/vaccine-form.js';
+import { newRequestKey, requestKey } from '#lib/server/request-key.js';
 import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -31,6 +32,7 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies }) => 
 	return {
 		kid: kid.data,
 		today,
+		key: newRequestKey(),
 		catalogue: catalogue.data,
 		...record,
 		values: { ...vaccineCreateValues(today), shots: ticked, open_lines: openLines }
@@ -41,12 +43,14 @@ export const actions: Actions = {
 	save: async ({ request, locals, params }) => {
 		const kid = await locals.api.getKid(params.kid);
 		if (!kid.ok) failPage(kid);
-		const { values, input, fields } = readVaccineForm(await request.formData(), {
+		const posted = await request.formData();
+		const { values, input, fields } = readVaccineForm(posted, {
 			kind: 'create'
 		});
-		const extra = { form: 'save' as const };
+		const key = requestKey(posted);
+		const extra = { form: 'save' as const, key };
 		if (!input) return fieldsFailure(values, fields, extra);
-		const r = await locals.api.createVaccination(kid.data.id, input);
+		const r = await locals.api.createVaccination(kid.data.id, input, key);
 		if (!r.ok) return vaccineApiFailure(values, r, extra);
 		redirectSaved(request, vaccinesPath(kid.data.id), 'Vaccination recorded');
 	}

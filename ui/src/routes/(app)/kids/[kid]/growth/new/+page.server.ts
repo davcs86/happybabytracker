@@ -10,6 +10,7 @@ import {
 } from '#lib/server/growth-form.js';
 import { fieldsFailure } from '#lib/server/refused.js';
 import { failPage } from '#lib/server/outcome.js';
+import { newRequestKey, requestKey } from '#lib/server/request-key.js';
 import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -21,6 +22,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 	return {
 		kid: kid.data,
 		today,
+		key: newRequestKey(),
 		values: growthCreateValues(today, session?.parent?.units ?? METRIC_UNITS)
 	};
 };
@@ -29,14 +31,16 @@ export const actions: Actions = {
 	save: async ({ request, locals, params }) => {
 		const kid = await locals.api.getKid(params.kid);
 		if (!kid.ok) failPage(kid);
+		const posted = await request.formData();
 		const { values, input, fields } = readGrowthForm(
-			await request.formData(),
+			posted,
 			{ kind: 'create' },
 			{ today: todayInOrUtc(kid.data.timeZone) }
 		);
-		const extra = { form: 'save' as const };
+		const key = requestKey(posted);
+		const extra = { form: 'save' as const, key };
 		if (!input) return fieldsFailure(values, fields, extra);
-		const r = await locals.api.createGrowth(kid.data.id, input);
+		const r = await locals.api.createGrowth(kid.data.id, input, key);
 		if (!r.ok) return growthApiFailure(values, r, extra);
 		redirectSaved(
 			request,

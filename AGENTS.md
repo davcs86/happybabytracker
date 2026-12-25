@@ -47,7 +47,8 @@ with `INTERNAL_API_TOKEN` and the person's session token. Design:
 
 From the repository root (one Go module, `go.mod`):
 - API: `gofmt -l .` (must print nothing), `go vet ./...`, `GOTOOLCHAIN=$(go env GOVERSION) go run
-  honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...`, `go test -race ./...`, `go tool tenantkit check` and
+  honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...`, `go test -race ./...`, `go test ./api/internal/store`
+  (its walks at full depth, which the race detector makes too slow), `go tool tenantkit check` and
   `scripts/platform-manifest-test.sh`
 - UI: `cd ui && pnpm install --frozen-lockfile && pnpm check && pnpm test:e2e` (e2e needs
   `pnpm exec playwright install chromium`)

@@ -1,6 +1,6 @@
 import { create } from '@bufbuild/protobuf';
 import { timestampFromDate } from '@bufbuild/protobuf/wkt';
-import { Code, ConnectError } from '@connectrpc/connect';
+import { Code, ConnectError, type CallOptions } from '@connectrpc/connect';
 import type { Clients, Refusal } from '@hom3lab/tenant-kit-server';
 import { describe, expect, it } from '../vitest';
 import { createApi, failureOf, fromLegacy, toLegacy } from '../../../src/lib/server/hbt-api';
@@ -30,19 +30,22 @@ const refusal = (e: unknown): Refusal | undefined =>
 		: undefined;
 
 function fake(answers: Record<string, Answer>) {
-	const calls: { method: string; req: Record<string, unknown> }[] = [];
+	const calls: { method: string; req: Record<string, unknown>; headers?: HeadersInit }[] = [];
 	const service = new Proxy(
 		{},
 		{
-			get: (_, method: string) => async (req: Record<string, unknown>) => {
-				calls.push({ method, req });
-				const answer = answers[method];
-				if (!answer) throw new Error(`unexpected call ${method}`);
-				// The API's answer is a whole message: every implicit field set.
-				const output = (HappybabytrackerService.method as unknown as Record<string, { output: never }>)[method]
-					.output;
-				return create(output, answer(req) as never);
-			}
+			get:
+				(_, method: string) =>
+				async (req: Record<string, unknown>, { headers }: CallOptions) => {
+					calls.push({ method, req, headers });
+					const answer = answers[method];
+					if (!answer) throw new Error(`unexpected call ${method}`);
+					// The API's answer is a whole message: every implicit field set.
+					const output = (
+						HappybabytrackerService.method as unknown as Record<string, { output: never }>
+					)[method].output;
+					return create(output, answer(req) as never);
+				}
 		}
 	);
 	const clients = { service: () => service } as unknown as Clients;
@@ -184,6 +187,28 @@ describe('calls', () => {
 			}
 		});
 		expect(calls).toMatchObject([{ method: 'getKid', req: { kidId: 'k1' } }]);
+	});
+
+	it('sends the key of a form that adds an entry, and none without one', async () => {
+		const answer = () => {
+			throw refuse(Code.Unavailable, 'away');
+		};
+		const { api, calls } = fake({
+			createBottle: answer,
+			createDose: answer,
+			recordVisitOutcome: answer,
+			createGrowth: answer
+		});
+		await api.tracker('bottles').create('k1', {}, 'a-key');
+		await api.doses.create('k1', {}, 'a-key');
+		await api.visits.outcome('k1', 'v1', {}, 'a-key');
+		await api.createGrowth('k1', {});
+		expect(calls.map((c) => c.headers)).toEqual([
+			{ 'Idempotency-Key': 'a-key' },
+			{ 'Idempotency-Key': 'a-key' },
+			{ 'Idempotency-Key': 'a-key' },
+			undefined
+		]);
 	});
 
 	it.each(['', '../k1', 'a/b', 'x'.repeat(65)])(

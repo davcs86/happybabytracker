@@ -57,16 +57,16 @@ func measureArgs(g model.Growth) []any {
 // already holds MaxGrowthPerKid measurements. The caller validates the rest.
 func (s *Store) CreateGrowth(ctx context.Context, kidID, actorID string, g model.Growth, now time.Time) (model.Growth, error) {
 	var out model.Growth
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "growth_measurements", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		var err error
 		out, err = createGrowthTx(ctx, tx, kidID, actorID, g, nil, now)
-		return err
+		return out.ID, err
 	})
 	if err != nil {
 		return model.Growth{}, err
+	}
+	if again != "" {
+		return s.Growth(ctx, kidID, again)
 	}
 	return out, nil
 }

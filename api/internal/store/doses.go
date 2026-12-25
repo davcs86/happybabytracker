@@ -3,7 +3,6 @@ package store
 import (
 	"context"
 	"database/sql"
-	"errors"
 	"slices"
 	"time"
 
@@ -28,28 +27,138 @@ func scanMedicationDose(row rowScanner) (model.MedicationDose, error) {
 	return v, nil
 }
 
-// occurrenceOf finds the materialised occurrence a dose given at givenAt belongs to: the latest one due at most
-// DoseDoneLead after it, before the following one. A done row the current timing does not produce is passed over.
-// With onlyDone the other rows are passed over too: an open one after the row a dose marked was not there yet.
-func occurrenceOf(ctx context.Context, q querier, v model.Medication, loc *time.Location, givenAt time.Time, onlyDone bool) (r model.Reminder, found bool, err error) {
-	current := timingOf(v).course()
-	current.Active = true
-	var due int64
-	for bound := givenAt.Add(constants.DoseDoneLead).Unix(); ; bound = due - 1 {
-		err := q.QueryRowContext(ctx, `SELECT id, due_at, state FROM reminders WHERE medication_id = ? AND due_at <= ? AND (state = 'done' OR NOT ?)
-			ORDER BY due_at DESC LIMIT 1`, v.ID, bound, onlyDone).Scan(&r.ID, &due, &r.State)
-		if errors.Is(err, sql.ErrNoRows) {
-			return model.Reminder{}, false, nil
-		} else if err != nil {
-			return model.Reminder{}, false, err
-		}
-		r.DueAt = unixTime(due)
-		if r.State != "done" || len(schedule.Occurrences(current, loc, r.DueAt, r.DueAt)) == 1 {
-			break
+// answers is what a course's latest doses, ascending, say about its due times: nothing about those before from, which is
+// zero when no dose is left out.
+type answers struct {
+	doses []time.Time
+	due   map[int64]bool
+	from  time.Time
+}
+
+func courseAnswers(ctx context.Context, q querier, v model.Medication, loc *time.Location) (answers, error) {
+	doses, err := latestDoses(ctx, q, v.ID, constants.AnsweringDoses)
+	if err != nil {
+		return answers{}, err
+	}
+	var from time.Time
+	if len(doses) == constants.AnsweringDoses {
+		if i, ok := schedule.StandsAlone(running(v), loc, doses); ok {
+			doses, from = doses[i:], doses[i]
+		} else if doses, err = latestDoses(ctx, q, v.ID, constants.MaxMedicationDosesPerKid); err != nil {
+			return answers{}, err
 		}
 	}
-	following, ok := schedule.Next(timingOf(v).course(), loc, r.DueAt)
-	return r, !ok || givenAt.Before(following), nil
+	return answers{doses: doses, due: schedule.Answered(running(v), loc, doses), from: from}, nil
+}
+
+// latestDoses are when the course's last doses were given, ascending, at most limit of them.
+func latestDoses(ctx context.Context, q querier, medicationID string, limit int) ([]time.Time, error) {
+	var doses []time.Time
+	err := eachRow(ctx, q, `SELECT given_at FROM medication_doses WHERE medication_id = ? ORDER BY given_at DESC LIMIT ?`,
+		[]any{medicationID, limit}, func(row rowScanner) error {
+			var given int64
+			err := row.Scan(&given)
+			doses = append(doses, unixTime(given))
+			return err
+		})
+	slices.Reverse(doses)
+	return doses, err
+}
+
+// running is v's course as if it were not paused.
+func running(v model.Medication) schedule.Course {
+	c := timingOf(v).course()
+	c.Active = true
+	return c
+}
+
+// settle sets the rows that a list or a push reads to done when a dose answers them, and to expired when a dose for another
+// time came since. It never opens a done row: a dose may have answered it when the course had other times.
+func (a answers) settle(ctx context.Context, tx *sql.Tx, medicationID string, now time.Time) error {
+	return updateRows(ctx, tx, medicationID, `state <> 'cancelled' AND due_at >= MIN(?, COALESCE(
+		(SELECT MAX(p.due_at) FROM reminders p WHERE p.medication_id = reminders.medication_id AND p.due_at <= ?), 0))`,
+		[]any{now.Add(-constants.ReminderExpiry).Unix(), now.Unix()}, func(due time.Time, state string) string {
+			switch {
+			case a.due[due.Unix()]:
+				return "done"
+			case state == "done":
+			case len(a.doses) > 0 && !due.After(a.doses[len(a.doses)-1]):
+				return "expired"
+			case !now.After(due.Add(constants.ReminderExpiry)):
+				return "pending"
+			}
+			return state
+		})
+}
+
+// updateRows gives each of the course's reminder rows that where selects the state that to returns for it.
+func updateRows(ctx context.Context, tx *sql.Tx, medicationID, where string, args []any, to func(due time.Time, state string) string) error {
+	changed := map[string]string{}
+	if err := eachRow(ctx, tx, `SELECT id, due_at, state FROM reminders WHERE medication_id = ? AND `+where,
+		append([]any{medicationID}, args...), func(row rowScanner) error {
+			var (
+				id, state string
+				due       int64
+			)
+			if err := row.Scan(&id, &due, &state); err != nil {
+				return err
+			}
+			if s := to(unixTime(due), state); s != state {
+				changed[id] = s
+			}
+			return nil
+		}); err != nil {
+		return err
+	}
+	for id, state := range changed {
+		if _, err := tx.ExecContext(ctx, `UPDATE reminders SET state = ? WHERE id = ?`, state, id); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// takeDose runs write, which adds, moves or deletes a dose given at givenAt. The due times that no dose answers any more are
+// due again; for other times that the course had, those are the ones without another dose between them and givenAt.
+func takeDose(ctx context.Context, tx *sql.Tx, medicationID string, givenAt, now time.Time, write func() error) error {
+	v, loc, ok, err := scheduledCourse(ctx, tx, medicationID)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return write()
+	}
+	was, err := courseAnswers(ctx, tx, v, loc)
+	if err != nil {
+		return err
+	}
+	if err := write(); err != nil {
+		return err
+	}
+	is, err := courseAnswers(ctx, tx, v, loc)
+	if err != nil {
+		return err
+	}
+	opened := false
+	if err := updateRows(ctx, tx, v.ID, `state = 'done' AND due_at >= ?`, []any{is.from.Unix()}, func(due time.Time, state string) string {
+		from, to := due, givenAt
+		if to.Before(from) {
+			from, to = to, from
+		}
+		nearer := slices.ContainsFunc(is.doses, func(other time.Time) bool { return !other.Before(from) && !other.After(to) })
+		if is.due[due.Unix()] || nearer && !was.due[due.Unix()] || len(schedule.Occurrences(running(v), loc, due, due)) == 0 {
+			return state
+		}
+		opened = true
+		return "expired"
+	}); err != nil {
+		return err
+	}
+	if !opened {
+		return materialiseCourse(ctx, tx, v.ID, loc, now)
+	}
+	// While a time ahead was answered, the one after it was made: only the first open occurrence may lie ahead.
+	return rematerialise(ctx, tx, v.KidID, v.ID, loc, now)
 }
 
 // scheduledCourse is a dose's course with its kid's zone; false for a course without a schedule, which has no reminders.
@@ -62,133 +171,38 @@ func scheduledCourse(ctx context.Context, tx *sql.Tx, medicationID string) (mode
 	return v, loc, err == nil, err
 }
 
-// markDone marks at most one pending or expired reminder done and never deletes a row; it must not be replaced by
-// rematerialise, which would drop undelivered rows.
-func markDone(ctx context.Context, tx *sql.Tx, medicationID string, givenAt, now time.Time) error {
-	v, loc, ok, err := scheduledCourse(ctx, tx, medicationID)
-	if err != nil || !ok {
-		return err
-	}
-	r, found, err := occurrenceOf(ctx, tx, v, loc, givenAt, false)
-	if err != nil || !found || r.State != "pending" && r.State != "expired" {
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE reminders SET state = 'done' WHERE id = ?`, r.ID); err != nil {
-		return err
-	}
-	return materialiseCourse(ctx, tx, medicationID, loc, now)
-}
-
-// accounted reports whether a dose other than doseID is left for r. Done occurrences at most DoseDoneLead apart share the
-// doses that are early for both, so those that lead up to r take theirs first, each dose the earliest one left to it.
-func accounted(ctx context.Context, q querier, v model.Medication, loc *time.Location, r model.Reminder, doseID string) (bool, error) {
-	run := []time.Time{r.DueAt}
-	for {
-		before, found, err := occurrenceOf(ctx, q, v, loc, run[0].Add(-constants.DoseDoneLead-time.Second), true)
-		if err != nil {
-			return false, err
-		}
-		if !found || run[0].Sub(before.DueAt) > constants.DoseDoneLead {
-			break
-		}
-		run = slices.Insert(run, 0, before.DueAt)
-	}
-	query := `SELECT given_at FROM medication_doses WHERE medication_id = ? AND id <> ? AND given_at >= ?`
-	args := []any{v.ID, doseID, run[0].Add(-constants.DoseDoneLead).Unix()}
-	if following, ok := schedule.Next(timingOf(v).course(), loc, r.DueAt); ok {
-		query, args = query+` AND given_at < ?`, append(args, following.Unix())
-	}
-	var doses []time.Time
-	if err := eachRow(ctx, q, query+` ORDER BY given_at`, args, func(row rowScanner) error {
-		var given int64
-		err := row.Scan(&given)
-		doses = append(doses, unixTime(given))
-		return err
-	}); err != nil {
-		return false, err
-	}
-	i := 0
-	for _, given := range doses {
-		latest, found, err := occurrenceOf(ctx, q, v, loc, given, true)
-		if err != nil {
-			return false, err
-		}
-		if !found {
-			continue
-		}
-		if latest.DueAt.After(r.DueAt) {
-			return false, nil
-		}
-		for i+1 < len(run) && !given.Before(run[i+1]) {
-			i++
-		}
-		if run[i].After(given.Add(constants.DoseDoneLead)) {
-			continue
-		}
-		if i++; i == len(run) {
-			return true, nil
-		}
-	}
-	return false, nil
-}
-
-// reopen runs once dose doseID has left givenAt: the occurrence it marked is due again, unless the doses left account for it.
-// Past due + ReminderExpiry it is expired, so nothing is sent.
-func reopen(ctx context.Context, tx *sql.Tx, medicationID, doseID string, givenAt, now time.Time) error {
-	v, loc, ok, err := scheduledCourse(ctx, tx, medicationID)
-	if err != nil || !ok {
-		return err
-	}
-	r, found, err := occurrenceOf(ctx, tx, v, loc, givenAt, true)
-	if err != nil || !found {
-		return err
-	}
-	if kept, err := accounted(ctx, tx, v, loc, r, doseID); err != nil || kept {
-		return err
-	}
-	state := "pending"
-	if now.After(r.DueAt.Add(constants.ReminderExpiry)) {
-		state = "expired"
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE reminders SET state = ? WHERE id = ?`, state, r.ID); err != nil || !r.DueAt.After(now) {
-		return err
-	}
-	// While it was done, the one after it was made: only the first open occurrence may lie ahead.
-	return rematerialise(ctx, tx, v.KidID, medicationID, loc, now)
-}
-
 // CreateDose needs an active grant for actorID (else ErrNotFound); ErrInvalidMedication for a course that is not the
 // kid's, ErrConflict at MaxMedicationDosesPerKid. The caller validates the rest.
 func (s *Store) CreateDose(ctx context.Context, kidID, actorID string, v model.MedicationDose, now time.Time) (model.MedicationDose, error) {
 	v.ID, v.KidID, v.CreatedBy, v.UpdatedBy = model.NewID(), kidID, actorID, actorID
 	v.CreatedAt, v.UpdatedAt = unixTime(now.Unix()), unixTime(now.Unix())
 	v.GivenAt = unixTime(v.GivenAt.Unix())
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "medication_doses", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		var found bool
 		if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM medications WHERE id = ? AND kid_id = ?)`, v.MedicationID, kidID).Scan(&found); err != nil {
-			return err
+			return "", err
 		}
 		if !found {
-			return ErrInvalidMedication
+			return "", ErrInvalidMedication
 		}
 		var n int
 		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM medication_doses WHERE kid_id = ?`, kidID).Scan(&n); err != nil {
-			return err
+			return "", err
 		}
 		if n >= constants.MaxMedicationDosesPerKid {
-			return ErrConflict
+			return "", ErrConflict
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO medication_doses(`+medicationDoseColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			v.ID, kidID, v.Note, actorID, actorID, v.CreatedAt.Unix(), v.UpdatedAt.Unix(), v.MedicationID, v.GivenAt.Unix(), v.Amount); err != nil {
+		return v.ID, takeDose(ctx, tx, v.MedicationID, v.GivenAt, now, func() error {
+			_, err := tx.ExecContext(ctx, `INSERT INTO medication_doses(`+medicationDoseColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				v.ID, kidID, v.Note, actorID, actorID, v.CreatedAt.Unix(), v.UpdatedAt.Unix(), v.MedicationID, v.GivenAt.Unix(), v.Amount)
 			return err
-		}
-		return markDone(ctx, tx, v.MedicationID, v.GivenAt, now)
+		})
 	})
 	if err != nil {
 		return model.MedicationDose{}, err
+	}
+	if again != "" {
+		return s.Dose(ctx, kidID, again)
 	}
 	return v, nil
 }
@@ -235,18 +249,14 @@ func (s *Store) UpdateDose(ctx context.Context, kidID, actorID string, v model.M
 		if err != nil {
 			return err
 		}
-		res, err := tx.ExecContext(ctx, `UPDATE medication_doses SET given_at = ?, amount = ?, note = ?, updated_by = ?, updated_at = ? WHERE kid_id = ? AND id = ?`,
-			v.GivenAt.Unix(), v.Amount, v.Note, actorID, now.Unix(), kidID, v.ID)
-		if err := oneRow(res, err); err != nil {
-			return err
+		write := func() error {
+			return oneRow(tx.ExecContext(ctx, `UPDATE medication_doses SET given_at = ?, amount = ?, note = ?, updated_by = ?, updated_at = ? WHERE kid_id = ? AND id = ?`,
+				v.GivenAt.Unix(), v.Amount, v.Note, actorID, now.Unix(), kidID, v.ID))
 		}
 		if v.GivenAt.Equal(stored.GivenAt) {
-			return nil
+			return write()
 		}
-		if err := reopen(ctx, tx, stored.MedicationID, v.ID, stored.GivenAt, now); err != nil {
-			return err
-		}
-		return markDone(ctx, tx, stored.MedicationID, v.GivenAt, now)
+		return takeDose(ctx, tx, stored.MedicationID, stored.GivenAt, now, write)
 	})
 }
 
@@ -260,10 +270,8 @@ func (s *Store) DeleteDose(ctx context.Context, kidID, actorID, id string, now t
 		if err != nil {
 			return err
 		}
-		res, err := tx.ExecContext(ctx, `DELETE FROM medication_doses WHERE kid_id = ? AND id = ?`, kidID, id)
-		if err := oneRow(res, err); err != nil {
-			return err
-		}
-		return reopen(ctx, tx, stored.MedicationID, id, stored.GivenAt, now)
+		return takeDose(ctx, tx, stored.MedicationID, stored.GivenAt, now, func() error {
+			return oneRow(tx.ExecContext(ctx, `DELETE FROM medication_doses WHERE kid_id = ? AND id = ?`, kidID, id))
+		})
 	})
 }

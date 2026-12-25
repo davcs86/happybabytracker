@@ -28,10 +28,22 @@ Each course card shows:
 - the name and the dose, for example "Calpol" and "2.5 ml";
 - the schedule: "As needed", the times such as "08:00, 20:00", or "Every 8 hours from 06:00";
 - "Last dose logged at 08:10", or "Last dose logged yesterday 20:05" for an earlier day, or "No dose logged yet";
-- "10:06 · overdue" with the badge "Overdue" for a missed dose, until a dose is logged or the next one is due, so also after Home's Due list has dropped it. A late dose counts for the time that was missed, unless the next one is nearly due: with 08:00 and 20:00 and nothing given at 08:00, a dose at 16:30 is the late 08:00 one and 20:00 stays due, and a dose after 17:00, in the last quarter of the time between, is an early 20:00 one. If the 08:00 dose was given as well, a further dose counts for the nearer time. Until Home's Due list drops the missed dose, this page says what Home says. That course's card comes first;
+- "10:06 · overdue" with the badge "Overdue" for a missed dose, until a dose is logged or the next one is due, so also after Home's Due list has dropped it. That course's card comes first;
 - "Next due 20:00" for a course that has a schedule. An "As needed" course never shows a next due.
 
-A time that is not today names its day first, for example "Yesterday 20:05" or "19 Nov, 09:00", so a time is never read as today's.
+A time that is not today names its day first, for example "Yesterday 20:05" or "19 Nov, 09:00", so a time is never read as today's. A dose that is due in the night to come, before 05:00, says "Next due tonight 00:00"; from 05:00 on it says "Next due tomorrow 05:00". Between 00:00 and 05:00 "tonight" is not used: at 03:46 a dose for 04:00 of the next day says "Next due tomorrow 04:00". Home's Due list writes "Tonight 00:00" too.
+
+### Which time does a dose count for?
+
+Each dose counts for one due time. That time is then on neither Home nor this page any more, and no reminder comes for it. With 08:00, 14:00 and 22:00:
+
+- **On time or late**: a dose at 08:20 or 10:00 is the 08:00 one.
+- **Early, with the time before given**: it counts for the nearer time. With 08:00 given, a dose at 11:30 is an early 14:00 one.
+- **With the time before missed**: it is the late one until the next time is nearly due. With 08:00 missed, a dose at 11:30 is the late 08:00 one and 14:00 stays due; a dose after 12:30, in the last quarter of the time between, is an early 14:00 one.
+- **Logged twice**: when both of you log the same dose, the second entry counts for no time of its own. The app takes every dose less than 30 minutes after another as the same one, unless the course has two times an hour or less apart. If one of the entries is at most 30 minutes before the next time, that time is not asked for either.
+- **Pressed again after "No answer"**: for half an hour, and while the page stays open, **Log dose now** in the same card is the same dose, and the app logs it once.
+
+Once a dose was given after a missed time, that time is not asked for any more. Nothing says that it was given. When you move or delete a dose, or give the course other times, the app works out again from the doses which of the times ahead is asked for next. With 20:00 alone, a dose at 09:00 is an early 20:00 one; add 08:00 to the course, and it is the 08:00 one and 20:00 is due again.
 
 ### How do I add a course?
 
@@ -70,6 +82,7 @@ The other messages are:
 
 - Dose: "Enter a dose of up to 80 characters"
 - Schedule: "Choose as needed, up to 12 different times of day, or a whole number of hours from 1 to 168"
+- Times too close to each other: "Leave at least 30 minutes between two times."
 - Start: "Enter a start that is not before the birth date"
 - Last day: "Enter a last day that is a real date and not before the start"
 - Note: up to 500 characters
@@ -152,7 +165,7 @@ Nobody else can open these pages: a parent with no grant on the child, an unknow
 ### Rules the screens show
 
 - Name, dose and a dose's amount: 1 to 80 characters (the dose's amount is optional). Note: up to 500 characters.
-- Schedule: as needed, 1 to 12 different times of day (HH:MM), or every 1 to 168 whole hours counted from the start.
+- Schedule: as needed, 1 to 12 different times of day (HH:MM) at least 30 minutes apart, over midnight too, or every 1 to 168 whole hours counted from the start.
 - Start must not be before the child's birth date. Last day must be a real date, not before the start, and is inclusive.
 - Limits per child: 50 courses and 5000 doses.
 - An edit sends only the fields that changed. A blank Start on edit keeps the stored start.

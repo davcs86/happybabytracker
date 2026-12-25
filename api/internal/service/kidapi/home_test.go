@@ -489,6 +489,25 @@ func TestHomeDueMedicationWindow(t *testing.T) {
 	k.wantDue(bob, kid, "5, due + 5 min")
 }
 
+func TestHomeDueMedicationOfTheNightToCome(t *testing.T) {
+	k := newKit(t)
+	kid, _, bob := k.trackerKid()
+	midnight := time.Date(2026, 11, 20, 23, 0, 0, 0, time.UTC) // Europe/Madrid, UTC+1
+	day := 24 * time.Hour
+	k.now = midnight.Add(5 * time.Hour)
+	for _, at := range []string{"00:00", "04:59", "05:00"} {
+		k.createMedication(bob, kid, medBody(map[string]any{"name": at, "schedule": timesSchedule(at), "start_at": ts(k.now)}))
+	}
+	tonight := []string{medLine("00:00", midnight.Add(day), "due"), medLine("04:59", midnight.Add(day+5*time.Hour-time.Minute), "due")}
+	k.tick(k.now.Add(time.Minute)) // 05:01: "05:00" was due when it began
+	k.wantDue(bob, kid, "from 05:00 on", append([]string{medLine("05:00", midnight.Add(5*time.Hour), "overdue")}, tonight...)...)
+	k.tick(midnight.Add(day - 30*time.Minute))
+	k.wantDue(bob, kid, "at 23:30", tonight...)
+	// Before 05:00 that night has not begun: only what is due today.
+	k.tick(midnight.Add(day + 3*time.Hour))
+	k.wantDue(bob, kid, "at 03:00", tonight[1], medLine("05:00", midnight.Add(day+5*time.Hour), "due"))
+}
+
 func TestHomeDueMedicationOneOverduePerCourse(t *testing.T) {
 	k := newKit(t)
 	kid, ana, bob := k.trackerKid()
@@ -609,7 +628,7 @@ func (k *kit) dueEntries(kid string) []store.DueEntry {
 	if err != nil {
 		k.t.Fatal(err)
 	}
-	got, err := k.Store.DueEntries(context.Background(), kid, constants.DefaultReminderOverdueMinutes*time.Minute, k.now, schedule.DayEnd(loc, k.now))
+	got, err := k.Store.DueEntries(context.Background(), kid, constants.DefaultReminderOverdueMinutes*time.Minute, k.now, schedule.NightEnd(loc, k.now))
 	if err != nil {
 		k.t.Fatal(err)
 	}

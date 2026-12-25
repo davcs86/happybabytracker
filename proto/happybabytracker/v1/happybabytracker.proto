@@ -232,6 +232,7 @@ service HappybabytrackerService {
   // Records one.
   rpc CreateBottle(CreateBottleRequest) returns (CreateBottleResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns one.
@@ -257,6 +258,7 @@ service HappybabytrackerService {
   // Records one.
   rpc CreateDiaper(CreateDiaperRequest) returns (CreateDiaperResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns one.
@@ -282,6 +284,7 @@ service HappybabytrackerService {
   // Records one.
   rpc CreateMeal(CreateMealRequest) returns (CreateMealResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns one.
@@ -307,6 +310,7 @@ service HappybabytrackerService {
   // Records one.
   rpc CreatePumping(CreatePumpingRequest) returns (CreatePumpingResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns one.
@@ -332,6 +336,7 @@ service HappybabytrackerService {
   // Records one.
   rpc CreateSleep(CreateSleepRequest) returns (CreateSleepResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns one.
@@ -362,6 +367,7 @@ service HappybabytrackerService {
   // Records one.
   rpc CreateTummy(CreateTummyRequest) returns (CreateTummyResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns one.
@@ -392,6 +398,7 @@ service HappybabytrackerService {
   // Records one.
   rpc CreateNursing(CreateNursingRequest) returns (CreateNursingResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns one.
@@ -429,6 +436,7 @@ service HappybabytrackerService {
   // Records a growth measurement.
   rpc CreateGrowth(CreateGrowthRequest) returns (CreateGrowthResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns the reference percentile curves for a kid's growth source, sex and a measure.
@@ -459,6 +467,7 @@ service HappybabytrackerService {
   // Records a medical visit.
   rpc CreateVisit(CreateVisitRequest) returns (CreateVisitResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns a medical visit with the records its outcome created.
@@ -479,6 +488,7 @@ service HappybabytrackerService {
   // Records a past visit's outcome and the records it creates.
   rpc RecordVisitOutcome(RecordVisitOutcomeRequest) returns (RecordVisitOutcomeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Lists a kid's symptoms, newest first.
@@ -489,6 +499,7 @@ service HappybabytrackerService {
   // Records one.
   rpc CreateSymptom(CreateSymptomRequest) returns (CreateSymptomResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns one.
@@ -514,6 +525,7 @@ service HappybabytrackerService {
   // Adds a medication.
   rpc CreateMedication(CreateMedicationRequest) returns (CreateMedicationResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns a medication.
@@ -539,6 +551,7 @@ service HappybabytrackerService {
   // Records one.
   rpc CreateDose(CreateDoseRequest) returns (CreateDoseResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns one.
@@ -569,6 +582,7 @@ service HappybabytrackerService {
   // Records a vaccination.
   rpc CreateVaccination(CreateVaccinationRequest) returns (CreateVaccinationResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns a vaccination.
@@ -609,6 +623,7 @@ service HappybabytrackerService {
   // Records a reached milestone.
   rpc CreateMilestone(CreateMilestoneRequest) returns (CreateMilestoneResponse) {
     option (tenantkit.auth.v1.access) = {permission: "entry:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
   }
 
   // Returns a reached milestone.

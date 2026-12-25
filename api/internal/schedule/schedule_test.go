@@ -2,8 +2,11 @@ package schedule
 
 import (
 	"errors"
+	"fmt"
+	"maps"
 	"math/rand/v2"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -291,6 +294,211 @@ func TestPrevious(t *testing.T) {
 	}
 }
 
+func TestAnswered(t *testing.T) {
+	utc, madrid := time.UTC, mustLoc(t, "Europe/Madrid")
+	start := at(t, "2026-01-01 00:00 +0000")
+	thrice := course(times("08:00", "14:00", "22:00"), start, "")
+	pair := course(times("14:00", "14:20"), start, "")
+	forty := course(times("14:00", "14:40"), start, "")
+	hour := course(times("13:00", "14:00"), start, "")
+	more := course(times("13:00", "14:01"), start, "")
+	short := course(times("07:45", "08:00", "08:20"), start, "")
+	midnight := course(times("23:30", "00:30"), start, "")
+	night := course(times("09:00"), at(t, "2026-03-20 00:00 +0100"), "")
+	three := course(every(3), at(t, "2026-01-05 08:00 +0000"), "")
+	ninety := course(times("08:00", "09:30"), start, "")
+	for _, c := range []struct {
+		name   string
+		course Course
+		loc    *time.Location
+		doses  string // On 5 January, or with their day.
+		want   string
+	}{
+		{"none", thrice, utc, "", ""},
+		{"30 minutes early", thrice, utc, "07:30", "08:00"},
+		{"late", thrice, utc, "10:59", "08:00"},
+		{"late, past the middle, with 08:00 open", thrice, utc, "11:05", "08:00"},
+		{"08:00 open, a quarter before 14:00", thrice, utc, "12:30", "08:00"},
+		{"08:00 open, in the last quarter", thrice, utc, "12:31", "14:00"},
+		{"08:00 given, in the middle", thrice, utc, "08:05 11:00", "08:00"},
+		{"08:00 given, past the middle", thrice, utc, "08:05 11:01", "08:00 14:00"},
+		{"08:00 given late, past the middle", thrice, utc, "11:05 11:35", "08:00 14:00"},
+		{"08:00 given, twice", thrice, utc, "08:00 08:05", "08:00"},
+		{"08:00 given early, then late", thrice, utc, "07:35 08:20", "08:00"},
+		{"two at a time", thrice, utc, "08:05 11:35 11:40", "08:00 14:00"},
+		{"08:00 open, the late dose logged twice", thrice, utc, "11:05 11:06", "08:00"},
+		{"08:00 open, the late dose logged 29 minutes apart", thrice, utc, "11:05 11:34", "08:00"},
+		{"08:00 open, the late dose logged three times", thrice, utc, "11:00 11:20 11:29", "08:00"},
+		{"08:00 open, 20 minutes apart each, the third a new one", thrice, utc, "11:00 11:20 11:40", "08:00 14:00"},
+		{"08:00 open, the third belongs to the second", thrice, utc, "10:55 11:25 11:50", "08:00 14:00"},
+		{"08:00 given, twice around the middle", thrice, utc, "08:05 10:50 11:05", "08:00"},
+		{"08:00 open, twice around the last quarter", thrice, utc, "12:25 12:35", "08:00"},
+		{"08:00 open, logged twice, the second in the lead of 11:00", three, utc, "10:10 10:35", "08:00 11:00"},
+		{"08:00 open, logged twice, the second where the lead begins", three, utc, "10:10 10:30", "08:00 11:00"},
+		{"08:00 open, logged twice, the second before the lead", three, utc, "10:10 10:29", "08:00"},
+		{"08:00 open, logged three times, the last in the lead", three, utc, "10:08 10:20 10:35", "08:00 11:00"},
+		{"90 minutes apart, the first entry before the middle", ninety, utc, "08:40 09:05", "08:00 09:30"},
+		{"90 minutes apart, the second entry where the lead begins", ninety, utc, "08:40 09:00", "08:00 09:30"},
+		{"90 minutes apart, the second entry before the lead", ninety, utc, "08:40 08:59", "08:00"},
+		{"each past the middle", thrice, utc, "07:40 11:35 18:35", "08:00 14:00 22:00"},
+		{"each past the middle, the first one open", thrice, utc, "11:35 18:35", "08:00 14:00"},
+		{"close ones, one dose in the lead of both", pair, utc, "13:55", "14:00"},
+		{"close ones, two doses in the lead of both", pair, utc, "13:51 13:55", "14:00 14:20"},
+		{"close ones, three doses", pair, utc, "13:51 13:52 13:55", "14:00 14:20"},
+		{"close ones, the lead of one", pair, utc, "13:35 13:40", "14:00"},
+		{"close ones, the first open, before the middle", pair, utc, "14:09", "14:00"},
+		{"close ones, the first open, in the middle", pair, utc, "14:10", "14:20"},
+		{"close ones, the first given", pair, utc, "14:00 14:01", "14:00 14:20"},
+		{"40 minutes apart, the first given, in the lead", forty, utc, "14:00 14:10", "14:00 14:40"},
+		{"40 minutes apart, the first given, before the lead", forty, utc, "14:00 14:09", "14:00"},
+		{"an hour apart, the first late, the second on time", hour, utc, "13:29 13:57", "13:00 14:00"},
+		{"an hour apart over midnight", midnight, utc, "2026-01-05 23:59,2026-01-06 00:27", "23:30 00:30"},
+		{"more than an hour apart, a dose twice", more, utc, "13:29 13:57", "13:00 14:01"},
+		{"every hour, the first late, the second on time", course(every(1), start, ""), utc, "13:29 13:57", "13:00 14:00"},
+		{"three close ones", short, utc, "07:40 07:51 07:55", "07:45 08:00 08:20"},
+		{"the first time, past the middle", course(times("09:00", "19:00"), at(t, "2026-01-05 00:00 +0000"), ""), utc, "02:01", "09:00"},
+		{"the first time, in the middle", course(times("09:00", "19:00"), at(t, "2026-01-05 00:00 +0000"), ""), utc, "02:00", ""},
+		{"days before the first time", course(times("09:00", "19:00"), at(t, "2026-01-07 00:00 +0000"), ""), utc, "08:00", ""},
+		{"after the last time", course(times("09:00"), start, "2026-01-05"), utc, "08:55 21:30", "09:00"},
+		{"the last time, given late", course(times("09:00"), start, "2026-01-05"), utc, "23:30", "09:00"},
+		{"no times", course(Schedule{Kind: KindNone}, start, ""), utc, "08:00", ""},
+		// 23 hours, the middle is 20:30; 25 hours, 21:30.
+		{"the clocks go forward, past the middle", night, madrid, "2026-03-28 09:00,2026-03-28 20:31", "09:00 09:00"},
+		{"the clocks go forward, in the middle", night, madrid, "2026-03-28 09:00,2026-03-28 20:30", "09:00"},
+		{"the clocks go back, past the middle", night, madrid, "2026-10-24 09:00,2026-10-24 21:31", "09:00 09:00"},
+		{"the clocks go back, in the middle", night, madrid, "2026-10-24 09:00,2026-10-24 21:30", "09:00"},
+	} {
+		var doses []time.Time
+		for _, v := range strings.FieldsFunc(c.doses, func(r rune) bool { return r == ',' || r == ' ' && !strings.Contains(c.doses, "-") }) {
+			if !strings.Contains(v, "-") {
+				v = "2026-01-05 " + v
+			}
+			given, err := time.ParseInLocation("2006-01-02 15:04", v, c.loc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			doses = append(doses, given)
+		}
+		var got []string
+		answered := Answered(c.course, c.loc, doses)
+		for _, due := range slices.Sorted(maps.Keys(answered)) {
+			got = append(got, time.Unix(due, 0).In(c.loc).Format("15:04"))
+		}
+		if got := strings.Join(got, " "); got != c.want {
+			t.Errorf("%s: %q answer %q, want %q", c.name, c.doses, got, c.want)
+		}
+	}
+}
+
+// Whatever the doses, each answers one due time at most and with a reason, and one more dose takes no answer away unless it
+// is the same one as another. One logged again answers a due time at most 30 minutes after it too, so none stays open
+// so soon after a dose. A dose that stands alone needs none of those before it.
+func TestAnsweredProperties(t *testing.T) {
+	madrid := mustLoc(t, "Europe/Madrid")
+	rnd := rand.New(rand.NewPCG(1, 2))
+	for range 3000 {
+		change := []string{"2026-03-29 00:00 +0100", "2026-10-25 00:00 +0200"}[rnd.IntN(2)]
+		from := at(t, change).Add(-36 * time.Hour)
+		c := course(every(1+rnd.IntN(12)), from.Add(time.Duration(rnd.IntN(24*60))*time.Minute), "")
+		if rnd.IntN(3) > 0 {
+			hhmm := map[string]bool{}
+			for range 1 + rnd.IntN(5) {
+				hhmm[fmt.Sprintf("%02d:%02d", rnd.IntN(24), 10*rnd.IntN(6))] = true
+			}
+			c.Schedule = times(slices.Sorted(maps.Keys(hhmm))...)
+		}
+		var doses []time.Time
+		for range rnd.IntN(12) {
+			doses = append(doses, from.Add(time.Duration(rnd.IntN(72*60))*time.Minute))
+			if rnd.IntN(3) == 0 {
+				doses = append(doses, doses[len(doses)-1].Add(time.Duration(rnd.IntN(40))*time.Minute))
+			}
+		}
+		slices.SortFunc(doses, time.Time.Compare)
+		near := func(i int) bool {
+			return i > 0 && i < len(doses) && doses[i].Sub(doses[i-1]) < 30*time.Minute
+		}
+		var own, first []time.Time // first[i] is the first entry of the group of doses[i].
+		for _, given := range doses {
+			if len(own) == 0 || given.Sub(own[len(own)-1]) >= 30*time.Minute || closeTimes(c) {
+				own = append(own, given)
+			}
+			first = append(first, own[len(own)-1])
+		}
+		all := Answered(c, madrid, doses)
+		free := slices.Clone(own)
+		for _, due := range slices.Sorted(maps.Keys(all)) {
+			d := time.Unix(due, 0)
+			before, _ := Previous(c, madrid, d)
+			next, _ := Next(c, madrid, d)
+			gap, share := d.Sub(before), 4
+			if before.Before(c.StartAt) || all[before.Unix()] {
+				share = 2
+			}
+			again := slices.IndexFunc(doses, func(given time.Time) bool {
+				i := slices.IndexFunc(doses, given.Equal)
+				ahead := d.Sub(given)
+				return !given.Equal(first[i]) && 0 < ahead && ahead <= 30*time.Minute
+			})
+			if again >= 0 {
+				// The first of the group answers this one or the time before.
+				free = slices.DeleteFunc(free, first[again].Equal)
+				continue
+			}
+			i := slices.IndexFunc(free, func(given time.Time) bool {
+				ahead := d.Sub(given)
+				return given.Before(next) && (ahead <= 30*time.Minute || time.Duration(share)*ahead < gap)
+			})
+			if len(Occurrences(c, madrid, d, d)) != 1 || i < 0 {
+				t.Fatalf("%+v: %v answers %v", c, doses, d.In(madrid))
+			}
+			free = slices.Delete(free, i, i+1)
+		}
+		if i, ok := StandsAlone(c, madrid, doses); ok {
+			alone := Answered(c, madrid, doses[i:])
+			maps.DeleteFunc(alone, func(due int64, _ bool) bool { return due < doses[i].Unix() })
+			after := maps.Clone(all)
+			maps.DeleteFunc(after, func(due int64, _ bool) bool { return due < doses[i].Unix() })
+			if !maps.Equal(alone, after) {
+				t.Fatalf("%+v: %v answer %v from %v on, alone %v", c, doses, after, doses[i], alone)
+			}
+		}
+		for _, given := range doses {
+			due, ok := Next(c, madrid, given)
+			if !ok || due.Sub(given) > 30*time.Minute || closeTimes(c) {
+				continue
+			}
+			if before, _ := Previous(c, madrid, due); !all[due.Unix()] && due.Sub(before) > time.Hour {
+				t.Fatalf("%+v: %v leave %v open", c, doses, due.In(madrid))
+			}
+		}
+		if i := rnd.IntN(len(doses) + 1); i < len(doses) && (closeTimes(c) || !near(i) && !near(i+1)) {
+			for due := range Answered(c, madrid, slices.Delete(slices.Clone(doses), i, i+1)) {
+				if !all[due] {
+					t.Fatalf("%+v: with %v more, %v no longer answer %v", c, doses[i], doses, time.Unix(due, 0).In(madrid))
+				}
+			}
+		}
+	}
+}
+
+// closeTimes reports whether two of c's times of day lie an hour or less apart, over midnight too.
+func closeTimes(c Course) bool {
+	if c.Schedule.Kind == KindEvery {
+		return c.Schedule.EveryHours == 1
+	}
+	for i, v := range c.Schedule.Times {
+		for _, w := range c.Schedule.Times[i+1:] {
+			a, _ := clockMinutes(v)
+			b, _ := clockMinutes(w)
+			if apart := (a - b + 24*60) % (24 * 60); min(apart, 24*60-apart) <= 60 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func TestInactiveAndNoneYieldNothing(t *testing.T) {
 	ny := mustLoc(t, "America/New_York")
 	start := at(t, "2026-01-01 00:00 -0500")
@@ -324,6 +532,22 @@ func TestLeapDayAndYearEnd(t *testing.T) {
 		"2026-12-31 00:15 +1300", "2026-12-31 23:30 +1300", "2027-01-01 00:15 +1300", "2027-01-01 23:30 +1300")
 	if n, ok := Next(ye, auckland, at(t, "2026-12-31 23:30 +1300")); !ok || !n.Equal(at(t, "2027-01-01 00:15 +1300")) {
 		t.Fatalf("Next over the year end = %v %v", n, ok)
+	}
+}
+
+func TestNightEnd(t *testing.T) {
+	for _, c := range []struct{ zone, t, want string }{
+		{"Europe/Madrid", "2026-06-01 23:59 +0200", "2026-06-02 05:00 +0200"},
+		{"Europe/Madrid", "2026-06-01 05:00 +0200", "2026-06-02 05:00 +0200"},
+		{"Europe/Madrid", "2026-06-01 04:59 +0200", "2026-06-02 00:00 +0200"},
+		{"Europe/Madrid", "2026-06-01 00:00 +0200", "2026-06-02 00:00 +0200"},
+		{"Europe/Madrid", "2026-10-24 23:00 +0200", "2026-10-25 05:00 +0100"},
+		{"Europe/Madrid", "2026-03-28 23:00 +0100", "2026-03-29 05:00 +0200"},
+		{"UTC", "2026-12-31 23:59 +0000", "2027-01-01 05:00 +0000"},
+	} {
+		if got := NightEnd(mustLoc(t, c.zone), at(t, c.t)); !got.Equal(at(t, c.want)) {
+			t.Errorf("%s %s: NightEnd = %s, want %s", c.zone, c.t, got, c.want)
+		}
 	}
 }
 
@@ -362,8 +586,10 @@ func TestValid(t *testing.T) {
 	ok := []Schedule{
 		{Kind: KindNone},
 		times("08:00"),
-		times("00:00", "23:59"),
+		times("00:00", "23:30"),
 		times("20:00", "08:00"),
+		times("08:00", "08:30", "09:00"),
+		times("00:15", "23:45"),
 		times(thirteen[:constants.MaxScheduleTimes]...),
 		every(constants.MinEveryHours),
 		every(constants.MaxEveryHours),
@@ -382,6 +608,9 @@ func TestValid(t *testing.T) {
 		{times(), ErrTimes},
 		{times(thirteen...), ErrTimes},
 		{times("08:00", "08:00"), ErrTimes},
+		{times("08:00", "20:00", "08:29"), ErrTimes},
+		{times("23:50", "00:10"), ErrTimes},
+		{times("00:00", "12:00", "23:31"), ErrTimes},
 		{times("24:00"), ErrTimes},
 		{times("7:5"), ErrTimes},
 		{times("7:05"), ErrTimes},

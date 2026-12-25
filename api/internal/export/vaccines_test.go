@@ -70,7 +70,7 @@ func TestVaccinationSection(t *testing.T) {
 	text := joined(strs)
 
 	wantIn(t, "schedule", text, "Vaccines", "Schedule: "+us.Authority+", "+us.Edition, us.Attribution,
-		"Birth", "Hepatitis B, dose 1", "Given 2026-03-04",
+		"Birth vaccines", "Hepatitis B, dose 1", "Given 2026-03-04",
 		"1-month vaccines", "Hepatitis B, dose 2", "Due from 2026-04-04 · overdue from 2026-06-04",
 		"Rotavirus, dose 1", "Dismissed: not needed",
 		"Also available", "Respiratory syncytial virus (RSV), dose 2", "Available from 2026-11-04",
@@ -230,13 +230,13 @@ func TestVaccinationDismissalsAsOf(t *testing.T) {
 	}
 }
 
-// The same ages as groupTitle's in ui/e2e/unit/vaccines.spec.ts, but for "Birth".
+// The same ages as groupTitle's in ui/e2e/unit/vaccines.spec.ts.
 func TestVaccineGroupTitle(t *testing.T) {
 	for _, c := range []struct {
 		age  vaccines.Age
 		want string
 	}{
-		{vaccines.Age{N: 0, Unit: vaccines.UnitDay}, "Birth"},
+		{vaccines.Age{N: 0, Unit: vaccines.UnitDay}, "Birth vaccines"},
 		{vaccines.Age{N: 8, Unit: vaccines.UnitWeek}, "8-week vaccines"},
 		{vaccines.Age{N: 2, Unit: vaccines.UnitMonth}, "2-month vaccines"},
 		{vaccines.Age{N: 12, Unit: vaccines.UnitMonth}, "1-year vaccines"},

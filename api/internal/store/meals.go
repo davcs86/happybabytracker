@@ -32,16 +32,16 @@ func (s *Store) CreateMeal(ctx context.Context, kidID, actorID string, m model.M
 	m.ID, m.KidID, m.CreatedBy, m.UpdatedBy = model.NewID(), kidID, actorID, actorID
 	m.CreatedAt, m.UpdatedAt = unixTime(now.Unix()), unixTime(now.Unix())
 	m.At = unixTime(m.At.Unix())
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "meals", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		_, err := tx.ExecContext(ctx, `INSERT INTO meals(`+mealColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			m.ID, kidID, m.Note, actorID, actorID, m.CreatedAt.Unix(), m.UpdatedAt.Unix(), m.At.Unix(), m.What, m.Reaction)
-		return err
+		return m.ID, err
 	})
 	if err != nil {
 		return model.Meal{}, err
+	}
+	if again != "" {
+		return s.Meal(ctx, kidID, again)
 	}
 	return m, nil
 }

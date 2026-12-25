@@ -48,6 +48,7 @@
 		novalidate
 		use:enhance={saved('Course added')}
 	>
+		<input type="hidden" name="idempotency-key" value={form?.key ?? data.key} />
 		<CourseFields {values} {error} startHint="Leave blank to start now" />
 		<div class="flex gap-2">
 			<Button type="submit" size={embed ? 'lg' : 'default'} class="flex-1">Save</Button>

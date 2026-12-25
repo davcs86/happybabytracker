@@ -46,7 +46,19 @@ const offsetReach = 15 * time.Hour
 // Bounds the zone walk over 2 × offsetReach; real zones change at most twice in that span.
 const maxZonesInReach = 8
 
+// Valid is what a save asks for. A stored course may have times closer than MinTimesApart, and keeps them until then.
 func Valid(s Schedule) error {
+	if err := usable(s); err != nil {
+		return err
+	}
+	if s.Kind == KindTimes && closest(s) < constants.MinTimesApart {
+		return ErrTimes
+	}
+	return nil
+}
+
+// usable is nil for a schedule with occurrences to list.
+func usable(s Schedule) error {
 	switch s.Kind {
 	case KindNone:
 		if len(s.Times) != 0 {
@@ -143,15 +155,123 @@ func Previous(c Course, loc *time.Location, t time.Time) (time.Time, bool) {
 	return earlier[len(earlier)-1], true
 }
 
+// Answered is the set of the course's due times, in unix seconds, that the doses given at these times, ascending, answer:
+// each dose at most one, the due time after it when it is early for that, else the one before. The same dose logged again,
+// less than SameDoseWithin after the first of its group, answers only a due time that it is within the lead of.
+func Answered(c Course, loc *time.Location, doses []time.Time) map[int64]bool {
+	answered := map[int64]bool{}
+	apart := closest(c.Schedule) > constants.CloseDueTimes
+	var first time.Time
+	for i, given := range doses {
+		again := apart && i > 0 && given.Sub(first) < constants.SameDoseWithin
+		if !again {
+			first = given
+		}
+		before, own, due, ok := around(c, loc, given)
+		if again {
+			// The one dose may have been for either time, and asking again for one that was given is the worse mistake.
+			if ok && due.Sub(given) <= constants.DoseDoneLead {
+				answered[due.Unix()] = true
+			}
+			continue
+		}
+		if !ok || !early(given, before, due, own && !answered[before.Unix()]) {
+			if own {
+				answered[before.Unix()] = true
+			}
+			continue
+		}
+		// Due times closer together than the lead: a further dose answers the next one that it is within the lead of.
+		for ok && answered[due.Unix()] {
+			due, ok = Next(c, loc, due)
+			ok = ok && due.Sub(given) <= constants.DoseDoneLead
+		}
+		if ok {
+			answered[due.Unix()] = true
+		}
+	}
+	return answered
+}
+
+// around is the schedule's last due time up to given and whether it is the course's own, and the course's next one, if any.
+func around(c Course, loc *time.Location, given time.Time) (before time.Time, own bool, due time.Time, ok bool) {
+	due, ok = Next(c, loc, given)
+	until := due
+	if !ok {
+		until = given.Add(time.Nanosecond)
+	}
+	before, own = Previous(c, loc, until)
+	return before, own && !before.Before(c.StartAt), due, ok
+}
+
+// StandsAlone is the index of the first of the doses, ascending, but not of the first of all, that answers the same due time
+// whatever was given before it: Answered needs none of those for the due times after it. False when there is none.
+func StandsAlone(c Course, loc *time.Location, doses []time.Time) (int, bool) {
+	for i := 1; i < len(doses); i++ {
+		given, last := doses[i], doses[i-1]
+		before, own, due, ok := around(c, loc, given)
+		if !last.After(before) && given.Sub(last) >= max(constants.SameDoseWithin, constants.DoseDoneLead) &&
+			(!ok || !own || early(given, before, due, true) == early(given, before, due, false)) {
+			return i, true
+		}
+	}
+	return 0, false
+}
+
+// closest is the shortest time between two of s's due times on the clock, over midnight too.
+func closest(s Schedule) time.Duration {
+	if s.Kind == KindEvery {
+		return time.Duration(s.EveryHours) * time.Hour
+	}
+	const day = 24 * 60
+	clocks := make([]int, len(s.Times))
+	for i, v := range s.Times {
+		clocks[i], _ = clockMinutes(v)
+	}
+	slices.Sort(clocks)
+	least := day
+	for i, cm := range clocks[min(1, len(clocks)):] {
+		least = min(least, cm-clocks[i])
+	}
+	if len(clocks) > 1 {
+		least = min(least, clocks[0]+day-clocks[len(clocks)-1])
+	}
+	return time.Duration(least) * time.Minute
+}
+
+// early reports whether a dose given between before and due is for due; open says that before is the course's own and has
+// no dose yet.
+func early(given, before, due time.Time, open bool) bool {
+	ahead, gap := due.Sub(given), due.Sub(before)
+	switch {
+	case ahead <= constants.DoseDoneLead:
+		return !open || 2*ahead <= gap
+	case open:
+		return constants.EarlyDoseShare*ahead < gap
+	}
+	return 2*ahead < gap
+}
+
 // DayEnd is the first valid instant of the kid-local day after t's.
 func DayEnd(loc *time.Location, t time.Time) time.Time {
 	y, m, d := t.In(loc).Date()
 	return resolve(loc, time.Date(y, m, d+1, 0, 0, 0, 0, time.UTC))
 }
 
+// NightEnd is where the night to come ends: NightEndsHour of the kid-local day after t's. Before that hour the night is
+// still the last one, and it is DayEnd.
+func NightEnd(loc *time.Location, t time.Time) time.Time {
+	local := t.In(loc)
+	if local.Hour() < constants.NightEndsHour {
+		return DayEnd(loc, t)
+	}
+	y, m, d := local.Date()
+	return resolve(loc, time.Date(y, m, d+1, constants.NightEndsHour, 0, 0, 0, time.UTC))
+}
+
 // walk yields, ascending and without repeats, each occurrence ≥ from until yield returns false.
 func walk(c Course, loc *time.Location, from time.Time, yield func(time.Time) bool) {
-	if !c.Active || Valid(c.Schedule) != nil {
+	if !c.Active || usable(c.Schedule) != nil {
 		return
 	}
 	end, ok := endBound(c, loc)

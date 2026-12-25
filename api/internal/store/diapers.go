@@ -28,16 +28,16 @@ func (s *Store) CreateDiaper(ctx context.Context, kidID, actorID string, d model
 	d.ID, d.KidID, d.CreatedBy, d.UpdatedBy = model.NewID(), kidID, actorID, actorID
 	d.CreatedAt, d.UpdatedAt = unixTime(now.Unix()), unixTime(now.Unix())
 	d.At = unixTime(d.At.Unix())
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "diapers", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		_, err := tx.ExecContext(ctx, `INSERT INTO diapers(`+diaperColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			d.ID, kidID, d.Note, actorID, actorID, d.CreatedAt.Unix(), d.UpdatedAt.Unix(), d.At.Unix(), d.Kind)
-		return err
+		return d.ID, err
 	})
 	if err != nil {
 		return model.Diaper{}, err
+	}
+	if again != "" {
+		return s.Diaper(ctx, kidID, again)
 	}
 	return d, nil
 }

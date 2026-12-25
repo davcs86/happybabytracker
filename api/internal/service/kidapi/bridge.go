@@ -3,6 +3,7 @@ package kidapi
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -142,6 +144,35 @@ func serve[Res any, PRes interface {
 		}
 	}
 	return connect.NewResponse((*Res)(res)), nil
+}
+
+// requestKeyPattern is what a key may be: the kit passes the header of these methods on unread.
+var requestKeyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{22,64}$`)
+
+// serveOnce is serve for a method that adds an entry: the store keeps the request's Idempotency-Key, if it has one, with
+// the entry (an outcome's with its visit), and answers a repeat with it.
+func serveOnce[Res any, PRes interface {
+	*Res
+	proto.Message
+}](ctx context.Context, a *API, req connect.AnyRequest, sp *spec, h func(Deps, http.ResponseWriter, *http.Request)) (*connect.Response[Res], error) {
+	msg := req.Any().(proto.Message)
+	if keys := req.Header().Values("Idempotency-Key"); len(keys) > 0 {
+		if len(keys) > 1 || !requestKeyPattern.MatchString(keys[0]) {
+			return nil, rpc.Refuse(connect.CodeInvalidArgument, "idempotency_key_not_supported")
+		}
+		// The same outcome may come from a form that shows a newer revision: the store finds the key before it compares that.
+		content := proto.Clone(msg)
+		if revision := msg.ProtoReflect().Descriptor().Fields().ByName("revision"); revision != nil {
+			content.ProtoReflect().Clear(revision)
+		}
+		sent, err := proto.MarshalOptions{Deterministic: true}.Marshal(content)
+		if err != nil {
+			return nil, a.internal(ctx, sp.route, err)
+		}
+		hash := sha256.Sum256(sent)
+		ctx = store.WithRequestKey(ctx, keys[0], hash[:])
+	}
+	return serve[Res, PRes](ctx, a, msg, sp, h)
 }
 
 // answer holds the handler's answer, and the facts its log line carried.

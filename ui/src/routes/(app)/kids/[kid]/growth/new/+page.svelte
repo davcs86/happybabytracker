@@ -32,6 +32,7 @@
 		novalidate
 		use:enhance={saved('Measurement added')}
 	>
+		<input type="hidden" name="idempotency-key" value={form?.key ?? data.key} />
 		{#if form?.field}
 			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
 				Check the fields with a message.

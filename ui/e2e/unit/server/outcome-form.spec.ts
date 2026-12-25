@@ -210,6 +210,19 @@ describe('readOutcomeForm', () => {
 			field: 'medications[1].name',
 			message: `Medication 2: ${COURSE_FIELD_MESSAGES.name}`
 		});
+		const close = read([
+			...rev,
+			['add_medications', 'on'],
+			...course(0).filter(([k]) => !k.endsWith('.kind') && !k.endsWith('.times')),
+			['medications.0.kind', 'times'],
+			['medications.0.times', '23:50'],
+			['medications.0.times', '00:10']
+		]);
+		expect(close).toMatchObject({
+			input: null,
+			field: 'medications[0].schedule',
+			message: 'Medication 1: Leave at least 30 minutes between two times.'
+		});
 		const none = read([
 			...rev,
 			['add_growth', 'on'],
@@ -348,6 +361,38 @@ describe('outcomeApiFailure', () => {
 			extra
 		);
 		expect(revision.data).toEqual(r.data);
+	});
+
+	it('says at its block that a vaccine is already recorded, with what was typed', () => {
+		const vaccinations = [['measles'], ['polio'], ['polio', 'tetanus']].map((antigens) => ({
+			...values.vaccinations[0],
+			antigens
+		}));
+		const typed = { ...values, vaccinations };
+		const refused = (i: number) =>
+			outcomeApiFailure(
+				typed,
+				{
+					ok: false,
+					status: 409,
+					reason: 'conflict',
+					code: 'recorded',
+					field: `vaccinations[${i}].antigens`
+				},
+				current,
+				extra
+			);
+		expect(refused(1).status).toBe(409);
+		expect(refused(1).data).toMatchObject({
+			values: typed,
+			field: 'vaccinations[1].antigens',
+			message: 'Vaccine 2: This vaccine is already recorded for this date, so this wasn’t saved.',
+			current: null
+		});
+		expect(refused(2).data).toMatchObject({
+			message:
+				'Vaccine 3: One of these vaccines is already recorded for this date, so this wasn’t saved.'
+		});
 	});
 
 	it('says not_past and limit on the form', () => {

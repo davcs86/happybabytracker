@@ -1,7 +1,8 @@
 import { EARLIER_YEAR_CLOCK_DAYS } from './constants';
 import { instantToLocalInput } from './time-zone';
 
-// The dates of every screen (DESIGN 9), with the names and arguments of the kit's next version, which can replace them.
+// The dates of every screen (DESIGN 9). The kit's functions of these names know no "Tomorrow" and no "Tonight", refuse a
+// zone they do not know, and stand in a package that Node, which runs the unit specs, cannot load.
 
 // Our own names, so that a server and a browser with other language data write the same.
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
@@ -56,7 +57,7 @@ export function when(instant: string, now: Now, zone: string): string {
 
 /** The same inside a sentence: "yesterday 09:37". */
 export const inSentence = (text: string): string =>
-	text.replace(/^(Today|Yesterday|Tomorrow)\b/, (w) => w.toLowerCase());
+	text.replace(/^(Today|Tonight|Yesterday|Tomorrow)\b/, (w) => w.toLowerCase());
 
 /** An instant on a page that knows no zone, inside a sentence: "tomorrow 09:37 UTC". */
 export function whenUtc(instant: string, now: Now): string {

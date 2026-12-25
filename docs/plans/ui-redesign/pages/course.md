@@ -26,6 +26,9 @@ Errors
 Save an empty name, two equal times, or 169 hours.
 ```
 
+Two times less than 30 minutes apart, over midnight too, are refused at the schedule: "Leave at least 30 minutes
+between two times." (owner, 2026-12-25). A stored course that has such times keeps them until it is saved again.
+
 ## Layout (measured from the rendered prototype, Geist loaded)
 
 Phone frame 390 px wide, content height 1013 px; side-nav frame 980 px wide, content height 944 px, two-column frame 1280 px wide, content height 780 px. All numbers are CSS px at 1×.

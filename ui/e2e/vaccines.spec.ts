@@ -926,6 +926,27 @@ test('editing only the note keeps the rest; clearing the lot clears it', async (
 	await expect(field(page, 'Note')).toHaveValue('left arm');
 });
 
+test('a date is not edited onto another record of the same vaccine', async ({ page }) => {
+	const kid = await ivy(page);
+	await seed(page, kid, { given_on: AT_TWO_MONTHS, antigens: ['polio'] });
+	const other = await seed(page, kid, {
+		given_on: addDays(AT_TWO_MONTHS, 1),
+		antigens: ['polio', 'hib']
+	});
+	await page.goto(editUrl(kid, other.id));
+	await untilHydrated(field(page, 'Date given'));
+	await field(page, 'Date given').fill(AT_TWO_MONTHS);
+	await field(page, 'Lot number').fill('P-17');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByRole('alert')).toHaveText(
+		'One of these vaccines is already recorded for this date, so this wasn’t saved.'
+	);
+	await expect(field(page, 'Date given')).toHaveValue(AT_TWO_MONTHS);
+	await expect(field(page, 'Lot number')).toHaveValue('P-17');
+	await page.goto(editUrl(kid, other.id));
+	await expect(field(page, 'Date given')).toHaveValue(addDays(AT_TWO_MONTHS, 1));
+});
+
 test('a vaccination is deleted after the confirm step', async ({ page }) => {
 	const kid = await ivy(page);
 	const row = await seed(page, kid, { given_on: AT_TWO_MONTHS, antigens: ['hib'] });

@@ -1441,25 +1441,29 @@ export function createApi(clients: ApiClients) {
 		svc: () => ReturnType<typeof hbt>,
 		method: Method,
 		init: Record<string, unknown>,
-		timeoutMs: number
+		timeoutMs: number,
+		key?: string
 	): Promise<unknown> {
 		const call = (
 			svc() as unknown as Record<string, (req: unknown, o: object) => Promise<unknown>>
 		)[method.localName];
-		return call(create(method.input, init as never), { timeoutMs });
+		const headers = key ? { 'Idempotency-Key': key } : undefined;
+		return call(create(method.input, init as never), { timeoutMs, headers });
 	}
 
-	// A call whose answer is read as the legacy JSON: the field wrap of the response when named.
+	// A call whose answer is read as the legacy JSON: the field wrap of the response when named. A call with a key adds
+	// an entry once, however often it is sent.
 	async function call<T>(
 		endpoint: Endpoint,
 		method: Method,
 		body: Wire,
 		parse: ((body: Wire) => T) | null,
-		opts: { wrap?: string; svc?: () => ReturnType<typeof hbt> } = {}
+		opts: { wrap?: string; svc?: () => ReturnType<typeof hbt>; key?: string } = {}
 	): Promise<ApiResult<T>> {
 		let res: unknown;
 		try {
-			res = await invoke(opts.svc ?? hbt, method, fromLegacy(method.input, body), API_TIMEOUT_MS);
+			const init = fromLegacy(method.input, body);
+			res = await invoke(opts.svc ?? hbt, method, init, API_TIMEOUT_MS, opts.key);
 		} catch (e) {
 			if (e instanceof ShapeError) {
 				logFailure(endpoint, 400);
@@ -1693,11 +1697,12 @@ export function createApi(clients: ApiClients) {
 							call(`get_${kind}`, rpc.get, { kid_id: k, entry_id: i }, parse, { wrap: rpc.wrap })
 						)
 					),
-				create: (kidId: string, input: EntryBody) =>
+				create: (kidId: string, input: EntryBody, key?: string) =>
 					known(ok, () =>
 						withId(kidId, (k) =>
 							call(`create_${kind}`, rpc.create, { ...object(input), kid_id: k }, parse, {
-								wrap: rpc.wrap
+								wrap: rpc.wrap,
+								key
 							})
 						)
 					),
@@ -1735,7 +1740,7 @@ export function createApi(clients: ApiClients) {
 						wrap: 'medication'
 					})
 				),
-			create: (kidId: string, input: EntryBody) =>
+			create: (kidId: string, input: EntryBody, key?: string) =>
 				withId(kidId, (k) =>
 					call(
 						'create_medication',
@@ -1743,7 +1748,8 @@ export function createApi(clients: ApiClients) {
 						{ ...object(input), kid_id: k },
 						toMedication,
 						{
-							wrap: 'medication'
+							wrap: 'medication',
+							key
 						}
 					)
 				),
@@ -1779,10 +1785,11 @@ export function createApi(clients: ApiClients) {
 						wrap: 'visit'
 					})
 				),
-			create: (kidId: string, input: EntryBody) =>
+			create: (kidId: string, input: EntryBody, key?: string) =>
 				withId(kidId, (k) =>
 					call('create_visit', M.createVisit, { ...object(input), kid_id: k }, toVisitDetail, {
-						wrap: 'visit'
+						wrap: 'visit',
+						key
 					})
 				),
 			update: (kidId: string, id: string, input: EntryBody) =>
@@ -1801,14 +1808,14 @@ export function createApi(clients: ApiClients) {
 						call('delete_visit', M.deleteVisit, { kid_id: k, entry_id: i, linked }, NONE)
 					)
 				),
-			outcome: (kidId: string, id: string, input: EntryBody) =>
+			outcome: (kidId: string, id: string, input: EntryBody, key?: string) =>
 				withKidEntry(kidId, id, (k, i) =>
 					call(
 						'visit_outcome',
 						M.recordVisitOutcome,
 						{ ...object(input), kid_id: k, entry_id: i },
 						toVisitDetail,
-						{ wrap: 'visit' }
+						{ wrap: 'visit', key }
 					)
 				),
 			calendar: (kidId: string, id: string, detail: VisitCalendarDetail): Promise<ExportResult> =>
@@ -1853,10 +1860,11 @@ export function createApi(clients: ApiClients) {
 						wrap: 'dose'
 					})
 				),
-			create: (kidId: string, input: EntryBody) =>
+			create: (kidId: string, input: EntryBody, key?: string) =>
 				withId(kidId, (k) =>
 					call('create_dose', M.createDose, { ...object(input), kid_id: k }, toMedicationDose, {
-						wrap: 'dose'
+						wrap: 'dose',
+						key
 					})
 				),
 			update: (kidId: string, id: string, input: EntryBody) =>
@@ -1884,14 +1892,14 @@ export function createApi(clients: ApiClients) {
 						wrap: 'milestone'
 					})
 				),
-			create: (kidId: string, input: EntryBody) =>
+			create: (kidId: string, input: EntryBody, key?: string) =>
 				withId(kidId, (k) =>
 					call(
 						'create_milestone',
 						M.createMilestone,
 						{ ...object(input), kid_id: k },
 						toMilestoneEntry,
-						{ wrap: 'milestone' }
+						{ wrap: 'milestone', key }
 					)
 				),
 			update: (kidId: string, id: string, input: EntryBody) =>
@@ -2016,10 +2024,11 @@ export function createApi(clients: ApiClients) {
 			withKidEntry(kidId, id, (k, i) =>
 				call('get_growth', M.getGrowth, { kid_id: k, entry_id: i }, toGrowthRow, { wrap: 'growth' })
 			),
-		createGrowth: (kidId: string, input: EntryBody) =>
+		createGrowth: (kidId: string, input: EntryBody, key?: string) =>
 			withId(kidId, (k) =>
 				call('create_growth', M.createGrowth, { ...object(input), kid_id: k }, toGrowthRow, {
-					wrap: 'growth'
+					wrap: 'growth',
+					key
 				})
 			),
 		updateGrowth: (kidId: string, id: string, input: EntryBody) =>
@@ -2082,14 +2091,14 @@ export function createApi(clients: ApiClients) {
 				)
 			),
 		// input is the API's own JSON body, as readVaccineForm builds it.
-		createVaccination: (kidId: string, input: AdministrationInput) =>
+		createVaccination: (kidId: string, input: AdministrationInput, key?: string) =>
 			withId(kidId, (k) =>
 				call(
 					'create_vaccination',
 					M.createVaccination,
 					{ ...object(input), kid_id: k },
 					toAdministration,
-					{ wrap: 'vaccination' }
+					{ wrap: 'vaccination', key }
 				)
 			),
 		updateVaccination: (kidId: string, id: string, input: AdministrationInput) =>

@@ -35,6 +35,7 @@
 		novalidate
 		use:enhance={saved('Vaccination recorded')}
 	>
+		<input type="hidden" name="idempotency-key" value={form?.key ?? data.key} />
 		<!-- What the form listed when it was opened, also after a refusal: the API refuses the save once one has closed. -->
 		<input type="hidden" name="open_lines" value={values.open_lines ?? ''} />
 		{#if form && !form.field && form.message}

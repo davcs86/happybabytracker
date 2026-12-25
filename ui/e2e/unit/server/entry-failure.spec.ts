@@ -39,6 +39,19 @@ describe('entryApiFailure', () => {
 		expect(r.data).toMatchObject({ field: 'at', message: ENTRY_FIELD_MESSAGES.at, values });
 	});
 
+	it('says of a save sent again after a change that it was saved before', () => {
+		const again = refused({ status: 409, reason: 'conflict', code: 'idempotency_key_reused' });
+		const r = entryApiFailure('bottles', values, again, { ...extra, key: 'k' });
+		expect(r.status).toBe(409);
+		expect(r.data).toMatchObject({
+			key: 'k',
+			values,
+			field: null,
+			message:
+				'This was already saved, with the values from before your change. You can change it in the list.'
+		});
+	});
+
 	it('names every field the forms can be refused on', () => {
 		for (const field of [
 			'at',

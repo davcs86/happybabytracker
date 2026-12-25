@@ -554,6 +554,8 @@ message RecordVisitOutcomeRequest {
   optional int64 revision = 3 [jstype = JS_NUMBER];
   optional string outcome_notes = 4 [(buf.validate.field).string.max_len = 16384];
   GrowthFields growth = 5;
+  // An antigen but "other" that the child has on that date already, one in two elements included, is refused as
+  // recorded, naming the element's antigens; nothing is stored.
   repeated VaccinationFields vaccinations = 6 [(buf.validate.field).repeated.max_items = 64];
   repeated MedicationFields medications = 7 [(buf.validate.field).repeated.max_items = 64];
   // The fields set to null.
@@ -833,7 +835,7 @@ message CreateVaccinationRequest {
   // The fields set to null.
   repeated string clear = 7 [(buf.validate.field).repeated = {max_items: 5, items: {string: {in: ["given_on", "antigens", "lot", "product", "note"]}}}];
   // The schedule's lines that the form listed as open: refused as stale, storing nothing, once one of them is given or
-  // dismissed, else as recorded when the child has one of their antigens given here on that date already. None: no check.
+  // dismissed. Listed or not, an antigen but "other" that the child has on that date already is refused as recorded.
   repeated string open_lines = 8 [(buf.validate.field).repeated = {max_items: 128, items: {string: {max_len: 256}}}];
 }
 

@@ -116,7 +116,7 @@ func (d Deps) medicationDue(w http.ResponseWriter, r *http.Request, kid model.Ki
 	if !slices.ContainsFunc(states, func(s store.ModuleState) bool { return s.Module == medicationModule && s.Enabled }) {
 		return out, true
 	}
-	entries, err := d.Store.DueEntries(r.Context(), kid.ID, time.Duration(kid.ReminderOverdueMinutes)*time.Minute, now, schedule.DayEnd(loc, now))
+	entries, err := d.Store.DueEntries(r.Context(), kid.ID, time.Duration(kid.ReminderOverdueMinutes)*time.Minute, now, schedule.NightEnd(loc, now))
 	if !entryOK(w, err) {
 		return nil, false
 	}

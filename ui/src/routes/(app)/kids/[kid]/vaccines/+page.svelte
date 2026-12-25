@@ -317,9 +317,7 @@
 						{/snippet}
 					</Field>
 					<SaveAlert told={forms.told()} />
-					<Button type="submit" variant="outline" class="self-start whitespace-normal">
-						Dismiss older vaccines
-					</Button>
+					<Button type="submit" variant="outline" class="self-start">Dismiss older vaccines</Button>
 				</form>
 			</section>
 		{/if}

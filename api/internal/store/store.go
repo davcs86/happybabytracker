@@ -57,8 +57,10 @@ var (
 	// ErrStale is a write whose form shows what is no longer so: an outcome with a revision the visit no longer has, or
 	// a vaccination with a listed line that is not open any more.
 	ErrStale = errors.New("store: the form is stale")
-	// ErrRecorded is a vaccination of a listed line's antigen that the kid has on that date already.
+	// ErrRecorded is a vaccination with an antigen that the kid has on that date already.
 	ErrRecorded = errors.New("store: recorded on that date already")
+	// ErrKeyReused refuses a request whose key came with other content before; see WithRequestKey.
+	ErrKeyReused = errors.New("store: request key reused")
 	// ErrParentNotFound is an ErrNotFound naming the grant's target, not the kid or the actor.
 	ErrParentNotFound = fmt.Errorf("%w: parent", ErrNotFound)
 )
