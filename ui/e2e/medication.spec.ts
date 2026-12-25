@@ -388,6 +388,8 @@ test('a page left open past midnight names its days anew, also once a phone has 
 	const { id } = await seedCourse(page, kid, { name: 'Iron drops', every: 24, start });
 	await seedDose(page, kid, id);
 	await page.clock.install();
+	// The test's clock is not the server's: the page has only its own.
+	await page.route('**/__data.json*', (route) => route.abort());
 	await page.goto(pageUrl(kid));
 	const iron = card(page, 'Iron drops');
 	await untilHydrated(amountOf(iron));
@@ -434,8 +436,18 @@ for (const [name, off, hour] of [
 		await expect(iron).toContainText(/Last dose logged at \d\d:\d\d/);
 		await expect(doseLinks(page).first()).not.toContainText(/yesterday|tomorrow/i);
 
-		// The phone puts its clock right: the load after a save takes the difference anew.
+		// The phone puts its clock right while the page is open. One that was ahead needs no answer for it.
+		const data = '**/__data.json*';
+		if (off > 0) await page.route(data, (route) => route.abort());
+		await amountOf(iron).fill('7 ml');
 		await page.clock.setSystemTime(Date.now());
+		await page.clock.runFor(2 * MS_PER_MINUTE);
+		await expect(iron).toContainText(/Last dose logged at \d\d:\d\d/);
+		await expect(doseLinks(page).first()).not.toContainText(/yesterday|tomorrow/i);
+		await expect(amountOf(iron)).toHaveValue('7 ml');
+		await page.unroute(data);
+
+		// The load after a save takes the difference anew.
 		await submit(logNow(iron));
 		await expect(doseLinks(page)).toHaveCount(2);
 		await page.clock.runFor(2 * MS_PER_MINUTE);
