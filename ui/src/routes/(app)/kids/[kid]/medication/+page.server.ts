@@ -5,6 +5,7 @@ import { setKidCookie } from '#lib/server/cookie.js';
 import { doseApiFailure, readDoseForm } from '#lib/server/medication-form.js';
 import { fieldsFailure } from '#lib/server/refused.js';
 import { failPage } from '#lib/server/outcome.js';
+import { newRequestKey, requestKey } from '#lib/server/request-key.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, cookies, url }) => {
@@ -28,6 +29,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies, url }) => 
 	return {
 		kid: kid.data,
 		now: Date.now(),
+		key: newRequestKey(),
 		courses: courses.data,
 		filter,
 		doses: doses.data.items,
@@ -44,7 +46,7 @@ export const actions: Actions = {
 		const { values, input, fields } = readDoseForm(form, { kind: 'log' });
 		const extra = { form: 'log' as const };
 		if (!input) return fieldsFailure(values, fields, extra);
-		const r = await locals.api.doses.create(params.kid, input);
+		const r = await locals.api.doses.create(params.kid, input, requestKey(form));
 		if (!r.ok) return doseApiFailure(values, r, extra);
 		const filter = form.get('filter');
 		const kept = typeof filter === 'string' && ID_PATTERN.test(filter) ? filter : null;

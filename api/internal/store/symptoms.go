@@ -44,17 +44,17 @@ func (s *Store) CreateSymptom(ctx context.Context, kidID, actorID string, v mode
 	v.ID, v.KidID, v.CreatedBy, v.UpdatedBy = model.NewID(), kidID, actorID, actorID
 	v.CreatedAt, v.UpdatedAt = unixTime(now.Unix()), unixTime(now.Unix())
 	v.At = unixTime(v.At.Unix())
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "symptoms", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		args := append([]any{v.ID, kidID, v.Note, actorID, actorID, v.CreatedAt.Unix(), v.UpdatedAt.Unix(), v.At.Unix(), v.Symptom, v.Severity, v.OtherText},
 			append(temperatureArgs(v), v.Method)...)
 		_, err := tx.ExecContext(ctx, `INSERT INTO symptoms(`+symptomColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, args...)
-		return err
+		return v.ID, err
 	})
 	if err != nil {
 		return model.Symptom{}, err
+	}
+	if again != "" {
+		return s.Symptom(ctx, kidID, again)
 	}
 	return v, nil
 }

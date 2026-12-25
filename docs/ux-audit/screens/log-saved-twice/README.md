@@ -15,7 +15,7 @@
 | major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | fixed |
 | major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | fixed |
 | major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | fixed |
-| major | [HB-60](../../README.md#hb-60) A second tap on Save logs the feed twice | open |
+| major | [HB-60](../../README.md#hb-60) A second tap on Save logs the feed twice | fixed |
 | major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | fixed |
 
 ## Screenshots

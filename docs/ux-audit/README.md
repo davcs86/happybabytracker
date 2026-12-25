@@ -19,7 +19,7 @@ The app is usable with one thumb, holds up in light and dark, and no page scroll
 - The visit conflict message, the used-link page and the two steps to delete a child.
 - The order of Home, the age-based tiles and the two columns at 1280 px.
 
-**Progress.** 83 of the 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, and the answers of the owner of 2026-12-24. Each finding says what was built. Two are open. "Sign in" and the titles of the kit's pages still show "happybabytracker", until the kit has a display name (HB-46). A second Save after a lost answer can still store an entry twice (HB-60, question 15). Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
+**Progress.** 84 of the 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, and the answers of the owner of 2026-12-24. Each finding says what was built. One is open: "Sign in" and the titles of the kit's pages still show "happybabytracker", until the kit has a display name (HB-46). Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
 
 The points under "What matters most" describe the app as it was before the fixes.
 
@@ -39,7 +39,7 @@ The points under "What matters most" describe the app as it was before the fixes
 12. Milestones off: hide the lists, or keep them (HB-67)? **Hide,** as DESIGN 8.5 says and Medication does.
 13. Shared parts: may this app's design take the kit's changes (HB-70, HB-15, HB-74, HB-72, HB-75)? **Yes.**
 14. Words for a lost save: may DESIGN 8.2 take three sentences for "signed out", "somebody else is signed in" and "no answer" (HB-84, HB-85, HB-28, HB-33)? **Yes,** as they stand in DESIGN 8.2.
-15. Doubles after a lost answer: may the methods that add an entry take a request key, medicine doses first (HB-60, HB-85)? **Not now;** it is work of its own. The app would store the key with each entry, which takes a migration in 14 tables and one new sentence.
+15. Doubles after a lost answer: may the methods that add an entry take a request key, medicine doses first (HB-60, HB-85)? **Not now,** on 2026-12-24; **yes,** on 2026-12-25. The app stores the key with each entry, in 14 tables, and has the one new sentence of DESIGN 8.2.
 
 **Found while the fixes were built**
 
@@ -55,7 +55,7 @@ The points under "What matters most" describe the app as it was before the fixes
 | Severity | open | fixed | kit | deferred | rejected | total |
 |---|---|---|---|---|---|---|
 | critical | 0 | 5 | 0 | 0 | 0 | 5 |
-| major | 1 | 17 | 0 | 0 | 0 | 18 |
+| major | 0 | 18 | 0 | 0 | 0 | 18 |
 | minor | 1 | 54 | 0 | 0 | 0 | 55 |
 | polish | 0 | 7 | 0 | 0 | 0 | 7 |
 
@@ -359,14 +359,14 @@ The points under "What matters most" describe the app as it was before the fixes
 
 ### HB-60
 
-**A second tap on Save logs the feed twice** · state · this repository · **open**
+**A second tap on Save logs the feed twice** · state · this repository · **fixed**
 
 - **Seen:** While an answer is on its way Save is not off, has no aria-busy and looks as before. With the answer held back by 1.5 s and a second tap after 0.4 s, a bottle, a diaper, a measurement, a visit, a course and a vaccination were each stored twice. One toast, "Entry added", and Today says "Bottles 2 · 240 ml". Start and End of a timer send two requests as well, and the server keeps one. Log dose now has a guard. New reset link and New invite link have none (read in the code): a second tap issues a second link.
 - **Why it matters:** The day's total is what the parent tells the doctor. A double feed or a double vaccination is found only by reading the Timeline.
 - **Fix:** Waits for the kit release that exports once(submit) (KIT-61); the order is that release, the upgrade here, then this. The app has its own savedAs, so the upgrade alone changes nothing. Wrap savedAs in once(submit), and the plain use:enhance forms too: the timers, the milestones, the vaccines, and the admin's two links. The second submit is dropped, and the button that sent it gets aria-busy and aria-disabled. A test holds the answer back, taps twice and finds one entry. A second Save after a lost answer can still make a double (HB-85). That is work of its own and not part of this. The kit only passes an Idempotency-Key header on to a method marked own_idempotency_key (v1.5.1). The app has to build the rest: a key in each form that adds an entry, the key and a hash of what was sent stored with the entry, a migration with a unique index per person in 14 tables, and the lookup. No request of the contract changes. A second save with changed values is refused with the kit's new sentence, "This was already saved, with the values from before your change. You can change it in the list." (KIT-61). The other way is `replay`: the kit stores and looks up, and keeps every answer for 90 days. Owner question: may the methods that add an entry take such a key, medicine doses first?
 - **Code:** ui/src/lib/drawer.ts (savedAs); ui/src/lib/components/RunningTimer.svelte:60; ui/src/lib/components/milestones/Checklist.svelte; ui/src/lib/components/vaccines/VaccineGroup.svelte; ui/src/routes/(app)/admin/parents/+page.svelte:246
 - **Same cause as:** KIT-61
-- **Resolution:** A second tap on Save, or on any other button that writes, is dropped while the first is under way. Still open: a second Save after a lost answer can store an entry twice. That needs a request key on each method that adds an entry, which the owner put off on 2026-12-24 as work of its own.
+- **Resolution:** A second tap on Save, or on any other button that writes, is dropped while the first is under way. A second Save after a lost answer adds nothing either: each form that adds an entry sends a key, which the API stores with the entry (owner, 2026-12-25). Saved again with other values, it says "This was already saved, with the values from before your change. You can change it in the list."
 - **Screens:** [Save tapped, the answer still on its way](screens/log-saving/README.md), [Save tapped twice while the first is on its way: two bottles](screens/log-saved-twice/README.md)
 
 ### HB-70
@@ -402,7 +402,7 @@ The points under "What matters most" describe the app as it was before the fixes
 - **Fix:** savedAs, takeBack and the handler of HB-04 ask the kit's saveFailure(result, online) (KIT-67), with navigator.onLine read as the button is pressed. The words for its outcome "no answer" stand in the table of HB-84. Until the owner answers question 14: "The app can’t reach its server right now", the 503 title of Error.dc.html, without "Couldn't save." and without "Try again in a moment.". With a yes: "No answer. We can't tell whether it worked. Check before you try again." The API's time limit is this app's own part, because hbt-api.ts maps the API's answers itself: DeadlineExceeded gets the code "no_answer" and keeps its reason, and failAction answers that code with fail(504) and the same words. Then the list must show what is stored. The rule is KIT-67's: a lost answer loads what a stored one would have loaded, through the kit's loadAgain(). So Log dose now loads its page at once, also with an amount filled in, and so do the actions of Notifications, except its two Save forms, and those of the admin's Parents. The page under a sheet loads when the sheet closes. A page of formRoutes that is open as a page does not load, and neither do the Details card and the two Save forms of Notifications (a device, and Reminders through ntfy for), whose second Save sets the same values. Access gives loadAgain its own load, because its list is in the sheet or on the form page itself: refreshDrawer in the sheet, refreshAll as a page (HB-86). It then loads at once, but like every other load only after GET /api/session has answered 200: without a connection refreshAll would put an error page in the place of Access, and refreshDrawer would do nothing and not try again. If Access is closed before that, its load is dropped and the page under it loads: refreshDrawer runs only while the sheet that asked is still the open one. Where a page loads, the lost answer, the 504 included, is shown by the handler of HB-04 and not put into page.form, because the load clears that: on Account the alert of Devices would go. Accepted: the invite and reset forms answer a time-out as today. If the password was stored, the second try says "This link is no longer valid.", and the button under it, "Go to sign in", is the way out. Waits for the same kit release as HB-84. A second Save can still store twice (HB-60, owner question 15). Tests: drop the answer after the entry is stored; refuse the connection; hold the API past its limit, let it go without an `online` event, close the sheet and find the entry; type an amount, drop the answer of Log dose now, and find the dose under "Recent doses" and the amount in its field; drop the answer of Remove access and find the person gone, in the sheet and on the page; keep the connection away after Remove access, find Access and the typed username still there, let it come back, and find the person gone; the same, but close Access, open Log a bottle and type a volume before the connection returns, and find that sheet and the volume still there. Owner question: may DESIGN 8.2 take the sentence?
 - **Code:** ui/src/lib/drawer.ts:44, :45, takeBack and savedAs; ui/src/lib/server/hbt-api.ts:1298 to :1300; ui/src/lib/server/outcome.ts:26; ui/src/lib/server/set-password.ts:73
 - **Same cause as:** KIT-67
-- **Resolution:** A lost answer is told as one: "No answer. We can’t tell whether it worked. Check before you try again." (owner, 2026-12-24). That also holds when the API takes longer than its time limit.
+- **Resolution:** A lost answer is told as one: "No answer. We can’t tell whether it worked. Check before you try again." (owner, 2026-12-24). That also holds when the API takes longer than its time limit. Pressing Save again then stores nothing twice (HB-60).
 - **Screens:** [Log a bottle, stored, the answer lost on the way](screens/log-err-lost-answer/README.md)
 
 ## Minor

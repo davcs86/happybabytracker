@@ -46,6 +46,7 @@
 		novalidate
 		use:enhance={orLooksUp(saved('Visit added'))}
 	>
+		<input type="hidden" name="idempotency-key" value={form?.key ?? data.key} />
 		{#if data.providerSearch}
 			<!-- The first submit button: Enter in a visit field saves, as without the panel. -->
 			<Button type="submit" formaction="?/save" class="sr-only" tabindex={-1} aria-hidden="true"

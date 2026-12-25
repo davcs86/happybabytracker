@@ -19,8 +19,13 @@ export function failPage(r: ApiFailure): never {
 const NO_ANSWER: (typeof SENTENCES)['noAnswer'] =
 	"No answer. We can't tell whether it worked. Check before you try again.";
 
+// The kit's own sentence, as above, for a save that was sent again after a change to it.
+const ALREADY_SAVED: (typeof SENTENCES)['alreadySaved'] =
+	'This was already saved, with the values from before your change. You can change it in the list.';
+
 /** The status and the words of a save that the API did not refuse. Past its time limit it may have been stored. */
 export function saveFailed(r: ApiFailure) {
+	if (r.code === 'idempotency_key_reused') return { status: 409, message: ALREADY_SAVED };
 	if (r.code === 'no_answer') return { status: 504, message: NO_ANSWER };
 	return {
 		status: r.reason === 'unavailable' ? 503 : 500,

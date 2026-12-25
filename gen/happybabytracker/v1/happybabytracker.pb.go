@@ -109,7 +109,7 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"*happybabytracker/v1/happybabytracker.proto\x12\x13happybabytracker.v1\x1a happybabytracker/v1/access.proto\x1a\x1fhappybabytracker/v1/admin.proto\x1a!happybabytracker/v1/catalog.proto\x1a happybabytracker/v1/export.proto\x1a happybabytracker/v1/health.proto\x1a(happybabytracker/v1/health_records.proto\x1a!happybabytracker/v1/invites.proto\x1a\x1ehappybabytracker/v1/kids.proto\x1a\x1chappybabytracker/v1/me.proto\x1a'happybabytracker/v1/notifications.proto\x1a\"happybabytracker/v1/timeline.proto\x1a\"happybabytracker/v1/trackers.proto\x1a\x1ftenantkit/auth/v1/options.proto\"\x12\n" +
 	"\x10GetStatusRequest\"#\n" +
 	"\x11GetStatusResponse\x12\x0e\n" +
-	"\x02ok\x18\x01 \x01(\bR\x02ok2\xe6x\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok2\x9fy\n" +
 	"\x17HappybabytrackerService\x12b\n" +
 	"\tGetStatus\x12%.happybabytracker.v1.GetStatusRequest\x1a&.happybabytracker.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12s\n" +
 	"\vListParents\x12'.happybabytracker.v1.ListParentsRequest\x1a(.happybabytracker.v1.ListParentsResponse\"\x11\x8a\xb5\x18\r\n" +
@@ -203,9 +203,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\tkid:leave\x12r\n" +
 	"\vListBottles\x12'.happybabytracker.v1.ListBottlesRequest\x1a(.happybabytracker.v1.ListBottlesResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12v\n" +
-	"\fCreateBottle\x12(.happybabytracker.v1.CreateBottleRequest\x1a).happybabytracker.v1.CreateBottleResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12l\n" +
+	"entry:read\x12z\n" +
+	"\fCreateBottle\x12(.happybabytracker.v1.CreateBottleRequest\x1a).happybabytracker.v1.CreateBottleResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12l\n" +
 	"\tGetBottle\x12%.happybabytracker.v1.GetBottleRequest\x1a&.happybabytracker.v1.GetBottleResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12v\n" +
@@ -215,9 +215,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\ventry:write\x12r\n" +
 	"\vListDiapers\x12'.happybabytracker.v1.ListDiapersRequest\x1a(.happybabytracker.v1.ListDiapersResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12v\n" +
-	"\fCreateDiaper\x12(.happybabytracker.v1.CreateDiaperRequest\x1a).happybabytracker.v1.CreateDiaperResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12l\n" +
+	"entry:read\x12z\n" +
+	"\fCreateDiaper\x12(.happybabytracker.v1.CreateDiaperRequest\x1a).happybabytracker.v1.CreateDiaperResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12l\n" +
 	"\tGetDiaper\x12%.happybabytracker.v1.GetDiaperRequest\x1a&.happybabytracker.v1.GetDiaperResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12v\n" +
@@ -227,10 +227,10 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\ventry:write\x12l\n" +
 	"\tListMeals\x12%.happybabytracker.v1.ListMealsRequest\x1a&.happybabytracker.v1.ListMealsResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12p\n" +
+	"entry:read\x12t\n" +
 	"\n" +
-	"CreateMeal\x12&.happybabytracker.v1.CreateMealRequest\x1a'.happybabytracker.v1.CreateMealResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12f\n" +
+	"CreateMeal\x12&.happybabytracker.v1.CreateMealRequest\x1a'.happybabytracker.v1.CreateMealResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12f\n" +
 	"\aGetMeal\x12#.happybabytracker.v1.GetMealRequest\x1a$.happybabytracker.v1.GetMealResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12p\n" +
@@ -242,9 +242,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\ventry:write\x12r\n" +
 	"\vListPumping\x12'.happybabytracker.v1.ListPumpingRequest\x1a(.happybabytracker.v1.ListPumpingResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12y\n" +
-	"\rCreatePumping\x12).happybabytracker.v1.CreatePumpingRequest\x1a*.happybabytracker.v1.CreatePumpingResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12o\n" +
+	"entry:read\x12}\n" +
+	"\rCreatePumping\x12).happybabytracker.v1.CreatePumpingRequest\x1a*.happybabytracker.v1.CreatePumpingResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12o\n" +
 	"\n" +
 	"GetPumping\x12&.happybabytracker.v1.GetPumpingRequest\x1a'.happybabytracker.v1.GetPumpingResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
@@ -255,9 +255,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\ventry:write\x12l\n" +
 	"\tListSleep\x12%.happybabytracker.v1.ListSleepRequest\x1a&.happybabytracker.v1.ListSleepResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12s\n" +
-	"\vCreateSleep\x12'.happybabytracker.v1.CreateSleepRequest\x1a(.happybabytracker.v1.CreateSleepResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12i\n" +
+	"entry:read\x12w\n" +
+	"\vCreateSleep\x12'.happybabytracker.v1.CreateSleepRequest\x1a(.happybabytracker.v1.CreateSleepResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12i\n" +
 	"\bGetSleep\x12$.happybabytracker.v1.GetSleepRequest\x1a%.happybabytracker.v1.GetSleepResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12s\n" +
@@ -269,9 +269,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\ventry:write\x12l\n" +
 	"\tListTummy\x12%.happybabytracker.v1.ListTummyRequest\x1a&.happybabytracker.v1.ListTummyResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12s\n" +
-	"\vCreateTummy\x12'.happybabytracker.v1.CreateTummyRequest\x1a(.happybabytracker.v1.CreateTummyResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12i\n" +
+	"entry:read\x12w\n" +
+	"\vCreateTummy\x12'.happybabytracker.v1.CreateTummyRequest\x1a(.happybabytracker.v1.CreateTummyResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12i\n" +
 	"\bGetTummy\x12$.happybabytracker.v1.GetTummyRequest\x1a%.happybabytracker.v1.GetTummyResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12s\n" +
@@ -283,9 +283,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\ventry:write\x12r\n" +
 	"\vListNursing\x12'.happybabytracker.v1.ListNursingRequest\x1a(.happybabytracker.v1.ListNursingResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12y\n" +
-	"\rCreateNursing\x12).happybabytracker.v1.CreateNursingRequest\x1a*.happybabytracker.v1.CreateNursingResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12o\n" +
+	"entry:read\x12}\n" +
+	"\rCreateNursing\x12).happybabytracker.v1.CreateNursingRequest\x1a*.happybabytracker.v1.CreateNursingResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12o\n" +
 	"\n" +
 	"GetNursing\x12&.happybabytracker.v1.GetNursingRequest\x1a'.happybabytracker.v1.GetNursingResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
@@ -302,9 +302,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\n" +
 	"ListGrowth\x12&.happybabytracker.v1.ListGrowthRequest\x1a'.happybabytracker.v1.ListGrowthResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12v\n" +
-	"\fCreateGrowth\x12(.happybabytracker.v1.CreateGrowthRequest\x1a).happybabytracker.v1.CreateGrowthResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12~\n" +
+	"entry:read\x12z\n" +
+	"\fCreateGrowth\x12(.happybabytracker.v1.CreateGrowthRequest\x1a).happybabytracker.v1.CreateGrowthResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12~\n" +
 	"\x0fGetGrowthCurves\x12+.happybabytracker.v1.GetGrowthCurvesRequest\x1a,.happybabytracker.v1.GetGrowthCurvesResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12l\n" +
@@ -318,9 +318,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\n" +
 	"ListVisits\x12&.happybabytracker.v1.ListVisitsRequest\x1a'.happybabytracker.v1.ListVisitsResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12s\n" +
-	"\vCreateVisit\x12'.happybabytracker.v1.CreateVisitRequest\x1a(.happybabytracker.v1.CreateVisitResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12i\n" +
+	"entry:read\x12w\n" +
+	"\vCreateVisit\x12'.happybabytracker.v1.CreateVisitRequest\x1a(.happybabytracker.v1.CreateVisitResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12i\n" +
 	"\bGetVisit\x12$.happybabytracker.v1.GetVisitRequest\x1a%.happybabytracker.v1.GetVisitResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12s\n" +
@@ -332,9 +332,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\ventry:write\x12u\n" +
 	"\fListSymptoms\x12(.happybabytracker.v1.ListSymptomsRequest\x1a).happybabytracker.v1.ListSymptomsResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12y\n" +
-	"\rCreateSymptom\x12).happybabytracker.v1.CreateSymptomRequest\x1a*.happybabytracker.v1.CreateSymptomResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12o\n" +
+	"entry:read\x12}\n" +
+	"\rCreateSymptom\x12).happybabytracker.v1.CreateSymptomRequest\x1a*.happybabytracker.v1.CreateSymptomResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12o\n" +
 	"\n" +
 	"GetSymptom\x12&.happybabytracker.v1.GetSymptomRequest\x1a'.happybabytracker.v1.GetSymptomResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
@@ -345,9 +345,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\ventry:write\x12~\n" +
 	"\x0fListMedications\x12+.happybabytracker.v1.ListMedicationsRequest\x1a,.happybabytracker.v1.ListMedicationsResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12\x82\x01\n" +
-	"\x10CreateMedication\x12,.happybabytracker.v1.CreateMedicationRequest\x1a-.happybabytracker.v1.CreateMedicationResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12x\n" +
+	"entry:read\x12\x86\x01\n" +
+	"\x10CreateMedication\x12,.happybabytracker.v1.CreateMedicationRequest\x1a-.happybabytracker.v1.CreateMedicationResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12x\n" +
 	"\rGetMedication\x12).happybabytracker.v1.GetMedicationRequest\x1a*.happybabytracker.v1.GetMedicationResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12\x82\x01\n" +
@@ -357,10 +357,10 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\ventry:write\x12l\n" +
 	"\tListDoses\x12%.happybabytracker.v1.ListDosesRequest\x1a&.happybabytracker.v1.ListDosesResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12p\n" +
+	"entry:read\x12t\n" +
 	"\n" +
-	"CreateDose\x12&.happybabytracker.v1.CreateDoseRequest\x1a'.happybabytracker.v1.CreateDoseResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12f\n" +
+	"CreateDose\x12&.happybabytracker.v1.CreateDoseRequest\x1a'.happybabytracker.v1.CreateDoseResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12f\n" +
 	"\aGetDose\x12#.happybabytracker.v1.GetDoseRequest\x1a$.happybabytracker.v1.GetDoseResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12p\n" +
@@ -375,9 +375,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"entry:read\x12\x81\x01\n" +
 	"\x10ListVaccinations\x12,.happybabytracker.v1.ListVaccinationsRequest\x1a-.happybabytracker.v1.ListVaccinationsResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12\x85\x01\n" +
-	"\x11CreateVaccination\x12-.happybabytracker.v1.CreateVaccinationRequest\x1a..happybabytracker.v1.CreateVaccinationResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12{\n" +
+	"entry:read\x12\x89\x01\n" +
+	"\x11CreateVaccination\x12-.happybabytracker.v1.CreateVaccinationRequest\x1a..happybabytracker.v1.CreateVaccinationResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12{\n" +
 	"\x0eGetVaccination\x12*.happybabytracker.v1.GetVaccinationRequest\x1a+.happybabytracker.v1.GetVaccinationResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12\x85\x01\n" +
@@ -393,9 +393,9 @@ const file_happybabytracker_v1_happybabytracker_proto_rawDesc = "" +
 	"\x10dismissal:manage\x12x\n" +
 	"\rGetMilestones\x12).happybabytracker.v1.GetMilestonesRequest\x1a*.happybabytracker.v1.GetMilestonesResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
-	"entry:read\x12\x7f\n" +
-	"\x0fCreateMilestone\x12+.happybabytracker.v1.CreateMilestoneRequest\x1a,.happybabytracker.v1.CreateMilestoneResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\ventry:write\x12u\n" +
+	"entry:read\x12\x83\x01\n" +
+	"\x0fCreateMilestone\x12+.happybabytracker.v1.CreateMilestoneRequest\x1a,.happybabytracker.v1.CreateMilestoneResponse\"\x15\x8a\xb5\x18\r\n" +
+	"\ventry:write\xa2\xb5\x18\x00\x12u\n" +
 	"\fGetMilestone\x12(.happybabytracker.v1.GetMilestoneRequest\x1a).happybabytracker.v1.GetMilestoneResponse\"\x10\x8a\xb5\x18\f\n" +
 	"\n" +
 	"entry:read\x12\x7f\n" +

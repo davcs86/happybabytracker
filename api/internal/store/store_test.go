@@ -38,8 +38,8 @@ func TestOpenAppliesMigrations(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := tenantVersion(t, s); v != 1 {
-		t.Fatalf("tenant version = %d, want 1", v)
+	if v := tenantVersion(t, s); v != 2 {
+		t.Fatalf("tenant version = %d, want 2", v)
 	}
 	want := []string{"users", "identities", "sessions", "assignments", "grants", "profiles"}
 	for _, name := range wantTables {
@@ -62,8 +62,8 @@ func TestOpenIsIdempotent(t *testing.T) {
 		if err != nil {
 			t.Fatalf("open %d: %v", i, err)
 		}
-		if v := tenantVersion(t, s); v != 1 {
-			t.Fatalf("open %d: tenant version = %d, want 1", i, v)
+		if v := tenantVersion(t, s); v != 2 {
+			t.Fatalf("open %d: tenant version = %d, want 2", i, v)
 		}
 		if err := s.Close(); err != nil {
 			t.Fatal(err)

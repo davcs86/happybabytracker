@@ -505,6 +505,37 @@ async function holdDoseAnswer(page: Page) {
 	return { arrived: () => arrived, release };
 }
 
+test('Log dose now pressed again after a lost answer logs one dose, and half an hour later the next', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
+	await untilHydrated(amountOf(card(page, 'Calpol')));
+	const log = logNow(card(page, 'Calpol'));
+	const lost = async () => {
+		await page.route(/\/medication\?\/log/, async (route) => {
+			await route.fetch();
+			await route.abort('connectionreset');
+		});
+		await log.click();
+		await expect(card(page, 'Calpol').getByRole('alert')).toContainText('No answer.');
+		await page.unroute(/\/medication\?\/log/);
+	};
+	await lost();
+	await expect(doseLinks(page)).toHaveCount(1);
+	await submit(log);
+	await expect(toast(page, 'Dose logged')).toBeVisible();
+	await expect(log).not.toHaveAttribute('aria-busy');
+	await expect(doseLinks(page)).toHaveCount(1);
+	// That one is stored: the next press is the next dose, and so is a press long after a lost answer.
+	await lost();
+	await expect(doseLinks(page)).toHaveCount(2);
+	await page.clock.setSystemTime(Date.now() + 31 * MS_PER_MINUTE);
+	await submit(log);
+	await expect(doseLinks(page)).toHaveCount(3);
+});
+
 test('a logged dose is confirmed, and Undo takes it back', async ({ page }) => {
 	const kid = await mia(page);
 	await seedCourse(page, kid, { name: 'Calpol' });

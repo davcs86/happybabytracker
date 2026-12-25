@@ -73,6 +73,7 @@ type kit struct {
 	Log      *bytes.Buffer
 	Handler  http.Handler // the routes straight to their handlers (legacyHandler)
 	now      time.Time
+	key      string // the Idempotency-Key that do sends, if any
 	srv      *httptest.Server
 	sessions *session.Manager
 }

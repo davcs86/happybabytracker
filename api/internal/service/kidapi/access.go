@@ -82,6 +82,8 @@ func kidWriteOK(w http.ResponseWriter, err error) bool {
 		respondError(w, http.StatusForbidden, "forbidden")
 	case errors.Is(err, store.ErrLastGuardian):
 		respondError(w, http.StatusConflict, "last_guardian")
+	case errors.Is(err, store.ErrKeyReused):
+		respondError(w, http.StatusConflict, "idempotency_key_reused")
 	default:
 		respondInternal(w, err)
 	}

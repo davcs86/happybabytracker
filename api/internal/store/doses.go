@@ -166,25 +166,22 @@ func (s *Store) CreateDose(ctx context.Context, kidID, actorID string, v model.M
 	v.ID, v.KidID, v.CreatedBy, v.UpdatedBy = model.NewID(), kidID, actorID, actorID
 	v.CreatedAt, v.UpdatedAt = unixTime(now.Unix()), unixTime(now.Unix())
 	v.GivenAt = unixTime(v.GivenAt.Unix())
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "medication_doses", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		var found bool
 		if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM medications WHERE id = ? AND kid_id = ?)`, v.MedicationID, kidID).Scan(&found); err != nil {
-			return err
+			return "", err
 		}
 		if !found {
-			return ErrInvalidMedication
+			return "", ErrInvalidMedication
 		}
 		var n int
 		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM medication_doses WHERE kid_id = ?`, kidID).Scan(&n); err != nil {
-			return err
+			return "", err
 		}
 		if n >= constants.MaxMedicationDosesPerKid {
-			return ErrConflict
+			return "", ErrConflict
 		}
-		return takeDose(ctx, tx, v.MedicationID, v.GivenAt, now, func() error {
+		return v.ID, takeDose(ctx, tx, v.MedicationID, v.GivenAt, now, func() error {
 			_, err := tx.ExecContext(ctx, `INSERT INTO medication_doses(`+medicationDoseColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 				v.ID, kidID, v.Note, actorID, actorID, v.CreatedAt.Unix(), v.UpdatedAt.Unix(), v.MedicationID, v.GivenAt.Unix(), v.Amount)
 			return err
@@ -192,6 +189,9 @@ func (s *Store) CreateDose(ctx context.Context, kidID, actorID string, v model.M
 	})
 	if err != nil {
 		return model.MedicationDose{}, err
+	}
+	if again != "" {
+		return s.Dose(ctx, kidID, again)
 	}
 	return v, nil
 }

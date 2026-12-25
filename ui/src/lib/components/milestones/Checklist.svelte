@@ -17,6 +17,7 @@
 	// target's list renders open, so a page without JavaScript shows the item it returns to.
 	let {
 		kidId,
+		requestKey,
 		checklist,
 		marker,
 		target,
@@ -25,6 +26,7 @@
 		now
 	}: {
 		kidId: string;
+		requestKey: string;
 		checklist: MilestoneChecklist;
 		marker: string | null;
 		target: string | null;
@@ -100,6 +102,7 @@
 										class="flex flex-wrap items-center gap-2"
 										use:enhance={forms.stays({ at: item.id })}
 									>
+										<input type="hidden" name="idempotency-key" value={requestKey} />
 										<input type="hidden" name="item" value={item.id} />
 										<Button type="submit" variant="outline" class="px-5"
 											>Reached<span class="sr-only"> {item.text}</span></Button

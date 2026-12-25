@@ -66,19 +66,21 @@ func LoadLegacy(ctx context.Context, st *store.Store, path string) (err error) {
 			err = derr
 		}
 	}()
-	rows, err := w.QueryContext(ctx, `SELECT name FROM legacy.sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name`)
+	// By name: a table here has the columns of the migrations since, too.
+	rows, err := w.QueryContext(ctx, `SELECT name, (SELECT group_concat('"' || c.name || '"', ', ') FROM pragma_table_info(t.name, 'legacy') c)
+		FROM legacy.sqlite_schema t WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name`)
 	if err != nil {
 		return err
 	}
-	var copied []string
+	var copied [][2]string
 	for rows.Next() {
-		var name string
-		if err := rows.Scan(&name); err != nil {
+		var name, columns string
+		if err := rows.Scan(&name, &columns); err != nil {
 			rows.Close()
 			return err
 		}
 		if !slices.Contains(replaced, name) {
-			copied = append(copied, name)
+			copied = append(copied, [2]string{name, columns})
 		}
 	}
 	rows.Close()
@@ -93,8 +95,8 @@ func LoadLegacy(ctx context.Context, st *store.Store, path string) (err error) {
 	// Foreign keys are checked at the commit: a table may reference one copied after it.
 	stmts := []string{`PRAGMA defer_foreign_keys = ON`}
 	stmts = append(stmts, legacyLoad...)
-	for _, name := range copied {
-		stmts = append(stmts, `INSERT INTO main."`+name+`" SELECT * FROM legacy."`+name+`"`)
+	for _, c := range copied {
+		stmts = append(stmts, `INSERT INTO main."`+c[0]+`" (`+c[1]+`) SELECT `+c[1]+` FROM legacy."`+c[0]+`"`)
 	}
 	for _, q := range stmts {
 		if _, err := tx.ExecContext(ctx, q); err != nil {

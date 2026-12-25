@@ -17,7 +17,7 @@ The app is usable with one thumb, holds up in light and dark, and no page scroll
 - The visit conflict message, the used-link page and the two steps to delete a child.
 - The order of Home, the age-based tiles and the two columns at 1280 px.
 
-**Progress.** 83 of the 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, and the answers of the owner of 2026-12-24. Each finding says what was built. Two are open. "Sign in" and the titles of the kit's pages still show "happybabytracker", until the kit has a display name (HB-46). A second Save after a lost answer can still store an entry twice (HB-60, question 15). Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
+**Progress.** 84 of the 85 findings are fixed: a first round on kit 1.5.3, the upgrade to kit v1.7.0, and the answers of the owner of 2026-12-24. Each finding says what was built. One is open: "Sign in" and the titles of the kit's pages still show "happybabytracker", until the kit has a display name (HB-46). Two reviews of the branch found more faults, which are fixed too: a dose given a little early left its time overdue for a day, a finished course stayed overdue without end, and a page left open past midnight still said "tomorrow" on the day itself.
 
 The points under "What matters most" describe the app as it was before the fixes.
 
@@ -37,7 +37,7 @@ The points under "What matters most" describe the app as it was before the fixes
 12. Milestones off: hide the lists, or keep them (HB-67)? **Hide,** as DESIGN 8.5 says and Medication does.
 13. Shared parts: may this app's design take the kit's changes (HB-70, HB-15, HB-74, HB-72, HB-75)? **Yes.**
 14. Words for a lost save: may DESIGN 8.2 take three sentences for "signed out", "somebody else is signed in" and "no answer" (HB-84, HB-85, HB-28, HB-33)? **Yes,** as they stand in DESIGN 8.2.
-15. Doubles after a lost answer: may the methods that add an entry take a request key, medicine doses first (HB-60, HB-85)? **Not now;** it is work of its own. The app would store the key with each entry, which takes a migration in 14 tables and one new sentence.
+15. Doubles after a lost answer: may the methods that add an entry take a request key, medicine doses first (HB-60, HB-85)? **Not now,** on 2026-12-24; **yes,** on 2026-12-25. The app stores the key with each entry, in 14 tables, and has the one new sentence of DESIGN 8.2.
 
 **Found while the fixes were built**
 

@@ -50,22 +50,22 @@ func (t timerTable[T]) create(ctx context.Context, s *Store, kidID, actorID stri
 	if v.InvalidField() != "" {
 		return T{}, ErrInvalidSession
 	}
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, t.table, kidID, actorID, func(tx *sql.Tx) (string, error) {
 		if v.EndedAt == nil {
 			if err := checkNoneRunning(ctx, tx, t.table, kidID); err != nil {
-				return err
+				return "", err
 			}
 			if err := checkOtherNotRunning(ctx, tx, t.other, kidID); err != nil {
-				return err
+				return "", err
 			}
 		}
-		return t.insert(ctx, tx, T(v))
+		return v.ID, t.insert(ctx, tx, T(v))
 	})
 	if err != nil {
 		return T{}, err
+	}
+	if again != "" {
+		return t.get(ctx, s.r, kidID, again)
 	}
 	return T(v), nil
 }

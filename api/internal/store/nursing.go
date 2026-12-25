@@ -71,19 +71,19 @@ func (s *Store) CreateNursing(ctx context.Context, kidID, actorID string, n mode
 	if n.InvalidField() != "" {
 		return model.NursingSession{}, ErrInvalidSession
 	}
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "nursing_sessions", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		if n.EndedAt == nil {
 			if err := checkNoneRunning(ctx, tx, "nursing_sessions", kidID); err != nil {
-				return err
+				return "", err
 			}
 		}
-		return insertNursing(ctx, tx, n)
+		return n.ID, insertNursing(ctx, tx, n)
 	})
 	if err != nil {
 		return model.NursingSession{}, err
+	}
+	if again != "" {
+		return s.Nursing(ctx, kidID, again)
 	}
 	return n, nil
 }

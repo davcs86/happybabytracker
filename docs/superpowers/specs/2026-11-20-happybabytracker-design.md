@@ -479,6 +479,10 @@ logs in.
   the binary and applied at start.
 - Every tracker has its own table with typed columns (6.3). Every entry row carries `kid_id`,
   `created_by`, `updated_by` (parent ids), `created_at`, `updated_at`, and an optional `note`.
+- A method that adds an entry takes an `Idempotency-Key` (22 to 64 letters, digits, `-` or `_`) and keeps it with the
+  entry, with a SHA-256 of what was sent; a key is one per person and table. A repeat answers with the entry as it is
+  now and adds nothing; the same key with other content is 409 `idempotency_key_reused`. The key goes with its entry:
+  once that is deleted, a repeat adds it again **(owner, 2026-12-25)**.
 - Instants are stored in UTC. Calendar dates (birth date, vaccination date, measurement date) are
   stored as dates. Each kid has an IANA time zone, set at creation from the creating device and
   editable; "today", day boundaries and reminder clock times use it **(call)**.

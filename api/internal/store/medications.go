@@ -382,16 +382,16 @@ func (s *Store) CreateMedication(ctx context.Context, kidID, actorID string, v m
 		return model.Medication{}, ErrInvalidSchedule
 	}
 	var out model.Medication
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "medications", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		var err error
 		out, err = createMedicationTx(ctx, tx, kidID, actorID, v, nil, now)
-		return err
+		return out.ID, err
 	})
 	if err != nil {
 		return model.Medication{}, err
+	}
+	if again != "" {
+		return s.Medication(ctx, kidID, again, now)
 	}
 	return out, nil
 }

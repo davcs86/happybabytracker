@@ -110,21 +110,21 @@ func (s *Store) CreatePumping(ctx context.Context, kidID, actorID string, p mode
 	p.ID, p.KidID, p.CreatedBy, p.UpdatedBy = model.NewID(), kidID, actorID, actorID
 	p.CreatedAt, p.UpdatedAt = unixTime(now.Unix()), unixTime(now.Unix())
 	p.StartedAt = unixTime(p.StartedAt.Unix())
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "pumping_sessions", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		_, err := tx.ExecContext(ctx,
 			`INSERT INTO pumping_sessions(`+pumpingColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			p.ID, kidID, p.Note, actorID, actorID, p.CreatedAt.Unix(), p.UpdatedAt.Unix(),
 			p.StartedAt.Unix(), p.DurationSeconds, p.Volume.ML, p.Volume.FlOzHundredths, string(p.Volume.Typed), p.Side)
 		if err != nil {
-			return err
+			return "", err
 		}
-		return replaceSides(ctx, tx, p.ID, p.Sides)
+		return p.ID, replaceSides(ctx, tx, p.ID, p.Sides)
 	})
 	if err != nil {
 		return model.PumpingSession{}, err
+	}
+	if again != "" {
+		return s.Pumping(ctx, kidID, again)
 	}
 	return p, nil
 }

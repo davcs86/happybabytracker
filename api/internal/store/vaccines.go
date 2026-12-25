@@ -101,29 +101,29 @@ func (s *Store) CreateAdministrationIf(ctx context.Context, kidID, actorID strin
 		return model.Administration{}, ErrInvalidAntigens
 	}
 	var out model.Administration
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "vaccine_doses", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		if refuse != nil {
 			doses, err := kidDoses(ctx, tx, kidID)
 			if err != nil {
-				return err
+				return "", err
 			}
 			dismissed, err := dismissals(ctx, tx, kidID, schema)
 			if err != nil {
-				return err
+				return "", err
 			}
 			if err := refuse(doses, dismissed); err != nil {
-				return err
+				return "", err
 			}
 		}
 		var err error
 		out, err = createAdministrationTx(ctx, tx, kidID, actorID, a, nil, now)
-		return err
+		return out.ID, err
 	})
 	if err != nil {
 		return model.Administration{}, err
+	}
+	if again != "" {
+		return s.Administration(ctx, kidID, again)
 	}
 	return out, nil
 }
@@ -214,7 +214,8 @@ func (s *Store) UpdateAdministration(ctx context.Context, kidID, actorID string,
 			return err
 		}
 		rows, err := tx.QueryContext(ctx,
-			`SELECT antigen, given_on, created_by, created_at, visit_id FROM vaccine_doses WHERE kid_id = ? AND administration = ?`, kidID, a.ID)
+			`SELECT antigen, given_on, created_by, created_at, visit_id, request_key, request_hash FROM vaccine_doses
+			 WHERE kid_id = ? AND administration = ?`, kidID, a.ID)
 		if err != nil {
 			return err
 		}
@@ -223,10 +224,12 @@ func (s *Store) UpdateAdministration(ctx context.Context, kidID, actorID string,
 			givenOn   string
 			createdAt int64
 			visit     sql.NullString
+			key       sql.NullString
+			hash      []byte
 		)
 		for rows.Next() {
 			var antigen string
-			if err := rows.Scan(&antigen, &givenOn, &a.CreatedBy, &createdAt, &visit); err != nil {
+			if err := rows.Scan(&antigen, &givenOn, &a.CreatedBy, &createdAt, &visit, &key, &hash); err != nil {
 				rows.Close()
 				return err
 			}
@@ -270,7 +273,10 @@ func (s *Store) UpdateAdministration(ctx context.Context, kidID, actorID string,
 		}
 		a.KidID, a.UpdatedBy, a.CreatedAt, a.UpdatedAt = kidID, actorID, unixTime(createdAt), unixTime(now.Unix())
 		a.VisitID = nullableString(visit)
-		return insertDoses(ctx, tx, a, added)
+		if err := insertDoses(ctx, tx, a, added); err != nil || !key.Valid {
+			return err
+		}
+		return requestKey{key: key.String, hash: hash}.keep(ctx, tx, "vaccine_doses", a.ID)
 	})
 }
 

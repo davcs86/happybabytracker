@@ -15,6 +15,7 @@ import { todayRows } from '#lib/today.js';
 import { KID_COOKIE, PARENT_HOME } from '#lib/server/constants.js';
 import { clearKidCookie, setKidCookie } from '#lib/server/cookie.js';
 import { failAction, failPage, type ApiFailure } from '#lib/server/outcome.js';
+import { newRequestKey, requestKey } from '#lib/server/request-key.js';
 import { redirectSaved } from '#lib/server/saved.js';
 import type { TimerKind } from '#lib/types.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -36,6 +37,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent }) 
 	return {
 		kid: kid.data,
 		now: Date.now(),
+		key: newRequestKey(),
 		running: home.data.running,
 		quickLog: quickLog(home.data.band, home.data.modules, home.data.running, home.data.last),
 		milestoneList: list && checklistTitle(list.ageMonths),
@@ -63,8 +65,17 @@ const settled = (r: ApiFailure, code: string) => r.reason === 'conflict' && r.co
 const formId = async (request: Request) => String((await request.formData()).get('id') ?? '');
 
 function startTimer(kind: 'sleep' | 'tummy', form: 'startSleep' | 'startTummy') {
-	return async ({ locals, params }: { locals: App.Locals; params: { kid: string } }) => {
-		const r = await locals.api.tracker(kind).create(params.kid, {});
+	return async ({
+		request,
+		locals,
+		params
+	}: {
+		request: Request;
+		locals: App.Locals;
+		params: { kid: string };
+	}) => {
+		const key = requestKey(await request.formData());
+		const r = await locals.api.tracker(kind).create(params.kid, {}, key);
 		if (r.ok) return { form, said: `${TRACKER_LABEL[kind]} started` };
 		if (settled(r, 'already_running')) return { form, said: ALREADY_STARTED };
 		return failAction(r, { form });

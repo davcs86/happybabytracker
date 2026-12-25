@@ -96,6 +96,7 @@
 							<CourseCard
 								{course}
 								kidId={data.kid.id}
+								requestKey={data.key}
 								{zone}
 								now={clock.now}
 								filtered={data.filter?.id === course.id}
@@ -124,6 +125,7 @@
 								<CourseCard
 									{course}
 									kidId={data.kid.id}
+									requestKey={data.key}
 									{zone}
 									now={clock.now}
 									filtered={data.filter?.id === course.id}

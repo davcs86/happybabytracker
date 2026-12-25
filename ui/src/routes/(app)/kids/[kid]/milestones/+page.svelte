@@ -93,6 +93,7 @@
 						{#each m.checklists as checklist (`${data.kid.id}:${checklist.ageMonths}`)}
 							<Checklist
 								kidId={data.kid.id}
+								requestKey={data.key}
 								{checklist}
 								marker={marker(checklist.ageMonths)}
 								target={failed?.item ?? data.open}

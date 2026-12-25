@@ -91,7 +91,7 @@ var specCreateBottle = &spec{route: "POST /v1/kids/{kid}/bottles", path: []pathV
 
 // CreateBottle serves POST /v1/kids/{kid}/bottles.
 func (a *API) CreateBottle(ctx context.Context, req *connect.Request[apiv1.CreateBottleRequest]) (*connect.Response[apiv1.CreateBottleResponse], error) {
-	return serve[apiv1.CreateBottleResponse](ctx, a, req.Msg, specCreateBottle, Deps.createBottle)
+	return serveOnce[apiv1.CreateBottleResponse](ctx, a, req, specCreateBottle, Deps.createBottle)
 }
 
 var specGetBottle = &spec{route: "GET /v1/kids/{kid}/bottles/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "bottle", out: outJSON}
@@ -126,7 +126,7 @@ var specCreateDiaper = &spec{route: "POST /v1/kids/{kid}/diapers", path: []pathV
 
 // CreateDiaper serves POST /v1/kids/{kid}/diapers.
 func (a *API) CreateDiaper(ctx context.Context, req *connect.Request[apiv1.CreateDiaperRequest]) (*connect.Response[apiv1.CreateDiaperResponse], error) {
-	return serve[apiv1.CreateDiaperResponse](ctx, a, req.Msg, specCreateDiaper, Deps.createDiaper)
+	return serveOnce[apiv1.CreateDiaperResponse](ctx, a, req, specCreateDiaper, Deps.createDiaper)
 }
 
 var specGetDiaper = &spec{route: "GET /v1/kids/{kid}/diapers/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "diaper", out: outJSON}
@@ -161,7 +161,7 @@ var specCreateMeal = &spec{route: "POST /v1/kids/{kid}/meals", path: []pathValue
 
 // CreateMeal serves POST /v1/kids/{kid}/meals.
 func (a *API) CreateMeal(ctx context.Context, req *connect.Request[apiv1.CreateMealRequest]) (*connect.Response[apiv1.CreateMealResponse], error) {
-	return serve[apiv1.CreateMealResponse](ctx, a, req.Msg, specCreateMeal, Deps.createMeal)
+	return serveOnce[apiv1.CreateMealResponse](ctx, a, req, specCreateMeal, Deps.createMeal)
 }
 
 var specGetMeal = &spec{route: "GET /v1/kids/{kid}/meals/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "meal", out: outJSON}
@@ -196,7 +196,7 @@ var specCreatePumping = &spec{route: "POST /v1/kids/{kid}/pumping", path: []path
 
 // CreatePumping serves POST /v1/kids/{kid}/pumping.
 func (a *API) CreatePumping(ctx context.Context, req *connect.Request[apiv1.CreatePumpingRequest]) (*connect.Response[apiv1.CreatePumpingResponse], error) {
-	return serve[apiv1.CreatePumpingResponse](ctx, a, req.Msg, specCreatePumping, Deps.createPumping)
+	return serveOnce[apiv1.CreatePumpingResponse](ctx, a, req, specCreatePumping, Deps.createPumping)
 }
 
 var specGetPumping = &spec{route: "GET /v1/kids/{kid}/pumping/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "pumping", out: outJSON}
@@ -231,7 +231,7 @@ var specCreateSleep = &spec{route: "POST /v1/kids/{kid}/sleep", path: []pathValu
 
 // CreateSleep serves POST /v1/kids/{kid}/sleep.
 func (a *API) CreateSleep(ctx context.Context, req *connect.Request[apiv1.CreateSleepRequest]) (*connect.Response[apiv1.CreateSleepResponse], error) {
-	return serve[apiv1.CreateSleepResponse](ctx, a, req.Msg, specCreateSleep, Deps.createSleep)
+	return serveOnce[apiv1.CreateSleepResponse](ctx, a, req, specCreateSleep, Deps.createSleep)
 }
 
 var specGetSleep = &spec{route: "GET /v1/kids/{kid}/sleep/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "sleep", out: outJSON}
@@ -273,7 +273,7 @@ var specCreateTummy = &spec{route: "POST /v1/kids/{kid}/tummy", path: []pathValu
 
 // CreateTummy serves POST /v1/kids/{kid}/tummy.
 func (a *API) CreateTummy(ctx context.Context, req *connect.Request[apiv1.CreateTummyRequest]) (*connect.Response[apiv1.CreateTummyResponse], error) {
-	return serve[apiv1.CreateTummyResponse](ctx, a, req.Msg, specCreateTummy, Deps.createTummy)
+	return serveOnce[apiv1.CreateTummyResponse](ctx, a, req, specCreateTummy, Deps.createTummy)
 }
 
 var specGetTummy = &spec{route: "GET /v1/kids/{kid}/tummy/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "tummy", out: outJSON}
@@ -315,7 +315,7 @@ var specCreateNursing = &spec{route: "POST /v1/kids/{kid}/nursing", path: []path
 
 // CreateNursing serves POST /v1/kids/{kid}/nursing.
 func (a *API) CreateNursing(ctx context.Context, req *connect.Request[apiv1.CreateNursingRequest]) (*connect.Response[apiv1.CreateNursingResponse], error) {
-	return serve[apiv1.CreateNursingResponse](ctx, a, req.Msg, specCreateNursing, Deps.createNursing)
+	return serveOnce[apiv1.CreateNursingResponse](ctx, a, req, specCreateNursing, Deps.createNursing)
 }
 
 var specGetNursing = &spec{route: "GET /v1/kids/{kid}/nursing/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "nursing", out: outJSON}
@@ -364,7 +364,7 @@ var specCreateGrowth = &spec{route: "POST /v1/kids/{kid}/growth", path: []pathVa
 
 // CreateGrowth serves POST /v1/kids/{kid}/growth.
 func (a *API) CreateGrowth(ctx context.Context, req *connect.Request[apiv1.CreateGrowthRequest]) (*connect.Response[apiv1.CreateGrowthResponse], error) {
-	return serve[apiv1.CreateGrowthResponse](ctx, a, req.Msg, specCreateGrowth, Deps.createGrowth)
+	return serveOnce[apiv1.CreateGrowthResponse](ctx, a, req, specCreateGrowth, Deps.createGrowth)
 }
 
 var specGetGrowthCurves = &spec{route: "GET /v1/kids/{kid}/growth/curves", path: []pathValue{{"kid_id", "kid"}}, place: placeQuery, wrap: "", out: outJSON}
@@ -406,7 +406,7 @@ var specCreateVisit = &spec{route: "POST /v1/kids/{kid}/visits", path: []pathVal
 
 // CreateVisit serves POST /v1/kids/{kid}/visits.
 func (a *API) CreateVisit(ctx context.Context, req *connect.Request[apiv1.CreateVisitRequest]) (*connect.Response[apiv1.CreateVisitResponse], error) {
-	return serve[apiv1.CreateVisitResponse](ctx, a, req.Msg, specCreateVisit, Deps.createVisit)
+	return serveOnce[apiv1.CreateVisitResponse](ctx, a, req, specCreateVisit, Deps.createVisit)
 }
 
 var specGetVisit = &spec{route: "GET /v1/kids/{kid}/visits/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "visit", out: outJSON}
@@ -448,7 +448,7 @@ var specCreateSymptom = &spec{route: "POST /v1/kids/{kid}/symptoms", path: []pat
 
 // CreateSymptom serves POST /v1/kids/{kid}/symptoms.
 func (a *API) CreateSymptom(ctx context.Context, req *connect.Request[apiv1.CreateSymptomRequest]) (*connect.Response[apiv1.CreateSymptomResponse], error) {
-	return serve[apiv1.CreateSymptomResponse](ctx, a, req.Msg, specCreateSymptom, Deps.createSymptom)
+	return serveOnce[apiv1.CreateSymptomResponse](ctx, a, req, specCreateSymptom, Deps.createSymptom)
 }
 
 var specGetSymptom = &spec{route: "GET /v1/kids/{kid}/symptoms/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "symptom", out: outJSON}
@@ -483,7 +483,7 @@ var specCreateMedication = &spec{route: "POST /v1/kids/{kid}/medications", path:
 
 // CreateMedication serves POST /v1/kids/{kid}/medications.
 func (a *API) CreateMedication(ctx context.Context, req *connect.Request[apiv1.CreateMedicationRequest]) (*connect.Response[apiv1.CreateMedicationResponse], error) {
-	return serve[apiv1.CreateMedicationResponse](ctx, a, req.Msg, specCreateMedication, Deps.createMedication)
+	return serveOnce[apiv1.CreateMedicationResponse](ctx, a, req, specCreateMedication, Deps.createMedication)
 }
 
 var specGetMedication = &spec{route: "GET /v1/kids/{kid}/medications/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "medication", out: outJSON}
@@ -518,7 +518,7 @@ var specCreateDose = &spec{route: "POST /v1/kids/{kid}/medication-doses", path: 
 
 // CreateDose serves POST /v1/kids/{kid}/medication-doses.
 func (a *API) CreateDose(ctx context.Context, req *connect.Request[apiv1.CreateDoseRequest]) (*connect.Response[apiv1.CreateDoseResponse], error) {
-	return serve[apiv1.CreateDoseResponse](ctx, a, req.Msg, specCreateDose, Deps.createDose)
+	return serveOnce[apiv1.CreateDoseResponse](ctx, a, req, specCreateDose, Deps.createDose)
 }
 
 var specGetDose = &spec{route: "GET /v1/kids/{kid}/medication-doses/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "dose", out: outJSON}
@@ -560,7 +560,7 @@ var specCreateVaccination = &spec{route: "POST /v1/kids/{kid}/vaccinations", pat
 
 // CreateVaccination serves POST /v1/kids/{kid}/vaccinations.
 func (a *API) CreateVaccination(ctx context.Context, req *connect.Request[apiv1.CreateVaccinationRequest]) (*connect.Response[apiv1.CreateVaccinationResponse], error) {
-	return serve[apiv1.CreateVaccinationResponse](ctx, a, req.Msg, specCreateVaccination, Deps.createVaccination)
+	return serveOnce[apiv1.CreateVaccinationResponse](ctx, a, req, specCreateVaccination, Deps.createVaccination)
 }
 
 var specGetVaccination = &spec{route: "GET /v1/kids/{kid}/vaccinations/{administration}", path: []pathValue{{"kid_id", "kid"}, {"administration_id", "administration"}}, place: placeNone, wrap: "vaccination", out: outJSON}
@@ -616,7 +616,7 @@ var specCreateMilestone = &spec{route: "POST /v1/kids/{kid}/milestones", path: [
 
 // CreateMilestone serves POST /v1/kids/{kid}/milestones.
 func (a *API) CreateMilestone(ctx context.Context, req *connect.Request[apiv1.CreateMilestoneRequest]) (*connect.Response[apiv1.CreateMilestoneResponse], error) {
-	return serve[apiv1.CreateMilestoneResponse](ctx, a, req.Msg, specCreateMilestone, Deps.createMilestone)
+	return serveOnce[apiv1.CreateMilestoneResponse](ctx, a, req, specCreateMilestone, Deps.createMilestone)
 }
 
 var specGetMilestone = &spec{route: "GET /v1/kids/{kid}/milestones/{entry}", path: []pathValue{{"kid_id", "kid"}, {"entry_id", "entry"}}, place: placeNone, wrap: "milestone", out: outJSON}

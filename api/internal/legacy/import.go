@@ -60,9 +60,10 @@ type shape struct {
 	kit, src, kitKey, srcKey []string
 }
 
-// shapeOf reads t's columns and primary key from the kit's schema through tx.
+// shapeOf reads t's columns and primary key from the kit's schema through tx, without the key of the request that added
+// an entry (0002_request_keys): the legacy service kept none.
 func (t table) shapeOf(ctx context.Context, tx *sql.Tx) (shape, error) {
-	rows, err := tx.QueryContext(ctx, `SELECT name, pk FROM pragma_table_info($1) ORDER BY cid`, t.name)
+	rows, err := tx.QueryContext(ctx, `SELECT name, pk FROM pragma_table_info($1) WHERE name NOT IN ('request_key', 'request_hash') ORDER BY cid`, t.name)
 	if err != nil {
 		return shape{}, fmt.Errorf("legacy: read %s: %w", t.name, err)
 	}

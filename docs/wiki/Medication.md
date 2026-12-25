@@ -41,6 +41,7 @@ Each dose counts for one due time. That time is then on neither Home nor this pa
 - **Early, with the time before given**: it counts for the nearer time. With 08:00 given, a dose at 11:30 is an early 14:00 one.
 - **With the time before missed**: it is the late one until the next time is nearly due. With 08:00 missed, a dose at 11:30 is the late 08:00 one and 14:00 stays due; a dose after 12:30, in the last quarter of the time between, is an early 14:00 one.
 - **Logged twice**: when both of you log the same dose, the second entry counts for no time of its own. The app takes every dose less than 30 minutes after another as the same one, unless the course has two times an hour or less apart.
+- **Pressed again after "No answer"**: for half an hour, and while the page stays open, **Log dose now** in the same card is the same dose, and the app logs it once.
 
 Once a dose was given after a missed time, that time is not asked for any more. Nothing says that it was given. When you move or delete a dose, the app works the times out again from the doses that are left.
 

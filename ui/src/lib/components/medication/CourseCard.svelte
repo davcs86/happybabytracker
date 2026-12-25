@@ -13,6 +13,7 @@
 	let {
 		course,
 		kidId,
+		requestKey,
 		zone,
 		now,
 		filtered = false,
@@ -21,6 +22,7 @@
 	}: {
 		course: Medication;
 		kidId: string;
+		requestKey: string;
 		zone: string;
 		now: number;
 		// The list beside the cards shows this course's doses only.
@@ -79,7 +81,7 @@
 			<p>Next due {inSentence(dueTime(course.nextDue.dueAt, now, zone))}</p>
 		{/if}
 	</div>
-	<DoseForm id={course.id} name={course.name} value={amount} {error}>
+	<DoseForm id={course.id} name={course.name} {requestKey} value={amount} {error}>
 		{#snippet actions()}
 			<Button
 				href="{medicationPath(kidId)}?medication={course.id}#doses-heading"

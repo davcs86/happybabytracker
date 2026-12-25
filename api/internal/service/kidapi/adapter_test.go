@@ -99,6 +99,9 @@ func (k *kit) do(method, path, token string, body any) *httptest.ResponseRecorde
 	if token != "" {
 		req.Header.Set("X-Session-Token", token)
 	}
+	if k.key != "" {
+		req.Header.Set("Idempotency-Key", k.key)
+	}
 	res, err := k.srv.Client().Do(req)
 	if err != nil {
 		k.t.Fatal(err)

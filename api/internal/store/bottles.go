@@ -130,21 +130,21 @@ func (s *Store) CreateBottle(ctx context.Context, kidID, actorID string, b model
 	b.ID, b.KidID, b.CreatedBy, b.UpdatedBy = model.NewID(), kidID, actorID, actorID
 	b.CreatedAt, b.UpdatedAt = unixTime(now.Unix()), unixTime(now.Unix())
 	b.At = unixTime(b.At.Unix())
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "bottle_feeds", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		_, err := tx.ExecContext(ctx,
 			`INSERT INTO bottle_feeds(`+bottleColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			b.ID, kidID, b.Note, actorID, actorID, b.CreatedAt.Unix(), b.UpdatedAt.Unix(),
 			b.At.Unix(), has[0], has[1], has[2], has[3], b.Volume.ML, b.Volume.FlOzHundredths, string(b.Volume.Typed))
 		if err != nil {
-			return err
+			return "", err
 		}
-		return replaceSources(ctx, tx, b.ID, b.Sources)
+		return b.ID, replaceSources(ctx, tx, b.ID, b.Sources)
 	})
 	if err != nil {
 		return model.BottleFeed{}, err
+	}
+	if again != "" {
+		return s.Bottle(ctx, kidID, again)
 	}
 	return b, nil
 }

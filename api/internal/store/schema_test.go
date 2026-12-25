@@ -24,6 +24,10 @@ var replacedTables = []string{"admin_identities", "admins", "identities", "kid_a
 // profileColumns are the parents columns profiles keeps, with id renamed user_id.
 var profileColumns = []string{"display_name", "unit_weight", "unit_length", "unit_volume", "unit_temp", "updated_at"}
 
+// entryTables are the tables whose entries keep the key of the request that added them (0002_request_keys).
+var entryTables = []string{"bottle_feeds", "diapers", "growth_measurements", "meals", "medication_doses", "medications",
+	"milestones_reached", "nursing_sessions", "pumping_sessions", "sleep_sessions", "symptoms", "tummy_sessions", "vaccine_doses", "visits"}
+
 // tableShape is what the equivalence compares of one table: columns, foreign keys, indexes, checks and STRICT.
 type tableShape struct {
 	Columns []string
@@ -33,9 +37,9 @@ type tableShape struct {
 	Strict  bool
 }
 
-// TestMigrationKeepsTheLegacySchema: 0001_happybabytracker holds the 25 domain tables and one_time_tokens exactly as
-// the legacy migrations leave them at schema version 12, each parents (id) reference made users (id), and profiles holds
-// parents' columns beyond the kit's users columns.
+// TestMigrationKeepsTheLegacySchema: the migrations hold the 25 domain tables and one_time_tokens exactly as the legacy
+// ones leave them at schema version 12, each parents (id) reference made users (id) and entryTables with a request's
+// key, and profiles holds parents' columns beyond the kit's users columns.
 func TestMigrationKeepsTheLegacySchema(t *testing.T) {
 	legacy := legacySchemaDB(t)
 	kit := kitSchemaDB(t)
@@ -67,6 +71,9 @@ func TestMigrationKeepsTheLegacySchema(t *testing.T) {
 			continue
 		}
 		w.FKs = usersForParents(w.FKs)
+		if slices.Contains(entryTables, name) {
+			w = withRequestKey(name, w)
+		}
 		compareShape(t, name, g, w)
 	}
 	if kept != 26 {
@@ -107,6 +114,18 @@ func TestMigrationKeepsTheLegacySchema(t *testing.T) {
 	if !slices.Equal(tenant, wantTenant) {
 		t.Errorf("tenant tables = %v, want %v", tenant, wantTenant)
 	}
+}
+
+// withRequestKey adds to an entry table's shape what 0002_request_keys adds.
+func withRequestKey(name string, w tableShape) tableShape {
+	unique := "created_by, request_key"
+	if name == "vaccine_doses" {
+		unique += ", antigen"
+	}
+	w.Columns = append(w.Columns, "request_key TEXT notnull=0 dflt=<nil> pk=0", "request_hash BLOB notnull=0 dflt=<nil> pk=0")
+	w.Indexes = append(w.Indexes, normalise(fmt.Sprintf("CREATE UNIQUE INDEX %[1]s_request ON %[1]s (%[2]s) WHERE request_key IS NOT NULL", name, unique)))
+	slices.Sort(w.Indexes)
+	return w
 }
 
 func compareShape(t *testing.T, name string, got, want tableShape) {

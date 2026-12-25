@@ -17,6 +17,7 @@ import {
 import {
 	GONE,
 	NOT_SAVED,
+	SAME_PRESS_MS,
 	SAVE_FAILED,
 	SECOND_TAP_MS,
 	SHOWN_WITHIN_MS,
@@ -209,6 +210,15 @@ export const stays = (
 	tell: (told: SaveFailure) => void = failedSave
 ): SubmitFunction => {
 	let sentAt = 0;
+	// The kit keeps the key of a form with a field until its save is stored, so the next dose would be the lost one again.
+	let first = { key: '', at: 0 };
+	const renewKey = (formData: FormData) => {
+		const key = formData.get('idempotency-key');
+		if (typeof key !== 'string') return;
+		if (first.key !== key || Math.abs(sentAt - first.at) > SAME_PRESS_MS)
+			first = { key, at: sentAt };
+		formData.set('idempotency-key', `${key}-${first.at.toString(36)}`);
+	};
 	// A load that fails or hangs gives the button back all the same.
 	const shown = async () => {
 		if (guarded) await pause(sentAt + SECOND_TAP_MS - Date.now());
@@ -217,6 +227,7 @@ export const stays = (
 	return sent(
 		({ formData, formElement }) => {
 			sentAt = Date.now();
+			renewKey(formData);
 			const here = stillAt(formElement);
 			const taken = undo?.();
 			return async ({ result, update }) => {

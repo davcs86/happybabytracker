@@ -4,6 +4,7 @@ import { fieldsFailure } from '#lib/server/refused.js';
 import { failPage } from '#lib/server/outcome.js';
 import { findProviders, pickProvider } from '#lib/server/provider-form.js';
 import { readVisitForm, visitApiFailure, visitCreateValues } from '#lib/server/visit-form.js';
+import { newRequestKey, requestKey } from '#lib/server/request-key.js';
 import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -16,6 +17,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies }) => {
 	setKidCookie(cookies, kid.data.id);
 	return {
 		kid: kid.data,
+		key: newRequestKey(),
 		values: visitCreateValues(new Date(), kid.data.timeZone),
 		// Any failure of the state call counts as off (plan 10 B9).
 		providerSearch: search.ok && search.data.enabled
@@ -45,13 +47,15 @@ export const actions: Actions = {
 	save: async ({ request, locals, params }) => {
 		const kid = await locals.api.getKid(params.kid);
 		if (!kid.ok) failPage(kid);
-		const { values, input, fields } = readVisitForm(await request.formData(), {
+		const posted = await request.formData();
+		const { values, input, fields } = readVisitForm(posted, {
 			kind: 'create',
 			zone: kid.data.timeZone
 		});
-		const extra = { form: 'save' as const };
+		const key = requestKey(posted);
+		const extra = { form: 'save' as const, key };
 		if (!input) return fieldsFailure(values, fields, extra);
-		const r = await locals.api.visits.create(kid.data.id, input);
+		const r = await locals.api.visits.create(kid.data.id, input, key);
 		if (!r.ok) return visitApiFailure(values, r, extra);
 		redirectSaved(request, visitsPath(kid.data.id), 'Visit added');
 	}

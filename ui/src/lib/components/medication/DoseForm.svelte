@@ -13,12 +13,14 @@
 	let {
 		id,
 		name,
+		requestKey,
 		value = '',
 		error = null,
 		actions
 	}: {
 		id: string;
 		name: string;
+		requestKey: string;
 		value?: string;
 		error?: string | null;
 		actions?: Snippet;
@@ -59,6 +61,7 @@
 	novalidate
 	use:enhance={logDose}
 >
+	<input type="hidden" name="idempotency-key" value={requestKey} />
 	<input type="hidden" name="medication" value={id} />
 	{#if filter}<input type="hidden" name="filter" value={filter} />{/if}
 	<Field id="dose-amount-{id}" label="Amount (optional)" {error}>

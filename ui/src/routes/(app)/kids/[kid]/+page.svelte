@@ -59,6 +59,7 @@
 			milestoneList={data.milestoneList}
 			entries={data.quickLog}
 			kidId={data.kid.id}
+			requestKey={data.key}
 			{now}
 			message={failed('startSleep', 'startTummy')?.message ?? null}
 		/>

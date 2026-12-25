@@ -39,7 +39,8 @@ async function anasKid(page: Page, kid: NewKid = {}) {
 	return newKid(page, kid);
 }
 async function openBottle(page: Page, kid: { id: string }) {
-	const link = (p: Page) => p.getByRole('link', { name: 'Bottle' });
+	const link = (p: Page) =>
+		p.getByRole('region', { name: 'Quick log' }).getByRole('link', { name: 'Bottle' });
 	const sheet = await openSheet(page, `/kids/${kid.id}`, link, 'Log a bottle');
 	await sheet.getByRole('checkbox', { name: 'Formula' }).check();
 	const volume = sheet.getByLabel('Volume', { exact: true });
@@ -217,6 +218,89 @@ test('a bottle whose answer was lost is not told as not saved, and is on Home on
 	await expect(sheet).toHaveCount(0);
 	await expect(page.getByRole('region', { name: 'Today' })).toContainText('95 ml');
 	expect(await bottles(page, kid)).toBe(1);
+});
+
+// The forms that add an entry, the least each one takes, and the list and the path that show what it stored.
+const ADDS: Record<
+	string,
+	{ list: string; entry: string; fill: (page: Page) => Promise<unknown> }
+> = {
+	'log/diapers': {
+		list: 'timeline',
+		entry: 'log/diapers',
+		fill: (page) => page.getByRole('radio', { name: 'Wet' }).check()
+	},
+	'growth/new': {
+		list: 'growth',
+		entry: 'growth',
+		fill: (page) => page.getByRole('textbox', { name: 'Head circumference' }).fill('40')
+	},
+	'medication/new': {
+		list: 'medication',
+		entry: 'medication',
+		fill: async (page) => {
+			await page.getByLabel('Name', { exact: true }).fill('Vitamin D');
+			await page.getByLabel('Dose', { exact: true }).fill('400 IU');
+		}
+	},
+	'milestones/new': {
+		list: 'milestones',
+		entry: 'milestones',
+		fill: (page) => page.locator('[name="text"]').fill('Waves')
+	},
+	'vaccines/new': {
+		list: 'vaccines',
+		entry: 'vaccines',
+		fill: (page) => page.locator('[name="antigens"][value="typhoid"]').check()
+	},
+	'visits/new': {
+		list: 'visits',
+		entry: 'visits',
+		fill: (page) => page.locator('[name="kind"][value="other"]').check()
+	}
+};
+for (const [form, { list, entry, fill }] of Object.entries(ADDS)) {
+	test(`saved again after its answer was lost, ${form} stores one entry`, async ({ page }) => {
+		const kid = await anasKid(page);
+		await page.goto(`/kids/${kid.id}/${form}`);
+		await page.waitForLoadState('networkidle');
+		await fill(page);
+		const save = page.getByRole('main').getByRole('button', { name: 'Save', exact: true });
+		await page.route(action('save'), lose);
+		await save.click();
+		await expect(page.getByRole('main').getByRole('alert')).toHaveText(NO_ANSWER);
+		await page.unrouteAll({ behavior: 'wait' });
+		await save.click();
+		await expect(page).not.toHaveURL((url) => url.pathname.endsWith(form));
+		const html = await (await page.request.get(`/kids/${kid.id}/${list}`)).text();
+		const stored = html.matchAll(new RegExp(`href="[^"]*/${entry}/([0-9a-f-]{36})["?]`, 'g'));
+		expect(new Set([...stored].map(([, id]) => id)).size).toBe(1);
+	});
+}
+
+test('a bottle saved again after a change says that it was saved before, with the old values', async ({
+	page
+}) => {
+	const kid = await anasKid(page);
+	const { sheet, volume, save } = await openBottle(page, kid);
+	await page.route(action('save'), lose);
+	await save.click();
+	await expect(sheet.getByRole('alert')).toHaveText(NO_ANSWER);
+	await page.unrouteAll({ behavior: 'wait' });
+	await volume.fill('120');
+	await save.click();
+	await expect(sheet.getByRole('alert')).toHaveText(
+		'This was already saved, with the values from before your change. You can change it in the list.'
+	);
+	await expect(volume).toHaveValue('120');
+	await sheet.getByRole('button', { name: 'Close' }).click();
+	await expect(page.getByRole('region', { name: 'Today' })).toContainText('95 ml');
+	expect(await bottles(page, kid)).toBe(1);
+	// The next sheet adds a bottle of its own.
+	const next = await openBottle(page, kid);
+	await next.save.click();
+	await expect(toast(page, 'Bottle logged · 95 ml')).toBeVisible();
+	expect(await bottles(page, kid)).toBe(2);
 });
 
 test('the advanced form of a bottle keeps its sheet when it is refused', async ({ page }) => {
@@ -596,6 +680,26 @@ test.describe('without JavaScript', () => {
 		await page.goto(`/kids/${kid.id}?saved=Call+me`);
 		await expect(status).toHaveCount(0);
 		await expect(page.getByText('Call me')).toHaveCount(0);
+	});
+
+	test('a refused bottle that is saved again and sent twice is one bottle', async ({ page }) => {
+		const kid = await anasKid(page);
+		const path = `/kids/${kid.id}/log/bottles`;
+		await page.goto(path);
+		const key = page.locator('input[name="idempotency-key"]');
+		const sent = await key.inputValue();
+		await page.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(page.getByRole('alert').first()).toBeVisible();
+		await expect(key).toHaveValue(sent);
+		const fields = {
+			'idempotency-key': sent,
+			at: `${new Date().toISOString().slice(0, 10)}T00:00`,
+			contents: 'formula',
+			volume: '95',
+			volume_unit: 'ml'
+		};
+		for (let n = 0; n < 2; n++) await postRedirect(page, `${path}?/save`, fields);
+		expect(await bottles(page, kid)).toBe(1);
 	});
 
 	test('a refused course names what to do above its fields', async ({ page }) => {

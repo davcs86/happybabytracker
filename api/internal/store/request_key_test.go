@@ -1,0 +1,247 @@
+package store
+
+import (
+	"context"
+	"errors"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/davcs86/happybabytracker/api/internal/constants"
+	"github.com/davcs86/happybabytracker/api/internal/model"
+)
+
+// keyed is ctx with a request's key and a hash of the content.
+func keyed(key, content string) context.Context { return WithRequestKey(ctx, key, []byte(content)) }
+
+// adds is one kind of entry: its table, and a call that adds one for a person and returns it.
+type adds struct {
+	table string
+	add   func(ctx context.Context, actorID string, now time.Time) (any, error)
+}
+
+// everyAdd is every kind of entry of k; the timers are finished sessions.
+func everyAdd(t *testing.T, s *Store, k model.Kid, actorID string) []adds {
+	t.Helper()
+	course := mustCourse(t, s, k.ID, actorID, timesCourse(t0.Add(-time.Hour), "20:00"), t0)
+	bottle, pumping, growth := newBottle(t, t0, "breast_milk"), newPumping(t, t0), newGrowth(t, "2026-11-20")
+	end := t0.Add(-time.Minute)
+	return []adds{
+		{"bottle_feeds", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateBottle(ctx, k.ID, by, bottle, now)
+		}},
+		{"diapers", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateDiaper(ctx, k.ID, by, model.Diaper{At: t0, Kind: "wet"}, now)
+		}},
+		{"meals", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateMeal(ctx, k.ID, by, model.Meal{At: t0, What: "Pear"}, now)
+		}},
+		{"pumping_sessions", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreatePumping(ctx, k.ID, by, pumping, now)
+		}},
+		{"sleep_sessions", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateSleep(ctx, k.ID, by, model.SleepSession{StartedAt: t0.Add(-time.Hour), EndedAt: &end}, now)
+		}},
+		{"tummy_sessions", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateTummy(ctx, k.ID, by, model.TummySession{StartedAt: t0.Add(-time.Hour), EndedAt: &end}, now)
+		}},
+		{"nursing_sessions", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateNursing(ctx, k.ID, by, finishedNursing(t0.Add(-time.Hour), end, 60, 60), now)
+		}},
+		{"growth_measurements", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateGrowth(ctx, k.ID, by, growth, now)
+		}},
+		{"visits", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateVisit(ctx, k.ID, by, newVisit(t0), now)
+		}},
+		{"symptoms", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateSymptom(ctx, k.ID, by, newFever(t, t0), now)
+		}},
+		{"medications", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateMedication(ctx, k.ID, by, timesCourse(t0, "08:00", "20:00"), now)
+		}},
+		{"medication_doses", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateDose(ctx, k.ID, by, doseOf(course.ID, t0), now)
+		}},
+		{"milestones_reached", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateMilestone(ctx, k.ID, by, textMilestone("First word", "2026-03-01"), now)
+		}},
+		// Only "other" may come twice on one day.
+		{"vaccine_doses", func(ctx context.Context, by string, now time.Time) (any, error) {
+			return s.CreateAdministration(ctx, k.ID, by, newAdministration("2026-03-12", "other"), now)
+		}},
+	}
+}
+
+func TestARepeatedRequestAddsNoSecondEntry(t *testing.T) {
+	s := openMem(t)
+	ana, bo := mustParent(t, s, "ana"), mustParent(t, s, "bo")
+	k := mustKidIn(t, s, ana.ID, "Lía", "UTC")
+	mustGrant(t, s, k.ID, ana.ID, "bo", model.RoleCaregiver)
+	for _, kind := range everyAdd(t, s, k, ana.ID) {
+		t.Run(kind.table, func(t *testing.T) {
+			before := countRows(t, s, kind.table, k.ID)
+			added := func(want int, after string) {
+				t.Helper()
+				if n := countRows(t, s, kind.table, k.ID) - before; n != want {
+					t.Fatalf("%d added after %s, want %d", n, after, want)
+				}
+			}
+			first, err := kind.add(keyed("key-1", "one"), ana.ID, t0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			again, err := kind.add(keyed("key-1", "one"), ana.ID, t0.Add(time.Minute))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(again, first) {
+				t.Errorf("the repeat got %+v, want the stored %+v", again, first)
+			}
+			added(1, "a repeat")
+			if _, err := kind.add(keyed("key-1", "two"), ana.ID, t0); !errors.Is(err, ErrKeyReused) {
+				t.Errorf("the same key with other content: %v, want ErrKeyReused", err)
+			}
+			added(1, "other content")
+			for _, next := range []struct {
+				what string
+				ctx  context.Context
+				by   string
+			}{{"another key", keyed("key-2", "one"), ana.ID}, {"another person's", keyed("key-1", "one"), bo.ID},
+				{"no key", ctx, ana.ID}, {"no key again", ctx, ana.ID}} {
+				if _, err := kind.add(next.ctx, next.by, t0); err != nil {
+					t.Fatalf("%s: %v", next.what, err)
+				}
+			}
+			added(5, "four other requests")
+		})
+	}
+}
+
+// TestARepeatedRequestIsNotRefused: what the first request stored does not refuse its repeat.
+func TestARepeatedRequestIsNotRefused(t *testing.T) {
+	for _, c := range []struct {
+		name  string
+		table string
+		want  error // what the same content gets with another key
+		add   func(ctx context.Context, s *Store, kidID, actorID string) error
+	}{
+		{"a running sleep", "sleep_sessions", ErrAlreadyRunning, func(ctx context.Context, s *Store, kidID, by string) error {
+			_, err := s.CreateSleep(ctx, kidID, by, model.SleepSession{StartedAt: t0}, t0)
+			return err
+		}},
+		{"a running nursing session", "nursing_sessions", ErrAlreadyRunning, func(ctx context.Context, s *Store, kidID, by string) error {
+			_, err := s.CreateNursing(ctx, kidID, by, model.NursingSession{StartedAt: t0, Side: strp("left")}, t0)
+			return err
+		}},
+		{"a reached milestone", "milestones_reached", ErrDuplicate, func(ctx context.Context, s *Store, kidID, by string) error {
+			_, err := s.CreateMilestone(ctx, kidID, by, itemMilestone("m2-social-1", "2026-02-01"), t0)
+			return err
+		}},
+		{"a recorded vaccine", "vaccine_doses", ErrRecorded, func(ctx context.Context, s *Store, kidID, by string) error {
+			_, err := s.CreateAdministration(ctx, kidID, by, newAdministration("2026-03-12", "polio", "hib"), t0)
+			return err
+		}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			s := openMem(t)
+			ana := mustParent(t, s, "ana")
+			k := mustKid(t, s, ana.ID, "Lía")
+			if err := c.add(keyed("key-1", "one"), s, k.ID, ana.ID); err != nil {
+				t.Fatal(err)
+			}
+			rows := countRows(t, s, c.table, k.ID)
+			if err := c.add(keyed("key-1", "one"), s, k.ID, ana.ID); err != nil {
+				t.Errorf("the repeat: %v", err)
+			}
+			if err := c.add(keyed("key-2", "one"), s, k.ID, ana.ID); !errors.Is(err, c.want) {
+				t.Errorf("another request: %v, want %v", err, c.want)
+			}
+			if n := countRows(t, s, c.table, k.ID); n != rows {
+				t.Errorf("%d rows, want %d", n, rows)
+			}
+		})
+	}
+}
+
+// TestARefusedRequestKeepsNoKey: a save that was refused is sent again with the same key and a correction.
+func TestARefusedRequestKeepsNoKey(t *testing.T) {
+	s, k, ana, course := doseCourse(t)
+	if _, err := s.CreateDose(keyed("key-1", "one"), k.ID, ana.ID, doseOf(model.NewID(), clock(8, 0)), clock(10, 0)); !errors.Is(err, ErrInvalidMedication) {
+		t.Fatalf("got %v, want ErrInvalidMedication", err)
+	}
+	if _, err := s.CreateDose(keyed("key-1", "two"), k.ID, ana.ID, doseOf(course.ID, clock(8, 0)), clock(10, 0)); err != nil {
+		t.Fatal(err)
+	}
+	if n := countRows(t, s, "medication_doses", k.ID); n != 1 {
+		t.Errorf("%d doses, want 1", n)
+	}
+}
+
+// TestARepeatedRequestNeedsItsGrant: a person who has lost the child gets nothing by a key of before.
+func TestARepeatedRequestNeedsItsGrant(t *testing.T) {
+	s := openMem(t)
+	ana, bo := mustParent(t, s, "ana"), mustParent(t, s, "bo")
+	k := mustKid(t, s, ana.ID, "Lía")
+	mustGrant(t, s, k.ID, ana.ID, "bo", model.RoleCaregiver)
+	add := func() error {
+		_, err := s.CreateMeal(keyed("key-1", "one"), k.ID, bo.ID, model.Meal{At: t0, What: "Pear"}, t0)
+		return err
+	}
+	if err := add(); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.RemoveAccess(ctx, k.ID, ana.ID, bo.ID, t0); err != nil {
+		t.Fatal(err)
+	}
+	if err := add(); !errors.Is(err, ErrNotFound) {
+		t.Errorf("without a grant: %v, want ErrNotFound", err)
+	}
+}
+
+// TestAnEditKeepsTheRequestKey: the entry is still the one that the request added, also with every antigen changed.
+func TestAnEditKeepsTheRequestKey(t *testing.T) {
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
+	k := mustKid(t, s, ana.ID, "Lía")
+	add := func() (model.Administration, error) {
+		return s.CreateAdministration(keyed("key-1", "one"), k.ID, ana.ID, newAdministration("2026-03-12", "polio"), t0)
+	}
+	first, err := add()
+	if err != nil {
+		t.Fatal(err)
+	}
+	first.Antigens = []string{"hib", "measles"}
+	if err := s.UpdateAdministration(ctx, k.ID, ana.ID, first, t0); err != nil {
+		t.Fatal(err)
+	}
+	if again, err := add(); err != nil || again.ID != first.ID || !reflect.DeepEqual(again.Antigens, first.Antigens) {
+		t.Errorf("the repeat got %+v, %v; want %+v", again, err, first)
+	}
+	if n := countRows(t, s, "vaccine_doses", k.ID); n != 2 {
+		t.Errorf("%d rows, want 2", n)
+	}
+}
+
+// TestARepeatedRequestPastTheLimit: the entry that filled the list is found by its repeat.
+func TestARepeatedRequestPastTheLimit(t *testing.T) {
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
+	k := mustKid(t, s, ana.ID, "Lía")
+	for range constants.MaxMilestonesPerKid - 1 {
+		execOK(t, s, insertMilestone, model.NewID(), k.ID, nil, "First word", "2026-03-01", nil, ana.ID, ana.ID)
+	}
+	add := func(key string) error {
+		_, err := s.CreateMilestone(keyed(key, "one"), k.ID, ana.ID, textMilestone("First step", "2026-03-01"), t0)
+		return err
+	}
+	if err := add("key-1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := add("key-1"); err != nil {
+		t.Errorf("the repeat: %v", err)
+	}
+	if err := add("key-2"); !errors.Is(err, ErrConflict) {
+		t.Errorf("another request: %v, want ErrConflict", err)
+	}
+}

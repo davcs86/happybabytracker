@@ -28,12 +28,14 @@
 	let {
 		entries,
 		kidId,
+		requestKey,
 		now,
 		milestoneList = null,
 		message = null
 	}: {
 		entries: QuickLogEntry[];
 		kidId: string;
+		requestKey: string;
 		now: Date;
 		// The title of the list that the Milestones page opens.
 		milestoneList?: string | null;
@@ -119,6 +121,7 @@
 								action={entry.kind === 'sleep' ? '?/startSleep' : '?/startTummy'}
 								use:enhance={forms.stays({ guarded: true })}
 							>
+								<input type="hidden" name="idempotency-key" value={requestKey} />
 								<button type="submit" class={LABEL}>{entry.label}</button>
 							</form>
 						{:else}

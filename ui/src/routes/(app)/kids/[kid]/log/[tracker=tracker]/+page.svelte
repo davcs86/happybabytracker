@@ -17,6 +17,7 @@
 	kid={data.kid}
 	kind={data.kind}
 	stage="new"
+	requestKey={form?.key ?? data.key}
 	{title}
 	zone={data.kid.timeZone}
 	{values}

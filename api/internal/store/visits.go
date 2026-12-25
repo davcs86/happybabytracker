@@ -88,24 +88,25 @@ func isPast(v model.Visit, now time.Time) bool { return v.CancelledAt == nil && 
 func (s *Store) CreateVisit(ctx context.Context, kidID, actorID string, v model.Visit, now time.Time) (model.Visit, error) {
 	v.ID, v.KidID, v.CreatedBy, v.UpdatedBy, v.Revision = model.NewID(), kidID, actorID, actorID, 0
 	v.CreatedAt, v.UpdatedAt, v.StartsAt = unixTime(now.Unix()), unixTime(now.Unix()), unixTime(v.StartsAt.Unix())
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "visits", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		var n int
 		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM visits WHERE kid_id = ?`, kidID).Scan(&n); err != nil {
-			return err
+			return "", err
 		}
 		if n >= constants.MaxVisitsPerKid {
-			return ErrConflict
+			return "", ErrConflict
 		}
 		_, err := tx.ExecContext(ctx, `INSERT INTO visits(`+visitColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			v.ID, kidID, v.Note, actorID, actorID, v.CreatedAt.Unix(), v.UpdatedAt.Unix(), v.StartsAt.Unix(), v.DurationMin,
 			string(v.Kind), v.Provider, v.Location, v.OutcomeNotes, nullableUnix(v.CancelledAt), 0, v.ProviderNPI)
-		return err
+		return v.ID, err
 	})
 	if err != nil {
 		return model.Visit{}, err
+	}
+	if again != "" {
+		stored, err := s.Visit(ctx, kidID, again)
+		return stored.Visit, err
 	}
 	return v, nil
 }

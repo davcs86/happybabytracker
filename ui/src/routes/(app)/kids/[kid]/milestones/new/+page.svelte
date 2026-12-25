@@ -54,6 +54,7 @@
 			})
 		})}
 	>
+		<input type="hidden" name="idempotency-key" value={form?.key ?? data.key} />
 		{#if top}
 			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">{top}</Alert.Root>
 		{:else if refused}

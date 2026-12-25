@@ -48,6 +48,8 @@ export const leaveText = (kid: string) =>
 	`You will stop seeing ${kid}. Entries stay for everyone else, and a guardian can invite you again.`;
 /** A second tap this soon after the first one is the same tap: the button stays busy and its list where it is. */
 export const SECOND_TAP_MS = 1000;
+/** After a lost answer, a press within this long is the same one again (SameDoseWithin of constants.go). */
+export const SAME_PRESS_MS = 30 * 60_000;
 /** How long a button waits for the list that shows its change, before it can be pressed again without it. */
 export const SHOWN_WITHIN_MS = 5000;
 /** How many days back a time of an earlier year still has its clock (DESIGN 9). */

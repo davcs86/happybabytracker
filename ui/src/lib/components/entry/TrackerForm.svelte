@@ -15,6 +15,7 @@
 		kid,
 		kind,
 		stage,
+		requestKey,
 		title,
 		zone,
 		values,
@@ -30,6 +31,8 @@
 		kid: { id: string; name: string };
 		kind: TrackerKind;
 		stage: EntryStage;
+		// The key of a form that adds an entry.
+		requestKey?: string;
 		title: string;
 		zone: string;
 		values: EntryValues;
@@ -92,6 +95,9 @@
 			edits: stage !== 'new'
 		})}
 	>
+		{#if requestKey}
+			<input type="hidden" name="idempotency-key" value={requestKey} />
+		{/if}
 		{#if values.advanced === '1'}
 			<input type="hidden" name="advanced" value="1" />
 		{/if}

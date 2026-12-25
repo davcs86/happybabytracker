@@ -33,28 +33,28 @@ func scanMilestone(row rowScanner) (model.Milestone, error) {
 func (s *Store) CreateMilestone(ctx context.Context, kidID, actorID string, m model.Milestone, now time.Time) (model.Milestone, error) {
 	m.ID, m.KidID, m.CreatedBy, m.UpdatedBy = model.NewID(), kidID, actorID, actorID
 	m.CreatedAt, m.UpdatedAt = unixTime(now.Unix()), unixTime(now.Unix())
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
-			return err
-		}
+	again, err := s.addOnce(ctx, "milestones_reached", kidID, actorID, func(tx *sql.Tx) (string, error) {
 		var n int
 		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM milestones_reached WHERE kid_id = ?`, kidID).Scan(&n); err != nil {
-			return err
+			return "", err
 		}
 		if n >= constants.MaxMilestonesPerKid {
-			return ErrConflict
+			return "", ErrConflict
 		}
 		_, err := tx.ExecContext(ctx, `INSERT INTO milestones_reached(`+milestoneColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			m.ID, kidID, m.Note, actorID, actorID, m.CreatedAt.Unix(), m.UpdatedAt.Unix(), m.Item, m.Text, m.ReachedOn)
 		// Ids are random, so only the (kid, catalog item) index can be the violated one.
 		var se *sqlite.Error
 		if errors.As(err, &se) && se.Code() == sqlite3.SQLITE_CONSTRAINT_UNIQUE {
-			return ErrDuplicate
+			return "", ErrDuplicate
 		}
-		return err
+		return m.ID, err
 	})
 	if err != nil {
 		return model.Milestone{}, err
+	}
+	if again != "" {
+		return s.Milestone(ctx, kidID, again)
 	}
 	return m, nil
 }
