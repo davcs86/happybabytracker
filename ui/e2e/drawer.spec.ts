@@ -79,6 +79,24 @@ test.describe('as Ana', () => {
 		await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
 	});
 
+	test('a sheet opened again asks the server again', async ({ page }) => {
+		const list = await growthList(page);
+		await openSheet(page, list, addLink, 'Add a measurement');
+		const dialog = sheet(page, 'Add a measurement');
+		await dialog.getByLabel('Note').fill('kept');
+		await expect(dialog.getByLabel('Note')).toHaveValue('kept');
+		await dialog.getByRole('button', { name: 'Cancel' }).click();
+		await expect(dialog).toBeHidden();
+		const asked = page.waitForResponse(
+			(r) => new URL(r.url()).pathname === `${list}/new/__data.json`,
+			{ timeout: 5000 }
+		);
+		await addLink(page).click();
+		await expect(dialog).toBeVisible();
+		await asked;
+		await expect(dialog.getByLabel('Note')).toHaveValue('');
+	});
+
 	test('Back closes the sheet', async ({ page }) => {
 		const list = await growthList(page);
 		await openSheet(page, list, addLink, 'Add a measurement');

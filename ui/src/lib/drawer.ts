@@ -29,12 +29,14 @@ export const withKit = (kit: DrawerRoutes | undefined): DrawerRoutes =>
 
 const openDrawer = () => (page.state as { drawer?: DrawerState }).drawer;
 
+/** Drops the answer of the last preload, which would be given again however old it is. Nothing is loaded by it. */
+export const forgetPreload = () => invalidate(() => false, true);
+
 /** Loads the page in the open sheet again, which shows the data that it was opened with; the sheet stays. */
 export async function reloadSheet() {
 	const sheet = openDrawer();
 	if (!sheet) return;
-	// Nothing is loaded by this: it drops the answer of the last preload, which would be given again.
-	await invalidate(() => false, true);
+	await forgetPreload();
 	const result = await preloadData(sheet.href);
 	// Closed meanwhile, it must not come back.
 	if (openDrawer() !== sheet || result.type !== 'loaded' || result.status !== 200) return;

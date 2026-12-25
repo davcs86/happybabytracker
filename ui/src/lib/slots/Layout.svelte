@@ -10,7 +10,7 @@
 		type NavEntry
 	} from '@hom3lab/tenant-kit-ui';
 	import KidSwitcher from '../components/KidSwitcher.svelte';
-	import { withKit } from '../drawer.js';
+	import { forgetPreload, withKit } from '../drawer.js';
 	import { adminNav, parentNav } from '../nav.js';
 	import { SAVED } from '../constants.js';
 	import { PRODUCT } from '../product.js';
@@ -44,6 +44,10 @@
 		return page.form?.said ?? SAVED.find((s) => s === word);
 	});
 	const routes = $derived(withKit(drawer));
+	// A sheet closed and opened again would show the data of its first opening, the time in its form included.
+	$effect(() => {
+		if ((page.state as { drawer?: unknown }).drawer) void forgetPreload();
+	});
 	// A parent's tabs and the child's sections, or the admin's parents list, before the kit's entries.
 	const all = $derived<NavEntry[]>(
 		shell
