@@ -151,9 +151,9 @@
 				Removes {kid.name} and everything logged for them, for everyone who has access. It is permanent
 				and immediate. You confirm twice.
 			</p>
-			<Button href="{settingsHref}#delete" variant="destructive" class="whitespace-normal"
-				>Delete all data for {kid.name}…</Button
-			>
+			<Button href="{settingsHref}#delete" variant="destructive">
+				Delete all data for {kid.name}…
+			</Button>
 		</section>
 	</div>
 </div>

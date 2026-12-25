@@ -198,13 +198,7 @@
 					<p class="text-[14.5px] leading-normal">This browser cannot receive notifications.</p>
 				{:else if support !== 'ios'}
 					{#if support === 'ready'}
-						<Button
-							type="button"
-							disabled={busy}
-							aria-describedby="enable-help"
-							class="whitespace-normal"
-							onclick={enable}
-						>
+						<Button type="button" disabled={busy} aria-describedby="enable-help" onclick={enable}>
 							Turn on notifications on this device
 						</Button>
 					{/if}

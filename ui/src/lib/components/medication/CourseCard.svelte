@@ -87,7 +87,7 @@
 				href="{medicationPath(kidId)}?medication={course.id}#doses-heading"
 				aria-current={filtered ? 'true' : undefined}
 				variant="outline"
-				class="max-w-full px-4 text-center whitespace-normal aria-[current=true]:border-primary aria-[current=true]:bg-accent"
+				class="aria-[current=true]:border-primary aria-[current=true]:bg-accent"
 			>
 				Show doses<span class="sr-only"> of {course.name}</span>
 			</Button>

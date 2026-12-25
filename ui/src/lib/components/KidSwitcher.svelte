@@ -52,9 +52,7 @@
 			>
 			{#if age.corrected}
 				<!-- Wraps: the weeks at birth at its end are why there is a corrected age. -->
-				<span
-					class="text-(length:--font-size-meta-sm) font-normal whitespace-normal text-muted-foreground"
-				>
+				<span class="text-(length:--font-size-meta-sm) font-normal text-muted-foreground">
 					<span class="sr-only">, </span>{age.corrected}
 				</span>
 			{/if}

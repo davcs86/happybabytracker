@@ -11,10 +11,7 @@
 	const LOOKS = {
 		delete: [
 			'max-w-[448px] border-t pt-4',
-			cn(
-				buttonVariants({ variant: 'destructive' }),
-				'flex w-full cursor-pointer whitespace-normal'
-			),
+			cn(buttonVariants({ variant: 'destructive' }), 'flex w-full cursor-pointer'),
 			'gap-2.5 pt-3'
 		],
 		row: [
@@ -86,12 +83,7 @@
 		<SaveAlert {told} />
 		{@render children()}
 		<div class="flex gap-2">
-			<Button
-				type="submit"
-				variant="destructive"
-				{disabled}
-				class="min-w-0 flex-1 shrink px-3 whitespace-normal"
-			>
+			<Button type="submit" variant="destructive" {disabled} class="min-w-0 flex-1 shrink px-3">
 				{confirm}
 			</Button>
 			<Button href={page.url.pathname} variant="outline" class="px-5" onclick={cancel}>

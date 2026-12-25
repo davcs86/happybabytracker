@@ -127,7 +127,7 @@
 								>
 									<input type="hidden" name="username" value={g.username} />
 									<input type="hidden" name="role" value={target} />
-									<Button type="submit" variant="outline" class="max-w-full whitespace-normal">
+									<Button type="submit" variant="outline">
 										<span aria-hidden="true">Make {target}</span>
 										<span class="sr-only">Make {g.displayName} a {target}</span>
 									</Button>
@@ -138,7 +138,7 @@
 									use:enhance={stays({ undo: undoOf(g, 'Access restored'), again, guarded: true })}
 								>
 									<input type="hidden" name="parent_id" value={g.parentId} />
-									<Button type="submit" variant="outline" class="max-w-full whitespace-normal">
+									<Button type="submit" variant="outline">
 										<span aria-hidden="true">Remove access</span>
 										<span class="sr-only">Remove {g.displayName}’s access to {data.kid.name}</span>
 									</Button>
