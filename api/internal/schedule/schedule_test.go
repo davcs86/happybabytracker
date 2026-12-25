@@ -305,6 +305,8 @@ func TestAnswered(t *testing.T) {
 	short := course(times("07:45", "08:00", "08:20"), start, "")
 	midnight := course(times("23:30", "00:30"), start, "")
 	night := course(times("09:00"), at(t, "2026-03-20 00:00 +0100"), "")
+	three := course(every(3), at(t, "2026-01-05 08:00 +0000"), "")
+	seventy := course(times("13:00", "14:10"), start, "")
 	for _, c := range []struct {
 		name   string
 		course Course
@@ -331,6 +333,12 @@ func TestAnswered(t *testing.T) {
 		{"08:00 open, the third belongs to the second", thrice, utc, "10:55 11:25 11:50", "08:00 14:00"},
 		{"08:00 given, twice around the middle", thrice, utc, "08:05 10:50 11:05", "08:00"},
 		{"08:00 open, twice around the last quarter", thrice, utc, "12:25 12:35", "08:00"},
+		{"08:00 open, logged twice, the second in the lead of 11:00", three, utc, "10:10 10:35", "08:00 11:00"},
+		{"08:00 open, logged twice, the second where the lead begins", three, utc, "10:10 10:30", "08:00 11:00"},
+		{"08:00 open, logged twice, the second before the lead", three, utc, "10:10 10:29", "08:00"},
+		{"08:00 open, logged three times, the last in the lead", three, utc, "10:08 10:20 10:35", "08:00 11:00"},
+		{"70 minutes apart, the first entry past the middle", seventy, utc, "13:36 13:50", "13:00 14:10"},
+		{"70 minutes apart, the first entry in the middle", seventy, utc, "13:35 13:50", "13:00"},
 		{"each past the middle", thrice, utc, "07:40 11:35 18:35", "08:00 14:00 22:00"},
 		{"each past the middle, the first one open", thrice, utc, "11:35 18:35", "08:00 14:00"},
 		{"close ones, one dose in the lead of both", pair, utc, "13:55", "14:00"},
@@ -382,7 +390,8 @@ func TestAnswered(t *testing.T) {
 }
 
 // Whatever the doses, each answers one due time at most and with a reason, and one more dose takes no answer away unless it
-// is the same one as another.
+// is the same one as another. One logged again answers a due time at most 30 minutes after it too, when the first entry of its
+// group lies past the middle between that time and the one before; no other due time so soon after a dose stays open.
 func TestAnsweredProperties(t *testing.T) {
 	madrid := mustLoc(t, "Europe/Madrid")
 	rnd := rand.New(rand.NewPCG(1, 2))
@@ -408,11 +417,12 @@ func TestAnsweredProperties(t *testing.T) {
 		near := func(i int) bool {
 			return i > 0 && i < len(doses) && doses[i].Sub(doses[i-1]) < 30*time.Minute
 		}
-		var own []time.Time
+		var own, first []time.Time // first[i] is the first entry of the group of doses[i].
 		for _, given := range doses {
 			if len(own) == 0 || given.Sub(own[len(own)-1]) >= 30*time.Minute || closeTimes(c) {
 				own = append(own, given)
 			}
+			first = append(first, own[len(own)-1])
 		}
 		all := Answered(c, madrid, doses)
 		free := slices.Clone(own)
@@ -424,6 +434,16 @@ func TestAnsweredProperties(t *testing.T) {
 			if before.Before(c.StartAt) || all[before.Unix()] {
 				share = 2
 			}
+			again := slices.IndexFunc(doses, func(given time.Time) bool {
+				i := slices.IndexFunc(doses, given.Equal)
+				ahead := d.Sub(given)
+				return !given.Equal(first[i]) && 0 < ahead && ahead <= 30*time.Minute && 2*d.Sub(first[i]) < gap
+			})
+			if again >= 0 {
+				// The first of the group answers this one or the time before.
+				free = slices.DeleteFunc(free, first[again].Equal)
+				continue
+			}
 			i := slices.IndexFunc(free, func(given time.Time) bool {
 				ahead := d.Sub(given)
 				return given.Before(next) && (ahead <= 30*time.Minute || time.Duration(share)*ahead < gap)
@@ -432,6 +452,15 @@ func TestAnsweredProperties(t *testing.T) {
 				t.Fatalf("%+v: %v answers %v", c, doses, d.In(madrid))
 			}
 			free = slices.Delete(free, i, i+1)
+		}
+		for i, given := range doses {
+			due, ok := Next(c, madrid, given)
+			if !ok || due.Sub(given) > 30*time.Minute || closeTimes(c) {
+				continue
+			}
+			if before, _ := Previous(c, madrid, due); !all[due.Unix()] && 2*due.Sub(first[i]) < due.Sub(before) {
+				t.Fatalf("%+v: %v leave %v open", c, doses, due.In(madrid))
+			}
 		}
 		if i := rnd.IntN(len(doses) + 1); i < len(doses) && (closeTimes(c) || !near(i) && !near(i+1)) {
 			for due := range Answered(c, madrid, slices.Delete(slices.Clone(doses), i, i+1)) {

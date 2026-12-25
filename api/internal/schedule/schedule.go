@@ -157,16 +157,16 @@ func Previous(c Course, loc *time.Location, t time.Time) (time.Time, bool) {
 
 // Answered is the set of the course's due times, in unix seconds, that the doses given at these times, ascending, answer:
 // each dose at most one, the due time after it when it is early for that, else the one before. The same dose logged again,
-// less than SameDoseWithin after the first of its group, answers none.
+// less than SameDoseWithin after the first of its group, answers only a due time that it is within the lead of.
 func Answered(c Course, loc *time.Location, doses []time.Time) map[int64]bool {
 	answered := map[int64]bool{}
 	apart := closest(c.Schedule) > constants.CloseDueTimes
 	var first time.Time
 	for i, given := range doses {
-		if apart && i > 0 && given.Sub(first) < constants.SameDoseWithin {
-			continue
+		again := apart && i > 0 && given.Sub(first) < constants.SameDoseWithin
+		if !again {
+			first = given
 		}
-		first = given
 		due, ok := Next(c, loc, given)
 		until := due
 		if !ok {
@@ -174,6 +174,13 @@ func Answered(c Course, loc *time.Location, doses []time.Time) map[int64]bool {
 		}
 		before, own := Previous(c, loc, until)
 		own = own && !before.Before(c.StartAt)
+		if again {
+			// The one dose may have been for either time, and asking again for one that was given is the worse mistake.
+			if ok && due.Sub(given) <= constants.DoseDoneLead && 2*due.Sub(first) < due.Sub(before) {
+				answered[due.Unix()] = true
+			}
+			continue
+		}
 		if !ok || !early(given, before, due, own && !answered[before.Unix()]) {
 			if own {
 				answered[before.Unix()] = true

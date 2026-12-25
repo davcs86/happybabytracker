@@ -777,9 +777,13 @@ object; the timeline filtered to sickness shows the course **(call)**.
   are done are worked out from the course's last 50 doses, whatever the order in which they were logged,
   and again when one is moved or deleted; before the first of the 50 no time counts as given.
 - A dose less than 30 minutes after another is the same dose, logged by both parents, and counts for no
-  time of its own; the 30 minutes run from the first of such a group. A course with two due times an hour
-  or less apart, over midnight too, has no such group: there a late dose and the next one can lie that
-  close, and asking again for a dose that was given is the worse mistake **(call, 2026-12-25)**.
+  time of its own; the 30 minutes run from the first of such a group. One entry of it can settle a
+  second due time: when the first counts for the time before, a later one at most 30 minutes before the
+  next time marks that done too, if the first is nearer to it than to the time before. Every 3 hours
+  from 08:00, with 08:00 missed and one dose logged at 10:10 and at 10:35, 11:00 is not asked for. A
+  course with two due times an hour or less apart, over midnight too, has no such group: there a late
+  dose and the next one can lie that close, and asking again for a dose that was given is the worse
+  mistake **(call, 2026-12-25)**.
 - A due time that has no dose when one was given after it was missed: it is on no list and not sent any
   more. Its row is `expired`, never `done`, as nothing may say that it was given. Other times for a course
   bring no time back that has passed and was done. Of the times ahead, the first that no dose answers is

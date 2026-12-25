@@ -479,6 +479,47 @@ func TestALateDoseLoggedTwiceLeavesTheNextTimeDue(t *testing.T) {
 	}
 }
 
+// 08:00 is missed, and the parents log one dose at 10:10 and at 10:35, in either order: 11:00 is not asked for again.
+func TestADoseLoggedTwiceNearTheNextTimeSettlesIt(t *testing.T) {
+	for name, given := range map[string][]time.Time{
+		"the later one first":   {clock(10, 35), clock(10, 10)},
+		"the earlier one first": {clock(10, 10), clock(10, 35)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newHousehold(t, "UTC")
+			v := mustCourse(t, h.s, h.kid.ID, h.ana.ID, everyCourse(clock(8, 0), 3), clock(7, 0))
+			var sent []string
+			for now := clock(7, 0); !now.After(clock(14, 0)); now = now.Add(time.Minute) {
+				if now.Equal(clock(10, 40)) {
+					for _, at := range given {
+						mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(v.ID, at), now)
+					}
+				}
+				for _, due := range h.tick(t, now)[v.ID] {
+					sent = append(sent, now.Format("15:04")+" for "+unixTime(due).Format("15:04"))
+				}
+				if now.Before(clock(10, 40)) || now.Equal(clock(14, 0)) {
+					continue
+				}
+				got, err := h.s.Medication(ctx, h.kid.ID, v.ID, now)
+				if err != nil {
+					t.Fatal(err)
+				}
+				home, err := h.s.DueEntries(ctx, h.kid.ID, time.Hour, now, now.Add(6*time.Hour))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got.Overdue != nil || !got.NextDue.Equal(clock(14, 0)) || len(home) != 1 || !home[0].DueAt.Equal(clock(14, 0)) {
+					t.Fatalf("at %v: overdue %v, next %v, Home %+v; want 14:00 alone", now, got.Overdue, got.NextDue, home)
+				}
+			}
+			if want := []string{"08:00 for 08:00", "14:00 for 14:00"}; !slices.Equal(sent, want) {
+				t.Errorf("pushed %v, want %v", sent, want)
+			}
+		})
+	}
+}
+
 // 11:20 is the same dose as 11:00, and 11:40 is another one, for 14:00: also when 11:20 is logged last. A dose logged before
 // the first of a group moves it: with 10:50, 11:05 is no dose for 14:00 any more, which was not sent yet.
 func TestADoseLoggedLaterMovesTheGroups(t *testing.T) {
