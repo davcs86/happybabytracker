@@ -136,6 +136,47 @@ func TestAdministrationCRUD(t *testing.T) {
 	}
 }
 
+// A date that is edited onto another record's, or a vaccine added to a record, would record an injection twice as a second save does.
+func TestAnEditDoesNotRecordAVaccineTwice(t *testing.T) {
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
+	k, other := mustKid(t, s, ana.ID, "Lía"), mustKid(t, s, ana.ID, "Noa")
+	mustAdministration(t, s, other.ID, ana.ID, newAdministration("2026-02-04", "ipv"))
+	first := mustAdministration(t, s, k.ID, ana.ID, newAdministration("2026-02-01", "ipv", "hib"))
+	second := mustAdministration(t, s, k.ID, ana.ID, newAdministration("2026-03-01", "ipv", "pcv"))
+	mustAdministration(t, s, k.ID, ana.ID, newAdministration("2026-02-01", "rv"))
+	travel := mustAdministration(t, s, k.ID, ana.ID, newAdministration("2026-02-01", "other"))
+	twin := mustAdministration(t, s, k.ID, ana.ID, newAdministration("2026-03-02", "other"))
+	edit := func(name string, a model.Administration, on string, want error, antigens ...string) {
+		t.Helper()
+		before, err := s.Doses(ctx, k.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a.GivenOn, a.Antigens = on, antigens
+		if err := s.UpdateAdministration(ctx, k.ID, ana.ID, a, t0.Add(time.Hour)); !errors.Is(err, want) {
+			t.Errorf("%s: %v, want %v", name, err, want)
+		}
+		if after, err := s.Doses(ctx, k.ID); want != nil && (err != nil || !reflect.DeepEqual(after, before)) {
+			t.Errorf("%s: %v, stored %+v", name, err, after)
+		}
+	}
+	edit("onto the other date", second, "2026-02-01", ErrRecorded, "ipv", "pcv")
+	edit("onto the other date, the shared one taken out", second, "2026-02-01", nil, "pcv")
+	edit("the shared one added", second, "2026-02-01", ErrRecorded, "hib", "pcv")
+	edit("back to its own date", second, "2026-03-01", nil, "ipv", "pcv")
+	edit("to another date", first, "2026-02-02", nil, "ipv", "hib")
+	edit("to the date of another kid's", first, "2026-02-04", nil, "ipv", "hib")
+	edit("two other products", twin, travel.GivenOn, nil, "other")
+	// Recorded twice before this rule: its other fields can be changed still, and it can be moved away.
+	execOK(t, s, `UPDATE vaccine_doses SET given_on = '2026-03-01' WHERE administration = ?`, first.ID)
+	note := "left thigh"
+	first.Note = &note
+	edit("the note of one that is there twice", first, "2026-03-01", nil, "ipv", "hib")
+	edit("a vaccine more for one that is there twice", first, "2026-03-01", ErrRecorded, "ipv", "hib", "pcv")
+	edit("one that is there twice, moved away", first, "2026-02-01", nil, "ipv", "hib")
+}
+
 func TestAdministrationAntigenSet(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")

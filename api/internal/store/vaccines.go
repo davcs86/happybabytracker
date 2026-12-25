@@ -203,7 +203,7 @@ func kidDoses(ctx context.Context, q querier, kidID string) ([]model.VaccineDose
 }
 
 // UpdateAdministration replaces every editable field and the antigen set of a.ID, which must belong to kidID; kept
-// antigens keep their row ids. actorID needs an active grant.
+// antigens keep their row ids. actorID needs an active grant; ErrRecorded for an antigen that is new on its date.
 func (s *Store) UpdateAdministration(ctx context.Context, kidID, actorID string, a model.Administration, now time.Time) error {
 	set, ok := canonicalAntigens(a.Antigens)
 	if !ok {
@@ -214,18 +214,19 @@ func (s *Store) UpdateAdministration(ctx context.Context, kidID, actorID string,
 			return err
 		}
 		rows, err := tx.QueryContext(ctx,
-			`SELECT antigen, created_by, created_at, visit_id FROM vaccine_doses WHERE kid_id = ? AND administration = ?`, kidID, a.ID)
+			`SELECT antigen, given_on, created_by, created_at, visit_id FROM vaccine_doses WHERE kid_id = ? AND administration = ?`, kidID, a.ID)
 		if err != nil {
 			return err
 		}
 		var (
 			stored    []string
+			givenOn   string
 			createdAt int64
 			visit     sql.NullString
 		)
 		for rows.Next() {
 			var antigen string
-			if err := rows.Scan(&antigen, &a.CreatedBy, &createdAt, &visit); err != nil {
+			if err := rows.Scan(&antigen, &givenOn, &a.CreatedBy, &createdAt, &visit); err != nil {
 				rows.Close()
 				return err
 			}
@@ -240,18 +241,25 @@ func (s *Store) UpdateAdministration(ctx context.Context, kidID, actorID string,
 		if len(stored) == 0 {
 			return ErrNotFound
 		}
+		var added []string
+		for _, antigen := range set {
+			if !slices.Contains(stored, antigen) {
+				added = append(added, antigen)
+			}
+		}
+		moved := added
+		if a.GivenOn != givenOn {
+			moved = set
+		}
+		if err := notRecorded(ctx, tx, kidID, a.ID, a.GivenOn, moved); err != nil {
+			return err
+		}
 		for _, antigen := range stored {
 			if !slices.Contains(set, antigen) {
 				if _, err := tx.ExecContext(ctx,
 					`DELETE FROM vaccine_doses WHERE kid_id = ? AND administration = ? AND antigen = ?`, kidID, a.ID, antigen); err != nil {
 					return err
 				}
-			}
-		}
-		var added []string
-		for _, antigen := range set {
-			if !slices.Contains(stored, antigen) {
-				added = append(added, antigen)
 			}
 		}
 		if _, err := tx.ExecContext(ctx,
