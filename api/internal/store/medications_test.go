@@ -776,13 +776,19 @@ func TestNoopEditRewritesNoRowInTheLookback(t *testing.T) {
 }
 
 // A course's overdue dose is what the Due list shows for it at the same moment, and stays when the list drops it: until a
-// dose is given or the next one is due.
+// dose is given or the next one is due, or would be if the course went on.
 func TestMedicationOverdue(t *testing.T) {
 	at := func(d time.Time) *time.Time { return &d }
 	expired := func(t *testing.T, s *Store, now time.Time) {
 		t.Helper()
 		mustMaterialise(t, s, now)
 		if err := s.Expire(ctx, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	endsToday := func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+		v.EndOn = strp("2026-11-20")
+		if _, err := s.UpdateMedication(ctx, kid, actor, v, clock(10, 40)); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -815,8 +821,11 @@ func TestMedicationOverdue(t *testing.T) {
 		"given before it was due": {times: []string{"10:06"}, now: clock(11, 30), want: at(clock(10, 6)), dropped: true, setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
 			mustDose(t, s, kid, actor, doseOf(v.ID, clock(9, 20)), clock(10, 2))
 		}},
-		"the last one of a course that is over": {times: []string{"23:30"}, now: clock(80, 0), want: at(clock(23, 30)), dropped: true, setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
-			v.EndOn = strp("2026-11-20")
+		"the last one of a course that is over":                        {times: []string{"23:30"}, now: clock(47, 29), want: at(clock(23, 30)), dropped: true, setup: endsToday},
+		"a course that is over, once its next one would have been due": {times: []string{"23:30"}, now: clock(47, 30), setup: endsToday},
+		"the same inside a longer window":                              {times: []string{"10:06", "23:30"}, minutes: 1440, now: clock(34, 6), setup: endsToday},
+		"as needed since it was missed": {times: []string{"10:06"}, now: clock(11, 30), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
+			v.Schedule = schedule.Schedule{Kind: schedule.KindNone}
 			if _, err := s.UpdateMedication(ctx, kid, actor, v, clock(10, 40)); err != nil {
 				t.Fatal(err)
 			}
@@ -834,12 +843,7 @@ func TestMedicationOverdue(t *testing.T) {
 				t.Fatal(err)
 			}
 		}},
-		"the last day is just over": {times: []string{"23:30"}, now: clock(24, 10), want: at(clock(23, 30)), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
-			v.EndOn = strp("2026-11-20")
-			if _, err := s.UpdateMedication(ctx, kid, actor, v, clock(10, 40)); err != nil {
-				t.Fatal(err)
-			}
-		}},
+		"the last day is just over": {times: []string{"23:30"}, now: clock(24, 10), want: at(clock(23, 30)), setup: endsToday},
 		"ended as of yesterday once it was due": {times: []string{"10:06"}, now: clock(10, 50), setup: func(t *testing.T, s *Store, kid, actor string, v model.Medication) {
 			v.EndOn = strp("2026-11-19")
 			if _, err := s.UpdateMedication(ctx, kid, actor, v, clock(10, 40)); err != nil {

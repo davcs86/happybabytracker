@@ -82,6 +82,13 @@ func (a courseTiming) course() schedule.Course {
 	return c
 }
 
+// endless is the course without its last day.
+func (a courseTiming) endless() schedule.Course {
+	c := a.course()
+	c.EndOn = ""
+	return c
+}
+
 func (a courseTiming) same(b courseTiming) bool {
 	return a.Kind == b.Kind && a.EveryHours == b.EveryHours && slices.Equal(a.Times, b.Times) && a.StartAt.Equal(b.StartAt) &&
 		a.Active == b.Active && (a.EndOn == nil) == (b.EndOn == nil) && (a.EndOn == nil || *a.EndOn == *b.EndOn)
@@ -300,7 +307,7 @@ func readMedications(ctx context.Context, q querier, kidID, id string, now time.
 }
 
 // readOverdue fills in each course's missed dose at now: while the kid's Due list has it, and after that until a dose is
-// given or the next one is due. at is a course's place in list, which has its last doses already.
+// given or its Next is due. at is a course's place in list, which has its last doses already.
 func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medication, at map[string]int, now time.Time) error {
 	var (
 		zone    string
@@ -323,7 +330,9 @@ func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medi
 		if !ok {
 			continue
 		}
-		if last := list[i].LastDose; e.DueAt.After(listed) || last == nil || last.GivenAt.Before(e.DueAt) {
+		last := list[i].LastDose
+		missed := !e.Next.IsZero() && (last == nil || last.GivenAt.Before(e.DueAt))
+		if e.DueAt.After(listed) || missed {
 			list[i].Overdue = &e.DueAt
 		}
 	}

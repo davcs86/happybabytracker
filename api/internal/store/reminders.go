@@ -378,7 +378,8 @@ func (s *Store) RemindersHealthy(ctx context.Context, now time.Time) (bool, erro
 	return !bad, nil
 }
 
-// DueEntry is a reminder on the home Due list; Next is its course's following occurrence, zero when there is none.
+// DueEntry is a reminder on the home Due list; Next is its course's following due time, past the course's last day too, and
+// zero for a course without a schedule.
 type DueEntry struct {
 	model.Reminder
 	Name string
@@ -428,7 +429,7 @@ func dueEntries(ctx context.Context, q querier, kidID string, loc *time.Location
 			return err
 		}
 		e.KidID, e.MedicationID, e.DueAt, e.Name = v.KidID, v.ID, unixTime(due), v.Name
-		if next, ok := schedule.Next(timingOf(v).course(), loc, e.DueAt); ok {
+		if next, ok := schedule.Next(timingOf(v).endless(), loc, e.DueAt); ok {
 			e.Next = next
 		}
 		open := timingOf(v).covers(e.DueAt, loc) && (e.State == "pending" || e.State == "expired")
