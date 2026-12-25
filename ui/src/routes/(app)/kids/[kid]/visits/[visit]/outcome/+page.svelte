@@ -15,11 +15,13 @@
 	} from '#lib/constants.js';
 	import { inSentence, when } from '#lib/dates.js';
 	import { saved } from '#lib/saved.svelte.js';
+	import { MINUTE, ticking } from '#lib/now.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
+	const clock = ticking(() => data.now, MINUTE);
 	const values = $derived(form?.values ?? data.values);
 	// After a stale save the page shows the visit as it is now, with what was typed.
 	const current = $derived(form?.current ?? data.current);
@@ -58,7 +60,7 @@
 {#snippet info()}
 	<p class="text-[13.5px] text-muted-foreground">
 		{VISIT_KIND_LABEL[data.visit.kind]}, {inSentence(
-			when(data.visit.startsAt, data.now, data.kid.timeZone)
+			when(data.visit.startsAt, clock.now, data.kid.timeZone)
 		)}
 	</p>
 	<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">

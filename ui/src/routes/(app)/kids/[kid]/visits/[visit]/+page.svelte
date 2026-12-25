@@ -18,12 +18,14 @@
 		visitOutcomePath
 	} from '#lib/paths.js';
 	import { hasOutcome, visitRecordLines } from '#lib/visits.js';
+	import { MINUTE, ticking } from '#lib/now.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import { pageForms } from '#lib/saved.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
+	const clock = ticking(() => data.now, MINUTE);
 	const visit = $derived(data.visit);
 	const zone = $derived(data.kid.timeZone);
 	const label = $derived(VISIT_KIND_LABEL[visit.kind]);
@@ -35,14 +37,14 @@
 		...visit.linked.growth.map((g) => ({
 			id: g.id,
 			module: 'Growth',
-			detail: dayHeading(g.measuredOn, data.now, zone),
+			detail: dayHeading(g.measuredOn, clock.now, zone),
 			href: growthEntryPath(data.kid.id, g.id),
 			drawer: 'Edit measurement'
 		})),
 		...visit.linked.vaccinations.map((a) => ({
 			id: a.id,
 			module: 'Vaccines',
-			detail: dayHeading(a.givenOn, data.now, zone),
+			detail: dayHeading(a.givenOn, clock.now, zone),
 			href: `${vaccinesPath(data.kid.id)}/${a.id}`,
 			drawer: 'Edit vaccination'
 		})),
@@ -79,7 +81,7 @@
 			<Badge>{VISIT_STATUS_LABEL[visit.status]}</Badge>
 		</div>
 		<p class="text-[15px]">
-			{when(visit.startsAt, data.now, zone)} · {visit.durationMin} min
+			{when(visit.startsAt, clock.now, zone)} · {visit.durationMin} min
 		</p>
 		{#if where}<p class="text-[15px] [overflow-wrap:anywhere]">{where}</p>{/if}
 		{#if visit.note}<p class="text-[15px] [overflow-wrap:anywhere]">Reason: {visit.note}</p>{/if}

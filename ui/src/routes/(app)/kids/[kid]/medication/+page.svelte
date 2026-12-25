@@ -9,19 +9,23 @@
 	import { courseCurrent } from '#lib/medication.js';
 	import { when } from '#lib/dates.js';
 	import { doseEntryPath, medicationNewPath } from '#lib/paths.js';
+	import { MINUTE, ticking } from '#lib/now.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
+	import { todayInOrUtc } from '#lib/time-zone.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
+	const clock = ticking(() => data.now, MINUTE);
 	const zone = $derived(data.kid.timeZone);
+	const today = $derived(todayInOrUtc(zone, new Date(clock.now)));
 	// A course with a missed dose comes first; the API's order otherwise.
 	const current = $derived(
 		data.courses
-			.filter((c) => courseCurrent(c, data.today))
+			.filter((c) => courseCurrent(c, today))
 			.sort((a, b) => Number(!a.overdue) - Number(!b.overdue))
 	);
-	const rest = $derived(data.courses.filter((c) => !courseCurrent(c, data.today)));
+	const rest = $derived(data.courses.filter((c) => !courseCurrent(c, today)));
 	const nameOf = (id: string) => data.courses.find((c) => c.id === id)?.name ?? 'Medication';
 
 	const failed = $derived(form?.form === 'log' ? form : null);
@@ -90,7 +94,7 @@
 								{course}
 								kidId={data.kid.id}
 								{zone}
-								now={data.now}
+								now={clock.now}
 								filtered={data.filter?.id === course.id}
 								amount={failure?.values.amount}
 								error={failure?.message}
@@ -118,7 +122,7 @@
 									{course}
 									kidId={data.kid.id}
 									{zone}
-									now={data.now}
+									now={clock.now}
 									filtered={data.filter?.id === course.id}
 									amount={failure?.values.amount}
 									error={failure?.message}
@@ -150,7 +154,7 @@
 				{:else}
 					<ul class="flex flex-col gap-2.5">
 						{#each data.doses as dose (dose.id)}
-							{@const given = when(dose.givenAt, data.now, zone)}
+							{@const given = when(dose.givenAt, clock.now, zone)}
 							<li>
 								<!-- eslint-disable svelte/no-navigation-without-resolve -- the dose page's path helper, absolute like the other links to pages without JavaScript -->
 								<a

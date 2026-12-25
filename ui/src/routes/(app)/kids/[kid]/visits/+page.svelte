@@ -8,11 +8,13 @@
 	import { when } from '#lib/dates.js';
 	import { visitNewPath, visitPath } from '#lib/paths.js';
 	import type { VisitRow } from '#lib/types.js';
+	import { MINUTE, ticking } from '#lib/now.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
+	const clock = ticking(() => data.now, MINUTE);
 	const zone = $derived(data.kid.timeZone);
 	const path = $derived(resolve('/(app)/kids/[kid]/visits', { kid: data.kid.id }));
 	const empty = $derived(
@@ -45,7 +47,7 @@
 					<div class="min-w-0 flex-1 [overflow-wrap:anywhere]">
 						<h3 class="text-[15px] font-semibold">{VISIT_KIND_LABEL[visit.kind]}</h3>
 						<p class="text-[13.5px] text-muted-foreground">
-							{when(visit.startsAt, data.now, zone)}
+							{when(visit.startsAt, clock.now, zone)}
 						</p>
 						{#if visit.provider}<p class="text-[13.5px] text-muted-foreground">
 								{visit.provider}

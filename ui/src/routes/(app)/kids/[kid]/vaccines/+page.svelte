@@ -14,12 +14,14 @@
 	import { pageForms } from '#lib/saved.svelte.js';
 	import type { VaccineGroup as Group } from '#lib/types.js';
 	import { antigenName, windowLabel } from '#lib/vaccines.js';
+	import { MINUTE, ticking } from '#lib/now.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
-	const given = (date: string) => inSentence(dayHeading(date, data.now, data.kid.timeZone));
+	const clock = ticking(() => data.now, MINUTE);
+	const given = (date: string) => inSentence(dayHeading(date, clock.now, data.kid.timeZone));
 	const guardian = $derived(data.kid.role === 'guardian');
 	const schema = $derived(data.chosen ? data.vaccines.schema : null);
 	const done = (g: Group) => ['given', 'dismissed', 'available'].includes(g.status);
@@ -83,7 +85,7 @@
 				{guardian}
 				open={!openFirstOnly || i === 0}
 				zone={data.kid.timeZone}
-				now={data.now}
+				now={clock.now}
 			/>
 		{/each}
 	</div>
@@ -143,7 +145,7 @@
 								{guardian}
 								open={false}
 								zone={data.kid.timeZone}
-								now={data.now}
+								now={clock.now}
 							/>
 						{/each}
 					</div>
@@ -214,7 +216,7 @@
 									{:else if line.status === 'given' && line.givenOn}
 										Given {given(line.givenOn)}
 									{:else}
-										{windowLabel(line, data.now, data.kid.timeZone)}
+										{windowLabel(line, clock.now, data.kid.timeZone)}
 									{/if}
 								</p>
 							</li>

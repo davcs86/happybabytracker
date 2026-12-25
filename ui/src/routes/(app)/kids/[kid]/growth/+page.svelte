@@ -13,12 +13,14 @@
 	import { lacksTable, MEASURE_LABEL, MEASURE_TAB } from '#lib/growth-chart.js';
 	import { systemOf } from '#lib/growth-units.js';
 	import { growthMeasurePath, growthNewPath } from '#lib/paths.js';
+	import { MINUTE, ticking } from '#lib/now.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import { pageForms } from '#lib/saved.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
+	const clock = ticking(() => data.now, MINUTE);
 	const forms = pageForms();
 	const system = $derived(systemOf(data.units));
 	const selectedRow = $derived(data.rows.find((r) => r.id === data.selected) ?? null);
@@ -122,7 +124,7 @@
 					selected={data.selected}
 					selectHref={(id) => `${growthMeasurePath(data.kid.id, data.measure)}&sel=${id}`}
 					zone={data.kid.timeZone}
-					now={data.now}
+					now={clock.now}
 				/>
 			</section>
 
@@ -166,7 +168,7 @@
 					units={data.units}
 					measure={data.measure}
 					zone={data.kid.timeZone}
-					now={data.now}
+					now={clock.now}
 				/>
 			{/if}
 			<section aria-labelledby="list-heading" class="flex flex-col gap-2.5">
@@ -178,7 +180,7 @@
 					measure={data.measure}
 					selected={data.selected}
 					zone={data.kid.timeZone}
-					now={data.now}
+					now={clock.now}
 				/>
 			</section>
 		{/if}

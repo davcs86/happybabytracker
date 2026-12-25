@@ -13,6 +13,7 @@
 	import TodaySummary from '#lib/components/TodaySummary.svelte';
 	import { HOME_DUE_MAX, leaveText } from '#lib/constants.js';
 	import { dueLines } from '#lib/due.js';
+	import { SECOND, ticking } from '#lib/now.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import { pageForms } from '#lib/saved.svelte.js';
 	import type { PageProps } from './$types';
@@ -22,11 +23,8 @@
 	const forms = pageForms();
 
 	// One clock for every "x ago" and running timer on the page.
-	let now = $state(new Date());
-	$effect(() => {
-		const id = setInterval(() => (now = new Date()), 1000);
-		return () => clearInterval(id);
-	});
+	const clock = ticking(Date.now, SECOND);
+	const now = $derived(new Date(clock.now));
 
 	const timers = $derived<Timer[]>([
 		...(data.running.sleep ? [{ kind: 'sleep' as const, entry: data.running.sleep }] : []),

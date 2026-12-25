@@ -10,17 +10,15 @@
 	import { dayHeading } from '#lib/dates.js';
 	import { SECTION_HEADING } from '#lib/components/home.js';
 	import { sinceLast } from '#lib/timeline.js';
+	import { SECOND, ticking } from '#lib/now.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { TimelineType } from '#lib/types.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	let now = $state(new Date());
-	$effect(() => {
-		const id = setInterval(() => (now = new Date()), 1000);
-		return () => clearInterval(id);
-	});
+	const clock = ticking(Date.now, SECOND);
+	const now = $derived(new Date(clock.now));
 	const since = $derived(data.last && data.running ? sinceLast(data.last, data.running, now) : []);
 	const timers = $derived<Timer[]>([
 		...(data.running?.sleep ? [{ kind: 'sleep' as const, entry: data.running.sleep }] : []),

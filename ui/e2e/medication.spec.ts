@@ -378,6 +378,34 @@ test('a missed dose shows on its course as it does on Home, and that course come
 	await expect(iron.getByText(`${clock(missed)} · overdue`)).toBeVisible();
 });
 
+test('a page left open past midnight names its days anew, also once a phone has stopped its timers', async ({
+	page
+}) => {
+	test.skip(clock(Date.now()) > '23:57', 'the day would be over before the page has opened');
+	const kid = await mia(page);
+	const start = minute(0);
+	const next = Date.parse(start) + 24 * H;
+	const { id } = await seedCourse(page, kid, { name: 'Iron drops', every: 24, start });
+	await seedDose(page, kid, id);
+	await page.clock.install();
+	await page.goto(pageUrl(kid));
+	const iron = card(page, 'Iron drops');
+	await untilHydrated(amountOf(iron));
+	await expect(iron).toContainText(`Next due tomorrow ${clock(next)}`);
+	await expect(iron).toContainText(/Last dose logged at \d/);
+
+	// Out of sight no timer runs; the page is looked at again the next day.
+	await page.clock.pauseAt(Date.now() + MS_PER_MINUTE);
+	await page.clock.setSystemTime(Date.parse(ymd(next)) + MS_PER_MINUTE / 2);
+	await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+	await expect(iron).toContainText(`Next due ${clock(next)}`);
+	await expect(iron).toContainText(/Last dose logged yesterday \d/);
+
+	// In sight its timer does it.
+	await page.clock.fastForward(24 * H);
+	await expect(iron).toContainText(/Last dose logged \d+ \w{3}/);
+});
+
 const toast = (page: Page, text: string) =>
 	page.locator('[data-sonner-toast]').filter({ hasText: text });
 

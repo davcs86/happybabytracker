@@ -5,11 +5,13 @@
 	import { Alert, Button } from '@hom3lab/tenant-kit-ui';
 	import { checklistTitle, domainLabel, openChecklist, reachedLabel } from '#lib/milestones.js';
 	import { milestoneEntryPath, milestoneNewPath } from '#lib/paths.js';
+	import { MINUTE, ticking } from '#lib/now.svelte.js';
 	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
+	const clock = ticking(() => data.now, MINUTE);
 	const m = $derived(data.milestones);
 	const current = $derived(m.checklists.find((c) => c.position === 'current') ?? null);
 	const shown = $derived(openChecklist(m.checklists));
@@ -42,7 +44,7 @@
 		<span>{text}</span>
 		{#if detail}<span class="text-sm text-muted-foreground">{detail}</span>{/if}
 		<span class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-			{reachedLabel(reachedOn, data.now, data.kid.timeZone)}
+			{reachedLabel(reachedOn, clock.now, data.kid.timeZone)}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the entry page's path helper, absolute like the other links to pages without JavaScript -->
 			<Button
 				href={milestoneEntryPath(data.kid.id, id)}
@@ -96,7 +98,7 @@
 								target={failed?.item ?? data.open}
 								{failed}
 								zone={data.kid.timeZone}
-								now={data.now}
+								now={clock.now}
 							/>
 						{/each}
 					</div>

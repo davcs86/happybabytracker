@@ -1,6 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
 import { doseLoggedPath, loggedDose } from '#lib/paths.js';
-import { todayInOrUtc } from '#lib/time-zone.js';
 import { ID_PATTERN, NOT_FOUND_MESSAGE } from '#lib/server/constants.js';
 import { setKidCookie } from '#lib/server/cookie.js';
 import { doseApiFailure, readDoseForm } from '#lib/server/medication-form.js';
@@ -29,7 +28,6 @@ export const load: PageServerLoad = async ({ locals, params, cookies, url }) => 
 	return {
 		kid: kid.data,
 		now: Date.now(),
-		today: todayInOrUtc(kid.data.timeZone),
 		courses: courses.data,
 		filter,
 		doses: doses.data.items,
