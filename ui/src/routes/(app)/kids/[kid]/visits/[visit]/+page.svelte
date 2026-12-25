@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '$app/forms';
-		import { Alert, Badge, Button, buttonVariants, toast } from '@hom3lab/tenant-kit-ui';
-	import { CHOICE_CLASS } from '#lib/components/field.js';
+	import { MediaQuery } from 'svelte/reactivity';
+	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
+	import { SECTION_HEADING } from '#lib/components/home.js';
+	import { Alert, Badge, Button } from '@hom3lab/tenant-kit-ui';
+	import { CHOICE_CLASS, LEGEND_CLASS } from '#lib/components/field.js';
 	import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL } from '#lib/constants.js';
+	import { dayHeading, when } from '#lib/dates.js';
 	import {
 		growthEntryPath,
 		medicationEntryPath,
@@ -13,28 +17,34 @@
 		visitEditPath,
 		visitOutcomePath
 	} from '#lib/paths.js';
-	import { hasOutcome, visitRecordDate, visitRecordLines, visitWhenLong } from '#lib/visits.js';
+	import { hasOutcome, visitRecordLines } from '#lib/visits.js';
+	import { MINUTE, ticking } from '#lib/now.svelte.js';
+	import { PRODUCT } from '#lib/product.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
+	const clock = ticking(() => data.now, MINUTE);
 	const visit = $derived(data.visit);
 	const zone = $derived(data.kid.timeZone);
 	const label = $derived(VISIT_KIND_LABEL[visit.kind]);
 	const where = $derived([visit.provider, visit.location].filter(Boolean).join(' · '));
 	const outcome = $derived(hasOutcome(visit));
+	// The keyboard's order is the page's: notes before the buttons, but the left column first on a wide screen.
+	const wide = new MediaQuery('min-width: 1280px');
 	const records = $derived([
 		...visit.linked.growth.map((g) => ({
 			id: g.id,
 			module: 'Growth',
-			detail: visitRecordDate(g.measuredOn),
+			detail: dayHeading(g.measuredOn, clock.now, zone),
 			href: growthEntryPath(data.kid.id, g.id),
 			drawer: 'Edit measurement'
 		})),
 		...visit.linked.vaccinations.map((a) => ({
 			id: a.id,
 			module: 'Vaccines',
-			detail: visitRecordDate(a.givenOn),
+			detail: dayHeading(a.givenOn, clock.now, zone),
 			href: `${vaccinesPath(data.kid.id)}/${a.id}`,
 			drawer: 'Edit vaccination'
 		})),
@@ -54,26 +64,11 @@
 		['full', 'With details', 'Includes the child’s name, the doctor, the place and the reason']
 	] as const;
 
-	// Without JavaScript the Cancel link reloads the page, which closes the confirm.
-	function closeConfirm(e: MouseEvent & { currentTarget: HTMLElement }) {
-		const details = e.currentTarget.closest('details');
-		if (!details) return;
-		e.preventDefault();
-		details.open = false;
-	}
-
-	// The visit page is no sheet, so its own toast says what the button did.
-	const done =
-		(message: string): SubmitFunction =>
-		() =>
-		async ({ result, update }) => {
-			await update({ reset: false });
-			if (result.type === 'redirect' || result.type === 'success') toast(message);
-		};
+	const forms = pageForms();
 </script>
 
 <svelte:head>
-	<title>{label} · {data.kid.name} · happybabytracker</title>
+	<title>{label} · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- path helpers, absolute like the other links to pages without JavaScript -->
@@ -85,16 +80,59 @@
 			<h1>{label}</h1>
 			<Badge>{VISIT_STATUS_LABEL[visit.status]}</Badge>
 		</div>
-		<p class="text-[15px]">{visitWhenLong(visit, zone)}</p>
+		<p class="text-[15px]">
+			{when(visit.startsAt, clock.now, zone)} · {visit.durationMin} min
+		</p>
 		{#if where}<p class="text-[15px] [overflow-wrap:anywhere]">{where}</p>{/if}
 		{#if visit.note}<p class="text-[15px] [overflow-wrap:anywhere]">Reason: {visit.note}</p>{/if}
 		<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">Times are in {zone}</p>
 	</div>
 
-	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
+	{#snippet afterVisit()}
+		<div class="contents xl:col-start-2 xl:row-start-2 xl:flex xl:flex-col xl:gap-[18px]">
+			{#if visit.outcomeNotes}
+				<section aria-labelledby="after-heading" class="flex flex-col gap-2.5">
+					<h2 id="after-heading" class={SECTION_HEADING}>After the visit</h2>
+					<p class="text-[15px] [overflow-wrap:anywhere] whitespace-pre-line">
+						{visit.outcomeNotes}
+					</p>
+				</section>
+			{/if}
+			{#if records.length > 0}
+				<section aria-labelledby="recorded-heading" class="flex flex-col gap-2.5">
+					<h2 id="recorded-heading" class={SECTION_HEADING}>Recorded at this visit</h2>
+					<ul class="flex flex-col gap-2.5">
+						{#each records as record (record.id)}
+							<li>
+								<a
+									href={record.href}
+									data-drawer={record.drawer}
+									class="flex min-h-14 items-center gap-3 rounded-xl border bg-card px-3 py-2 hover:bg-accent"
+								>
+									<span class="text-[15px] font-semibold">{record.module}</span>
+									<span
+										class="min-w-0 flex-1 text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground"
+									>
+										{record.detail}
+									</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+		</div>
+	{/snippet}
+
+	{#if outcome && !wide.current}{@render afterVisit()}{/if}
+
+	<div class="contents xl:col-start-1 xl:row-start-2 xl:flex xl:flex-col xl:gap-[18px]">
 		{#if form?.form === 'status' && form.message}
-			<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{form.message}</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
+				{form.message}
+			</Alert.Root>
 		{/if}
+		<SaveAlert told={forms.told()} />
 		<div class="flex flex-wrap gap-2">
 			<Button
 				href={visitEditPath(data.kid.id, visit.id)}
@@ -103,11 +141,20 @@
 				class="px-5">Edit visit</Button
 			>
 			{#if visit.status === 'cancelled'}
-				<form method="POST" action="?/restore" use:enhance={done('Visit restored')}>
+				<form
+					method="POST"
+					action="?/restore"
+					use:enhance={forms.stays({ said: 'Visit restored', guarded: true })}
+				>
 					<Button type="submit" variant="outline" class="px-5">Restore visit</Button>
 				</form>
-			{:else}
-				<form method="POST" action="?/cancel" use:enhance={done('Visit cancelled')}>
+			{:else if !outcome}
+				<!-- The API refuses to cancel a visit with notes or records. -->
+				<form
+					method="POST"
+					action="?/cancel"
+					use:enhance={forms.stays({ said: 'Visit cancelled', guarded: true })}
+				>
 					<Button type="submit" variant="outline" class="px-5">Cancel visit</Button>
 				</form>
 			{/if}
@@ -128,9 +175,7 @@
 				class="flex flex-col gap-2.5"
 			>
 				<fieldset role="radiogroup" aria-labelledby="calendar-legend" class="flex flex-col gap-1">
-					<legend id="calendar-legend" class="mb-1 p-0 text-[13px] text-muted-foreground"
-						>Add to calendar</legend
-					>
+					<legend id="calendar-legend" class={LEGEND_CLASS}>Add to calendar</legend>
 					{#each CALENDAR as [value, label, description] (value)}
 						<div class="flex flex-col">
 							<label class="flex min-h-11 items-center gap-3 text-[15px]">
@@ -157,97 +202,43 @@
 			</form>
 		{/if}
 
-		<!-- Two steps without JavaScript: the confirm exists only inside the opened details.
-		     A failure reopens it, so its message shows after a full-page POST too. -->
-		<details class="max-w-[448px] border-t pt-4" open={!!del?.message}>
-			<summary
-				class="{buttonVariants({
-					variant: 'destructive'
-				})} w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden"
-				>Delete visit</summary
-			>
-			<form
-				method="POST"
-				action="?/delete"
-				class="flex flex-col gap-2.5 pt-3"
-				use:enhance={done('Visit deleted')}
-			>
-				{#if del?.message}
-					<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{del.message}</Alert.Root>
-				{/if}
-				{#if consequences.length > 0}
-					<p class="text-[13.5px]">This visit recorded:</p>
-					<ul class="list-disc pl-5 text-[13.5px]">
-						{#each consequences as line (line)}<li>{line}</li>{/each}
-					</ul>
-					<!-- CSS shows the sentence while the box is unticked, so this works without JavaScript. -->
-					<div class="group/linked flex flex-col">
-						<label class="flex min-h-11 items-center gap-3 text-[15px]">
-							<input
-								type="checkbox"
-								id="visit-delete-linked"
-								name="linked"
-								value="delete"
-								checked
-								class={CHOICE_CLASS}
-							/>
-							Also delete these records
-						</label>
-						<p
-							class="hidden text-[13.5px] text-muted-foreground group-has-[#visit-delete-linked:not(:checked)]/linked:block"
-						>
-							The records stay in Growth, Vaccines and Medication.
-						</p>
-					</div>
-				{:else}
-					<p class="text-[13.5px]">This deletes the visit.</p>
-				{/if}
-				<div class="flex gap-2">
-					<Button type="submit" variant="destructive" class="flex-1">Yes, delete this visit</Button>
-					<Button
-						href={visitPath(data.kid.id, visit.id)}
-						variant="outline"
-						class="px-5"
-						onclick={closeConfirm}>Cancel</Button
+		<DeleteReveal
+			trigger="Delete visit"
+			confirm="Yes, delete this visit"
+			message={del?.message}
+			told={forms.told('delete')}
+			submit={forms.follows('Visit deleted', { at: 'delete' })}
+		>
+			{#if consequences.length > 0}
+				<p>This visit recorded:</p>
+				<ul class="list-disc pl-5">
+					{#each consequences as line (line)}<li>{line}</li>{/each}
+				</ul>
+				<!-- CSS shows the sentence while the box is unticked, so this works without JavaScript. -->
+				<div class="group/linked flex flex-col">
+					<label class="flex min-h-11 items-center gap-3 text-[15px]">
+						<input
+							type="checkbox"
+							id="visit-delete-linked"
+							name="linked"
+							value="delete"
+							checked
+							class={CHOICE_CLASS}
+						/>
+						Also delete these records
+					</label>
+					<p
+						class="hidden text-muted-foreground group-has-[#visit-delete-linked:not(:checked)]/linked:block"
 					>
+						The records stay in Growth, Vaccines and Medication.
+					</p>
 				</div>
-			</form>
-		</details>
+			{:else}
+				<p>This deletes the visit.</p>
+			{/if}
+		</DeleteReveal>
 	</div>
 
-	{#if outcome}
-		<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
-			{#if visit.outcomeNotes}
-				<section aria-labelledby="after-heading" class="flex flex-col gap-2.5">
-					<h2 id="after-heading" class="text-lg font-semibold">After the visit</h2>
-					<p class="text-[15px] [overflow-wrap:anywhere] whitespace-pre-line">
-						{visit.outcomeNotes}
-					</p>
-				</section>
-			{/if}
-			{#if records.length > 0}
-				<section aria-labelledby="recorded-heading" class="flex flex-col gap-2.5">
-					<h2 id="recorded-heading" class="text-lg font-semibold">Recorded at this visit</h2>
-					<ul class="flex flex-col gap-2.5">
-						{#each records as record (record.id)}
-							<li>
-								<a
-									href={record.href}
-									data-drawer={record.drawer}
-									class="flex min-h-14 items-center gap-3 rounded-xl border bg-card px-3 py-2 hover:bg-accent"
-								>
-									<span class="text-[15px] font-semibold">{record.module}</span>
-									<span
-										class="min-w-0 flex-1 text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground"
-										>{record.detail}</span
-									>
-								</a>
-							</li>
-						{/each}
-					</ul>
-				</section>
-			{/if}
-		</div>
-	{/if}
+	{#if outcome && wide.current}{@render afterVisit()}{/if}
 </div>
 <!-- eslint-enable svelte/no-navigation-without-resolve -->

@@ -24,7 +24,7 @@ Rules that apply to every component:
 |---|---|---|
 | `default` (primary) | `--primary` fill, `--primary-foreground` text | the one main action per screen or sheet |
 | `outline` (secondary) | `--card` fill, 1 px `--border` | every other action |
-| `destructive` (confirm) | `--card` fill, **1.5 px** `--destructive` border and text | only the second step of a destructive action |
+| `destructive` (confirm) | `--card` fill, **1.5 px** `--destructive` border and text | a Delete at the end of a form or page *(owner, 2026-12-24)*, and the second step of every destructive action |
 | `ghost` | no fill, `--primary` text, underline on hover | inline text actions ("Older", "Show more") |
 | `icon` | 48 × 48, `outline` look | repeated row actions (Edit pencil, Choose a date) |
 | `toast` | text only, `--toast-link`, 44 px | action inside a toast |
@@ -87,7 +87,7 @@ Forms use `novalidate`; the product's messages replace browser bubbles. Dates us
 ## 3. Checkbox, RadioGroup, Switch
 
 - **Checkbox**: 20 × 20 box, radius 4, 1 px border (`--foreground` mixed 55 % into `--background`), `--background` fill; checked = `--primary` fill and border with a 14 px white check. Sits inside a ≥ 44 px row; the label is part of the hit area. Native `input[type=checkbox]` with `appearance: none`; use the shadcn `Checkbox` only where a native input is impossible.
-- **RadioGroup** (single choice in a sheet: theme, role, source): a `fieldset` + `legend` (13 px muted); rows are `label`s, min-height 60 (64 for the data-source rows), radius 12, padding `8 12`, gap 12, 1 px `--border` on `--card`; radio 20 px (border as the checkbox, checked = `--primary` border and a 9 px `--primary` dot); text 15/600 + one-line description 13 / 1.4 muted; optional 24-28 px decorative swatch at the end. Selected row = `--accent` fill + `--primary` border (1.5 px on source rows). The whole row is the target.
+- **RadioGroup** (single choice in a sheet: theme, role, source): a `fieldset` + `legend` (the look of a field's label, 13.5/600, as every group of a form *(owner, 2026-12-24; before 13 px muted)*); rows are `label`s, min-height 60 (64 for the data-source rows), radius 12, padding `8 12`, gap 12, 1 px `--border` on `--card`; radio 20 px (border as the checkbox, checked = `--primary` border and a 9 px `--primary` dot); text 15/600 + one-line description 13 / 1.4 muted; optional 24-28 px decorative swatch at the end. Selected row = `--accent` fill + `--primary` border (1.5 px on source rows). The whole row is the target.
 - **Switch**: used for one thing (module on/off). 44 px row, visible state words ("On"/"Off") next to it; never the only signal. Without JS it is a checkbox in a form.
 
 ## 4. ToggleGroup chip (filters and multi-select)
@@ -117,7 +117,7 @@ Segmented control: a track of `--muted` (the prototype's soft2), padding 4, gap 
 
 | Kind | Markup | Spec |
 |---|---|---|
-| Alert (error) | `role="alert"` | 1.5 px solid `--foreground` border, `--background` fill, radius 12, 13.5 px text / 1.5, bold lead ("Couldn't save."), padding `10 12` |
+| Alert (error) | `role="alert"` | 1.5 px solid `--foreground` border, `--background` fill, radius 12, 13.5 px text / 1.5, bold lead ("Couldn’t save."), padding `10 12` |
 | Status / notice | `role="status"` (or `alert` when it needs to be read at once) | 1 px `--border`, `--background` fill, radius 12, 13 px, padding `10 12`; for neutral outcomes and notices |
 | Toast (Sonner) | `role="status"`; `role="alert"` for a failure | inverse surface (`--foreground` fill, `--background` text), radius 12, 14 px, padding `6 6 6 16`, gap 12, menu shadow; inset 12 px left and right, `bottom: 84px` in both layouts (clears the phone tab bar); **6 s**, or **9 s** for a failure that offers "Try again"; actions via the `toast` Button variant (44 px) |
 

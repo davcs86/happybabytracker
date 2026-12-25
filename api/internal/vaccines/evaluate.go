@@ -61,13 +61,24 @@ type Evaluation struct {
 	Other     []Dose
 }
 
-// DueGroup is the due or overdue lines sharing one from date.
+// DueDose is one dose of a schedule group with an antigen that is due or overdue; overdue if any of them is.
+type DueDose struct {
+	Group  string
+	Series int
+	Status Status
+}
+
+// DueGroup is the due or overdue lines sharing one from date; Count counts the lines, Doses the doses they make.
 type DueGroup struct {
 	From     Age
 	FromDate string
 	Status   Status
 	Count    int
+	Doses    []DueDose
 }
+
+// givenUnknown is the reason of a dismissal that says the line was given on a date nobody knows.
+const givenUnknown = "given_unknown"
 
 // ErrEmptyWindow is a schedule-data defect: a line whose until date is not after its from date; it names only the line id.
 var ErrEmptyWindow = errors.New("vaccines: empty window")
@@ -110,18 +121,29 @@ func Evaluate(s Schema, doses []Dose, dismissals map[string]string, birthDate, t
 			continue
 		}
 		slices.SortStableFunc(lines, func(a, b Line) int { return cmp.Compare(a.Series, b.Series) })
+		states := make([]LineState, len(lines))
 		for i, l := range lines {
-			ls, err := state(l, birthDate, today, loc)
-			if err != nil {
+			var err error
+			if states[i], err = state(l, birthDate, today, loc); err != nil {
 				return Evaluation{}, err
 			}
-			if i < len(given) {
-				d := given[i]
+		}
+		// Doses that the lines filled first leave over fill the other dismissed ones too.
+		first, taken := filledFirst(states, given, dismissals)
+		spare, next := max(0, len(given)-taken), 0
+		for i, ls := range states {
+			reason, off := dismissals[ls.Line.ID]
+			if next < len(given) && (first[i] || spare > 0) {
+				if !first[i] {
+					spare--
+				}
+				d := given[next]
+				next++
 				ls.Status, ls.GivenOn, ls.DoseID, ls.Administration = StatusGiven, d.GivenOn, d.ID, d.Administration
-			} else if reason, ok := dismissals[l.ID]; ok {
+			} else if off {
 				ls.Status, ls.DismissReason = StatusDismissed, reason
 			}
-			if l.Kind == KindSupplementary {
+			if ls.Line.Kind == KindSupplementary {
 				e.Also = append(e.Also, ls)
 			} else {
 				e.Lines = append(e.Lines, ls)
@@ -139,6 +161,24 @@ func Evaluate(s Schema, doses []Dose, dismissals map[string]string, birthDate, t
 	slices.SortStableFunc(e.Lines, order)
 	slices.SortStableFunc(e.Also, order)
 	return e, nil
+}
+
+// filledFirst marks and counts the lines that doses fill before any other: each one not dismissed, and each dismissed as
+// givenUnknown while its dose is older than the from date of the next line that is not dismissed.
+func filledFirst(lines []LineState, given []Dose, dismissals map[string]string) (first []bool, n int) {
+	open := func(l LineState) bool { _, off := dismissals[l.Line.ID]; return !off }
+	first = make([]bool, len(lines))
+	for i, l := range lines {
+		first[i] = open(l)
+		if dismissals[l.Line.ID] == givenUnknown && n < len(given) {
+			after := slices.IndexFunc(lines[i:], open)
+			first[i] = after >= 0 && given[n].GivenOn < lines[i+after].FromDate
+		}
+		if first[i] {
+			n++
+		}
+	}
+	return first, n
 }
 
 func byDate(a, b Dose) int {
@@ -194,6 +234,14 @@ func (e Evaluation) Due() []DueGroup {
 		g.Count++
 		if l.Status == StatusOverdue {
 			g.Status = StatusOverdue
+		}
+		i := slices.IndexFunc(g.Doses, func(d DueDose) bool { return d.Group == l.Line.Group && d.Series == l.Line.Series })
+		if i < 0 {
+			i = len(g.Doses)
+			g.Doses = append(g.Doses, DueDose{Group: l.Line.Group, Series: l.Line.Series, Status: StatusDue})
+		}
+		if l.Status == StatusOverdue {
+			g.Doses[i].Status = StatusOverdue
 		}
 	}
 	return groups

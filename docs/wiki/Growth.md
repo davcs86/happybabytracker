@@ -9,9 +9,9 @@ The Add a measurement and Edit measurement forms open in a sheet over the Growth
 ### How do I read the Growth page?
 
 1. Open **Growth** in the tab bar (phone) or the side navigation (wide screens).
-2. Under the title you see the child's age, for example "1 year 1 month".
-3. Pick a measure with the tabs: **Weight**, **Length**, **Head circumference** or **BMI**. The chart changes; the list of measurements stays.
-4. The chart shows the reference percentile lines (dashed and dotted, labelled 3rd to 97th for WHO) and your child's measurements as a line with dots. The legend under the chart names the source.
+2. The child's age is in the switcher at the top, for example "1 year 1 month".
+3. Pick a measure with the tabs: **Weight**, **Length**, **Head** (head circumference) or **BMI**. The chart changes; the list of measurements stays.
+4. The chart shows the reference percentile lines (dashed and dotted, labelled 3rd to 97th for WHO) and your child's measurements as a coloured line with dots. Each axis has its title: the measure with its unit above the chart ("Weight (kg)"), the age under it. The legend under the chart shows your child's line as it is drawn and names the source.
 5. Under **Measurements**, each card is one visit: the date, the age, and one line per measure with its z-score and percentile, for example "Weight 9.5 kg: z 0.83, percentile 80.4". The measure you are looking at is in bold. A note you typed shows at the bottom of the card.
 
 BMI is worked out from the weight and length of the same visit. You never type it, and it has no unit setting.
@@ -26,6 +26,7 @@ Open **What do these numbers mean?** under the chart. It says that a percentile 
 
 ### How do I zoom in and read a point?
 
+- **First view:** while every measurement is from the first five months, the chart opens on the first 6 months; up to eleven months it opens on the first 12. Later it opens on the whole chart. **Zoom out** shows the rest.
 - **Zoom:** pinch the chart, or use the three buttons above it: **Zoom in**, **Zoom out** and **Reset zoom**. Only the age axis zooms; the value axis fits what is in view. Drag to move along the ages. The mouse wheel scrolls the page, not the chart.
 - **Read a point:** hover or tap the chart. A box shows the nearest measurement: its date, age, value and percentile, and each percentile line's value at that age. A tap keeps the box open; its link **Show this measurement** selects it below. Tap again to close the box.
 - Every value in the box is also in **Chart data**. Without JavaScript the chart is drawn at a fixed size and does not zoom.
@@ -42,13 +43,13 @@ Open **Chart data** under the chart. It shows two tables: **Measurements plotted
 
 1. On **Growth**, tap **Add measurement**.
 2. Check the **Date**. It starts as the child's today. It cannot be in the future or before the birth date.
-3. Type at least one of **Weight**, **Length or height** and **Head circumference**. Each has its own unit box, which starts in the unit set on your profile. For pounds, a **Pounds** box and an **Ounces** box appear. A decimal comma is read as a decimal point.
+3. Type at least one of **Weight**, **Length or height** and **Head circumference**. Each has its own unit box, which starts in the unit set on your profile, and the name of the box says the unit, for example "Weight, kilograms". For pounds, a **Weight, pounds** box and an **Ounces** box appear. A decimal comma is read as a decimal point.
 4. Add a **Note** if you want one.
 5. Tap **Save**. The sheet closes, the measurement is in the list underneath and the message "Measurement added" appears (`sheets/03-growth-saved`). Without JavaScript you land back on the Growth page, on the chart of the first measure you typed.
 
 | Phone, the sheet | Desktop, the sheet |
 |---|---|
-| <img src="../screenshots/sheets/01-growth-add-mobile.png" alt="Growth page for Ivy dimmed behind a sheet titled Add a measurement, with Date, Kilograms, Length or height, Head circumference and Note fields, then Save and Cancel" width="260"> | <img src="../screenshots/sheets/01-growth-add-desktop.png" alt="The same sheet centred over the Growth page on a desktop" width="460"> |
+| <img src="../screenshots/sheets/01-growth-add-mobile.png" alt="Growth page for Ivy dimmed behind a sheet titled Add a measurement, with Date, Weight, Length or height, Head circumference and Note fields, then Save and Cancel" width="260"> | <img src="../screenshots/sheets/01-growth-add-desktop.png" alt="The same sheet centred over the Growth page on a desktop" width="460"> |
 
 **Cancel** or **Close** closes the sheet without saving (on the page, Cancel or the "Growth for ..." link at the top returns to Growth).
 
@@ -77,11 +78,11 @@ The edit sheet shows each measure in the unit it was typed in. To change the uni
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/growth/09-edit-mobile.png" alt="The Edit measurement sheet over Ivy's dimmed Growth page: Date 11/24/2026, Kilograms 9.5 kg, Length 76 cm, empty Head circumference, Note After the bath, Save and Cancel buttons and a Delete this measurement button" width="260"> | <img src="../screenshots/growth/09-edit-desktop.png" alt="The same sheet on a wide screen, centred over the dimmed chart and measurement cards: one column of fields, Close at the top right, Delete this measurement under Save and Cancel" width="460"> |
+| <img src="../screenshots/growth/09-edit-mobile.png" alt="The Edit measurement sheet over Ivy's dimmed Growth page: Date 11/24/2026, Weight 9.5 kg, Length 76 cm, empty Head circumference, Note After the bath, Save and Cancel buttons and a red outlined Delete this measurement button" width="260"> | <img src="../screenshots/growth/09-edit-desktop.png" alt="The same sheet on a wide screen, centred over the dimmed chart and measurement cards: one column of fields, Close at the top right, Delete this measurement under Save and Cancel" width="460"> |
 
 | Phone |
 |---|
-| <img src="../screenshots/growth/10-edit-delete-confirm-mobile.png" alt="The Edit measurement sheet with Delete opened: the sentence This removes the measurement for everyone with access to Ivy and a red button Yes, delete this measurement" width="260"> |
+| <img src="../screenshots/growth/10-edit-delete-confirm-mobile.png" alt="The Edit measurement sheet with Delete opened: the sentence This removes the measurement for everyone with access to Ivy., a red outlined button Yes, delete this measurement and a Cancel button" width="260"> |
 
 ### Why are my values in pounds and inches?
 
@@ -107,13 +108,13 @@ A source does not cover every measure at every age. When it has no table for a m
 
 ### How does the page treat a child born early?
 
-For a child born before 37 weeks, the page shows both ages. The child switcher in the header reads, for example, "3 months" with "Corrected age 1 month 5 days · born 32w 0d" under it (shot `19-remy-preterm-guardian`), and each visit shows the age lived and the corrected age. The chart plots a preterm child at corrected age until the second birthday, and its axis says "Corrected age (months)". The help text explains that the app subtracts the weeks of early birth from the age until the second birthday, and that WHO and CDC do not publish this rule: it is the app's own choice.
+For a child born before 37 weeks, the page shows both ages. The child switcher in the header reads, for example, "3 months" with "Corrected age 1 month 5 days · born 32w 0d" under it (shot `19-remy-preterm-guardian`), and each visit shows the age lived and the corrected age. The chart plots a preterm child at corrected age until the second birthday, and its axis says "Corrected age, months". The help text explains that the app subtracts the weeks of early birth from the age until the second birthday, and that WHO and CDC do not publish this rule: it is the app's own choice.
 
 Until the due date the switcher reads, for example, "14 days" with "Before expected term · born 30w 0d" under it. A visit dated before the due date is drawn hatched, reads "before expected term" instead of a score, and has no dot on the chart (shot `17-before-expected-term`). The page never shows a corrected age of zero.
 
 | Phone | Phone |
 |---|---|
-| <img src="../screenshots/growth/16-leo-preterm-caregiver-mobile.png" alt="Growth page for Leo seen by a caregiver: the second visit reads 6 months 1 day (corrected 4 months 29 days) and the oldest visit is hatched and reads 12 days (before expected term)" width="260"> | <img src="../screenshots/growth/17-before-expected-term-mobile.png" alt="Growth page for Uma, 14 days before expected term: a chart with only the percentile lines, no dots, and two hatched visits reading before expected term" width="260"> |
+| <img src="../screenshots/growth/16-leo-preterm-caregiver-mobile.png" alt="Growth page for Leo seen by a caregiver: the second measurement reads 6 months 1 day (corrected 4 months 29 days) and the oldest is hatched and reads 12 days (before expected term)" width="260"> | <img src="../screenshots/growth/17-before-expected-term-mobile.png" alt="Growth page for Uma, 14 days old and before the expected term: a chart with only the percentile lines, no dots, and two hatched measurements reading before expected term" width="260"> |
 
 The left screenshot is a caregiver's view of Leo (born at 35 weeks; his latest visit is past the second birthday, so it shows one age). The right one is Uma, born at 30 weeks, two weeks ago.
 

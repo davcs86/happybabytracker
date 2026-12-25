@@ -9,7 +9,9 @@ import {
 	share,
 	signedInParent,
 	signInParent,
+	slowly,
 	submit,
+	tapTwice,
 	untilHydrated
 } from './hbt';
 
@@ -35,9 +37,8 @@ const NTFY_SENTENCE =
 const TOPIC = /^hbt-[0-9A-Za-z]{22}$/;
 const SIGN_OUT_SENTENCE =
 	'Signing out of this app does not stop notifications on this phone or browser: turn them off first with Turn off ntfy or Turn off on this device.';
-const PUSH_SIGN_OUT_SENTENCE =
-	'Signing out of this app does not stop notifications on this phone or browser: turn them off first with Turn off on this device.';
-const NEW_TOPIC_CONFIRM = `The current topic stops working. Subscribe to the new topic in the ntfy app again. ${SIGN_OUT_SENTENCE}`;
+const NEW_TOPIC_CONFIRM =
+	'The current topic stops working. Subscribe to the new topic in the ntfy app again.';
 const IPHONE_UA =
 	'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const MAC_UA =
@@ -57,14 +58,18 @@ function fakePushKeys() {
 
 type FakeState = { visible?: boolean; key?: string; endpoint?: string; noOptions?: boolean };
 
+/** How the browser ends a subscription: after ms, or not at all. */
+type Ending = { ms?: number; fails?: boolean };
+
 // A browser subscription that survives navigations (localStorage) and records the key it was made with.
-async function fakePush(context: BrowserContext, n = 'browser'): Promise<Sub> {
+async function fakePush(context: BrowserContext, n = 'browser', ending: Ending = {}): Promise<Sub> {
 	const sub = {
 		endpoint: `https://push.example/send/${n}-${randomBytes(4).toString('hex')}-endpoint-secret`,
 		keys: fakePushKeys()
 	};
 	await context.grantPermissions(['notifications']);
-	await context.addInitScript((sub: Sub) => {
+	const init = { ...sub, ending };
+	await context.addInitScript((sub: typeof init) => {
 		if (typeof PushManager === 'undefined') return;
 		// The headless shell reports 'denied' whatever the context grants: report the grant made above.
 		Object.defineProperty(Notification, 'permission', { get: () => 'granted' });
@@ -85,6 +90,8 @@ async function fakePush(context: BrowserContext, n = 'browser'): Promise<Sub> {
 					: { options: { userVisibleOnly: s.visible ?? true, applicationServerKey: key } }),
 				toJSON: () => ({ endpoint, expirationTime: null, keys: sub.keys }),
 				unsubscribe: async () => {
+					await new Promise((done) => setTimeout(done, sub.ending.ms ?? 0));
+					if (sub.ending.fails) throw new DOMException('no connection', 'NetworkError');
 					localStorage.removeItem('fake-push');
 					bump('fake-push-unsubscribed');
 					return true;
@@ -109,7 +116,7 @@ async function fakePush(context: BrowserContext, n = 'browser'): Promise<Sub> {
 			const s = read();
 			return s ? make(s) : null;
 		};
-	}, sub);
+	}, init);
 	return sub;
 }
 
@@ -208,17 +215,19 @@ async function family(page: Page, browser: Browser) {
 }
 
 test.describe('Web Push on', () => {
-	test('the sign-out note shows once in the Web Push section and once in the ntfy section', async ({
-		page
-	}) => {
+	test('the sentence about signing out stands once, under the cards', async ({ page }) => {
 		await signedInParent(page);
 		await open(page);
-		await expect(
-			region(page, 'This device').getByText(PUSH_SIGN_OUT_SENTENCE, { exact: true })
-		).toHaveCount(1);
-		await expect(page.getByText(PUSH_SIGN_OUT_SENTENCE, { exact: true })).toHaveCount(1);
-		await expect(region(page, 'ntfy').getByText(SIGN_OUT_SENTENCE, { exact: true })).toHaveCount(1);
-		await expect(page.getByText(SIGN_OUT_SENTENCE, { exact: true })).toHaveCount(1);
+		const sentence = page.getByText('Signing out of this app does not stop');
+		await expect(sentence).toHaveCount(1);
+		await expect(sentence).toHaveText(SIGN_OUT_SENTENCE);
+		for (const card of ['This device', 'ntfy']) {
+			const box = (await region(page, card).boundingBox())!;
+			expect((await sentence.boundingBox())!.y).toBeGreaterThan(box.y + box.height);
+		}
+		await submit(region(page, 'ntfy').getByRole('button', { name: 'Turn on ntfy' }));
+		await region(page, 'ntfy').locator('summary', { hasText: 'New topic' }).click();
+		await expect(sentence).toHaveCount(1);
 		await expect(page.getByRole('alert').filter({ hasText: 'Signing out' })).toHaveCount(0);
 		await expectAccessible(page);
 	});
@@ -259,7 +268,7 @@ test.describe('Web Push on', () => {
 		// Each visit with permission granted sends the subscription again under the same name.
 		await region(page, 'This device').getByLabel('Device name').fill('Kitchen tablet');
 		await submit(region(page, 'This device').getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		const resent = page.waitForResponse((r) => new URL(r.url()).pathname === SUBSCRIBE);
 		await page.reload();
 		expect((await resent).status()).toBe(204);
@@ -291,7 +300,7 @@ test.describe('Web Push on', () => {
 		await here.getByLabel(mia.name).check();
 		await here.getByLabel(leo.name).check();
 		await submit(here.getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		await page.reload();
 		await untilHydrated(here.getByLabel(mia.name), 'checked');
 		await expect(here.getByLabel(mia.name)).toBeChecked();
@@ -302,7 +311,7 @@ test.describe('Web Push on', () => {
 		await expect(enableButton(page)).toHaveCount(0);
 		await here.getByLabel(mia.name).uncheck();
 		await submit(here.getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		await page.reload();
 		await untilHydrated(here.getByLabel(leo.name), 'checked');
 		await expect(here.getByLabel(leo.name)).toBeChecked();
@@ -318,6 +327,69 @@ test.describe('Web Push on', () => {
 		await page.reload();
 		await expect(enableButton(page)).toBeEnabled();
 		expect(sent.slice(before)).toEqual([]);
+	});
+
+	test('Turn on is offered only once the browser has ended its subscription', async ({
+		page,
+		context
+	}) => {
+		await fakePush(context, 'browser', { ms: 1500 });
+		await signedInParent(page);
+		await openHydrated(page);
+		await enable(page);
+		await region(page, 'This device')
+			.getByRole('button', { name: 'Turn off on this device' })
+			.click();
+		await expect(enableButton(page)).toBeEnabled();
+		expect(await fakeState(page)).toBeNull();
+		// On again at once: the browser keeps the new subscription, and the server has it.
+		await enable(page);
+		await page.waitForTimeout(2000);
+		expect(await fakeState(page)).toMatchObject({ visible: true });
+		await page.reload();
+		await expect(region(page, 'This device').getByLabel('Device name')).toBeVisible();
+	});
+
+	test('a second tap on Remove removes no other device', async ({ page, browser }) => {
+		test.slow();
+		const ana = await signedInParent(page, 'Ana');
+		for (const n of ['one', 'two', 'three']) {
+			const context = await browser.newContext();
+			await fakePush(context, n);
+			const phone = await context.newPage();
+			await signInParent(phone, ana);
+			await openHydrated(phone);
+			await enable(phone);
+			await context.close();
+		}
+		await open(page);
+		await page.waitForLoadState('networkidle');
+		const remove = page.getByRole('button', { name: /^Remove / });
+		await expect(remove).toHaveCount(3);
+		await slowly(page, 40);
+		await tapTwice(page, remove.first(), 500);
+		await expect(remove).toHaveCount(2);
+		await page.waitForTimeout(1500);
+		await page.reload();
+		await expect(remove).toHaveCount(2);
+	});
+
+	test('a browser that cannot end its subscription is said to, and can be turned on again', async ({
+		page,
+		context
+	}) => {
+		await fakePush(context, 'browser', { fails: true });
+		await signedInParent(page);
+		await openHydrated(page);
+		await enable(page);
+		const here = region(page, 'This device');
+		await here.getByRole('button', { name: 'Turn off on this device' }).click();
+		await expect(here.getByRole('alert')).toHaveText(
+			'Notifications are off, but this browser could not remove its own subscription. Nothing is sent to it.'
+		);
+		await expectAccessible(page);
+		await enable(page);
+		await expect(here.getByRole('alert')).toHaveCount(0);
 	});
 
 	test("another parent's device and a kid without a grant are the 404 page", async ({
@@ -344,7 +416,7 @@ test.describe('Web Push on', () => {
 		await enable(page);
 		const here = region(page, 'This device');
 		await submitForged(here.locator('input[name="device"]').first(), dans);
-		await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 		expect(await page.locator('body').innerText()).toBe(unknown);
 
 		// This device is registered now: the re-send on load marks hydration.
@@ -352,7 +424,7 @@ test.describe('Web Push on', () => {
 		await open(page);
 		await resent;
 		await submitForged(here.getByLabel(mia.name), '00000000-0000-0000-0000-000000000000');
-		await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 		expect(await page.locator('body').innerText()).toBe(unknown);
 
 		for (const id of [dans, 'not/an id']) {
@@ -360,7 +432,7 @@ test.describe('Web Push on', () => {
 			await open(page);
 			await resent;
 			await submitForged(here.locator('form[action="?/remove"] input[name="device"]'), id);
-			await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 			expect(await page.locator('body').innerText()).toBe(unknown);
 		}
 		// Dan's device is untouched, and Ana still has hers.
@@ -516,7 +588,7 @@ test.describe('Web Push on', () => {
 		const here = region(page, 'This device');
 		await here.getByLabel('Device name').fill('Kitchen tablet');
 		await submit(here.getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		const before = (await deviceCookie(context))?.value;
 
 		await context.clearCookies({ name: DEVICE_COOKIE });
@@ -544,7 +616,7 @@ test.describe('Web Push on', () => {
 		await here.getByLabel(mia.name).check();
 		await here.getByLabel(leo.name).check();
 		await submit(here.getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
 		const old = (await deviceCookie(context))?.value;
 
 		await setFakeState(page, { ...(await fakeState(page)), endpoint: `${sub.endpoint}-renewed` });
@@ -635,12 +707,11 @@ test.describe('ntfy', () => {
 		browser
 	}) => {
 		await fakePush(context);
-		const { ivy, leo } = await family(page, browser);
+		const { ivy, leo, mia } = await family(page, browser);
 		await openHydrated(page);
 		const ntfy = region(page, 'ntfy');
 		const topicOf = async () => (await ntfy.locator('dd').nth(1).innerText()).trim();
 		await expect(ntfy.getByText(NTFY_SENTENCE)).toBeVisible();
-		await expect(ntfy.getByText(SIGN_OUT_SENTENCE, { exact: true })).toBeVisible();
 		await submit(ntfy.getByRole('button', { name: 'Turn on ntfy' }));
 		const topic = await topicOf();
 		expect(topic).toMatch(TOPIC);
@@ -649,21 +720,27 @@ test.describe('ntfy', () => {
 		await expect(ntfy.getByText(NTFY_SENTENCE)).toBeVisible();
 		await expectAccessible(page);
 
-		await ntfy.getByLabel(ivy.name).check();
-		await submit(ntfy.getByRole('button', { name: 'Save' }));
-		await expect(page.getByRole('status')).toHaveText('Saved');
-		await page.reload();
+		// Every child is ticked; with none ticked the card says that nothing is sent.
+		const none = ntfy.getByText('No child is chosen, so no reminders are sent.');
 		await untilHydrated(ntfy.getByLabel(ivy.name), 'checked');
 		await expect(ntfy.getByLabel(ivy.name)).toBeChecked();
-		await ntfy.getByLabel(ivy.name).uncheck();
+		await expect(ntfy.getByLabel(leo.name)).toBeChecked();
+		await expect(none).toBeHidden();
+		for (const kid of [ivy, leo, mia]) await ntfy.getByLabel(kid.name).uncheck();
+		await submit(ntfy.getByRole('button', { name: 'Save' }));
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('Saved');
+		await page.reload();
+		await expect(none).toBeVisible();
+		await expectAccessible(page);
+		await untilHydrated(ntfy.getByLabel(leo.name), 'checked');
 		await ntfy.getByLabel(leo.name).check();
+		await expect(none).toBeHidden();
 		await submit(ntfy.getByRole('button', { name: 'Save' }));
 		await page.reload();
 		await untilHydrated(ntfy.getByLabel(leo.name), 'checked');
 		await expect(ntfy.getByLabel(leo.name)).toBeChecked();
 		await expect(ntfy.getByLabel(ivy.name)).not.toBeChecked();
 
-		await expect(ntfy.getByText(SIGN_OUT_SENTENCE, { exact: true })).toBeVisible();
 		// The confirm button exists only inside the opened details.
 		const confirm = ntfy.getByRole('button', { name: 'Yes, create a new topic' });
 		await expect(confirm).toBeHidden();
@@ -684,9 +761,10 @@ test.describe('ntfy', () => {
 		await submit(ntfy.getByRole('button', { name: 'Turn off ntfy' }));
 		await expect(ntfy.getByText(fresh)).toHaveCount(0);
 		await expect(ntfy.getByRole('button', { name: 'Turn on ntfy' })).toBeVisible();
-		// Off clears the kids too: turned on again, none is chosen.
+		// Off forgets the choice: turned on again, every child is ticked.
 		await submit(ntfy.getByRole('button', { name: 'Turn on ntfy' }));
-		await expect(ntfy.getByLabel(leo.name)).not.toBeChecked();
+		await expect(ntfy.getByLabel(ivy.name)).toBeChecked();
+		await expect(ntfy.getByLabel(leo.name)).toBeChecked();
 	});
 });
 
@@ -698,7 +776,7 @@ test.describe('without JavaScript', () => {
 		browser
 	}) => {
 		// Two devices registered with JavaScript in another browser of Ana's; this browser holds the first's cookie.
-		const { ana, mia } = await family(page, browser);
+		const { ana, mia, ivy, leo } = await family(page, browser);
 		const jsContext = await browser.newContext({ javaScriptEnabled: true });
 		const sub = await fakePush(jsContext, 'phone');
 		const js = await jsContext.newPage();
@@ -722,7 +800,7 @@ test.describe('without JavaScript', () => {
 
 		await open(page);
 		await expect(enableButton(page)).toHaveCount(0);
-		await expect(page.getByText(PUSH_SIGN_OUT_SENTENCE, { exact: true })).toHaveCount(1);
+		await expect(page.getByText(SIGN_OUT_SENTENCE, { exact: true })).toHaveCount(1);
 		await expectNoSecret(page, sub);
 
 		const here = region(page, 'This device');
@@ -757,10 +835,14 @@ test.describe('without JavaScript', () => {
 		const topic = await topicOf();
 		expect(topic).toMatch(TOPIC);
 		await expect(ntfy.getByText(NTFY_SENTENCE)).toBeVisible();
-		await ntfy.getByLabel(mia.name).check();
+		for (const kid of [mia, ivy, leo]) {
+			await expect(ntfy.getByLabel(kid.name)).toBeChecked();
+			await ntfy.getByLabel(kid.name).uncheck();
+		}
+		await expect(ntfy.getByText('No child is chosen, so no reminders are sent.')).toBeVisible();
 		await submit(ntfy.getByRole('button', { name: 'Save' }));
 		await open(page);
-		await expect(ntfy.getByLabel(mia.name)).toBeChecked();
+		await expect(ntfy.getByLabel(mia.name)).not.toBeChecked();
 		await expect(ntfy.getByRole('button', { name: 'Yes, create a new topic' })).toBeHidden();
 		await ntfy.locator('summary', { hasText: 'New topic' }).click();
 		await expect(ntfy.getByText(NEW_TOPIC_CONFIRM)).toBeVisible();

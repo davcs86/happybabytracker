@@ -9,10 +9,13 @@ import type {
 	Administration,
 	AdministrationInput,
 	VaccineCatalogue,
-	VaccineDismissReason
+	VaccineDismissReason,
+	Vaccines
 } from '../types';
+import { openShots, recordTitle, visitKey } from '../vaccines';
 import { ANTIGEN_PATTERN } from './constants';
 import { failAction, type ApiFailure } from './outcome';
+import { fieldsFailure, readResult, type Refusal } from './refused';
 
 const TEXTS = ['lot', 'product', 'note'] as const;
 type Text = (typeof TEXTS)[number];
@@ -24,8 +27,14 @@ const MAX_LEN: Record<Text, number> = {
 const KEPT = ['given_on', 'antigens', ...TEXTS] as const;
 type Original = `${(typeof KEPT)[number]}_original`;
 
-// antigens_original is the stored set joined by commas.
-export type VaccineFormValues = { given_on: string; antigens: string[] } & Record<Text, string> &
+// antigens_original is the stored set joined by commas; each of shots is a ticked shot's antigens, joined so too, and
+// open_lines are the lines of all the listed ones.
+export type VaccineFormValues = {
+	given_on: string;
+	antigens: string[];
+	shots?: string[];
+	open_lines?: string;
+} & Record<Text, string> &
 	Partial<Record<Original, string>>;
 export type VaccineMode = { kind: 'create' } | { kind: 'edit' };
 
@@ -39,7 +48,7 @@ export const VACCINE_FIELD_MESSAGES: Record<string, string> = {
 };
 
 export const DISMISS_FIELD_MESSAGES: Record<string, string> = {
-	before: 'Enter a date',
+	before: VACCINE_FIELD_MESSAGES.given_on,
 	reason: 'Choose a reason from the list'
 };
 
@@ -79,58 +88,56 @@ function validDate(s: string): boolean {
 const sameSet = (a: string[], b: string[]) =>
 	a.length === b.length && [...a].sort().every((v, i) => v === [...b].sort()[i]);
 
-type Outcome = { input: AdministrationInput } | { field: string };
-
 // Fields are checked in the API's order: given_on, antigens, lot, product, note. An edit sends only what
 // differs from its hidden _original, and fails closed when one is missing.
-function build(v: VaccineFormValues, mode: VaccineMode): Outcome {
+function build(v: VaccineFormValues, mode: VaccineMode) {
 	const edit = mode.kind === 'edit';
 	const input: AdministrationInput = {};
+	const refusals: Refusal[] = [];
 
 	const date = v.given_on.trim();
-	if (edit && v.given_on_original === undefined) return { field: 'given_on' };
 	if (!edit || date !== v.given_on_original?.trim()) {
-		if (!validDate(date)) return { field: 'given_on' };
+		if (!validDate(date) || (edit && v.given_on_original === undefined))
+			refusals.push({ field: 'given_on' });
 		input.given_on = date;
 	}
 
-	if (edit && v.antigens_original === undefined) return { field: 'antigens' };
 	const stored = (v.antigens_original ?? '').split(',').filter((a) => a !== '');
-	if (!edit || !sameSet(v.antigens, stored)) {
-		const ok = v.antigens.every(
-			(a, i) => ANTIGEN_PATTERN.test(a) && !v.antigens.includes(a, i + 1)
-		);
-		if (v.antigens.length === 0 || !ok) return { field: 'antigens' };
-		input.antigens = [...v.antigens].sort();
+	// Two shots may share an antigen, which one administration holds once.
+	const inShots = new Set((v.shots ?? []).flatMap((s) => s.split(',')));
+	const given = [...v.antigens, ...[...inShots].filter((a) => !v.antigens.includes(a))];
+	if (edit && v.antigens_original === undefined) refusals.push({ field: 'antigens' });
+	else if (!edit || !sameSet(given, stored)) {
+		const ok = given.every((a, i) => ANTIGEN_PATTERN.test(a) && !given.includes(a, i + 1));
+		if (given.length === 0 || !ok) refusals.push({ field: 'antigens' });
+		input.antigens = given.sort();
 	}
+	if (v.open_lines) input.open_lines = v.open_lines.split(',');
 
 	for (const t of TEXTS) {
 		const original = v[`${t}_original`];
-		if (edit && original === undefined) return { field: t };
 		const text = v[t].trim();
 		if (edit && text === original?.trim()) continue;
-		if ([...text].length > MAX_LEN[t]) return { field: t };
+		if ([...text].length > MAX_LEN[t] || (edit && original === undefined))
+			refusals.push({ field: t });
 		if (text !== '') input[t] = text;
 		else if (edit) input[t] = null;
 	}
-	return { input };
+	return { input, refusals };
 }
 
-// message is null when the field's own message (VACCINE_FIELD_MESSAGES) applies.
 export function readVaccineForm(
 	form: FormData,
 	mode: VaccineMode,
 	{ prefix = '' }: { prefix?: string } = {}
-): {
-	values: VaccineFormValues;
-	input: AdministrationInput | null;
-	field: string | null;
-	message: string | null;
-} {
+) {
 	const text = (k: string) => String(form.get(`${prefix}${k}`) ?? '');
 	const values: VaccineFormValues = {
 		given_on: text('given_on'),
 		antigens: form.getAll(`${prefix}antigens`).map(String),
+		...(mode.kind === 'create'
+			? { shots: form.getAll(`${prefix}shots`).map(String), open_lines: text('open_lines') }
+			: {}),
 		lot: text('lot'),
 		product: text('product'),
 		note: text('note')
@@ -141,14 +148,15 @@ export function readVaccineForm(
 			if (o !== null) values[`${k}_original`] = String(o);
 		}
 	}
-	const r = build(values, mode);
-	return 'field' in r
-		? { values, input: null, field: r.field, message: null }
-		: { values, input: r.input, field: null, message: null };
+	const { input, refusals } = build(values, mode);
+	return readResult(values, input, refusals, VACCINE_FIELD_MESSAGES);
 }
 
 const isReason = (v: string): v is VaccineDismissReason =>
 	(VACCINE_DISMISS_REASONS as readonly string[]).includes(v);
+
+/** The card's schedule lines, from a form's or an address's line field. */
+export const cardLines = (value: unknown) => String(value ?? '').split(',');
 
 export function readDismissForm(form: FormData): {
 	input: { reason: VaccineDismissReason } | null;
@@ -158,8 +166,11 @@ export function readDismissForm(form: FormData): {
 	return isReason(reason) ? { input: { reason }, field: null } : { input: null, field: 'reason' };
 }
 
-// before is checked first, as the API does.
-export function readDismissBeforeForm(form: FormData): {
+// before is checked first, as the API does; today is the child's.
+export function readDismissBeforeForm(
+	form: FormData,
+	today: string
+): {
 	values: { before: string; reason: string };
 	input: { before: string; reason: VaccineDismissReason } | null;
 	field: 'before' | 'reason' | null;
@@ -168,12 +179,17 @@ export function readDismissBeforeForm(form: FormData): {
 		before: String(form.get('before') ?? '').trim(),
 		reason: String(form.get('reason') ?? '')
 	};
-	if (!validDate(values.before)) return { values, input: null, field: 'before' };
+	if (!validDate(values.before) || values.before > today)
+		return { values, input: null, field: 'before' };
 	if (!isReason(values.reason)) return { values, input: null, field: 'reason' };
 	return { values, input: { before: values.before, reason: values.reason }, field: null };
 }
 
 export const VACCINE_LIMIT_MESSAGE = 'This child has the maximum number of recorded vaccinations';
+export const VACCINE_STALE_MESSAGE =
+	'Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open.';
+const recordedMessage = ({ shots = [], antigens }: VaccineFormValues) =>
+	`${shots.length + antigens.length === 1 ? 'This vaccine' : 'One of these vaccines'} is already recorded for this date, so this wasn’t saved.`;
 export const DISMISS_REFUSED_MESSAGE = 'Only a guardian can dismiss vaccines';
 
 export function vaccineFieldFailure<T extends object>(
@@ -182,10 +198,11 @@ export function vaccineFieldFailure<T extends object>(
 	extra: T,
 	message: string | null = null
 ) {
-	return fail(422, { ...extra, values, field, message: message ?? VACCINE_FIELD_MESSAGES[field] });
+	return fieldsFailure(values, { [field]: message ?? VACCINE_FIELD_MESSAGES[field] }, extra);
 }
 
-// A refused field lands on its input, the dose cap on the form, anything else as failAction decides.
+// A refused field lands on its input, the dose cap, a listed shot that is not open any more and one recorded for that
+// date already on the form, anything else as failAction decides.
 export function vaccineApiFailure<T extends object>(
 	values: VaccineFormValues,
 	r: ApiFailure,
@@ -194,13 +211,16 @@ export function vaccineApiFailure<T extends object>(
 	if (r.reason === 'invalid' && r.field && Object.hasOwn(VACCINE_FIELD_MESSAGES, r.field)) {
 		return vaccineFieldFailure(values, r.field, extra);
 	}
-	if (r.reason === 'conflict' && r.code === 'limit') {
-		return fail(409, {
-			...extra,
-			values,
-			field: null as string | null,
-			message: VACCINE_LIMIT_MESSAGE
-		});
+	if (r.reason === 'conflict') {
+		const message =
+			r.code === 'limit'
+				? VACCINE_LIMIT_MESSAGE
+				: r.code === 'stale'
+					? VACCINE_STALE_MESSAGE
+					: r.code === 'recorded'
+						? recordedMessage(values)
+						: null;
+		if (message) return fail(409, { ...extra, values, field: null as string | null, message });
 	}
 	return failAction(r, { ...extra, values, field: null as string | null });
 }
@@ -216,9 +236,16 @@ export function dismissApiFailure<T extends object>(r: ApiFailure, extra: T) {
 	return failAction(r, { ...extra, field: null as string | null });
 }
 
-// The Record shortcut's ?antigens=a,b: catalogue ids only, each once.
-export function prefillAntigens(query: string | null, catalogue: VaccineCatalogue): string[] {
-	const known = new Set(catalogue.antigens.map((a) => a.id));
-	const ids = (query ?? '').split(',').filter((a) => ANTIGEN_PATTERN.test(a) && known.has(a));
-	return [...new Set(ids)];
+/** The record form for the visit an address names, or for none: its title, its shots (null without a schedule), their
+ * lines and the ones ticked at first. The child's schedule as it is now decides, never the address. */
+export function recordForm(vaccines: Vaccines, catalogue: VaccineCatalogue, asked: string | null) {
+	const visit = vaccines.groups.find((g) => visitKey(g) === asked);
+	const shots = vaccines.schema ? openShots(vaccines.groups, catalogue, visit) : null;
+	return {
+		title: visit ? recordTitle(visit) : 'Record a vaccination',
+		visit: visit ? visitKey(visit) : null,
+		shots,
+		openLines: (shots ?? []).map((s) => s.lines).join(','),
+		ticked: (shots ?? []).filter((s) => s.ticked).map((s) => s.antigens)
+	};
 }

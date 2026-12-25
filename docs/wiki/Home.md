@@ -1,6 +1,6 @@
-# happybabytracker wiki
+# Happy baby wiki
 
-A self-hosted tracker for a baby's feeds, sleep, tummy time, diapers, growth, vaccines, medication, medical visits and milestones. This wiki shows every screen of the redesigned app, as captured by the project's own end-to-end screenshot flow, and explains it twice: as a short guide for a parent and as a reference for owners and reviewers.
+A self-hosted tracker for a baby's feeds, sleep, tummy time, diapers, growth, vaccines, medication, medical visits and milestones. This wiki shows every screen of the redesigned app, as captured from the running app, and explains it twice: as a short guide for a parent and as a reference for owners and reviewers.
 
 | Phone | Desktop |
 |---|---|
@@ -8,7 +8,7 @@ A self-hosted tracker for a baby's feeds, sleep, tummy time, diapers, growth, va
 
 ## How the pages are built
 
-Each page has a **Guide** (how do I...? in plain steps, for a parent) and a **Screens** section (route, who can open it, the states captured and the rules the screens show, for owners and reviewers). Every picture is a capture of the real user interface, running against a stub of the API that holds fake data, so what you see is what the interface does. The full list of 254 captured screens, with captions, is in the [screenshot catalogue](../screenshots/README.md).
+Each page has a **Guide** (how do I...? in plain steps, for a parent) and a **Screens** section (route, who can open it, the states captured and the rules the screens show, for owners and reviewers). Every picture is a capture of the real app, the user interface with its server, holding fake data, so what you see is what the app does. The full list of 268 captured screens, with captions, is in the [screenshot catalogue](../screenshots/README.md).
 
 ## Pages
 
@@ -37,7 +37,7 @@ Each page has a **Guide** (how do I...? in plain steps, for a parent) and a **Sc
 **Setup and account**
 
 - [Children and access](Children-and-access.md): modules, child profile, edit details, who has access, adding a child.
-- [My profile](My-profile.md): your name, units, password and devices.
+- [Account](My-profile.md): your name, units, password and devices.
 - [Notifications](Notifications.md): reminders by Web Push and ntfy.
 
 **Admin and errors**
@@ -49,6 +49,6 @@ Each page has a **Guide** (how do I...? in plain steps, for a parent) and a **Sc
 
 - [Before and after](Before-and-after.md): the first-pass design next to the redesign.
 - [Not built yet](Not-built-yet.md): what the design shows that the app cannot do yet.
-- [How these screenshots are made](How-these-screenshots-are-made.md): how to regenerate and check them.
+- [How these screenshots are made](How-these-screenshots-are-made.md): what they show and how they were taken.
 
 The design itself, with its measured layouts and rules, is the [design export](../plans/ui-redesign/README.md).

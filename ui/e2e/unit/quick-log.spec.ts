@@ -23,11 +23,11 @@ describe('quickLog', () => {
 			'Sleep',
 			'Tummy time',
 			'Pumping',
-			'Feeding',
+			'Solids',
 			'Milestones',
 			'Growth',
-			'Vaccination',
-			'Sickness',
+			'Vaccines',
+			'Symptoms',
 			'Medication',
 			'Medical visits'
 		]);
@@ -35,7 +35,7 @@ describe('quickLog', () => {
 
 	it('12-23 months: feeding, bottle, sleep, diaper, then the rest', () => {
 		expect(labels('12-23')).toEqual([
-			'Feeding',
+			'Solids',
 			'Bottle',
 			'Sleep',
 			'Diaper',
@@ -44,8 +44,8 @@ describe('quickLog', () => {
 			'Tummy time',
 			'Milestones',
 			'Growth',
-			'Vaccination',
-			'Sickness',
+			'Vaccines',
+			'Symptoms',
 			'Medication',
 			'Medical visits'
 		]);
@@ -53,31 +53,31 @@ describe('quickLog', () => {
 
 	it('24+ months: sickness, medication, growth, vaccination, then the rest in module order', () => {
 		expect(labels('24+')).toEqual([
-			'Sickness',
+			'Symptoms',
 			'Medication',
 			'Growth',
-			'Vaccination',
+			'Vaccines',
 			'Bottle',
 			'Nursing',
 			'Pumping',
 			'Diaper',
 			'Sleep',
 			'Tummy time',
-			'Feeding',
+			'Solids',
 			'Milestones',
 			'Medical visits'
 		]);
 		expect(labels('24+', ['vaccination', 'growth', 'sleep', 'bottles'])).toEqual([
 			'Growth',
-			'Vaccination',
+			'Vaccines',
 			'Bottle',
 			'Sleep'
 		]);
-		expect(labels('24+', ['medication', 'sickness'])).toEqual(['Sickness', 'Medication']);
+		expect(labels('24+', ['medication', 'sickness'])).toEqual(['Symptoms', 'Medication']);
 	});
 
 	it('leaves out a disabled module and keeps the order of the rest', () => {
-		expect(labels('0-11', ['sleep', 'bottles', 'feeding'])).toEqual(['Bottle', 'Sleep', 'Feeding']);
+		expect(labels('0-11', ['sleep', 'bottles', 'feeding'])).toEqual(['Bottle', 'Sleep', 'Solids']);
 	});
 
 	it('maps each entry to its tracker route', () => {
@@ -161,11 +161,11 @@ describe('quickLog', () => {
 			'Nursing',
 			'Diaper',
 			'Pumping',
-			'Feeding',
+			'Solids',
 			'Milestones',
 			'Growth',
-			'Vaccination',
-			'Sickness',
+			'Vaccines',
+			'Symptoms',
 			'Medication',
 			'Medical visits'
 		]);

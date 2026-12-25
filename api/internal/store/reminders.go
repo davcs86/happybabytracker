@@ -125,7 +125,7 @@ func checkReminder(ctx context.Context, q querier, id string) (c reminderCheck, 
 		return reminderCheck{}, false, err
 	}
 	c.DueAt = unixTime(due)
-	c.Open = active && !off && due >= start && (!endOn.Valid || c.DueAt.In(loc).Format(time.DateOnly) <= endOn.String)
+	c.Open = !off && courseTiming{StartAt: unixTime(start), EndOn: nullableString(endOn), Active: active}.covers(c.DueAt, loc)
 	return c, true, nil
 }
 
@@ -378,7 +378,8 @@ func (s *Store) RemindersHealthy(ctx context.Context, now time.Time) (bool, erro
 	return !bad, nil
 }
 
-// DueEntry is a reminder on the home Due list; Next is its course's following occurrence, zero when there is none.
+// DueEntry is a reminder on the home Due list; Next is its course's following due time, past the course's last day too, and
+// zero for a course without a schedule.
 type DueEntry struct {
 	model.Reminder
 	Name string
@@ -393,50 +394,47 @@ type prependScanner struct {
 
 func (p prependScanner) Scan(dest ...any) error { return p.row.Scan(append(p.head, dest...)...) }
 
-// DueEntries lists the kid's pending or expired reminders of active courses due before dayEnd, by due then course id;
+// DueEntries lists the kid's pending or expired reminders that their courses cover, due before dayEnd, by due then course;
 // a past one only as its course's latest past row in any state while now < min(due + overdue, Next). Module: caller.
 func (s *Store) DueEntries(ctx context.Context, kidID string, overdue time.Duration, now, dayEnd time.Time) ([]DueEntry, error) {
 	var out []DueEntry
 	err := s.inReadTx(ctx, func(q querier) error {
-		out = []DueEntry{}
 		loc, err := kidZone(ctx, q, kidID)
 		if err != nil {
 			return err
 		}
-		var rows []DueEntry
-		latest := map[string]int{}
-		err = eachRow(ctx, q, `SELECT r.id, r.due_at, r.state, `+prefixed("m.", medicationColumns)+`
-			FROM reminders r JOIN medications m ON m.id = r.medication_id
-			WHERE r.kid_id = ? AND m.active = 1 AND r.due_at < ? AND r.due_at > ?
-			ORDER BY r.due_at, m.id`, []any{kidID, dayEnd.Unix(), now.Add(-overdue).Unix()}, func(row rowScanner) error {
-			var (
-				e   DueEntry
-				due int64
-			)
-			v, err := scanMedication(prependScanner{row, []any{&e.ID, &due, &e.State}})
-			if err != nil {
-				return err
-			}
-			e.KidID, e.MedicationID, e.DueAt, e.Name = v.KidID, v.ID, unixTime(due), v.Name
-			if next, ok := schedule.Next(timingOf(v).course(), loc, e.DueAt); ok {
-				e.Next = next
-			}
-			if !now.Before(e.DueAt) {
-				latest[e.MedicationID] = len(rows)
-			}
-			rows = append(rows, e)
-			return nil
-		})
+		out, err = dueEntries(ctx, q, kidID, loc, now.Add(-overdue), now, dayEnd)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// dueEntries is DueEntries through q, for a kid whose zone is loc and for past reminders due after since.
+func dueEntries(ctx context.Context, q querier, kidID string, loc *time.Location, since, now, dayEnd time.Time) ([]DueEntry, error) {
+	out := []DueEntry{}
+	err := eachRow(ctx, q, `SELECT r.id, r.due_at, r.state, `+prefixed("m.", medicationColumns)+`
+		FROM reminders r JOIN medications m ON m.id = r.medication_id
+		WHERE r.kid_id = ? AND m.active = 1 AND r.due_at < ? AND r.due_at > ?
+			AND r.due_at >= COALESCE((SELECT MAX(p.due_at) FROM reminders p WHERE p.medication_id = m.id AND p.due_at <= ?), 0)
+		ORDER BY r.due_at, m.id`, []any{kidID, dayEnd.Unix(), since.Unix(), now.Unix()}, func(row rowScanner) error {
+		var (
+			e   DueEntry
+			due int64
+		)
+		v, err := scanMedication(prependScanner{row, []any{&e.ID, &due, &e.State}})
 		if err != nil {
 			return err
 		}
-		for i, e := range rows {
-			if e.State != "pending" && e.State != "expired" {
-				continue
-			}
-			if now.Before(e.DueAt) || (latest[e.MedicationID] == i && (e.Next.IsZero() || now.Before(e.Next))) {
-				out = append(out, e)
-			}
+		e.KidID, e.MedicationID, e.DueAt, e.Name = v.KidID, v.ID, unixTime(due), v.Name
+		if next, ok := schedule.Next(timingOf(v).endless(), loc, e.DueAt); ok {
+			e.Next = next
+		}
+		open := timingOf(v).covers(e.DueAt, loc) && (e.State == "pending" || e.State == "expired")
+		if open && (now.Before(e.DueAt) || e.Next.IsZero() || now.Before(e.Next)) {
+			out = append(out, e)
 		}
 		return nil
 	})

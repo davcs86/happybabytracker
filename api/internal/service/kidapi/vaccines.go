@@ -191,7 +191,6 @@ func (d Deps) evaluateKid(ctx context.Context, kid model.Kid, s *vaccines.Schema
 	if err != nil {
 		return vaccines.Evaluation{}, nil, "", err
 	}
-	doses := vaccines.DosesFrom(rows)
 	var (
 		schema     vaccines.Schema
 		dismissals map[string]string
@@ -202,10 +201,33 @@ func (d Deps) evaluateKid(ctx context.Context, kid model.Kid, s *vaccines.Schema
 			return vaccines.Evaluation{}, nil, "", err
 		}
 	}
+	e, today, err := evaluateOn(kid, schema, rows, dismissals, loc, now)
+	return e, rows, today, err
+}
+
+func evaluateOn(kid model.Kid, s vaccines.Schema, rows []model.VaccineDose, dismissals map[string]string, loc *time.Location,
+	now time.Time) (vaccines.Evaluation, string, error) {
 	start, _ := kidtime.DayBounds(loc, now)
 	today := start.Format(time.DateOnly)
-	e, err := vaccines.Evaluate(schema, doses, dismissals, kid.BirthDate, today, loc)
-	return e, rows, today, err
+	e, err := vaccines.Evaluate(s, vaccines.DosesFrom(rows), dismissals, kid.BirthDate, today, loc)
+	return e, today, err
+}
+
+// linesOpen reports whether every one of ids is a line of e that is neither given nor dismissed.
+func linesOpen(e vaccines.Evaluation, ids []string) bool {
+	return !slices.ContainsFunc(ids, func(id string) bool {
+		return !slices.ContainsFunc(slices.Concat(e.Lines, e.Also), func(l vaccines.LineState) bool {
+			return l.Line.ID == id && l.Status != vaccines.StatusGiven && l.Status != vaccines.StatusDismissed
+		})
+	})
+}
+
+// recordedOn reports whether a gives one of the lines ids an antigen that doses have on a's date already.
+func recordedOn(doses []model.VaccineDose, e vaccines.Evaluation, ids []string, a model.Administration) bool {
+	return slices.ContainsFunc(slices.Concat(e.Lines, e.Also), func(l vaccines.LineState) bool {
+		return slices.Contains(ids, l.Line.ID) && slices.Contains(a.Antigens, l.Line.Antigen) &&
+			slices.ContainsFunc(doses, func(v model.VaccineDose) bool { return v.Antigen == l.Line.Antigen && v.GivenOn == a.GivenOn })
+	})
 }
 
 func (d Deps) kidVaccines(w http.ResponseWriter, r *http.Request) {
@@ -266,6 +288,12 @@ type administrationInput struct {
 	Lot      optionalString  `json:"lot"`
 	Product  optionalString  `json:"product"`
 	Note     optionalString  `json:"note"`
+}
+
+// vaccinationInput is the body of POST: open_lines are the schedule's lines that its form listed as open.
+type vaccinationInput struct {
+	administrationInput
+	OpenLines []string `json:"open_lines"`
 }
 
 func tooLong(s *string, limit int) bool { return s != nil && utf8.RuneCountInString(*s) > limit }
@@ -331,11 +359,16 @@ func administrationID(w http.ResponseWriter, r *http.Request) (string, bool) {
 	return id, true
 }
 
-// administrationOK is kidWriteOK that also answers a refused antigen set and the per-kid cap.
+// administrationOK is kidWriteOK that also answers a refused antigen set, a listed line that has closed, a listed line's
+// antigen recorded on that date already and the per-kid cap.
 func administrationOK(w http.ResponseWriter, err error) bool {
 	switch {
 	case errors.Is(err, store.ErrInvalidAntigens):
 		respondInvalid(w, "antigens")
+	case errors.Is(err, store.ErrStale):
+		respondError(w, http.StatusConflict, "stale")
+	case errors.Is(err, store.ErrRecorded):
+		respondError(w, http.StatusConflict, "recorded")
 	case errors.Is(err, store.ErrConflict):
 		respondError(w, http.StatusConflict, "limit")
 	default:
@@ -360,7 +393,7 @@ func (d Deps) createVaccination(w http.ResponseWriter, r *http.Request) {
 	if !schedulesLoaded(w) {
 		return
 	}
-	var in administrationInput
+	var in vaccinationInput
 	if !decodeJSON(w, r, &in) {
 		return
 	}
@@ -374,7 +407,26 @@ func (d Deps) createVaccination(w http.ResponseWriter, r *http.Request) {
 		respondInvalid(w, field)
 		return
 	}
-	a, err := d.Store.CreateAdministration(r.Context(), kid.ID, PrincipalFrom(r.Context()).ParentID, a, now)
+	actor := PrincipalFrom(r.Context()).ParentID
+	var err error
+	if len(in.OpenLines) == 0 {
+		a, err = d.Store.CreateAdministration(r.Context(), kid.ID, actor, a, now)
+	} else {
+		s, _ := kidSchema(kid)
+		a, err = d.Store.CreateAdministrationIf(r.Context(), kid.ID, actor, a, s.ID,
+			func(doses []model.VaccineDose, dismissed map[string]string) error {
+				e, _, err := evaluateOn(kid, s, doses, dismissed, loc, now)
+				switch {
+				case err != nil:
+					return err
+				case !linesOpen(e, in.OpenLines):
+					return store.ErrStale
+				case recordedOn(doses, e, in.OpenLines, a):
+					return store.ErrRecorded
+				}
+				return nil
+			}, now)
+	}
 	if administrationOK(w, err) {
 		respondJSON(w, http.StatusCreated, newAdministrationView(a))
 	}
@@ -433,42 +485,49 @@ func (d Deps) deleteVaccination(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// dismissalLine is the kid's schedule and its {line}; it answers 404 unless the line is one of the kid's
-// Evaluation.Lines (applicable routine or may_not_be_needed), so recurring, supplementary and other cohorts' are refused.
-func (d Deps) dismissalLine(w http.ResponseWriter, r *http.Request) (model.Kid, vaccines.Schema, string, bool) {
+// dismissalLines is the kid's schedule, and its {line} with more; it answers 404 unless each is one of the kid's
+// Evaluation.Lines (applicable routine or may_not_be_needed), so recurring, supplementary and other cohorts' are refused,
+// and without given each that is given.
+func (d Deps) dismissalLines(w http.ResponseWriter, r *http.Request, more []string, given bool) (model.Kid, vaccines.Schema, []string, bool) {
 	kid, loc, ok := d.growthKid(w, r)
 	if !ok {
-		return model.Kid{}, vaccines.Schema{}, "", false
+		return model.Kid{}, vaccines.Schema{}, nil, false
 	}
 	s, ok := kidSchema(kid)
 	if !ok {
 		respondNoKid(w)
-		return model.Kid{}, vaccines.Schema{}, "", false
+		return model.Kid{}, vaccines.Schema{}, nil, false
 	}
 	e, _, _, err := d.evaluateKid(r.Context(), kid, &s, loc, d.Now())
 	if err != nil {
 		respondInternal(w, err)
-		return model.Kid{}, vaccines.Schema{}, "", false
+		return model.Kid{}, vaccines.Schema{}, nil, false
 	}
-	line := r.PathValue("line")
-	if !slices.ContainsFunc(e.Lines, func(l vaccines.LineState) bool { return l.Line.ID == line }) {
-		respondNoKid(w)
-		return model.Kid{}, vaccines.Schema{}, "", false
+	lines := append([]string{r.PathValue("line")}, more...)
+	for _, line := range lines {
+		if !slices.ContainsFunc(e.Lines, func(l vaccines.LineState) bool {
+			return l.Line.ID == line && (given || l.Status != vaccines.StatusGiven)
+		}) {
+			respondNoKid(w)
+			return model.Kid{}, vaccines.Schema{}, nil, false
+		}
 	}
-	return kid, s, line, true
+	return kid, s, lines, true
 }
 
+// setDismissal refuses a line that is given by now: a dismissal would move its dose to the next line.
 func (d Deps) setDismissal(w http.ResponseWriter, r *http.Request) {
 	if !schedulesLoaded(w) {
 		return
 	}
 	var in struct {
-		Reason string `json:"reason"`
+		Reason string   `json:"reason"`
+		Lines  []string `json:"lines"`
 	}
 	if !decodeJSON(w, r, &in) {
 		return
 	}
-	kid, s, line, ok := d.dismissalLine(w, r)
+	kid, s, lines, ok := d.dismissalLines(w, r, in.Lines, false)
 	if !ok {
 		return
 	}
@@ -476,9 +535,9 @@ func (d Deps) setDismissal(w http.ResponseWriter, r *http.Request) {
 		respondInvalid(w, "reason")
 		return
 	}
-	err := d.Store.SetDismissal(r.Context(), kid.ID, PrincipalFrom(r.Context()).ParentID, s.ID, line, in.Reason, d.Now())
+	err := d.Store.SetDismissal(r.Context(), kid.ID, PrincipalFrom(r.Context()).ParentID, s.ID, lines, in.Reason, d.Now())
 	if kidWriteOK(w, err) {
-		respondJSON(w, http.StatusOK, map[string]string{"line": line, "reason": in.Reason})
+		respondJSON(w, http.StatusOK, map[string]any{"line": lines[0], "reason": in.Reason, "lines": lines[1:]})
 	}
 }
 
@@ -486,17 +545,23 @@ func (d Deps) clearDismissal(w http.ResponseWriter, r *http.Request) {
 	if !schedulesLoaded(w) {
 		return
 	}
-	kid, s, line, ok := d.dismissalLine(w, r)
+	var in struct {
+		Lines []string `json:"lines"`
+	}
+	if !decodeJSON(w, r, &in) {
+		return
+	}
+	kid, s, lines, ok := d.dismissalLines(w, r, in.Lines, true)
 	if !ok {
 		return
 	}
-	if kidWriteOK(w, d.Store.ClearDismissal(r.Context(), kid.ID, PrincipalFrom(r.Context()).ParentID, s.ID, line)) {
-		w.WriteHeader(http.StatusNoContent)
+	if kidWriteOK(w, d.Store.ClearDismissal(r.Context(), kid.ID, PrincipalFrom(r.Context()).ParentID, s.ID, lines)) {
+		respondJSON(w, http.StatusOK, map[string]any{"lines": lines[1:]})
 	}
 }
 
 // dismissBefore dismisses, in one transaction, every unsettled routine or may_not_be_needed line of the kid's
-// schedule whose window opens before the given date.
+// schedule whose window opens before the given date, which is not in the future.
 func (d Deps) dismissBefore(w http.ResponseWriter, r *http.Request) {
 	if !schedulesLoaded(w) {
 		return
@@ -517,7 +582,7 @@ func (d Deps) dismissBefore(w http.ResponseWriter, r *http.Request) {
 		respondNoKid(w)
 		return
 	}
-	if _, err := time.Parse(time.DateOnly, in.Before); err != nil {
+	if _, err := time.Parse(time.DateOnly, in.Before); err != nil || in.Before > d.Now().In(loc).Format(time.DateOnly) {
 		respondInvalid(w, "before")
 		return
 	}

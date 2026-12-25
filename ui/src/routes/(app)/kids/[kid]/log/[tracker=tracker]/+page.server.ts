@@ -1,4 +1,3 @@
-import { redirect } from '@sveltejs/kit';
 import {
 	createValues,
 	entryInstant,
@@ -9,9 +8,11 @@ import {
 } from '#lib/entry-edit.js';
 import { timelineDayPath } from '#lib/paths.js';
 import { setKidCookie } from '#lib/server/cookie.js';
-import { entryApiFailure, entryFieldFailure } from '#lib/server/entry-failure.js';
+import { entryApiFailure } from '#lib/server/entry-failure.js';
 import { readEntryForm } from '#lib/server/entry-form.js';
+import { fieldsFailure } from '#lib/server/refused.js';
 import { failPage } from '#lib/server/outcome.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, cookies, parent, url }) => {
@@ -34,17 +35,17 @@ export const actions: Actions = {
 		const kid = await locals.api.getKid(params.kid);
 		if (!kid.ok) failPage(kid);
 		const kind = trackerOf(params.tracker);
-		const { values, input, field, message } = readEntryForm(
+		const { values, input, fields } = readEntryForm(
 			kind,
 			await request.formData(),
 			kid.data.timeZone,
 			{ kind: 'create' }
 		);
 		const extra = { form: 'save' as const };
-		if (!input) return entryFieldFailure(values, field!, extra, message);
+		if (!input) return fieldsFailure(values, fields, extra);
 		const r = await locals.api.tracker(kind).create(params.kid, input);
 		if (!r.ok) return entryApiFailure(kind, values, r, extra);
 		const date = localDate(entryInstant(kind, r.data), kid.data.timeZone);
-		redirect(303, timelineDayPath(kid.data.id, date));
+		redirectSaved(request, timelineDayPath(kid.data.id, date), 'Entry added');
 	}
 };

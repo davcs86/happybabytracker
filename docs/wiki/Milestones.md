@@ -1,37 +1,37 @@
 # Milestones
 
-The Milestones page holds the checklists of things many children do by a given age (from the catalogue the app ships), lets you record the day a child did one, and keeps your own milestones. All screenshots show fake data (for example Nell, 9 months, with placeholder items such as "Stub item 9m-se-1") on a frozen day, 24 November 2026. The full list of captured screens is in the [screenshot catalogue](../screenshots/README.md).
+The Milestones page holds the checklists of things many children do by a given age (from the catalogue the app ships), lets you record the day a child did one, and keeps your own milestones. All screenshots show fake data (for example Nell, 9 months) on a frozen day, 24 November 2026; the lists are the real ones the app ships. The full list of captured screens is in the [screenshot catalogue](../screenshots/README.md).
 
 The Mark as reached, Add a milestone and Edit milestone forms open in a sheet over the Milestones page: the form's title, a **Close** button (the ×), the fields, **Save** and **Cancel**. Saving closes the sheet, the list underneath shows the change and a short message appears ([Forms in sheets](Forms-in-sheets.md)). Every form screenshot below is the open sheet. Without JavaScript, in a new tab or when you open the address directly, the same form is a page with the same steps; after a save there you land where the steps say.
 
-The app never judges development. The page states facts and the next action only: a milestone is either unmarked or it carries the line "Reached on 24 November 2026". There is no colour, icon, check, count or progress on a milestone, and the page's own words are tested to keep to this (see section 9 of the [design rules](../plans/ui-redesign/design-system/DESIGN.md)). Questions about what a list means for your child are for your clinic.
+The app never judges development. The page states facts and the next action only: a milestone is either unmarked or it carries the line "Reached on 24 Nov". There is no colour, icon, check, count or progress on a milestone, and the page's own words are tested to keep to this (see section 9 of the [design rules](../plans/ui-redesign/design-system/DESIGN.md)). Questions about what a list means for your child are for your clinic.
 
 ## Guide
 
 ### How do I find my child's list?
 
 1. Open **Milestones**: it is in **More** on a phone, and in the side navigation on wider screens.
-2. Under the title you see the child's age ("9 months").
+2. The child's age is in the switcher at the top ("9 months").
 3. The checklists are folded cards in age order: "By 2 months", "By 4 months", "By 6 months", "By 9 months", "By 1 year", "By 15 months", "By 18 months", "By 2 years", "By 30 months", "By 3 years", "By 4 years" and "By 5 years".
 4. The list for the child's age is open and says "Current list for this age". The link **Go to the current list** jumps to it. Tap any other card to open or close it.
 5. Inside a list the items are grouped under four headings: **Social/Emotional**, **Language/Communication**, **Cognitive (learning, thinking, problem-solving)** and **Movement/Physical Development**.
 
-Beside the lists (below them on a phone) the page always shows the catalogue's screening note and its attribution. They cannot be folded away. In these screenshots they read "Stub screening note." and "Stub attribution, not reference data." because the data is fake.
+Beside the lists (below them on a phone) the page always shows the catalogue's screening note and its attribution. They cannot be folded away.
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/milestones/01-nell-9-months-mobile.png" alt="Milestones for Nell, 9 months: twelve folded lists from By 2 months to By 5 years, with By 9 months open and marked Current list for this age, four items each with a Reached button and a calendar button, then the catalogue notes and Your milestones: No milestones added" width="260"> | <img src="../screenshots/milestones/01-nell-9-months-desktop.png" alt="The same page on a wide screen: the lists on the left, the catalogue notes and the Your milestones section with its Add a milestone button on the right" width="460"> |
+| <img src="../screenshots/milestones/01-nell-9-months-mobile.png" alt="Milestones for Nell, 9 months: twelve folded lists from By 2 months to By 5 years, with By 9 months open and marked Current list for this age, its items under four headings each with a Reached button and a calendar button, then the catalogue notes and Your milestones" width="260"> | <img src="../screenshots/milestones/01-nell-9-months-desktop.png" alt="The same page on a wide screen: the lists on the left, the catalogue notes and the Your milestones section with its Add a milestone button on the right" width="460"> |
 
 ### How do I mark a milestone as reached?
 
 **With one tap** (the day is today):
 
 1. Open the list and tap **Reached** on the item.
-2. The item now reads "Reached on 24 November 2026" with a pencil button to edit it.
+2. The item now reads "Reached on 24 Nov" with a pencil button to edit it.
 
 | Phone |
 |---|
-| <img src="../screenshots/milestones/03-one-tap-reached-mobile.png" alt="The 9-month list after one tap: the first item reads Reached on 24 November 2026 with a pencil button, the other three items still have Reached buttons" width="260"> |
+| <img src="../screenshots/milestones/03-one-tap-reached-mobile.png" alt="The 9-month list after one tap: one item reads Reached on 24 Nov with a pencil button, the others still have Reached buttons" width="260"> |
 
 **With another date or a note** (for something that happened earlier):
 
@@ -48,7 +48,7 @@ If the date is wrong, the sheet stays open, a box at the top says "Check the fie
 
 | Phone | Phone |
 |---|---|
-| <img src="../screenshots/milestones/11-mark-with-date-mobile.png" alt="The Mark as reached sheet over Nell's dimmed Milestones page: the item text Stub item 9m-lc-1, Date reached 11/24/2026 and an empty Note, with Save and Cancel" width="260"> | <img src="../screenshots/milestones/12-mark-future-date-mobile.png" alt="The same sheet after Save with the date 11/25/2026 and the red message Enter a date that is not in the future and not before the birth date" width="260"> |
+| <img src="../screenshots/milestones/11-mark-with-date-mobile.png" alt="The Mark as reached sheet over Nell's dimmed Milestones page: the item text Lifts arms up to be picked up, Date reached 11/24/2026 and an empty Note, with Save and Cancel" width="260"> | <img src="../screenshots/milestones/12-mark-future-date-mobile.png" alt="The same sheet after Save with the date 11/25/2026 and the red message Enter a date that is not in the future and not before the birth date" width="260"> |
 
 If someone marked the same item on another device in the meantime, the item shows "Already marked as reached" in its own row (shot `04-already-reached`). Reload the page to see the date.
 
@@ -58,11 +58,11 @@ If someone marked the same item on another device in the meantime, the item show
 2. Change them and tap **Save**.
 3. To undo, tap **Undo reached**. A box opens: "This removes the date for everyone with access to Nell." Tap **Yes, undo reached**. The item goes back to its list with its **Reached** button.
 
-The app does not show an undo toast after marking. Undo is in the edit sheet. See [Not built yet](Not-built-yet.md).
+A mark saved with the sheet also has an **Undo** in its message; a one-tap mark has not.
 
 | Phone | Phone |
 |---|---|
-| <img src="../screenshots/milestones/16-undo-reached-confirm-mobile.png" alt="The Edit milestone sheet over the dimmed list, for a list item: the item text, Date reached 11/23/2026, Note At the park, and the opened box Undo reached with the sentence This removes the date for everyone with access to Nell and a red button Yes, undo reached" width="260"> | <img src="../screenshots/milestones/17-edit-custom-delete-confirm-mobile.png" alt="The Edit milestone sheet for a custom milestone Waves bye-bye, with an editable Milestone box and the opened box Delete this milestone with the red button Yes, delete this milestone" width="260"> |
+| <img src="../screenshots/milestones/16-undo-reached-confirm-mobile.png" alt="The Edit milestone sheet over the dimmed list, for a list item: the item text, Date reached 11/23/2026, Note At the park, and Undo reached opened with the sentence This removes the date for everyone with access to Nell., a red outlined button Yes, undo reached and Cancel" width="260"> | <img src="../screenshots/milestones/17-edit-custom-delete-confirm-mobile.png" alt="The Edit milestone sheet for a custom milestone Waves bye-bye, with an editable Milestone box and Delete this milestone opened with the red outlined button Yes, delete this milestone and Cancel" width="260"> |
 
 ### How do I add a milestone of my own?
 
@@ -96,13 +96,11 @@ For a child born early the child switcher in the header shows both ages, for exa
 
 ### What if the Milestones module is switched off?
 
-A guardian can switch Milestones off for a child on the Modules page. The Milestones entry then leaves the navigation, but the page still opens when you go to it. At the top it says "Milestones are off for Sami." A guardian also sees the link **Turn it on in Modules**. A caregiver sees only the sentence.
-
-In the captured states the lists are still shown under that sentence. The end-to-end test then marks an item: the sentence disappears and Milestones is back on the child's Home page.
+A guardian can switch Milestones off for a child on the Modules page. The Milestones entry then leaves the navigation, but the page still opens when you go to it. It says "Milestones is switched off for Sami" and "Milestones are kept. Nothing is deleted.", without the lists. A guardian also sees the button **Open modules**. A caregiver reads "A guardian can switch it on."
 
 | Guardian | Caregiver |
 |---|---|
-| <img src="../screenshots/milestones/08-sami-off-guardian-mobile.png" alt="Milestones for Sami, 2 years 6 months, as a guardian: the sentence Milestones are off for Sami with the link Turn it on in Modules, then the lists with By 30 months open" width="260"> | <img src="../screenshots/milestones/09-sami-off-caregiver-mobile.png" alt="The same page as a caregiver: the sentence Milestones are off for Sami without a link, then the same lists" width="260"> |
+| <img src="../screenshots/milestones/08-sami-off-guardian-mobile.png" alt="Milestones for Sami, 2 years 6 months, as a guardian: a card with Milestones is switched off for Sami, the sentence that milestones are kept, and the button Open modules" width="260"> | <img src="../screenshots/milestones/09-sami-off-caregiver-mobile.png" alt="The same page as a caregiver: the same card with the sentence A guardian can switch it on in place of the button" width="260"> |
 
 ### Can a caregiver use Milestones?
 
@@ -118,7 +116,7 @@ Yes. A caregiver can mark, edit, undo and add milestones.
 
 ### Rules the screens show
 
-- **No judgement**: reached and not reached differ only by the "Reached on {day month year}" line. No colour, icon, check, count or progress. The e2e test "the page's own words avoid every judgement word" asserts it on the lists, the forms and the edit page.
+- **No judgement**: reached and not reached differ only by the "Reached on {date}" line. No colour, icon, check, count or progress. The e2e test "the page's own words avoid every judgement word" asserts it on the lists, the forms and the edit page.
 - **Lists**: twelve, at 2, 4, 6, 9, 12, 15, 18, 24, 30, 36, 48 and 60 months, titled "By ..." and grouped under four domain headings. Only the current list (or the next one) starts open.
 - **Age used**: the corrected age for a child born early, so the page shows both ages.
 - **After the 5th birthday**: no lists; reached catalogue items and the child's own milestones are listed.
@@ -126,11 +124,8 @@ Yes. A caregiver can mark, edit, undo and add milestones.
 - **Marking**: one tap records today in the child's calendar; the date form accepts a date from the birth date to today. An item already marked says "Already marked as reached" in its row.
 - **Custom milestones**: text of up to 200 characters, a date and an optional note. Messages: "Enter a milestone of up to 200 characters", "Enter a date that is not in the future and not before the birth date", "The note is too long", "This milestone is no longer in the list", "This child has the maximum number of recorded milestones".
 - **Edit**: a list item can change only its date and note; its text comes from the catalogue. Removing a list item's mark is called "Undo reached"; removing a custom milestone is "Delete this milestone". Both are two steps.
-- **Module off**: the sentence "Milestones are off for {child}." with a Modules link for a guardian only. The page is reachable by address, and the Milestones entry leaves the navigation.
+- **Module off**: the card "Milestones is switched off for {child}" and nothing else, with a button to Modules for a guardian only. The page is reachable by address, and the Milestones entry leaves the navigation.
 - **Without JavaScript**: every list is a disclosure, Reached is a form post, and the calendar button is a link to the Mark as reached page.
 
-### Not built yet
-
-The design shows undo toasts after marking a milestone. The app has none; undo is in the edit sheet. See [Not built yet](Not-built-yet.md).
 
 Back to the [wiki home](Home.md).

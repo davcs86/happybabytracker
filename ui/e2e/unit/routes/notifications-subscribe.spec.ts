@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from '../vitest';
-import { UNREACHABLE_MESSAGE, PUSH_DEVICE_COOKIE } from '#lib/server/constants.js';
+import { SAVE_FAILED } from '#lib/constants.js';
+import { PUSH_DEVICE_COOKIE } from '#lib/server/constants.js';
 import type { ApiResult } from '#lib/server/hbt-api.js';
 import type { PushDevice, PushSubscriptionInput } from '#lib/types.js';
 import { POST } from '../../../src/routes/(app)/account/notifications/subscribe/+server';
@@ -34,7 +35,7 @@ describe('POST subscribe, a renewed subscription', () => {
 		});
 		const res = await POST({ request, locals: { api: { push } }, cookies } as never);
 		expect(res.status).toBe(503);
-		expect(await res.json()).toEqual({ message: UNREACHABLE_MESSAGE });
+		expect(await res.json()).toEqual({ message: SAVE_FAILED['server-error'].sentence });
 		expect(cookies.get).toHaveBeenCalledWith(PUSH_DEVICE_COOKIE);
 		expect(cookies.set).not.toHaveBeenCalled();
 		expect(push.optIn).toHaveBeenCalledTimes(1);

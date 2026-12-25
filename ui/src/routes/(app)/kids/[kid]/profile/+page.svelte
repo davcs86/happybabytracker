@@ -2,6 +2,8 @@
 	import { resolve } from '$app/paths';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import { Badge, Button } from '@hom3lab/tenant-kit-ui';
+	import { fullDate } from '#lib/dates.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -11,12 +13,6 @@
 	const kid = $derived(data.kid);
 	const settingsHref = $derived(resolve('/(app)/kids/[kid]/settings', { kid: kid.id }));
 	const accessHref = $derived(resolve('/(app)/kids/[kid]/access', { kid: kid.id }));
-	const born = $derived(
-		new Date(`${kid.birthDate}T00:00:00Z`).toLocaleDateString('en-US', {
-			dateStyle: 'long',
-			timeZone: 'UTC'
-		})
-	);
 	const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 	const gestation = $derived(
 		kid.gestationWeeks === null
@@ -27,16 +23,16 @@
 	);
 	const rows = $derived([
 		['Name', kid.name],
-		['Born', born],
+		['Born', fullDate(kid.birthDate)],
 		...(gestation ? [['Weeks at birth', gestation]] : []),
 		['Sex', kid.sex === 'female' ? 'Female' : 'Male'],
 		['Time zone', kid.timeZone]
 	]);
 	const settings = $derived([
 		{
-			title: 'Trackers',
+			title: 'Modules',
 			drawer: `Modules for ${kid.name}`,
-			note: 'Choose which trackers show on Home',
+			note: 'Choose which modules show on Home',
 			href: resolve('/(app)/kids/[kid]/modules', { kid: kid.id })
 		},
 		{
@@ -64,7 +60,7 @@
 </script>
 
 <svelte:head>
-	<title>Child profile · happybabytracker</title>
+	<title>Child profile · {PRODUCT}</title>
 </svelte:head>
 
 <div
@@ -76,7 +72,7 @@
 
 	<div class={COLUMN}>
 		<section aria-labelledby="details-heading" class={CARD}>
-			<div class="flex items-center justify-between gap-3">
+			<div class="flex flex-wrap items-center justify-between gap-3">
 				<h2 id="details-heading" class="text-base font-semibold">Details</h2>
 				<Button href={settingsHref} data-drawer="Edit details" variant="outline"
 					>Edit details</Button

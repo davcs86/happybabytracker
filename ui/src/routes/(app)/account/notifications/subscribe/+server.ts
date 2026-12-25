@@ -1,12 +1,7 @@
 import { json } from '@sveltejs/kit';
-import { PUSH_OFF_MESSAGE } from '#lib/constants.js';
-import type { ApiFailure } from '#lib/server/outcome.js';
-import {
-	FAILURE_MESSAGE,
-	PUSH_DEVICE_COOKIE,
-	UNAVAILABLE_MESSAGE,
-	UNREACHABLE_MESSAGE
-} from '#lib/server/constants.js';
+import { PUSH_OFF_MESSAGE, SAVE_FAILED } from '#lib/constants.js';
+import { saveFailed, type ApiFailure } from '#lib/server/outcome.js';
+import { PUSH_DEVICE_COOKIE } from '#lib/server/constants.js';
 import { setPushDeviceCookie } from '#lib/server/cookie.js';
 import { carryOver } from '#lib/server/push-renew.js';
 import {
@@ -15,6 +10,7 @@ import {
 } from '#lib/server/notification-form.js';
 import type { RequestHandler } from './$types';
 
+const REFUSED = SAVE_FAILED['server-error'].sentence;
 const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v !== '';
 
 // Only {endpoint, keys: {p256dh, auth}}; the endpoint and keys go to the API and nowhere else.
@@ -33,24 +29,22 @@ function failure(r: ApiFailure) {
 	if (r.code === 'limit') return json({ message: DEVICE_LIMIT_MESSAGE }, { status: 409 });
 	if (r.reason === 'invalid')
 		return json({ message: SUBSCRIPTION_REFUSED_MESSAGE }, { status: 422 });
-	if (r.reason === 'unavailable') return json({ message: UNREACHABLE_MESSAGE }, { status: 503 });
-	if (r.reason === 'unauthorized' && r.code !== 'no_session') {
-		return json({ message: UNAVAILABLE_MESSAGE }, { status: 503 });
-	}
-	if (r.reason === 'unauthorized') return json({ message: FAILURE_MESSAGE }, { status: 401 });
-	return json({ message: FAILURE_MESSAGE }, { status: 500 });
+	const { status, message } = saveFailed(r);
+	if (r.reason !== 'unauthorized') return json({ message }, { status });
+	// Any 401 but an ended session is a deployment fault.
+	return json({ message }, { status: r.code === 'no_session' ? 401 : 503 });
 }
 
 // Without a cookie-named device no label is sent: the API keeps a known endpoint's name.
 export const POST: RequestHandler = async ({ request, locals, cookies }) => {
 	const type = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
-	if (type !== 'application/json') return json({ message: FAILURE_MESSAGE }, { status: 415 });
+	if (type !== 'application/json') return json({ message: REFUSED }, { status: 415 });
 	const state = await locals.api.push.state();
 	if (!state.ok) return failure(state);
 	if (!state.data.enabled) return json({ message: PUSH_OFF_MESSAGE }, { status: 409 });
 
 	const sub = readSubscription(await request.json().catch(() => null));
-	if (!sub) return json({ message: FAILURE_MESSAGE }, { status: 400 });
+	if (!sub) return json({ message: REFUSED }, { status: 400 });
 
 	let previous = null;
 	const cookie = cookies.get(PUSH_DEVICE_COOKIE);

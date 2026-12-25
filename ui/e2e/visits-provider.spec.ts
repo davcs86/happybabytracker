@@ -344,12 +344,12 @@ test('Enter in a visit field saves; Enter in a panel field searches', async ({ p
 	await summary(sheet).click();
 	await field(sheet, 'State').selectOption('WA');
 	await field(sheet, 'Last name').fill('Quill');
-	const found = page.waitForResponse((r) => new URL(r.url()).search === '?/find');
+	const found = page.waitForResponse((r) => new URL(r.url()).search.startsWith('?/find'));
 	await field(sheet, 'Last name').press('Enter');
 	await (await found).finished();
 	await expect(results(sheet).getByRole('radio')).toHaveCount(2);
 
-	const saved = page.waitForResponse((r) => new URL(r.url()).search === '?/save');
+	const saved = page.waitForResponse((r) => new URL(r.url()).search.startsWith('?/save'));
 	await field(sheet, 'Reason (optional)').press('Enter');
 	await (await saved).finished();
 	await expect(sheet).toBeHidden();
@@ -419,7 +419,7 @@ test.describe('without JavaScript', () => {
 		await expectVisitKept(page, at, kid);
 
 		await submit(button(page, 'Save'));
-		await expect(page).toHaveURL(new RegExp(`${listUrl(kid)}$`));
+		await expect(page).toHaveURL(`${listUrl(kid)}?saved=Visit+added`);
 		await expectStored(page, kid, await firstVisit(page, kid), {
 			provider: AVERY.label,
 			location: AVERY.address,
@@ -445,7 +445,7 @@ test.describe('without JavaScript', () => {
 		await expect(field(page, 'Clinic or practice name')).toHaveValue('Quillfeather');
 		await pick(page, 'QUILLFEATHER PEDIATRICS');
 		await submit(button(page, 'Save'));
-		await expect(page).toHaveURL(new RegExp(`${visitUrl(kid, id)}$`));
+		await expect(page).toHaveURL(`${visitUrl(kid, id)}?saved=Visit+saved`);
 		await expectStored(page, kid, id, {
 			provider: 'QUILLFEATHER PEDIATRICS',
 			location: '40 ELM AVE, SEATTLE, WA 98101',

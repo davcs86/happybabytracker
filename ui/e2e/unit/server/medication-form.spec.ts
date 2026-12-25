@@ -33,6 +33,41 @@ const form = (fields: Fields) => {
 const LOG = { kind: 'log' } as const;
 const log = (fields: Fields) => readDoseForm(form(fields), LOG);
 
+describe('every refused field at once', () => {
+	it('of a course', () => {
+		const r = readMedicationForm(
+			form({ name: ' ', dose: '', kind: 'interval', hours: '0', active: 'on', end_on: 'x' }),
+			{ kind: 'create', zone: 'UTC' }
+		);
+		expect(r.field).toBe('name');
+		expect(r.fields).toEqual({
+			name: COURSE_FIELD_MESSAGES.name,
+			dose: COURSE_FIELD_MESSAGES.dose,
+			schedule: COURSE_FIELD_MESSAGES.schedule,
+			end_on: COURSE_FIELD_MESSAGES.end_on
+		});
+	});
+
+	it('of a dose, one given in the future too', () => {
+		const ahead = new Date(Date.now() + 86_400_000).toISOString().slice(0, 16);
+		const r = readDoseForm(
+			form({
+				given_at: ahead,
+				given_at_original: '2026-11-20T10:30',
+				amount: 'x'.repeat(MEDICATION_TEXT_MAX_LEN + 1),
+				amount_original: '',
+				note: '',
+				note_original: ''
+			}),
+			{ kind: 'edit', zone: 'UTC' }
+		);
+		expect(r.fields).toEqual({
+			given_at: DOSE_FIELD_MESSAGES.given_at,
+			amount: DOSE_FIELD_MESSAGES.amount
+		});
+	});
+});
+
 describe('readDoseForm: the one-tap dose', () => {
 	it('sends the course alone when no amount is typed', () => {
 		expect(log({ medication: 'm-1' })).toMatchObject({ input: { medication: 'm-1' }, field: null });
@@ -563,6 +598,7 @@ const COURSE: Medication = {
 	note: 'with food',
 	lastDose: null,
 	nextDue: null,
+	overdue: null,
 	doseCount: 12
 };
 

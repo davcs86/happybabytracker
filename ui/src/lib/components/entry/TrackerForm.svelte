@@ -4,9 +4,11 @@
 	import { resolve } from '$app/paths';
 	import Field from '#lib/components/entry/Field.svelte';
 	import TrackerFields from '#lib/components/entry/TrackerFields.svelte';
-	import { Alert, Button, FormCancel, FormFrame, Input } from '@hom3lab/tenant-kit-ui';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { Alert, Button, FormCancel, FormFrame, Input, isEmbed } from '@hom3lab/tenant-kit-ui';
+	import { saved } from '#lib/saved.svelte.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { EntryStage, EntryValues } from '#lib/entry-edit.js';
+	import { loggedMessage } from '#lib/logged.js';
 	import type { TrackerKind } from '#lib/types.js';
 
 	let {
@@ -50,50 +52,60 @@
 	const GROUP = 'flex min-w-0 flex-col gap-3.5';
 </script>
 
-{#snippet zoneNote()}
-	<p class="mt-1.5 text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
+<!-- Under the title without a gap: the link's own 44 px are its space to the first field. -->
+{#snippet head()}
+	<p class="text-[13.5px] leading-5 [overflow-wrap:anywhere] text-muted-foreground">
 		Times are in {zone}
 	</p>
+	{#if notice}
+		<p class="mt-3.5 text-[13.5px] leading-normal [overflow-wrap:anywhere]">{notice}</p>
+	{/if}
+	{#if toggle}
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- a query on this same page -->
+		<a
+			href={toggle.href}
+			data-drawer={embed ? title : undefined}
+			class="flex min-h-11 w-fit items-center text-sm underline"
+		>
+			{toggle.label}
+		</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
+	{/if}
 {/snippet}
 
-<FormFrame documentTitle="{title} · {kid.name} · happybabytracker">
+<FormFrame documentTitle="{title} · {kid.name} · {PRODUCT}">
 	{#snippet chrome()}
-		<h1 class="mt-[26px]">{title}</h1>
-		{@render zoneNote()}
+		<h1 class="mt-[26px] mb-1.5">{title}</h1>
+		{@render head()}
 	{/snippet}
-	{#if embed}{@render zoneNote()}{/if}
-	{#if notice}
-		<p class="mt-4 text-[13.5px] leading-normal [overflow-wrap:anywhere]">{notice}</p>
+	{#if embed}
+		<!-- Right under the title, but not under the alert that the sheet draws there. -->
+		<div class="-mt-3.5 [:has(>[role=alert])+[data-slot=form-frame]>&]:mt-0">{@render head()}</div>
 	{/if}
 
 	<form
 		method="POST"
 		action="?/save"
-		class="group/entry mt-4 flex flex-col gap-3.5"
+		class={['group/entry flex flex-col gap-3.5', embed ? toggle && '-mt-3.5' : !toggle && 'mt-4']}
 		novalidate
-		use:enhance={savedAs(stage === 'new' ? 'Entry added' : 'Entry saved')}
+		use:enhance={saved(stage === 'new' ? loggedMessage(kind, zone) : 'Entry saved', {
+			edits: stage !== 'new'
+		})}
 	>
-		{#if toggle}
-			<!-- eslint-disable svelte/no-navigation-without-resolve -- a query on this same page -->
-			<p class="text-sm">
-				<a href={toggle.href} data-drawer={embed ? title : undefined} class="underline"
-					>{toggle.label}</a
-				>
-			</p>
-			<!-- eslint-enable svelte/no-navigation-without-resolve -->
-		{/if}
 		{#if values.advanced === '1'}
 			<input type="hidden" name="advanced" value="1" />
 		{/if}
 		{#if message}
-			<Alert.Root role="alert">
+			<Alert.Root variant="destructive" role="alert">
 				<p class="[overflow-wrap:anywhere]">
 					{message}{#if running}.
-						<a href={home} class="underline">See {kid.name}'s timer</a>{/if}
+						<a href={home} class="underline">See {kid.name}’s timer</a>{/if}
 				</p>
 			</Alert.Root>
 		{:else if refused}
-			<Alert.Root role="alert"><p>Check the fields with a message.</p></Alert.Root>
+			<Alert.Root variant="destructive" role="alert">
+				<p>Check the fields with a message.</p>
+			</Alert.Root>
 		{/if}
 		<div
 			class={[

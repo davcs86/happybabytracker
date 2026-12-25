@@ -1,16 +1,17 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import { KID_COOKIE, PARENT_HOME } from '#lib/server/constants.js';
 import { clearKidCookie, setKidCookie } from '#lib/server/cookie.js';
 import {
 	kidApiFailure,
-	kidFieldFailure,
 	kidValues,
 	readKidForm,
 	scheduleOptions,
 	sourceOptions
 } from '#lib/server/kid-form.js';
+import { fieldsFailure } from '#lib/server/refused.js';
 import { failAction, failPage } from '#lib/server/outcome.js';
 import { timeZoneOptions } from '#lib/server/time-zones.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, cookies }) => {
@@ -42,9 +43,9 @@ export const load: PageServerLoad = async ({ locals, params, cookies }) => {
 
 export const actions: Actions = {
 	save: async ({ request, locals, params }) => {
-		const { values, input, field } = readKidForm(await request.formData());
+		const { values, input, fields } = readKidForm(await request.formData());
 		const extra = { form: 'save' as const };
-		if (!input) return kidFieldFailure(values, field!, extra);
+		if (!input) return fieldsFailure(values, fields, extra);
 		const r = await locals.api.updateKid(params.kid, input);
 		if (!r.ok) return kidApiFailure(values, r, extra);
 		return { form: 'save' as const, saved: true };
@@ -59,6 +60,6 @@ export const actions: Actions = {
 			return failAction(r, { form: 'delete' as const });
 		}
 		if (cookies.get(KID_COOKIE) === params.kid) clearKidCookie(cookies);
-		redirect(303, PARENT_HOME);
+		redirectSaved(request, PARENT_HOME, 'Child deleted');
 	}
 };

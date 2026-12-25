@@ -3,8 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { onMount, tick } from 'svelte';
 	import Field from '#lib/components/entry/Field.svelte';
-	import { CHOICE_CLASS } from '#lib/components/field.js';
-	import { Alert, Button, FormCancel, FormFrame, Textarea } from '@hom3lab/tenant-kit-ui';
+	import { CHOICE_CLASS, fieldErrors } from '#lib/components/field.js';
+	import { Alert, Button, FormCancel, FormFrame, Textarea, isEmbed } from '@hom3lab/tenant-kit-ui';
 	import MeasurementFields from '#lib/components/growth/MeasurementFields.svelte';
 	import CourseFields from '#lib/components/medication/CourseFields.svelte';
 	import DoseFields from '#lib/components/vaccines/DoseFields.svelte';
@@ -13,16 +13,19 @@
 		MAX_OUTCOME_VACCINATIONS,
 		VISIT_KIND_LABEL
 	} from '#lib/constants.js';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
-	import { visitWhen } from '#lib/visits.js';
+	import { inSentence, when } from '#lib/dates.js';
+	import { saved } from '#lib/saved.svelte.js';
+	import { MINUTE, ticking } from '#lib/now.svelte.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
+	const clock = ticking(() => data.now, MINUTE);
 	const values = $derived(form?.values ?? data.values);
 	// After a stale save the page shows the visit as it is now, with what was typed.
 	const current = $derived(form?.current ?? data.current);
-	const fieldError = (path: string) => (form?.field === path ? form.message : null);
+	const fieldError = $derived(fieldErrors(form));
 	const embed = isEmbed();
 	const back = $derived(
 		resolve('/(app)/kids/[kid]/visits/[visit]', { kid: data.kid.id, visit: data.visit.id })
@@ -56,7 +59,9 @@
 
 {#snippet info()}
 	<p class="text-[13.5px] text-muted-foreground">
-		{VISIT_KIND_LABEL[data.visit.kind]}, {visitWhen(data.visit.startsAt, data.kid.timeZone)}
+		{VISIT_KIND_LABEL[data.visit.kind]}, {inSentence(
+			when(data.visit.startsAt, clock.now, data.kid.timeZone)
+		)}
 	</p>
 	<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">
 		Times are in {data.kid.timeZone}
@@ -72,7 +77,7 @@
 
 <FormFrame
 	class="flex flex-col gap-[18px]"
-	documentTitle="After the visit · {data.kid.name} · happybabytracker"
+	documentTitle="After the visit · {data.kid.name} · {PRODUCT}"
 >
 	{#snippet chrome()}
 		<div class="mt-5 flex flex-col gap-1.5">
@@ -84,7 +89,9 @@
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
 	{#if data.notPast}
-		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{data.notPast}</Alert.Root>
+		<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
+			{data.notPast}
+		</Alert.Root>
 		<div class="flex gap-2"><FormCancel href={back} size="default" class="" /></div>
 	{:else}
 		<form
@@ -92,12 +99,14 @@
 			action="?/save"
 			class="flex flex-col gap-[18px]"
 			novalidate
-			use:enhance={savedAs('Visit recorded')}
+			use:enhance={saved('Visit recorded', { edits: true })}
 		>
 			{#if form?.field}
-				<Alert.Root role="alert">Check the fields with a message.</Alert.Root>
+				<Alert.Root variant="destructive" role="alert">Check the fields with a message.</Alert.Root>
 			{:else if form?.message}
-				<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{form.message}</Alert.Root>
+				<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
+					{form.message}
+				</Alert.Root>
 			{/if}
 			<input type="hidden" name="revision" value={current.revision} />
 			<input type="hidden" name="outcome_notes_original" value={current.notes} />

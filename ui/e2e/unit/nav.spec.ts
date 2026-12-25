@@ -3,7 +3,7 @@ import { adminNav, parentNav, type ParentNavInput } from '../../src/lib/nav';
 import type { ModuleState } from '../../src/lib/types';
 
 // The kit's shell adds Account, Change theme and Sign out after these, and marks the current entry (shell.spec.ts).
-const base: ParentNavInput = { kidId: 'k1', role: 'guardian', modules: null };
+const base: ParentNavInput = { kidId: 'k1', role: 'guardian', modules: null, path: '/account' };
 const ids = (i: Partial<ParentNavInput>) => parentNav({ ...base, ...i }).map((e) => e.id);
 const off = (module: ModuleState['module']): ModuleState => ({
 	module,
@@ -70,6 +70,33 @@ describe('parentNav', () => {
 			'/kids/k1/export',
 			'/kids/k1/modules',
 			'/kids/k1/profile'
+		]);
+	});
+
+	it('marks Home on the child’s Home and its log forms only', () => {
+		const home = (path: string, i: Partial<ParentNavInput> = {}) =>
+			!!parentNav({ ...base, ...i, path }).find((e) => e.id === 'home')?.match;
+		for (const path of ['/kids/k1', '/kids/k1/log/bottles', '/kids/k1/log/sleep/s1']) {
+			expect([path, home(path)]).toEqual([path, true]);
+		}
+		// A page whose module is off has no entry of its own, and Home does not stand in for it.
+		for (const path of [
+			'/',
+			'/kids',
+			'/kids/new',
+			'/kids/k1/medication',
+			'/kids/k1/access',
+			'/kids/k1/logs'
+		]) {
+			expect([path, home(path, { modules: [off('medication')] })]).toEqual([path, false]);
+		}
+		expect(home('/kids/k1', { kidId: null, role: null })).toBe(false);
+	});
+
+	it('counts Access and Edit details as Child profile', () => {
+		expect(parentNav(base).find((e) => e.id === 'profile')?.match).toEqual([
+			'/kids/*/access',
+			'/kids/*/settings'
 		]);
 	});
 

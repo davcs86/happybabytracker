@@ -20,6 +20,7 @@ const SHEET_PAGES = [
 	'[kid]/visits/new',
 	'[kid]/milestones/new',
 	'[kid]/growth/[entry]',
+	'[kid]/vaccines/dismiss',
 	'[kid]/vaccines/[administration]',
 	'[kid]/medication/[medication]',
 	'[kid]/medication/doses/[dose]',

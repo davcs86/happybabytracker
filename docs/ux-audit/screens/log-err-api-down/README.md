@@ -12,10 +12,10 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | open |
-| minor | [HB-33](../../README.md#hb-33) "The server is not reachable" is said in three ways | open |
-| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
-| polish | [HB-54](../../README.md#hb-54) Small gaps in the words of cards | open |
+| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | fixed |
+| minor | [HB-33](../../README.md#hb-33) "The server is not reachable" is said in three ways | fixed |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | fixed |
+| polish | [HB-54](../../README.md#hb-54) Small gaps in the words of cards | fixed |
 
 ## Screenshots
 

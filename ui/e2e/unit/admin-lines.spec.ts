@@ -40,7 +40,7 @@ describe('linkLine', () => {
 	});
 	it('says when the link was issued and until when it is valid', () => {
 		expect(linkLine(link('reset', 20, 40), now)).toBe(
-			'Reset link issued 20 min ago. Valid until 2026-11-25 12:40 UTC.'
+			'Reset link issued 20 min ago. Valid until 12:40 UTC.'
 		);
 		expect(linkLine(link('invite', 60, 4000), now)).toMatch(
 			/^Invite link issued 1 h ago\. Valid until /

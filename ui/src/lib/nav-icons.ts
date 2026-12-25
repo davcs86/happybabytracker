@@ -6,7 +6,7 @@ import FlagIcon from '@lucide/svelte/icons/flag';
 import HouseIcon from '@lucide/svelte/icons/house';
 import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
 import ListIcon from '@lucide/svelte/icons/list';
-import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
+import PillIcon from '@lucide/svelte/icons/pill';
 import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 import StethoscopeIcon from '@lucide/svelte/icons/stethoscope';
 import SyringeIcon from '@lucide/svelte/icons/syringe';
@@ -18,7 +18,7 @@ const ICONS: Record<string, Component> = {
 	timeline: ListIcon,
 	growth: ChartLineIcon,
 	vaccines: SyringeIcon,
-	medication: NotebookPenIcon,
+	medication: PillIcon,
 	visits: StethoscopeIcon,
 	milestones: FlagIcon,
 	export: FileDownIcon,

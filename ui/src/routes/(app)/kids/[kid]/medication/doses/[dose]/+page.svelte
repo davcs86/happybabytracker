@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { fieldErrors } from '#lib/components/field.js';
+	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import Field from '#lib/components/entry/Field.svelte';
-	import { Alert, Button, buttonVariants, FormCancel, FormFrame, Input } from '@hom3lab/tenant-kit-ui';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { Alert, Button, FormCancel, FormFrame, Input, isEmbed } from '@hom3lab/tenant-kit-ui';
+	import { saved } from '#lib/saved.svelte.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -17,7 +20,7 @@
 			Object.entries(save?.values ?? {}).filter(([name]) => !name.endsWith('_original'))
 		)
 	});
-	const error = (name: string) => (save?.field === name ? save.message : null);
+	const error = $derived(fieldErrors(save));
 	const embed = isEmbed();
 	const medication = $derived(resolve('/(app)/kids/[kid]/medication', { kid: data.kid.id }));
 </script>
@@ -29,10 +32,7 @@
 	<p class="text-[13.5px] text-muted-foreground">Times are in {data.kid.timeZone}</p>
 {/snippet}
 
-<FormFrame
-	class="flex flex-col gap-[18px]"
-	documentTitle="Edit dose · {data.kid.name} · happybabytracker"
->
+<FormFrame class="flex flex-col gap-[18px]" documentTitle="Edit dose · {data.kid.name} · {PRODUCT}">
 	{#snippet chrome()}
 		<div class="mt-5 flex flex-col gap-1.5">
 			<h1>Edit dose</h1>
@@ -42,8 +42,10 @@
 	{#if embed}
 		<div class="flex flex-col gap-1.5">{@render info()}</div>
 	{/if}
-	{#if save && !save.field && save.message}
-		<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{save.message}</Alert.Root>
+	{#if save?.message}
+		<Alert.Root variant="destructive" role="alert" class="[overflow-wrap:anywhere]">
+			{save.field ? 'Check the fields with a message.' : save.message}
+		</Alert.Root>
 	{/if}
 	<form
 		method="POST"
@@ -53,7 +55,7 @@
 			!embed && 'xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6'
 		]}
 		novalidate
-		use:enhance={savedAs('Dose saved')}
+		use:enhance={saved('Dose saved', { edits: true })}
 	>
 		<div class="flex flex-col gap-3.5">
 			<Field id="dose-given_at" label="Given at" error={error('given_at')}>
@@ -83,28 +85,14 @@
 		</div>
 	</form>
 
-	<!-- Two steps without JavaScript: the button exists only inside the opened details.
-     A failure reopens it, so its message shows after a full-page POST too. -->
-	<details class="max-w-[448px] border-t pt-4" open={!!del?.message}>
-		<summary
-			class="{buttonVariants({
-				variant: 'destructive'
-			})} w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden"
-			>Delete this dose</summary
-		>
-		<form
-			method="POST"
-			action="?/delete"
-			class="flex flex-col gap-2.5 pt-3"
-			use:enhance={savedAs('Dose deleted')}
-		>
-			{#if del?.message}
-				<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{del.message}</Alert.Root>
-			{/if}
-			<p class="text-[13.5px] [overflow-wrap:anywhere] text-muted-foreground">
-				This removes the dose for everyone with access to {data.kid.name}.
-			</p>
-			<Button type="submit" variant="destructive">Yes, delete this dose</Button>
-		</form>
-	</details>
+	<DeleteReveal
+		trigger="Delete this dose"
+		confirm="Yes, delete this dose"
+		message={del?.message}
+		submit={saved('Dose deleted')}
+	>
+		<p class="text-muted-foreground">
+			This removes the dose for everyone with access to {data.kid.name}.
+		</p>
+	</DeleteReveal>
 </FormFrame>

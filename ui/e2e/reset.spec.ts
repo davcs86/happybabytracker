@@ -2,7 +2,15 @@ import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { expectAccessible } from './accessible';
 import { ownAddress } from './env';
-import { adminPage, createParent, expectLanding, newLink, otherParent, signInParent } from './hbt';
+import {
+	adminPage,
+	createParent,
+	expectFieldError,
+	expectLanding,
+	newLink,
+	otherParent,
+	signInParent
+} from './hbt';
 
 // A reset link (legacy reset.spec.ts) against the real API: the admin's New reset link for a parent who set a
 // password, redeemed at /reset/<token>. The malformed link is ui/e2e/links.spec.ts.
@@ -22,7 +30,7 @@ test('a reset link sets a new password that then signs in', async ({ page, brows
 	await expect(page.getByLabel('Username')).toHaveValue(ana.username);
 	await expectAccessible(page);
 	await page.getByLabel('New password').fill(NEW_PASSWORD);
-	await page.getByLabel('Confirm password').fill(NEW_PASSWORD);
+	await page.getByLabel('Repeat the password').fill(NEW_PASSWORD);
 	await page.getByRole('button', { name: 'Set password' }).click();
 	await expectLanding(page, { welcome: 'Ana' });
 
@@ -41,13 +49,13 @@ test('the reset form refuses a short password and a mismatch', async ({ page, br
 
 	await page.goto(link);
 	await page.getByLabel('New password').fill('x'.repeat(15));
-	await page.getByLabel('Confirm password').fill('x'.repeat(15));
+	await page.getByLabel('Repeat the password').fill('x'.repeat(15));
 	await page.getByRole('button', { name: 'Set password' }).click();
-	await expect(page.getByText('Use at least 16 characters')).toBeVisible();
+	await expectFieldError(page.getByLabel('New password'), 'Use at least 16 characters');
 	await page.getByLabel('New password').fill(NEW_PASSWORD);
-	await page.getByLabel('Confirm password').fill(`${NEW_PASSWORD}!`);
+	await page.getByLabel('Repeat the password').fill(`${NEW_PASSWORD}!`);
 	await page.getByRole('button', { name: 'Set password' }).click();
-	await expect(page.getByText('The passwords do not match')).toBeVisible();
+	await expectFieldError(page.getByLabel('Repeat the password'), 'The passwords do not match');
 	await expectAccessible(page);
 });
 
@@ -64,7 +72,7 @@ test('a reset link that is spent is no longer valid', async ({ page, browser }) 
 	await spender.goto(link);
 	const password = randomBytes(12).toString('hex');
 	await spender.getByLabel('New password').fill(password);
-	await spender.getByLabel('Confirm password').fill(password);
+	await spender.getByLabel('Repeat the password').fill(password);
 	await spender.getByRole('button', { name: 'Set password' }).click();
 	await spender.waitForURL((u) => !u.pathname.startsWith('/reset/'));
 	await spender.context().close();

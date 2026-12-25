@@ -9,9 +9,11 @@ const day: DaySummary = {
 	nursing: { count: 3, seconds: 41 * 60 },
 	pumping: { count: 0, ml: 0, floz_hundredths: 0 },
 	diapers: { total: 6, wet: 4, dirty: 2, both: 0, dry: 0 },
-	sleep: { seconds: 9 * 3600 + 20 * 60 },
+	sleep: { seconds: 9 * 3600 + 20 * 60, count: 1 },
 	tummy: { count: 0, seconds: 0 },
-	meals: { count: 0 }
+	meals: { count: 0 },
+	symptoms: { count: 0 },
+	visits: { count: 0 }
 };
 const all = new Set<ModuleId>(MODULES);
 
@@ -42,7 +44,7 @@ describe('todayRows', () => {
 			bottles: { count: 0, ml: 0, floz_hundredths: 0 },
 			nursing: { count: 0, seconds: 0 },
 			diapers: { total: 0, wet: 0, dirty: 0, both: 0, dry: 0 },
-			sleep: { seconds: 0 }
+			sleep: { seconds: 0, count: 0 }
 		};
 		expect(todayRows(empty, all, 'ml').map((r) => r.value)).toEqual([
 			'None yet',

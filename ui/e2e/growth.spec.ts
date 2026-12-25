@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { dayHeading } from '../src/lib/dates';
 import { todayIn } from '../src/lib/format';
-import { formatDayHeading } from '../src/lib/timeline';
 import { expectAccessible } from './accessible';
 import {
 	asParent,
@@ -9,7 +9,6 @@ import {
 	overflows,
 	parentSession,
 	PHONE,
-	postForm,
 	postRedirect,
 	setModules,
 	share,
@@ -28,6 +27,7 @@ const MS_PER_DAY = 86_400_000;
 const addDays = (date: string, n: number) =>
 	new Date(Date.parse(`${date}T00:00:00Z`) + n * MS_PER_DAY).toISOString().slice(0, 10);
 const TODAY = todayIn('UTC');
+const heading = (date: string) => dayHeading(date, new Date(), 'UTC');
 // Ivy is 13 months old, as the stub's was.
 const IVY_BIRTH = (() => {
 	const d = new Date(`${TODAY}T00:00:00Z`);
@@ -86,9 +86,9 @@ test('three measurements are listed newest first with scores over the source’s
 	await expect(page.getByRole('heading', { name: 'Growth', level: 1 })).toBeVisible();
 	await expect(rows(page)).toHaveCount(3);
 	await expect(rows(page)).toHaveText([
-		new RegExp(formatDayHeading(TODAY)),
-		new RegExp(formatDayHeading(MID)),
-		new RegExp(formatDayHeading(IVY_BIRTH))
+		new RegExp(heading(TODAY)),
+		new RegExp(heading(MID)),
+		new RegExp(heading(IVY_BIRTH))
 	]);
 	await expect(rows(page).first()).toContainText(/Weight 9\.5 kg: z -?\d+\.\d{2}, percentile/);
 	await expect(rows(page).first()).toContainText(/Length 76 cm: z -?\d+\.\d{2}, percentile/);
@@ -106,7 +106,7 @@ test('three measurements are listed newest first with scores over the source’s
 	await expect(curveLines(page)).toHaveCount(5);
 	await expect(kidPoints(page)).toHaveCount(3);
 	await expect(chart(page)).toHaveAccessibleName(/Weight/);
-	await expect(chart(page).getByText('Age (months)', { exact: true })).toHaveCount(1);
+	await expect(chart(page).getByText('Age, months', { exact: true })).toHaveCount(1);
 	await expectAccessible(page);
 });
 
@@ -120,6 +120,17 @@ test('the Growth tab is the current entry on a child’s growth page', async ({ 
 	).toHaveAttribute('aria-current', 'page', { timeout: 2000 });
 });
 
+test('each measure link is a full target on the narrowest phone', async ({ page }) => {
+	const kid = await ivy(page);
+	await page.setViewportSize({ width: 320, height: 640 });
+	await page.goto(growthUrl(kid));
+	for (const name of ['Weight', 'Length', 'Head', 'BMI']) {
+		const box = (await measureLink(page, name).boundingBox())!;
+		expect(box.width, name).toBeGreaterThanOrEqual(44);
+		expect(box.height, name).toBeGreaterThanOrEqual(44);
+	}
+});
+
 test('the measure links switch the chart and keep the list', async ({ page }) => {
 	const kid = await ivy(page);
 	await page.goto(growthUrl(kid));
@@ -128,11 +139,11 @@ test('the measure links switch the chart and keep the list', async ({ page }) =>
 	await expect(measureLink(page, 'Length')).toHaveAttribute('aria-current', 'page');
 	await expect(measureLink(page, 'Weight')).not.toHaveAttribute('aria-current', 'page');
 	await expect(chart(page)).toHaveAccessibleName(/Length/);
-	await expect(chart(page).getByText('Length (cm)', { exact: true })).toHaveCount(1);
+	await expect(chart(page)).toHaveAccessibleDescription(/Length \(cm\) on the vertical axis/);
 	await expect(kidPoints(page)).toHaveCount(3);
 	await expect(rows(page)).toHaveCount(3);
 
-	await measureLink(page, 'Head circumference').click();
+	await measureLink(page, 'Head').click();
 	await expect(page).toHaveURL(growthUrl(kid, 'head'));
 	await expect(kidPoints(page)).toHaveCount(1);
 	await expect(rows(page)).toHaveCount(3);
@@ -140,7 +151,7 @@ test('the measure links switch the chart and keep the list', async ({ page }) =>
 
 	await measureLink(page, 'BMI').click();
 	await expect(page).toHaveURL(growthUrl(kid, 'bmi'));
-	await expect(chart(page).getByText('BMI (kg/m²)', { exact: true })).toHaveCount(1);
+	await expect(chart(page)).toHaveAccessibleDescription(/BMI \(kg\/m²\) on the vertical axis/);
 	await expect(kidPoints(page)).toHaveCount(3);
 });
 
@@ -179,7 +190,7 @@ test('a preterm kid shows both ages and is plotted at corrected age', async ({ p
 	await expect(rows(page).nth(2)).toContainText('Weight 2.5 kg: before expected term');
 	await expect(kidPoints(page)).toHaveCount(2);
 	await expect(
-		chart(page).getByText('Age (months; corrected before the second birthday)', { exact: true })
+		chart(page).getByText('Age, months; corrected before the second birthday', { exact: true })
 	).toHaveCount(1);
 
 	const born = addDays(TODAY, -60);
@@ -190,7 +201,7 @@ test('a preterm kid shows both ages and is plotted at corrected age', async ({ p
 	});
 	await measure(page, noa, { on: born, kg: '1.4' });
 	await page.goto(growthUrl(noa));
-	await expect(chart(page).getByText('Corrected age (months)', { exact: true })).toHaveCount(1);
+	await expect(chart(page).getByText('Corrected age, months', { exact: true })).toHaveCount(1);
 	await expect(rows(page)).toHaveCount(1);
 	await expect(rows(page).first()).toContainText('(before expected term)');
 	await expect(kidPoints(page)).toHaveCount(0);
@@ -239,20 +250,19 @@ test('an imperial parent sees pounds and ounces and inches', async ({ page, brow
 	await asParent(page, await parentSession(browser, 'Imp'));
 	const kid = await newKid(page, { name: 'Ivy', birthDate: IVY_BIRTH });
 	await measure(page, kid, { on: TODAY, kg: '9.5', cm: '76' });
-	const r = await postForm(page, '/account/profile?/profile', {
+	await postRedirect(page, '/account/profile?/profile', {
 		display_name: 'Imp',
 		weight: 'lb',
 		length: 'in',
 		volume: 'ml',
 		temp: 'c'
 	});
-	expect(r.status()).toBe(200);
 	await page.goto(growthUrl(kid));
 	await expect(rows(page).first()).toContainText(/Weight 20 lb 15\.1 oz/);
 	await expect(rows(page).first()).toContainText(/Length 29\.92 in/);
-	await expect(chart(page).getByText('Weight (lb)', { exact: true })).toHaveCount(1);
+	await expect(chart(page)).toHaveAccessibleDescription(/Weight \(lb\) on the vertical axis/);
 	await page.goto(growthUrl(kid, 'length'));
-	await expect(chart(page).getByText('Length (in)', { exact: true })).toHaveCount(1);
+	await expect(chart(page)).toHaveAccessibleDescription(/Length \(in\) on the vertical axis/);
 });
 
 test('the attribution block names the source and its licence; guardians get a settings link', async ({
@@ -385,10 +395,13 @@ test('choosing a row selects it: a card, a ring on the chart, and a way back', a
 	const kid = await ivy(page);
 	await page.goto(growthUrl(kid));
 	await expect(page.getByRole('region', { name: 'Selected' })).toHaveCount(0);
-	await rows(page).nth(1).getByRole('link', { name: /\d{4}/ }).first().click();
+	await rows(page)
+		.nth(1)
+		.getByRole('link', { name: new RegExp(`^${heading(MID)}`) })
+		.click();
 	await expect(page).toHaveURL(/sel=/);
 	const card = page.getByRole('region', { name: 'Selected' });
-	await expect(card).toContainText(formatDayHeading(MID));
+	await expect(card).toContainText(heading(MID));
 	await expect(card.getByRole('link', { name: 'Edit the selected measurement' })).toBeVisible();
 	await expect(page.locator('circle[data-selected]')).toHaveCount(1);
 	await expectAccessible(page);
@@ -421,7 +434,7 @@ test('the chart’s tooltip reads the nearest measurement and every percentile, 
 	}).toPass();
 	// No transition but the sheet's and the chevron's (AGENTS rule 3): the tooltip appears in place.
 	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-	await expect(tip).toContainText(formatDayHeading(TODAY));
+	await expect(tip).toContainText(heading(TODAY));
 	await expect(tip).toContainText('Weight (kg): 9.5');
 	for (const label of ['3rd', '15th', '50th', '85th', '97th'])
 		await expect(tip).toContainText(`${label}:`);
@@ -459,6 +472,81 @@ test('the zoom controls narrow the age axis and reset it; the wheel scrolls the 
 	await page.mouse.wheel(0, 300);
 	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled);
 	expect(await xTicks()).toEqual(ticksBefore);
+});
+
+test('a young baby’s chart opens on six months; zooming out reaches two years and Reset comes back', async ({
+	page
+}) => {
+	await asParent(page, ana);
+	const born = addDays(TODAY, -92);
+	const kid = await newKid(page, { name: 'Mila', birthDate: born });
+	await measure(page, kid, { on: born, kg: '3.3' });
+	await measure(page, kid, { on: TODAY, kg: '6.1' });
+	await page.goto(growthUrl(kid));
+	await expect(chart(page)).not.toHaveAttribute('viewBox');
+	// The title of the axis is drawn: an HTML element in the chart would have no box.
+	const title = chart(page).getByText('Age, months', { exact: true });
+	await expect.poll(async () => (await title.boundingBox())?.width ?? 0).toBeGreaterThan(40);
+	expect((await title.boundingBox())!.height).toBeGreaterThan(8);
+	const xTicks = () => chart(page).locator('g > text[text-anchor="middle"]').allTextContents();
+	const SIX = ['0', '1', '2', '3', '4', '5', '6', 'Age, months'];
+	await expect.poll(xTicks).toEqual(SIX);
+	const [first, last] = [
+		await kidPoints(page).first().boundingBox(),
+		await kidPoints(page).last().boundingBox()
+	];
+	const width = (await chart(page).boundingBox())?.width ?? 0;
+	expect((last?.x ?? 0) - (first?.x ?? 0)).toBeGreaterThan(width / 4);
+
+	const out = page.getByRole('button', { name: 'Zoom out', exact: true });
+	for (let i = 0; i < 8; i++) await out.click();
+	await expect.poll(xTicks).toEqual(['0', '5', '10', '15', '20', 'Age, months']);
+	await page.getByRole('button', { name: 'Reset zoom', exact: true }).click();
+	await expect.poll(xTicks).toEqual(SIX);
+});
+
+test('the vertical axis has its title, and the key shows the child as the chart draws it', async ({
+	page
+}) => {
+	const kid = await ivy(page);
+	const styleOf = (at: Locator) =>
+		at.evaluate((el) => [getComputedStyle(el).stroke, getComputedStyle(el).fill]);
+	for (const [measure, name] of [
+		['head', 'Head circumference (cm)'],
+		['weight', 'Weight (kg)']
+	]) {
+		await page.goto(growthUrl(kid, measure));
+		await expect(chart(page)).not.toHaveAttribute('viewBox');
+		const title = page.locator('figure').getByText(name, { exact: true });
+		const tickText = chart(page).locator('g > text[text-anchor="end"]').last();
+		for (const text of ['200%', '100%']) {
+			await page.evaluate((size) => (document.documentElement.style.fontSize = size), text);
+			// The chart measures itself again after the page did.
+			await expect(async () => {
+				const [box, svg, tick] = await Promise.all(
+					[title, chart(page), tickText].map(async (at) => (await at.boundingBox())!)
+				);
+				// A drawing cuts off what stands above it.
+				const top = await title.evaluate(
+					(el) => (el.closest('svg') ?? el).getBoundingClientRect().top
+				);
+				expect(box.width).toBeGreaterThan(40);
+				expect(box.x).toBeGreaterThanOrEqual(svg.x);
+				expect(box.y).toBeGreaterThanOrEqual(top);
+				expect(box.y + box.height).toBeLessThanOrEqual(tick.y + 1);
+			}).toPass({ timeout: 5_000 });
+		}
+	}
+	const key = page.locator('svg[data-key="kid"]');
+	const line = chart(page).locator('path.stroke-primary');
+	expect((await styleOf(key.locator('line')))[0]).toBe((await styleOf(line))[0]);
+	expect((await styleOf(key.locator('circle')))[1]).toBe(
+		(await styleOf(kidPoints(page).first()))[1]
+	);
+	expect((await styleOf(chart(page).locator('[data-line="50"]')))[0]).not.toBe(
+		(await styleOf(key.locator('line')))[0]
+	);
+	await expectAccessible(page);
 });
 
 test('a chart with one measurement draws it and the controls still work', async ({ page }) => {

@@ -1,6 +1,7 @@
 package kidapi
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -134,5 +135,7 @@ func (d Deps) updateDose(w http.ResponseWriter, r *http.Request) {
 }
 
 func (d Deps) deleteDose(w http.ResponseWriter, r *http.Request) {
-	deleteEntry(w, r, d.Store.DeleteDose)
+	deleteEntry(w, r, func(ctx context.Context, kidID, actorID, id string) error {
+		return d.Store.DeleteDose(ctx, kidID, actorID, id, d.Now())
+	})
 }

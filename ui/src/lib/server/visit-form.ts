@@ -13,6 +13,7 @@ import {
 import { instantToLocalInput, zonedLocalToInstant } from '../time-zone';
 import type { EntryBody, Visit } from '../types';
 import { failAction, type ApiFailure } from './outcome';
+import { fieldsFailure, readResult, type Refusal } from './refused';
 
 // The form's names are the API's keys, in the API's order of checks.
 const FIELDS = [
@@ -48,7 +49,7 @@ export const VISIT_REFUSALS: Record<string, string> = {
 	has_outcome:
 		'This visit has notes or records from the visit. Remove them first, or delete the visit.',
 	not_past: 'This visit hasn’t happened yet.',
-	stale: 'Someone changed this visit on another phone. It’s shown now; your entries are kept.',
+	stale: 'This visit was changed after you opened it. It’s shown now; your entries are kept.',
 	limit: `This child has the most visits the app keeps (${MAX_VISITS_PER_KID.toLocaleString('en-US')}).`
 };
 
@@ -85,13 +86,13 @@ const TEXT_MAX: Record<'provider' | 'location' | 'note', number> = {
 	note: NOTE_MAX_LEN
 };
 
-type Outcome = { input: EntryBody } | { field: string };
-
 // An edit sends only what differs from its hidden original and fails closed when one is missing; a create sends
 // every required key and the optional texts that are not blank.
-function build(v: VisitFormValues, mode: VisitMode): Outcome {
+function build(v: VisitFormValues, mode: VisitMode) {
 	const edit = mode.kind === 'edit';
 	const input: EntryBody = {};
+	const refusals: Refusal[] = [];
+	const bad = (field: Name) => void refusals.push({ field });
 	const changed = (f: Name) => {
 		if (!edit) return true;
 		const o = v[`${f}_original`];
@@ -100,37 +101,34 @@ function build(v: VisitFormValues, mode: VisitMode): Outcome {
 
 	for (const f of FIELDS) {
 		const c = changed(f);
-		if (c === null) return { field: f };
+		if (c === null) bad(f);
 		if (!c) continue;
 		const text = v[f].trim();
 		if (f === 'starts_at') {
 			const instant = zonedLocalToInstant(text, mode.zone);
-			if (instant === null) return { field: f };
+			if (instant === null) bad(f);
 			input.starts_at = instant;
 		} else if (f === 'duration_min') {
 			const n = MINUTES.test(text) ? Number(text) : NaN;
-			if (!(n >= VISIT_DURATION_MIN.min && n <= VISIT_DURATION_MIN.max)) return { field: f };
+			if (!(n >= VISIT_DURATION_MIN.min && n <= VISIT_DURATION_MIN.max)) bad(f);
 			input.duration_min = n;
 		} else if (f === 'kind') {
-			if (!(VISIT_KINDS as readonly string[]).includes(text)) return { field: f };
+			if (!(VISIT_KINDS as readonly string[]).includes(text)) bad(f);
 			input.kind = text;
 		} else if (f === 'provider_npi') {
-			if (text !== '' && !NPI.test(text)) return { field: f };
+			if (text !== '' && !NPI.test(text)) bad(f);
 			if (text !== '') input.provider_npi = text;
 			else if (edit) input.provider_npi = null;
 		} else {
-			if ([...text].length > TEXT_MAX[f]) return { field: f };
+			if ([...text].length > TEXT_MAX[f]) bad(f);
 			if (text !== '') input[f] = text;
 			else if (edit) input[f] = null;
 		}
 	}
-	return { input };
+	return { input, refusals };
 }
 
-export function readVisitForm(
-	form: FormData,
-	mode: VisitMode
-): { values: VisitFormValues; input: EntryBody | null; field: string | null } {
+export function readVisitForm(form: FormData, mode: VisitMode) {
 	const text = (k: string) => String(form.get(k) ?? '');
 	const values = Object.fromEntries(FIELDS.map((f) => [f, text(f)])) as VisitFormValues;
 	values.provider_npi_for = text('provider_npi_for');
@@ -145,17 +143,15 @@ export function readVisitForm(
 			if (o !== null) values[`${f}_original`] = String(o);
 		}
 	}
-	const r = build(values, mode);
-	return 'field' in r
-		? { values, input: null, field: r.field }
-		: { values, input: r.input, field: null };
+	const { input, refusals } = build(values, mode);
+	return readResult(values, input, refusals, VISIT_FIELD_MESSAGES);
 }
 
 export const visitFieldFailure = <T extends object>(
 	values: VisitFormValues,
 	field: string,
 	extra: T
-) => fail(422, { ...extra, values, field, message: VISIT_FIELD_MESSAGES[field] });
+) => fieldsFailure(values, { [field]: VISIT_FIELD_MESSAGES[field] }, extra);
 
 // A visit rule (409) on the form, anything else as failAction decides.
 export function visitRefusal<T extends object>(r: ApiFailure, extra: T) {

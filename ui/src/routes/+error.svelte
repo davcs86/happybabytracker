@@ -1,30 +1,30 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { Button } from '@hom3lab/tenant-kit-ui';
+	import { UNREACHABLE } from '#lib/constants.js';
+	import { PRODUCT } from '#lib/product.js';
 
-	const unreachable = $derived(page.status === 503);
+	const unreachable = $derived(page.status === 503 || page.status === 504);
 	const missing = $derived(page.status === 404);
 	const heading = $derived(
-		missing
-			? 'Not found'
-			: unreachable
-				? 'The app cannot reach its server right now'
-				: 'Something went wrong'
+		missing ? 'We can’t find that page' : unreachable ? UNREACHABLE : 'Something went wrong'
 	);
 	const lead = $derived(
 		missing
-			? 'We can’t find that page. It may not exist, or you may not have access to it.'
-			: 'Your sign-in is kept. Try again in a moment.'
+			? 'It may not exist, or you may not have access to it.'
+			: page.data.session
+				? 'Your sign-in is kept. Try again in a moment.'
+				: 'Try again in a moment.'
 	);
 </script>
 
 <svelte:head>
-	<title>{heading} · happybabytracker</title>
+	<title>{heading} · {PRODUCT}</title>
 </svelte:head>
 
 <main class="flex min-h-screen flex-col justify-center px-5 py-6">
 	<div class="mx-auto flex w-full max-w-[400px] flex-col gap-4">
-		<p class="text-base font-bold">Happy baby</p>
+		<p class="text-base font-bold">{PRODUCT}</p>
 		<h1>{heading}</h1>
 		<p class="text-[14.5px] leading-normal text-muted-foreground">{lead}</p>
 		<p class="text-[12.5px] text-muted-foreground">Error {page.status}</p>

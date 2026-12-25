@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { preloadData } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { fieldErrors } from '#lib/components/field.js';
 	import MilestoneFields from '#lib/components/milestones/MilestoneFields.svelte';
-	import { Alert, Button, FormCancel, FormFrame } from '@hom3lab/tenant-kit-ui';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
-	import { reachedId } from '#lib/milestones.js';
-	import { milestonesPath } from '#lib/paths.js';
-	import type { Milestones } from '#lib/types.js';
+	import { Alert, Button, FormCancel, FormFrame, isEmbed } from '@hom3lab/tenant-kit-ui';
+	import { saved } from '#lib/saved.svelte.js';
+	import { milestoneEntryPath } from '#lib/paths.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -17,9 +16,9 @@
 	const kidId = data.kid.id;
 
 	const values = $derived(form?.values ?? data.values);
-	const error = (name: string) => (form?.field === name ? form.message : null);
+	const error = $derived(fieldErrors(form));
 	// The item has no input of its own: its refusal shows on the form, like a conflict.
-	const top = $derived(form?.field == null || form.field === 'item' ? form?.message : null);
+	const top = $derived(error('item') ?? (form?.field ? null : form?.message));
 	const refused = $derived(form?.field != null && form.field !== 'item');
 	const embed = isEmbed();
 	const milestones = $derived(resolve('/(app)/kids/[kid]/milestones', { kid: data.kid.id }));
@@ -28,8 +27,7 @@
 </script>
 
 <FormFrame
-	documentTitle="{data.item ? 'Mark as reached' : 'Add a milestone'} · {data.kid
-		.name} · happybabytracker"
+	documentTitle="{data.item ? 'Mark as reached' : 'Add a milestone'} · {data.kid.name} · {PRODUCT}"
 >
 	{#snippet chrome()}
 		<a href={milestones} class="inline-flex min-h-11 items-center gap-1.5 text-sm underline"
@@ -49,23 +47,19 @@
 				'mt-[18px] xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6 xl:gap-y-[18px]'
 		]}
 		novalidate
-		use:enhance={savedAs('Milestone saved', {
-			// The new row's id is only known once the list has reloaded.
-			undo: async (fd) => {
-				const item = String(fd.get('item') ?? '');
-				const text = String(fd.get('text') ?? '').trim();
-				const loaded = await preloadData(milestonesPath(kidId));
-				if (loaded.type !== 'loaded') return null;
-				const id = reachedId(loaded.data.milestones as Milestones, item ? { item } : { text });
-				return id ? { action: `/kids/${kidId}/milestones/${id}?/delete`, fields: {} } : null;
-			},
-			undone: 'Milestone removed'
+		use:enhance={saved('Milestone saved', {
+			undo: () => (to) => ({
+				action: `${milestoneEntryPath(kidId, new URL(to, location.href).hash.slice(1))}?/delete`,
+				undone: 'Milestone removed'
+			})
 		})}
 	>
 		{#if top}
-			<Alert.Root role="alert" class="xl:col-span-2">{top}</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">{top}</Alert.Root>
 		{:else if refused}
-			<Alert.Root role="alert" class="xl:col-span-2">Check the fields with a message.</Alert.Root>
+			<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
+				Check the fields with a message.
+			</Alert.Root>
 		{/if}
 		{#if data.item}
 			<input type="hidden" name="item" value={data.item.id} />

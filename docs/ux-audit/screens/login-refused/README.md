@@ -13,8 +13,8 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [HB-46](../../README.md#hb-46) The product has three names | open |
-| minor | [HB-47](../../README.md#hb-47) Sign-in does not use the design's fixed sentences | open |
-| minor | [HB-75](../../README.md#hb-75) One thing has several names | open |
+| minor | [HB-47](../../README.md#hb-47) Sign-in does not use the design's fixed sentences | fixed |
+| minor | [HB-75](../../README.md#hb-75) One thing has several names | fixed |
 
 ## Screenshots
 

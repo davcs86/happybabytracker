@@ -12,13 +12,13 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | open |
-| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | open |
-| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
-| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
-| minor | [HB-15](../../README.md#hb-15) The current tab is marked by color alone, and More never | open |
-| minor | [HB-67](../../README.md#hb-67) With Milestones off, the page still shows its lists | deferred |
-| polish | [HB-68](../../README.md#hb-68) The note that Milestones are off falls apart | open |
+| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | fixed |
+| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | fixed |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | fixed |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | fixed |
+| minor | [HB-15](../../README.md#hb-15) The current tab is marked by color alone, and More never | fixed |
+| minor | [HB-67](../../README.md#hb-67) With Milestones off, the page still shows its lists | fixed |
+| polish | [HB-68](../../README.md#hb-68) The note that Milestones are off falls apart | fixed |
 
 ## Screenshots
 

@@ -5,8 +5,9 @@ import {
 	MAX_SCHEDULE_TIMES,
 	MEDICATION_TEXT_MAX_LEN
 } from '../src/lib/constants';
-import { whenLabel } from '../src/lib/medication';
-import { instantToLocalInput, todayInOrUtc } from '../src/lib/time-zone';
+import { inSentence, when } from '../src/lib/dates';
+import { lastDoseLabel } from '../src/lib/medication';
+import { instantToLocalInput } from '../src/lib/time-zone';
 import { expectAccessible } from './accessible';
 import {
 	asParent,
@@ -19,9 +20,12 @@ import {
 	PHONE,
 	postForm,
 	postRedirect,
+	searchOf,
 	setModules,
 	share,
+	slowly,
 	submit,
+	tapTwice,
 	untilHydrated,
 	type ParentSession
 } from './hbt';
@@ -39,8 +43,8 @@ const rfc = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z')
 // An instant on a whole minute, so a datetime-local input shows it exactly.
 const minute = (offset: number) =>
 	rfc(Math.floor(Date.now() / MS_PER_MINUTE) * MS_PER_MINUTE + offset * MS_PER_MINUTE);
-// What the page shows for an instant: a bare time on the kid's today, else with the date.
-const shown = (instant: string, zone = 'UTC') => whenLabel(instant, zone, todayInOrUtc(zone));
+// What the page shows for an instant.
+const shown = (instant: string, zone = 'UTC') => when(instant, new Date(), zone);
 const ymd = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const clock = (ms: number) => new Date(ms).toISOString().slice(11, 16);
 
@@ -144,7 +148,7 @@ const saveDose = (page: Page) => submit(page.getByRole('button', { name: 'Save',
 const recent = (page: Page) => page.getByRole('region', { name: 'Recent doses' });
 const doseLinks = (page: Page) => recent(page).getByRole('listitem');
 async function onMedication(page: Page, kid: Kid) {
-	await page.waitForURL(new RegExp(`${pageUrl(kid)}$`));
+	await page.waitForURL((u) => u.pathname === pageUrl(kid) && searchOf(u) === '');
 	await expect(
 		page.getByRole('heading', { level: 1, name: 'Medication', exact: true })
 	).toBeVisible();
@@ -168,10 +172,12 @@ test('lists the active courses with their schedule, last dose and next due', asy
 	await expect(calpol).toContainText('2.5 ml');
 	await expect(calpol).toContainText([clock(soon), clock(later)].sort().join(', '));
 	await expect(calpol).toContainText('No dose logged yet');
-	await expect(calpol).toContainText(`Next due ${shown(rfc(soon))}`);
+	await expect(calpol).toContainText(`Next due ${inSentence(shown(rfc(soon)))}`);
 	const amoxil = card(page, 'Amoxil');
 	await expect(amoxil).toContainText(`Every 6 hours from ${clock(Date.parse(start))}`);
-	await expect(amoxil).toContainText(`Next due ${shown(rfc(Date.parse(start) + 6 * H))}`);
+	await expect(amoxil).toContainText(
+		`Next due ${inSentence(shown(rfc(Date.parse(start) + 6 * H)))}`
+	);
 	const vitamin = card(page, 'Vitamin D');
 	await expect(vitamin).toContainText('As needed');
 	await expect(vitamin).toContainText('No dose logged yet');
@@ -200,8 +206,13 @@ test('the edit button of a course links to its edit page and the page offers a n
 test('a course with no doses and none at all says so', async ({ page }) => {
 	const kid = await mia(page);
 	await page.goto(pageUrl(kid));
-	await expect(page.getByText('No courses yet')).toBeVisible();
-	await expect(page.getByText('No doses logged yet')).toBeVisible();
+	const empty = page.locator('[data-slot=empty-state]');
+	await expect(empty).toHaveText([/^No courses yet Add a medicine/, 'No doses logged yet']);
+	await expect(empty.first()).toHaveCSS('border-style', 'dashed');
+	await expect(page.getByRole('heading', { level: 2, name: 'Courses' })).toHaveCSS(
+		'text-transform',
+		'uppercase'
+	);
 	await expectAccessible(page);
 });
 
@@ -248,6 +259,393 @@ test('a double tap on Log dose now logs one dose', async ({ page }) => {
 	await expect(doseLinks(page)).toHaveCount(1);
 });
 
+// dblclick() is a few milliseconds: a person's second tap comes later, around the answer and the new list.
+test('two taps on Log dose now, 200 to 700 ms apart, log one dose', async ({ page }) => {
+	test.slow();
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await slowly(page, 60);
+	const stored: number[] = [];
+	for (const gap of [200, 300, 400, 500, 600, 700]) {
+		await page.goto(pageUrl(kid));
+		await page.waitForLoadState('networkidle');
+		await tapTwice(page, logNow(card(page, 'Calpol')), gap);
+		await expect(toast(page, 'Dose logged').first()).toBeVisible();
+		await expect(logNow(card(page, 'Calpol'))).toBeEnabled();
+		await page.waitForLoadState('networkidle');
+		await page.reload();
+		stored.push(await doseLinks(page).count());
+	}
+	expect(stored).toEqual([1, 2, 3, 4, 5, 6]);
+});
+
+// A course whose missed dose is given goes down in the list, and the next one comes where the finger is.
+test('a second tap on a missed dose logs none of the medicine that comes in its place', async ({
+	page
+}) => {
+	const now = new Date();
+	const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+	test.skip(minutes < 30, 'too near midnight UTC');
+	test.slow();
+	const kid = await mia(page);
+	const times = [clock(Date.parse(minute(-10)))];
+	for (const name of ['Iron drops', 'Vitamin D', 'Zinc', 'Calpol'])
+		await seedCourse(page, kid, { name, times, start: minute(-15) });
+	await slowly(page, 40);
+	for (const [n, gap] of [300, 500, 700].entries()) {
+		await page.goto(pageUrl(kid));
+		await page.waitForLoadState('networkidle');
+		const first = page.getByRole('button', { name: /^Log dose now/ }).first();
+		await tapTwice(page, first, gap);
+		await expect(toast(page, 'Dose logged').first()).toBeVisible();
+		await page.waitForTimeout(1500);
+		await page.reload();
+		await expect(doseLinks(page), `${gap} ms`).toHaveCount(n + 1);
+	}
+});
+
+test('Log dose now stays busy until the list shows the dose, and comes free when the list does not come', async ({
+	page
+}) => {
+	test.slow();
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	const log = logNow(card(page, 'Calpol'));
+	for (const comes of [true, false]) {
+		await page.goto(pageUrl(kid));
+		await page.waitForLoadState('networkidle');
+		const before = await doseLinks(page).count();
+		let release = () => {};
+		const released = new Promise<void>((done) => (release = done));
+		await page.route(`**${pageUrl(kid)}/__data.json*`, async (route) => {
+			await released;
+			await route.continue().catch(() => {});
+		});
+		await log.click();
+		await expect(toast(page, 'Dose logged')).toBeVisible();
+		// Longer than the second that every such button waits.
+		await page.waitForTimeout(1500);
+		await expect(log).toHaveAttribute('aria-busy', 'true');
+		if (comes) release();
+		await expect(log).not.toHaveAttribute('aria-busy', { timeout: 7000 });
+		await expect(doseLinks(page)).toHaveCount(before + (comes ? 1 : 0));
+		release();
+		await expect(doseLinks(page)).toHaveCount(before + 1);
+		await page.unrouteAll({ behavior: 'wait' });
+	}
+});
+
+test('a missed dose shows on its course as it does on Home, and that course comes first', async ({
+	page
+}) => {
+	// Both times are on the child's today, and a missed one is in its hour.
+	const now = new Date();
+	const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+	test.skip(minutes < 30 || minutes > 24 * 60 - 30, 'too near midnight UTC');
+	const kid = await mia(page);
+	const missed = Date.parse(minute(-10));
+	const later = Date.parse(minute(20));
+	await seedCourse(page, kid, {
+		name: 'Iron drops',
+		times: [clock(missed)],
+		start: minute(-15)
+	});
+	await seedCourse(page, kid, { name: 'Vitamin D', times: [clock(later)], start: minute(-1) });
+	await page.goto(`/kids/${kid.id}`);
+	const home = `Iron drops · ${clock(missed)} · overdue`;
+	await expect(page.getByRole('link', { name: home, exact: true })).toBeVisible();
+
+	await page.goto(pageUrl(kid));
+	const courses = page.getByRole('region', { name: 'Courses' }).getByRole('heading', { level: 3 });
+	await expect(courses).toHaveText(['Iron drops', 'Vitamin D']);
+	const iron = card(page, 'Iron drops');
+	await expect(iron.getByText(`${clock(missed)} · overdue`)).toBeVisible();
+	await expect(iron.getByText('Overdue', { exact: true })).toBeVisible();
+	await expect(card(page, 'Vitamin D')).not.toContainText(/overdue/i);
+	await expect(card(page, 'Vitamin D')).toContainText(`Next due ${clock(later)}`);
+	// The missed dose is read before the next one.
+	const text = await iron.innerText();
+	const next = text.indexOf('Next due');
+	if (next !== -1) expect(text.indexOf('· overdue')).toBeLessThan(next);
+	await expectAccessible(page);
+
+	// Given: the line goes and the courses are back in their order.
+	await submit(logNow(iron));
+	await expect(iron).not.toContainText(/overdue/i);
+	await expect(courses).toHaveText(['Vitamin D', 'Iron drops']);
+	// Taken back: it is missed again.
+	await toast(page, 'Dose logged').getByRole('button', { name: 'Undo' }).click();
+	await expect(iron.getByText(`${clock(missed)} · overdue`)).toBeVisible();
+});
+
+test('a page left open past midnight names its days anew, also once a phone has stopped its timers', async ({
+	page
+}) => {
+	test.skip(clock(Date.now()) > '23:57', 'the day would be over before the page has opened');
+	const kid = await mia(page);
+	const start = minute(0);
+	const next = Date.parse(start) + 24 * H;
+	const { id } = await seedCourse(page, kid, { name: 'Iron drops', every: 24, start });
+	await seedDose(page, kid, id);
+	await page.clock.install();
+	await page.goto(pageUrl(kid));
+	const iron = card(page, 'Iron drops');
+	await untilHydrated(amountOf(iron));
+	await expect(iron).toContainText(`Next due tomorrow ${clock(next)}`);
+	await expect(iron).toContainText(/Last dose logged at \d/);
+
+	// Out of sight no timer runs; the page is looked at again the next day.
+	await page.clock.pauseAt(Date.now() + MS_PER_MINUTE);
+	await page.clock.setSystemTime(Date.parse(ymd(next)) + MS_PER_MINUTE / 2);
+	await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+	await expect(iron).toContainText(`Next due ${clock(next)}`);
+	await expect(iron).toContainText(/Last dose logged yesterday \d/);
+
+	// In sight its timer does it.
+	await page.clock.fastForward(24 * H);
+	await expect(iron).toContainText(/Last dose logged \d+ \w{3}/);
+});
+
+// A zone where it is that hour now, to stand near midnight at any time of the day.
+const zoneAt = (hour: string) =>
+	Intl.supportedValuesOf('timeZone').find(
+		(z) => z.includes('/') && instantToLocalInput(minute(0), z).slice(11, 13) === hour
+	)!;
+
+for (const [name, off, hour] of [
+	['a day ahead', 24 * H, '12'],
+	['a day behind', -24 * H, '12'],
+	['an hour ahead, late in the evening', H, '23'],
+	['an hour behind, just past midnight', -H, '00']
+] as const) {
+	test(`a phone ${name} names today's dose as today's`, async ({ page }) => {
+		const timeZone = zoneAt(hour);
+		const left = 60 - Number(instantToLocalInput(minute(0), timeZone).slice(14));
+		test.skip(hour === '23' && left < 3, 'the day would be over before the page has opened');
+		await asParent(page, ana);
+		const kid = await newKid(page, { name: 'Mia', birthDate: MIA_BIRTH, timeZone });
+		const { id } = await seedCourse(page, kid, { name: 'Iron drops' });
+		await seedDose(page, kid, id);
+		await page.clock.install({ time: Date.now() + off });
+		await page.goto(pageUrl(kid));
+		const iron = card(page, 'Iron drops');
+		await untilHydrated(amountOf(iron));
+		await page.clock.runFor(2 * MS_PER_MINUTE);
+		await expect(iron).toContainText(/Last dose logged at \d\d:\d\d/);
+		await expect(doseLinks(page).first()).not.toContainText(/yesterday|tomorrow/i);
+
+		// The phone puts its clock right: the load after a save takes the difference anew.
+		await page.clock.setSystemTime(Date.now());
+		await submit(logNow(iron));
+		await expect(doseLinks(page)).toHaveCount(2);
+		await page.clock.runFor(2 * MS_PER_MINUTE);
+		await expect(iron).toContainText(/Last dose logged at \d\d:\d\d/);
+	});
+}
+
+// A scroll that begins on a link touches it: an answer fetched then would still be shown hours later.
+test('a link that was only touched before opens with what is true now', async ({ page }) => {
+	const kid = await mia(page);
+	const { id } = await seedCourse(page, kid, { name: 'Iron drops', every: 24 });
+	await seedDose(page, kid, id);
+	await page.goto(`/kids/${kid.id}`);
+	const link = page.locator(`a[href="${pageUrl(kid)}"]`).first();
+	await untilHydrated(link);
+	const early = page
+		.waitForResponse((r) => r.url().includes(`${pageUrl(kid)}/__data.json`), { timeout: 1000 })
+		.catch(() => null);
+	await link.dispatchEvent('touchstart');
+	await early;
+	// Another device logs a dose meanwhile.
+	await seedDose(page, kid, id);
+	await link.click();
+	await onMedication(page, kid);
+	await expect(doseLinks(page)).toHaveCount(2);
+});
+
+const toast = (page: Page, text: string) =>
+	page.locator('[data-sonner-toast]').filter({ hasText: text });
+
+/** Holds the answer to the next Log dose now: stored once arrived() is over, seen by the page after release(). */
+async function holdDoseAnswer(page: Page) {
+	let arrive = () => {};
+	let release = () => {};
+	const arrived = new Promise<void>((done) => (arrive = done));
+	const released = new Promise<void>((done) => (release = done));
+	await page.route(/\/medication\?\/log/, async (route) => {
+		const response = await route.fetch();
+		arrive();
+		await released;
+		await route.fulfill({ response });
+	});
+	return { arrived: () => arrived, release };
+}
+
+test('a logged dose is confirmed, and Undo takes it back', async ({ page }) => {
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
+	await submit(logNow(card(page, 'Calpol')));
+	await expect(toast(page, 'Dose logged')).toBeVisible();
+	// The id of the dose is not left in the address.
+	await expect(doseLinks(page)).toHaveCount(1);
+	await expect(page).toHaveURL(pageUrl(kid));
+	await expect(page.getByRole('status').filter({ hasText: 'Dose logged' })).toHaveCount(0);
+
+	await toast(page, 'Dose logged').getByRole('button', { name: 'Undo' }).click();
+	await expect(toast(page, 'Undone')).toBeVisible();
+	await expect(page.getByText('No doses logged yet')).toBeVisible();
+	await expect(card(page, 'Calpol')).toContainText('No dose logged yet');
+	await page.reload();
+	await expect(page.getByText('No doses logged yet')).toBeVisible();
+});
+
+test('an Undo without a session does not say the dose is gone', async ({ page }) => {
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
+	await submit(logNow(card(page, 'Calpol')));
+	await expect(toast(page, 'Dose logged')).toBeVisible();
+	// The page's reload is over: its answer would set the cookie again.
+	await expect(doseLinks(page)).toHaveCount(1);
+	await page.waitForLoadState('networkidle');
+	await page.context().clearCookies();
+	await toast(page, 'Dose logged').getByRole('button', { name: 'Undo' }).click();
+	await expect(toast(page, 'Could not undo that')).toBeVisible();
+	await expect(toast(page, 'Undone')).toHaveCount(0);
+	await asParent(page, ana);
+	await page.goto(pageUrl(kid));
+	await expect(doseLinks(page)).toHaveCount(1);
+});
+
+test('a dose logged after the session has ended is not said to be, and the page stays', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
+	await untilHydrated(amountOf(card(page, 'Calpol')));
+	await amountOf(card(page, 'Calpol')).fill('2.5 ml');
+	await page.context().clearCookies();
+	await logNow(card(page, 'Calpol')).click();
+	const alert = card(page, 'Calpol').getByRole('alert');
+	await expect(alert).toContainText("Couldn't save.");
+	await expect(alert.getByRole('link', { name: 'Sign in' })).toHaveAttribute('target', '_blank');
+	await expect(page).toHaveURL(pageUrl(kid));
+	await expect(amountOf(card(page, 'Calpol'))).toHaveValue('2.5 ml');
+	await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+	// Signed in again, the same button is the retry.
+	await page.context().addCookies(ana.state.cookies);
+	await submit(logNow(card(page, 'Calpol')));
+	await expect(toast(page, 'Dose logged')).toBeVisible();
+	await expect(alert).toHaveCount(0);
+	await expect(doseLinks(page)).toHaveCount(1);
+});
+
+test('a dose whose answer was lost is not told as not saved, and the page shows it', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
+	await untilHydrated(amountOf(card(page, 'Calpol')));
+	await amountOf(card(page, 'Calpol')).fill('2.5 ml');
+	// Stored, and then the connection drops.
+	await page.route(/\/medication\?\/log/, async (route) => {
+		await route.fetch();
+		await route.abort('connectionreset');
+	});
+	await logNow(card(page, 'Calpol')).click();
+	const alert = card(page, 'Calpol').getByRole('alert');
+	await expect(alert).toHaveText(
+		"No answer. We can't tell whether it worked. Check before you try again."
+	);
+	await expect(doseLinks(page)).toHaveCount(1);
+	await expect(amountOf(card(page, 'Calpol'))).toHaveValue('2.5 ml');
+	await expect(page).toHaveURL(pageUrl(kid));
+});
+
+test('a late answer keeps the amount typed since', async ({ page }) => {
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
+	// A refused amount first: its answer is cleared with the page's reload and must not clear the field.
+	await untilHydrated(amountOf(card(page, 'Calpol')));
+	await amountOf(card(page, 'Calpol')).fill('x'.repeat(MEDICATION_TEXT_MAX_LEN + 1));
+	await submit(logNow(card(page, 'Calpol')));
+	await expect(amountOf(card(page, 'Calpol'))).toHaveAttribute('aria-invalid', 'true');
+	const held = await holdDoseAnswer(page);
+	await amountOf(card(page, 'Calpol')).fill('2.5 ml');
+	await logNow(card(page, 'Calpol')).click();
+	await held.arrived();
+	await amountOf(card(page, 'Calpol')).fill('5 ml');
+	held.release();
+	await expect(toast(page, 'Dose logged')).toBeVisible();
+	await expect(doseLinks(page)).toHaveCount(1);
+	await expect(amountOf(card(page, 'Calpol'))).toHaveValue('5 ml');
+});
+
+test('a late answer moves nobody and leaves an open sheet as it is', async ({ page }) => {
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
+	await untilHydrated(amountOf(card(page, 'Calpol')));
+	const held = await holdDoseAnswer(page);
+	await logNow(card(page, 'Calpol')).click();
+	await held.arrived();
+	await page.getByRole('link', { name: 'Add a course' }).click();
+	const name = page.getByRole('dialog').getByLabel('Name', { exact: true });
+	await name.fill('Amoxil');
+	held.release();
+	await expect(toast(page, 'Dose logged')).toBeVisible();
+	await expect(name).toHaveValue('Amoxil');
+	// The page under the sheet loads when the sheet has closed: a load now would empty the sheet.
+	await toast(page, 'Dose logged').getByRole('button', { name: 'Undo' }).click();
+	await expect(toast(page, 'Undone')).toBeVisible();
+	await expect(name).toHaveValue('Amoxil');
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(page.getByText('No doses logged yet')).toBeVisible();
+});
+
+test('a dose whose answer comes on another page is confirmed there', async ({ page }) => {
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol' });
+	await page.goto(pageUrl(kid));
+	await untilHydrated(amountOf(card(page, 'Calpol')));
+	const held = await holdDoseAnswer(page);
+	await logNow(card(page, 'Calpol')).click();
+	await held.arrived();
+	await page.getByRole('link', { name: 'Timeline', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Timeline' })).toBeVisible();
+	const address = page.url();
+	held.release();
+	await expect(toast(page, 'Dose logged')).toBeVisible();
+	expect(page.url()).toBe(address);
+	await toast(page, 'Dose logged').getByRole('button', { name: 'Undo' }).click();
+	await expect(toast(page, 'Undone')).toBeVisible();
+	expect(page.url()).toBe(address);
+	await page.goto(pageUrl(kid));
+	await expect(page.getByText('No doses logged yet')).toBeVisible();
+});
+
+test('a dose logged after one from before the script ran leaves only its own message', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+	const first = await seedDose(page, kid, calpol.id);
+	await page.goto(`${pageUrl(kid)}?logged=${first.id}`);
+	const line = page.getByRole('status').filter({ hasText: 'Dose logged' });
+	await expect(line).toBeVisible();
+	await expectAccessible(page);
+	await submit(logNow(card(page, 'Calpol')));
+	await expect(toast(page, 'Dose logged')).toBeVisible();
+	await expect(line).toHaveCount(0);
+	await expect(page).toHaveURL(pageUrl(kid));
+	await expect(doseLinks(page)).toHaveCount(2);
+});
+
 test('a dose logged from the filtered list keeps the filter', async ({ page }) => {
 	const kid = await mia(page);
 	const calpol = await seedCourse(page, kid, { name: 'Calpol' });
@@ -264,14 +662,14 @@ test('a dose logged from the filtered list keeps the filter', async ({ page }) =
 	).toHaveCount(1);
 });
 
-test('a dose logged a day ago shows its date, never a bare time', async ({ page }) => {
+test('a dose logged a day ago says yesterday, never a bare time', async ({ page }) => {
 	const kid = await mia(page);
 	const calpol = await seedCourse(page, kid, { name: 'Calpol', start: minute(-3 * 24 * 60) });
 	const yesterday = minute(-24 * 60);
 	await seedDose(page, kid, calpol.id, { at: yesterday });
 	await page.goto(pageUrl(kid));
 	await expect(card(page, 'Calpol')).toContainText(
-		`Last dose logged at ${instantToLocalInput(yesterday, 'UTC').replace('T', ' ')}`
+		`Last dose logged yesterday ${instantToLocalInput(yesterday, 'UTC').slice(11)}`
 	);
 });
 
@@ -344,7 +742,7 @@ test('the recent doses name their course, link to the dose and filter by course'
 	await card(page, 'Calpol')
 		.getByRole('link', { name: /Show doses/ })
 		.click();
-	await expect(page).toHaveURL(`${pageUrl(kid)}?medication=${a.id}`);
+	await expect(page).toHaveURL(`${pageUrl(kid)}?medication=${a.id}#doses-heading`);
 	const filtered = page.getByRole('region', { name: 'Doses of Calpol' });
 	await expect(filtered.getByRole('listitem')).toHaveCount(1);
 	await expect(filtered).not.toContainText('Amoxil');
@@ -352,6 +750,31 @@ test('the recent doses name their course, link to the dose and filter by course'
 	await page.getByRole('link', { name: 'Show all doses' }).click();
 	await expect(page).toHaveURL(pageUrl(kid));
 	await expect(doseLinks(page)).toHaveCount(2);
+});
+
+test('Show doses goes to the list on a phone and marks its course', async ({ page }) => {
+	await page.setViewportSize(PHONE);
+	const kid = await mia(page);
+	const a = await seedCourse(page, kid, { name: 'Calpol' });
+	await seedCourse(page, kid, { name: 'Amoxil' });
+	await seedDose(page, kid, a.id, { at: minute(-30) });
+	await page.goto(pageUrl(kid));
+	const show = (name: string) => card(page, name).getByRole('link', { name: /Show doses/ });
+	const heading = page.getByRole('heading', { name: 'Doses of Calpol' });
+	await expect(show('Calpol')).not.toHaveAttribute('aria-current');
+	await show('Calpol').click();
+	await expect(heading).toBeInViewport();
+	await expect(heading).toBeFocused();
+	await expect(show('Calpol')).toHaveAttribute('aria-current', 'true');
+	await expect(show('Amoxil')).not.toHaveAttribute('aria-current');
+	// The filled look of a chosen chip.
+	const look = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
+	expect(await look(show('Calpol'))).not.toBe(await look(show('Amoxil')));
+	await expectAccessible(page);
+	// Tapped again from the top, it goes to the list again.
+	await page.evaluate(() => scrollTo(0, 0));
+	await show('Calpol').click();
+	await expect(heading).toBeInViewport();
 });
 
 test('an edit of the note alone keeps the rest, and the amount and time go the same way', async ({
@@ -417,7 +840,9 @@ test('a refused edit keeps what was typed and marks the field', async ({ page })
 	);
 	await expect(field(page, 'Amount')).toHaveValue('x'.repeat(MEDICATION_TEXT_MAX_LEN + 1));
 	await expect(field(page, 'Note')).toHaveValue('typed note');
-	await expect(page.getByRole('alert')).toHaveCount(1);
+	// The sheet's own line above the form, and the field's message.
+	await expect(page.getByRole('alert')).toHaveCount(2);
+	await expect(page.getByRole('alert').first()).toHaveText('Check the fields with a message.');
 	await expectAccessible(page);
 
 	// The reader accepts it; the API refuses a time ahead of the clock.
@@ -546,7 +971,7 @@ test('a dose gone under an open edit form is the 404 page', async ({ page }) => 
 	await postRedirect(page, `${doseUrl(kid, dose.id)}?/delete`, {});
 	await field(page, 'Note').fill('too late');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 });
 
 // Hydration can close a confirm opened just before it: open it again until it stays open.
@@ -577,7 +1002,7 @@ test('a dose is deleted from its edit page behind the confirm, and the last dose
 	await expectAccessible(page);
 	await deleteDose(page);
 	await onMedication(page, kid);
-	await expect(card(page, 'Calpol')).toContainText(`Last dose logged at ${shown(older.at!)}`);
+	await expect(card(page, 'Calpol')).toContainText(lastDoseLabel(older.at!, new Date(), 'UTC'));
 	await expect(doseLinks(page)).toHaveCount(1);
 	await expect(recent(page).getByRole('link')).toHaveAttribute('href', doseUrl(kid, older.id));
 
@@ -611,7 +1036,7 @@ test('a dose deleted under an open delete confirm is the 404 page', async ({ pag
 	await openDoseDelete(page);
 	await postRedirect(page, `${doseUrl(kid, dose.id)}?/delete`, {});
 	await page.getByRole('button', { name: 'Yes, delete this dose' }).click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 });
 
 test('the kid page links to the medication page for every role', async ({ page }) => {
@@ -713,6 +1138,40 @@ test.describe('at phone width', () => {
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
+	test('a logged dose is confirmed by a status line with Undo', async ({ page }) => {
+		const kid = await mia(page);
+		const calpol = await seedCourse(page, kid, { name: 'Calpol' });
+		const other = await seedCourse(page, kid, { name: 'Amoxil' });
+		await seedDose(page, kid, other.id);
+		await page.goto(`${pageUrl(kid)}?medication=${calpol.id}`);
+		await logNow(card(page, 'Calpol')).click();
+		const line = page.getByRole('status').filter({ hasText: 'Dose logged' });
+		await expect(line).toBeVisible();
+		expect(new URL(page.url()).searchParams.get('medication')).toBe(calpol.id);
+		const id = new URL(page.url()).searchParams.get('logged')!;
+		// A reload logs nothing again.
+		await page.reload();
+		await expect(page.getByRole('link', { name: /^Calpol, / })).toHaveCount(1);
+		await page.getByRole('button', { name: 'Undo' }).click();
+		await expect(line).toHaveCount(0);
+		await expect(page.getByRole('link', { name: /^Calpol, / })).toHaveCount(0);
+		await expect(page.getByRole('link', { name: /^Amoxil, / })).toHaveCount(1);
+
+		// A dose that is gone, one that never was, no id at all and another child's dose say nothing.
+		const sibling = await newKid(page, { name: 'Nell', birthDate: MIA_BIRTH });
+		const theirs = await seedDose(
+			page,
+			sibling,
+			(await seedCourse(page, sibling, { name: 'Iron' })).id
+		);
+		for (const unknown of [id, '00000000-0000-4000-8000-000000000000', 'x', theirs.id]) {
+			await page.goto(`${pageUrl(kid)}?logged=${unknown}`);
+			await expect(page.getByRole('heading', { level: 1, name: 'Medication' })).toBeVisible();
+			await expect(line).toHaveCount(0);
+			await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+		}
+	});
+
 	test('log a dose with and without an amount, fail on a long amount and fix it', async ({
 		page
 	}) => {
@@ -720,8 +1179,10 @@ test.describe('without JavaScript', () => {
 		await seedCourse(page, kid, { name: 'Calpol' });
 		await page.goto(pageUrl(kid));
 		await expect(logNow(page)).toBeVisible();
+		// The redirect's address carries the new dose's id, for the line that confirms it.
+		const onLogged = () => page.waitForURL(new RegExp(`${pageUrl(kid)}\\?logged=[A-Za-z0-9-]+$`));
 		await submit(logNow(page));
-		await onMedication(page, kid);
+		await onLogged();
 		await expect(card(page, 'Calpol')).toContainText('Last dose logged at');
 		await expect(page.getByRole('link', { name: /^Calpol, \d{2}:\d{2}$/ })).toBeVisible();
 
@@ -737,7 +1198,7 @@ test.describe('without JavaScript', () => {
 
 		await amountOf(page).fill('2.5 ml');
 		await submit(logNow(page));
-		await onMedication(page, kid);
+		await onLogged();
 		await expect(amountOf(page)).toHaveValue('');
 		await expect(doseLinks(page)).toHaveCount(2);
 		await expect(page.getByRole('link', { name: /^Calpol, \d{2}:\d{2} 2\.5 ml$/ })).toBeVisible();
@@ -970,13 +1431,15 @@ test('a refused new course keeps every typed value and marks the field', async (
 	await expect(kindRadio(page, FIXED)).toBeChecked();
 	await expect(time(page, 1)).toHaveValue('08:00');
 	await expect(field(page, 'Note')).toHaveValue('typed note');
-	await expect(page.getByRole('alert')).toHaveCount(1);
+	// The sheet's own line above the form, and the field's message.
+	await expect(page.getByRole('alert')).toHaveCount(2);
+	await expect(page.getByRole('alert').first()).toHaveText('Check the fields with a message.');
 	await expectAccessible(page);
 
 	await field(page, 'Dose').fill('2.5 ml');
 	await time(page, 2).fill('08:00');
 	await saveCourse(page);
-	await expect(page.getByRole('alert')).toContainText('Choose as needed');
+	await expect(page.getByRole('alert').last()).toContainText('Choose as needed');
 	await expect(page.getByRole('radiogroup')).toHaveAttribute('aria-invalid', 'true');
 	await expect(time(page, 2)).toHaveValue('08:00');
 	await expectAccessible(page);
@@ -1175,7 +1638,9 @@ test('a refused edit keeps what was typed and the originals stay the loaded ones
 		`Enter a name of up to ${MEDICATION_TEXT_MAX_LEN} characters`
 	);
 	await expect(field(page, 'Note')).toHaveValue('typed note');
-	await expect(page.getByRole('alert')).toHaveCount(1);
+	// The sheet's own line above the form, and the field's message.
+	await expect(page.getByRole('alert')).toHaveCount(2);
+	await expect(page.getByRole('alert').first()).toHaveText('Check the fields with a message.');
 	await expectAccessible(page);
 
 	// The reader accepts it; the API refuses a last day before the start.
@@ -1310,13 +1775,13 @@ test('a course gone under an open edit form or an open delete confirm is the 404
 	await postRedirect(page, `${courseUrl(kid, first.id)}?/delete`, {});
 	await field(page, 'Note').fill('too late');
 	await saveCourse(page);
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 
 	await page.goto(courseUrl(kid, second.id));
 	await openDelete(page);
 	await postRedirect(page, `${courseUrl(kid, second.id)}?/delete`, {});
 	await deleteCourse(page);
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 });
 
 test('the course pages work with the medication module off', async ({ page }) => {

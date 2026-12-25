@@ -12,13 +12,13 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | open |
-| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
-| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
-| minor | [HB-16](../../README.md#hb-16) A refusal looks like a notice | open |
-| minor | [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms | open |
-| minor | [HB-42](../../README.md#hb-42) The admin's phone has a tab bar with one tab | open |
-| minor | [HB-71](../../README.md#hb-71) A blank 48 px row sits above every title from 768 px up | open |
+| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | fixed |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | fixed |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | fixed |
+| minor | [HB-16](../../README.md#hb-16) A refusal looks like a notice | fixed |
+| minor | [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms | fixed |
+| minor | [HB-42](../../README.md#hb-42) The admin's phone has a tab bar with one tab | fixed |
+| minor | [HB-71](../../README.md#hb-71) A blank 48 px row sits above every title from 768 px up | fixed |
 
 ## Screenshots
 

@@ -15,12 +15,20 @@ export const growthMeasurePath = (kidId: string, measure: Measure) =>
 export const growthNewPath = (kidId: string) => `${growthPath(kidId)}/new`;
 export const growthEntryPath = (kidId: string, id: string) => `${growthPath(kidId)}/${id}`;
 export const vaccinesPath = (kidId: string) => `/kids/${kidId}/vaccines`;
-// antigens are catalogue ids, which need no escaping in a query.
-export const vaccineNewPath = (kidId: string, antigens: string[] = []) =>
-	`${vaccinesPath(kidId)}/new${antigens.length ? `?antigens=${antigens.join(',')}` : ''}`;
+// visit is a visit of the schedule by its age (visitKey), which needs no escaping in a query.
+export const vaccineNewPath = (kidId: string, visit?: string) =>
+	`${vaccinesPath(kidId)}/new${visit ? `?visit=${visit}` : ''}`;
+// lines are schedule line ids, which need no escaping in a query.
+export const vaccineDismissPath = (kidId: string, lines: string[]) =>
+	`${vaccinesPath(kidId)}/dismiss?line=${lines.join(',')}`;
 export const medicationNewPath = (kidId: string) => `${medicationPath(kidId)}/new`;
 export const medicationEntryPath = (kidId: string, id: string) => `${medicationPath(kidId)}/${id}`;
 export const doseEntryPath = (kidId: string, id: string) => `${medicationPath(kidId)}/doses/${id}`;
+// The medication page after Log dose now: the new dose's id and the course filter it was sent from.
+export const doseLoggedPath = (kidId: string, id: string, course: string | null) =>
+	`${medicationPath(kidId)}?${course ? `medication=${course}&` : ''}logged=${id}`;
+export const loggedDose = (url: { searchParams: Pick<URLSearchParams, 'get'> }) =>
+	url.searchParams.get('logged');
 export const notificationsPath = '/account/notifications';
 export const notificationsSubscribePath = `${notificationsPath}/subscribe`;
 export const milestonesPath = (kidId: string) => `/kids/${kidId}/milestones`;

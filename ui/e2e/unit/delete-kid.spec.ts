@@ -6,7 +6,7 @@ describe('deleteConsequences', () => {
 		expect(deleteConsequences({ entries: 42, people: 3 })).toEqual([
 			'42 logged entries: feeds, sleep, diapers, solids and pumping, including entries other people logged',
 			'Growth measurements and vaccination records',
-			'Notes, the trackers you chose, and the details on this page',
+			'Notes, the modules you chose, and the details on this page',
 			'Access for 3 people'
 		]);
 	});
@@ -19,7 +19,7 @@ describe('deleteConsequences', () => {
 		expect(deleteConsequences({ entries: null, people: null })).toEqual([
 			'Every logged entry, including entries other people logged',
 			'Growth measurements and vaccination records',
-			'Notes, the trackers you chose, and the details on this page',
+			'Notes, the modules you chose, and the details on this page',
 			'Access for everyone who has it'
 		]);
 	});

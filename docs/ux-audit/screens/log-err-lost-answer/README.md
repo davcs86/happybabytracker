@@ -12,9 +12,9 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | open |
-| major | [HB-85](../../README.md#hb-85) A bottle whose answer was lost is told as not saved | open |
-| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
+| major | [HB-12](../../README.md#hb-12) The links inside the log sheets are 18 px high | fixed |
+| major | [HB-85](../../README.md#hb-85) A bottle whose answer was lost is told as not saved | fixed |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | fixed |
 
 ## Screenshots
 

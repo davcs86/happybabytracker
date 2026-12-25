@@ -12,8 +12,8 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
-| minor | [HB-64](../../README.md#hb-64) The weight has four labels | open |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | fixed |
+| minor | [HB-64](../../README.md#hb-64) The weight has four labels | fixed |
 
 ## Screenshots
 

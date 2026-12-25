@@ -27,7 +27,7 @@ type lastDoseView struct {
 	Amount  *string `json:"amount"`
 }
 
-type nextDueView struct {
+type dueAtView struct {
 	DueAt string `json:"due_at"`
 }
 
@@ -41,7 +41,8 @@ type medicationView struct {
 	Active    bool          `json:"active"`
 	Note      *string       `json:"note"`
 	LastDose  *lastDoseView `json:"last_dose"`
-	NextDue   *nextDueView  `json:"next_due"`
+	NextDue   *dueAtView    `json:"next_due"`
+	Overdue   *dueAtView    `json:"overdue"`
 	DoseCount int           `json:"dose_count"`
 	VisitID   *string       `json:"visit_id"`
 }
@@ -53,7 +54,10 @@ func newMedicationView(v model.Medication) medicationView {
 		out.LastDose = &lastDoseView{ID: d.ID, GivenAt: instantString(d.GivenAt), Amount: d.Amount}
 	}
 	if v.NextDue != nil {
-		out.NextDue = &nextDueView{DueAt: instantString(*v.NextDue)}
+		out.NextDue = &dueAtView{DueAt: instantString(*v.NextDue)}
+	}
+	if v.Overdue != nil {
+		out.Overdue = &dueAtView{DueAt: instantString(*v.Overdue)}
 	}
 	return out
 }

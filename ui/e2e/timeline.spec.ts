@@ -1,7 +1,8 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { DEFAULT_VISIT_DURATION_MIN } from '../src/lib/constants';
+import { dayHeading, inSentence, when } from '../src/lib/dates';
 import { todayIn } from '../src/lib/format';
-import { formatDayHeading, weekDates } from '../src/lib/timeline';
+import { weekDates } from '../src/lib/timeline';
 import { instantToLocalInput } from '../src/lib/time-zone';
 import { expectAccessible } from './accessible';
 import {
@@ -29,7 +30,11 @@ import {
 
 // The day headings only: the strip and the running cards have their own level-2 headings.
 const dayHeadings = (page: Page) =>
-	page.getByRole('heading', { level: 2, name: /^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2} \d{4}$/ });
+	page.getByRole('heading', {
+		level: 2,
+		name: /^(Today|Yesterday|\d{1,2} [A-Z][a-z]{2}( \d{4})?)$/
+	});
+const heading = (date: string) => dayHeading(date, new Date(), 'UTC');
 
 const MS_PER_MINUTE = 60_000;
 const DAY1 = '2026-10-14';
@@ -74,8 +79,7 @@ async function seedTwoDays(page: Page, kid: string) {
 	await logEntry(page, kid, 'meals', { at: `${DAY2}T12:15`, what: 'pear', reaction: 'liked it' });
 }
 
-const day = (page: Page, date: string) =>
-	page.getByRole('region', { name: formatDayHeading(date) });
+const day = (page: Page, date: string) => page.getByRole('region', { name: heading(date) });
 const entries = (page: Page, date: string) =>
 	day(page, date).getByRole('list', { name: 'Entries' }).getByRole('listitem');
 // A row's accessible name is its timeline line, with the note after it.
@@ -203,7 +207,7 @@ test.describe('as Ana', () => {
 		expect(response?.headers()['cache-control']).toBe('no-store');
 		await expect(page.getByRole('heading', { name: 'Timeline', level: 1 })).toBeVisible();
 
-		await expect(dayHeadings(page)).toHaveText([formatDayHeading(DAY2), formatDayHeading(DAY1)]);
+		await expect(dayHeadings(page)).toHaveText([heading(DAY2), heading(DAY1)]);
 		await expect
 			.poll(() => entryNames(page, DAY2))
 			.toEqual([
@@ -214,7 +218,7 @@ test.describe('as Ana', () => {
 		await expect
 			.poll(() => entryNames(page, DAY1))
 			.toEqual([
-				'Sleep 13:05–14:40 (1 h 35 min)',
+				'13:05 Sleep 13:05–14:40 (1 h 35 min)',
 				'11:30 Diaper wet',
 				'09:05 Bottle 120 ml, breast milk + formula woke hungry'
 			]);
@@ -237,7 +241,7 @@ test.describe('as Ana', () => {
 		await expectAccessible(page);
 	});
 
-	test('the filter form shows the kid’s dates and every enabled tracker, ticked', async ({
+	test('the filter form shows the kid’s dates and every tracker, none pressed', async ({
 		page
 	}) => {
 		const kid = await addKid(page);
@@ -251,10 +255,10 @@ test.describe('as Ana', () => {
 			'Sleep',
 			'Diaper',
 			'Solids',
-			'Symptom',
+			'Symptoms',
 			'Visits'
 		]) {
-			await expect(box(page, name)).toBeChecked();
+			await expect(box(page, name)).not.toBeChecked();
 		}
 		await expect(page.getByText('Nothing logged in this range')).toBeVisible();
 		await expectAccessible(page);
@@ -277,7 +281,7 @@ test.describe('as Ana', () => {
 		await expect(link(page, /Diaper wet/)).toBeVisible();
 	});
 
-	test('unticking a tracker hides its entries, ticking it again brings them back', async ({
+	test('pressing one tracker lists it alone, and releasing it brings the rest back', async ({
 		page
 	}) => {
 		const kid = await addKid(page);
@@ -286,29 +290,30 @@ test.describe('as Ana', () => {
 		await untilHydrated(page.getByLabel('From', { exact: true }));
 		await expect(link(page, /Bottle 120 ml/)).toBeVisible();
 
-		await box(page, 'Bottle').uncheck();
+		await box(page, 'Diaper').check();
 		await show(page);
-		await page.waitForURL(/types=/);
-		await expect(box(page, 'Bottle')).not.toBeChecked();
-		await expect(box(page, 'Sleep')).toBeChecked();
+		await page.waitForURL(/types=diaper$/);
+		await expect(box(page, 'Diaper')).toBeChecked();
+		await expect(box(page, 'Sleep')).not.toBeChecked();
 		await expect(link(page, /Bottle 120 ml/)).toHaveCount(0);
 		await expect(link(page, '11:30 Diaper wet')).toBeVisible();
-		await expect(totals(page, DAY1)).toHaveText(['Diapers 1 (1 wet)', 'Sleep 1 h 35 min']);
+		await expect(totals(page, DAY1)).toHaveText(['Diapers 1 (1 wet)']);
 
-		await box(page, 'Bottle').check();
+		await box(page, 'Diaper').uncheck();
 		await show(page);
 		await expect(link(page, /Bottle 120 ml/)).toBeVisible();
+		await expect(page).not.toHaveURL(/types=/);
 		await expect(totals(page, DAY1).first()).toHaveText('Bottles 1 · 120 ml');
 	});
 
-	test('a switched-off module’s entries stay hidden until its box is ticked', async ({ page }) => {
+	test('a switched-off module’s entries stay hidden until its chip is pressed', async ({
+		page
+	}) => {
 		const kid = await addKid(page);
 		await seedTwoDays(page, kid.id);
 		await setModules(page, kid.id, { Bottle: false });
 		await page.goto(timelineUrl(kid.id, RANGE));
 		await untilHydrated(page.getByLabel('From', { exact: true }));
-		await expect(box(page, 'Bottle')).not.toBeChecked();
-		await expect(box(page, 'Diaper')).toBeChecked();
 		await expect(link(page, /Bottle 120 ml/)).toHaveCount(0);
 		await expect(link(page, '11:30 Diaper wet')).toBeVisible();
 		await expect(totals(page, DAY1)).toHaveText(['Diapers 1 (1 wet)', 'Sleep 1 h 35 min']);
@@ -316,8 +321,8 @@ test.describe('as Ana', () => {
 		await box(page, 'Bottle').check();
 		await show(page);
 		await expect(link(page, '09:05 Bottle 120 ml')).toBeVisible();
-		await expect(link(page, '11:30 Diaper wet')).toBeVisible();
-		await expect(totals(page, DAY1).first()).toHaveText('Bottles 1 · 120 ml');
+		await expect(link(page, '11:30 Diaper wet')).toHaveCount(0);
+		await expect(totals(page, DAY1)).toHaveText(['Bottles 1 · 120 ml']);
 	});
 
 	test('a visit is a row of its day, Cancelled when it is, and opens the visit page', async ({
@@ -326,7 +331,6 @@ test.describe('as Ana', () => {
 		const kid = await addKid(page);
 		const { sick, dental } = await seedVisits(page, kid.id);
 		await page.goto(timelineUrl(kid.id, `from=${DAY1}&to=${DAY1}`));
-		await expect(box(page, 'Visits')).toBeChecked();
 		const rows = entries(page, DAY1).getByRole('link');
 		await expect(rows).toHaveCount(3);
 		await expect(rows.nth(0)).toHaveAccessibleName(DENTAL);
@@ -345,7 +349,7 @@ test.describe('as Ana', () => {
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 	});
 
-	test('the Visits box narrows the timeline to visits, and unticking it hides them', async ({
+	test('the Visits chip narrows the timeline to visits, and another chip hides them', async ({
 		page
 	}) => {
 		const kid = await addKid(page);
@@ -367,15 +371,13 @@ test.describe('as Ana', () => {
 		await expect(link(page, DENTAL)).toHaveCount(0);
 	});
 
-	test('with Medical visits off, visits stay hidden until the Visits box is ticked', async ({
+	test('with Medical visits off, visits stay hidden until the Visits chip is pressed', async ({
 		page
 	}) => {
 		const kid = await addKid(page);
 		await seedVisits(page, kid.id);
 		await setModules(page, kid.id, { 'Medical visits': false });
 		await page.goto(timelineUrl(kid.id, `from=${DAY1}&to=${DAY1}`));
-		await expect(box(page, 'Visits')).not.toBeChecked();
-		await expect(box(page, 'Diaper')).toBeChecked();
 		await expect(link(page, '11:30 Diaper wet')).toBeVisible();
 		await expect(link(page, SICK)).toHaveCount(0);
 		await expectAccessible(page);
@@ -385,7 +387,7 @@ test.describe('as Ana', () => {
 		await show(page);
 		await expect(link(page, SICK)).toBeVisible();
 		await expect(link(page, DENTAL)).toBeVisible();
-		await expect(link(page, '11:30 Diaper wet')).toBeVisible();
+		await expect(link(page, '11:30 Diaper wet')).toHaveCount(0);
 	});
 
 	test('Older reaches the second page without repeating an entry, Back to newest returns', async ({
@@ -405,7 +407,7 @@ test.describe('as Ana', () => {
 		});
 		await page.goto(timelineUrl(kid.id, `from=${PAGE_DAY}&to=${PAGE_DAY}`));
 		await untilHydrated(page.getByLabel('From', { exact: true }));
-		await box(page, 'Bottle').uncheck();
+		await box(page, 'Diaper').check();
 		await show(page);
 		await page.waitForURL(/types=/);
 		await page.getByRole('link', { name: 'Older' }).click();
@@ -501,7 +503,7 @@ test.describe('as Ana', () => {
 		await expect(page.getByText('Nothing logged in this range')).toBeVisible();
 
 		await page.goto(timelineUrl(kid.id, 'from=2026-03-29&to=2026-03-29&types=diaper'));
-		await expect(dayHeadings(page)).toHaveText([formatDayHeading('2026-03-29')]);
+		await expect(dayHeadings(page)).toHaveText([heading('2026-03-29')]);
 		await expect
 			.poll(() => entryNames(page, '2026-03-29'))
 			.toEqual(['23:30 Diaper dirty', '00:30 Diaper wet']);
@@ -509,9 +511,9 @@ test.describe('as Ana', () => {
 
 		await page.goto(timelineUrl(kid.id, 'from=2026-03-28&to=2026-03-30&types=diaper'));
 		await expect(dayHeadings(page)).toHaveText([
-			formatDayHeading('2026-03-30'),
-			formatDayHeading('2026-03-29'),
-			formatDayHeading('2026-03-28')
+			heading('2026-03-30'),
+			heading('2026-03-29'),
+			heading('2026-03-28')
 		]);
 		await expect.poll(() => entryNames(page, '2026-03-28')).toEqual(['23:30 Diaper dry']);
 		await expect.poll(() => entryNames(page, '2026-03-30')).toEqual(['00:00 Diaper both']);
@@ -526,13 +528,13 @@ test.describe('as Ana', () => {
 		await expect.poll(() => entryNames(page, DAY1)).toEqual(['13:30 Diaper wet']);
 	});
 
-	test('the Symptom box narrows the timeline to symptoms, and unticking it hides them', async ({
+	test('the Symptoms chip narrows the timeline to symptoms, and another chip hides them', async ({
 		page
 	}) => {
 		const kid = await addKid(page);
 		await seedSymptoms(page, kid.id);
 		await page.goto(timelineUrl(kid.id, `${RANGE}&types=symptom`));
-		await expect(box(page, 'Symptom')).toBeChecked();
+		await expect(box(page, 'Symptoms')).toBeChecked();
 		await expect(box(page, 'Diaper')).not.toBeChecked();
 		await expect
 			.poll(() => entryNames(page, DAY1))
@@ -544,10 +546,10 @@ test.describe('as Ana', () => {
 
 		await page.goto(timelineUrl(kid.id, RANGE));
 		await untilHydrated(page.getByLabel('From', { exact: true }));
-		await box(page, 'Symptom').uncheck();
+		await box(page, 'Diaper').check();
 		await show(page);
-		await page.waitForURL(/types=/);
-		await expect(box(page, 'Symptom')).not.toBeChecked();
+		await page.waitForURL(/types=diaper$/);
+		await expect(box(page, 'Symptoms')).not.toBeChecked();
 		await expect.poll(() => entryNames(page, DAY1)).toEqual(['11:30 Diaper wet']);
 	});
 
@@ -558,13 +560,35 @@ test.describe('as Ana', () => {
 			ended_at: `${DAY2}T06:00`
 		});
 		await page.goto(timelineUrl(kid.id, RANGE));
-		await expect.poll(() => entryNames(page, DAY1)).toEqual(['Sleep 22:00–06:00 +1 day (8 h)']);
+		await expect
+			.poll(() => entryNames(page, DAY1))
+			.toEqual(['22:00 Sleep 22:00–06:00 +1 day (8 h)']);
+	});
+
+	test('a phone a day ahead: Timeline and Home go by the server’s clock', async ({ page }) => {
+		test.skip(new Date().getUTCHours() < 1, 'the entry would fall on yesterday');
+		const kid = await addKid(page);
+		const at = instantToLocalInput(new Date(Date.now() - 30 * MS_PER_MINUTE).toISOString(), 'UTC');
+		await logEntry(page, kid.id, 'diapers', { kind: 'wet', at });
+		await page.clock.install({ time: Date.now() + 24 * 60 * MS_PER_MINUTE });
+		await page.goto(`/kids/${kid.id}/timeline`);
+		await untilHydrated(page.getByLabel('From', { exact: true }));
+		await page.clock.runFor(2000);
+		await expect(dayHeadings(page)).toHaveText(['Today']);
+		await expect(page.getByRole('region', { name: 'Since last' })).toContainText(/3\d min ago/);
+
+		// A link of the page that runs already, so Home runs, too, once it is there.
+		await page.getByRole('link', { name: 'Home', exact: true }).first().click();
+		const tiles = page.getByRole('region', { name: 'Quick log' }).getByRole('listitem');
+		await expect(tiles.first()).toBeVisible();
+		await page.clock.runFor(2000);
+		await expect(tiles.filter({ hasText: 'Diaper' })).toContainText(/3\d min ago/);
 	});
 
 	test('Since last, the week strip, the age line and the day filter', async ({ page }) => {
 		test.skip(new Date().getUTCHours() < 2, 'entries would fall on yesterday');
 		const kid = await addKid(page);
-		// One whole minute for both entries and the browser's clock, so "30 min ago" cannot tick to 31 mid-test.
+		// The page goes by the server's clock, so the next minute may begin before it has loaded.
 		const base = Math.floor(Date.now() / MS_PER_MINUTE) * MS_PER_MINUTE;
 		const at = (m: number) =>
 			instantToLocalInput(new Date(base - m * MS_PER_MINUTE).toISOString(), 'UTC');
@@ -575,7 +599,6 @@ test.describe('as Ana', () => {
 			volume_unit: 'ml',
 			at: at(30)
 		});
-		await page.clock.setFixedTime(base + 20_000);
 		await page.goto(`/kids/${kid.id}/timeline`);
 
 		await expect(page.getByRole('heading', { name: 'Timeline', level: 1 })).toBeVisible();
@@ -584,12 +607,34 @@ test.describe('as Ana', () => {
 
 		const since = page.getByRole('region', { name: 'Since last' });
 		await expect(since).toContainText('Last feed');
-		await expect(since).toContainText(/30 min ago/);
-		await expect(since).toContainText(/1 h 30 min ago/);
+		await expect(since).toContainText(/3[01] min ago/);
+		await expect(since).toContainText(/1 h 3[01] min ago/);
 
 		const strip = page.getByRole('region', { name: 'Last 7 days' });
-		await expect(strip.getByRole('list').getByRole('link')).toHaveCount(7);
+		await expect(strip.getByRole('listitem').getByRole('link')).toHaveCount(7);
 		const todayCell = strip.getByRole('link', { name: /^Today: 1 bottle \(120 ml\) · 1 diaper/ });
+		// Each day has its total, and the key names every color, each by the color of its blocks.
+		await expect(todayCell.getByText('2', { exact: true })).toBeVisible();
+		await expect(
+			strip.getByRole('link', { name: /^Yesterday: / }).getByText('0', { exact: true })
+		).toBeVisible();
+		const key = strip.getByRole('list', { name: 'Colors' }).getByRole('listitem');
+		await expect(key).toHaveText([
+			/^\s*Bottle\s*$/,
+			/^\s*Nursing\s*$/,
+			/^\s*Pumping\s*$/,
+			/^\s*Sleep\s*$/,
+			/^\s*Tummy time\s*$/,
+			/^\s*Diaper\s*$/,
+			/^\s*Solids\s*$/,
+			/^\s*Symptoms\s*$/,
+			/^\s*Visits\s*$/
+		]);
+		const color = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
+		expect(await color(key.filter({ hasText: 'Diaper' }).locator('.tracker-bar'))).toBe(
+			await color(todayCell.locator('.tracker-diaper'))
+		);
+		await expect(key.first()).toHaveCSS('font-size', '12px');
 		// With no dates the timeline shows the strip's seven days, so no single day is current.
 		await expect(todayCell).not.toHaveAttribute('aria-current', 'date');
 		await expectAccessible(page);
@@ -603,12 +648,50 @@ test.describe('as Ana', () => {
 		await expect(page.getByRole('link', { name: 'Show all days' })).toHaveCount(1);
 	});
 
+	test('the week strip counts a visit, as the list has it', async ({ page }) => {
+		const kid = await addKid(page);
+		await postRedirect(page, `/kids/${kid.id}/visits/new?/save`, {
+			kind: 'sick',
+			starts_at: `${todayIn('UTC')}T10:00`,
+			duration_min: String(DEFAULT_VISIT_DURATION_MIN)
+		});
+		await page.goto(`/kids/${kid.id}/timeline`);
+		await expect(page.getByRole('link', { name: SICK })).toBeVisible();
+		const strip = page.getByRole('region', { name: 'Last 7 days' });
+		const today = strip.getByRole('link', { name: /^Today: 1 visit$/ });
+		await expect(today.getByText('1', { exact: true })).toBeVisible();
+		await expect(today.locator('.tracker-visit')).toHaveCount(1);
+	});
+
+	test('one or two figures of Since last fill the card', async ({ page }) => {
+		const kid = await addKid(page);
+		const cells = page.getByRole('region', { name: 'Since last' }).locator('> div');
+		const filled = async () => {
+			const card = (await page.getByRole('region', { name: 'Since last' }).boundingBox())!;
+			const last = (await cells.last().boundingBox())!;
+			expect(last.x + last.width).toBeGreaterThanOrEqual(card.x + card.width - 2);
+		};
+		await setModules(page, kid.id, { Bottle: false, Nursing: false, Diaper: false });
+		await page.goto(`/kids/${kid.id}/timeline`);
+		await expect(cells).toHaveCount(1);
+		await filled();
+		await setModules(page, kid.id, { Diaper: true });
+		await page.goto(`/kids/${kid.id}/timeline`);
+		await expect(cells).toHaveCount(2);
+		await filled();
+		const [one, two] = [(await cells.nth(0).boundingBox())!, (await cells.nth(1).boundingBox())!];
+		expect(two.width).toBeGreaterThan(one.width * 1.8);
+	});
+
 	test('a running sleep is a card on the timeline, and End closes it', async ({ page }) => {
 		const kid = await addKid(page);
-		await logEntry(page, kid.id, 'sleep', { started_at: minutesAgo(25) });
+		const started = minutesAgo(25);
+		await logEntry(page, kid.id, 'sleep', { started_at: started });
 		await page.goto(`/kids/${kid.id}/timeline`);
 		const card = page.getByRole('region', { name: 'Running now' });
-		await expect(card).toContainText(/Asleep since \d{2}:\d{2}/);
+		// Within the first 25 minutes of a day the sleep began yesterday.
+		const since = inSentence(when(`${started}:00Z`, new Date(), 'UTC'));
+		await expect(card.getByText(`Asleep since ${since}`, { exact: true })).toBeVisible();
 		await expect(page.getByRole('region', { name: 'Since last' })).toContainText('Asleep for');
 		await card.getByRole('button', { name: 'End sleep' }).click();
 		await expect(card).toHaveCount(0);
@@ -626,6 +709,54 @@ test.describe('as Ana', () => {
 			await expect(entries(page, DAY1)).toHaveCount(1);
 			expect(await overflows(page)).toBe(false);
 		});
+
+		test('the filter is folded and says what is shown; one chip and Show leave it open', async ({
+			page
+		}) => {
+			const kid = await addKid(page);
+			await logEntry(page, kid.id, 'diapers', { kind: 'wet' });
+			await logEntry(page, kid.id, 'meals', { what: 'pear' });
+			await page.goto(`/kids/${kid.id}/timeline`);
+			const fold = page.locator('summary', { hasText: 'Filter: 7 days, all' });
+			await expect(fold).toHaveCSS('min-height', '48px');
+			await expect(page.getByRole('button', { name: 'Show', exact: true })).toBeHidden();
+			await expect(link(page, /Diaper wet$/)).toBeInViewport();
+			await expectAccessible(page);
+
+			await untilHydrated(fold);
+			await fold.click();
+			await box(page, 'Solids').check();
+			await show(page);
+			await page.waitForURL(/types=meal$/);
+			await expect(page.locator('summary', { hasText: 'Filter: 7 days, solids' })).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Show', exact: true })).toBeVisible();
+			await expect(link(page, /Diaper wet$/)).toHaveCount(0);
+
+			await page.getByRole('link', { name: /^Yesterday: / }).click();
+			await page.waitForURL(/from=(\S+)&to=\1/);
+			await box(page, 'Solids').uncheck();
+			await show(page);
+			await expect(page.locator('summary', { hasText: 'Filter: yesterday, all' })).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Show', exact: true })).toBeHidden();
+
+			await page.goto(timelineUrl(kid.id, `from=${DAY2}&to=${DAY1}`));
+			const to = page.getByLabel('To', { exact: true });
+			await expectFieldError(to, 'The end date is before the start date');
+			await expect(to).toBeVisible();
+		});
+	});
+
+	test('from 1280 px the filter shows without its fold', async ({ page }) => {
+		const kid = await addKid(page);
+		await page.goto(`/kids/${kid.id}/timeline`);
+		await expect(page.locator('summary', { hasText: 'Filter:' })).toBeHidden();
+		await untilHydrated(page.getByLabel('From', { exact: true }));
+		await box(page, 'Solids').check();
+		await show(page);
+		await page.waitForURL(/types=meal$/);
+		await page.getByRole('link', { name: /^Yesterday: / }).click();
+		await expect(box(page, 'Solids')).toBeChecked();
+		await expectAccessible(page);
 	});
 
 	test.describe('without JavaScript', () => {
@@ -639,12 +770,13 @@ test.describe('as Ana', () => {
 			const kid = await addKid(page);
 			await seedTwoDays(page, kid.id);
 			await page.goto(timelineUrl(kid.id, RANGE));
-			await box(page, 'Sleep').uncheck();
-			await box(page, 'Diaper').uncheck();
+			await box(page, 'Nursing').check();
+			await box(page, 'Solids').check();
 			await page.getByLabel('From', { exact: true }).fill(DAY2);
 			await show(page);
-			await expect(page).toHaveURL(/from=2026-10-15&to=2026-10-15&types=bottle/);
-			await expect(entries(page, DAY2)).toHaveCount(3);
+			await expect(page).toHaveURL(/from=2026-10-15&to=2026-10-15&types=nursing&types=meal/);
+			await expect(entries(page, DAY2)).toHaveCount(2);
+			await expect(box(page, 'Nursing')).toBeChecked();
 			await expect(box(page, 'Sleep')).not.toBeChecked();
 		});
 	});

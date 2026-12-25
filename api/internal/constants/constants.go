@@ -154,6 +154,7 @@ const (
 	ReminderTick        = 30 * time.Second
 	ReminderExpiry      = 30 * time.Minute
 	DoseDoneLead        = 30 * time.Minute
+	EarlyDoseShare      = 4 // With the one before missed, a dose is early for a due time only in the last 1/4 of the gap.
 	ReminderHealthStale = 15 * time.Minute
 	WorkerStaleAfter    = 60 * time.Second
 	// A settle outlives the worker's cancelled context by at most this, so a send cut off by shutdown is still stored.
@@ -298,8 +299,8 @@ const MaxConcurrentExportWrites = 2
 // ExportMaxBytes caps one rendered export; a larger document is refused, not truncated.
 const ExportMaxBytes = 4 << 20
 
-// The export PDF's fixed metadata; no author is written.
+// The export PDF's fixed metadata, with the product's name as people read it (the UI's PRODUCT); no author is written.
 const (
-	ExportProducer = "happybabytracker"
-	ExportTitle    = "happybabytracker export"
+	ExportProducer = "Happy baby"
+	ExportTitle    = "Happy baby export"
 )

@@ -250,6 +250,163 @@ func TestCountMatching(t *testing.T) {
 	}
 }
 
+// Dismissed lines are passed over while an open one is left; only doses beyond those fill them, given over dismissed.
+func TestDosesFillTheLinesThatAreNotDismissedFirst(t *testing.T) {
+	var doses []Dose
+	for i, d := range []string{"2025-03-10", "2025-05-10", "2025-07-10", "2026-04-10", "2029-01-10"} {
+		doses = append(doses, Dose{ID: "d" + string(rune('1'+i)), Administration: "a", Antigen: "diphtheria", GivenOn: d})
+	}
+	off := map[string]string{"diphtheria-1": "not_needed", "diphtheria-3": "not_needed"}
+	for n, want := range [][5]string{
+		{"-", "", "-", "", ""},
+		{"-", "d1", "-", "", ""},
+		{"-", "d1", "-", "d2", ""},
+		{"-", "d1", "-", "d2", "d3"},
+		{"d1", "d2", "-", "d3", "d4"},
+		{"d1", "d2", "d3", "d4", "d5"},
+	} {
+		e := mustEval(t, dtSeries(), doses[:n], off, usBorn, "2030-01-01")
+		if got := diphtheriaLines(e); got != want || len(e.Other) != 0 {
+			t.Errorf("%d doses fill %v; want %v; other %+v", n, got, want, e.Other)
+		}
+	}
+}
+
+// diphtheriaLines is dtSeries' five diphtheria lines: the id of the dose that fills each, "-" if dismissed, "" if open.
+func diphtheriaLines(e Evaluation) (got [5]string) {
+	for i := range got {
+		l, _ := find(e, "diphtheria-"+string(rune('1'+i)))
+		switch {
+		case l.Status == StatusDismissed && l.DoseID == "":
+			got[i] = "-"
+		case l.Status == StatusGiven && l.DismissReason == "":
+			got[i] = l.DoseID
+		}
+	}
+	return got
+}
+
+// diphtheriaDoses are d1, d2 and so on, given on those dates.
+func diphtheriaDoses(on ...string) []Dose {
+	var out []Dose
+	for i, d := range on {
+		out = append(out, Dose{ID: "d" + string(rune('1'+i)), Administration: "a" + string(rune('1'+i)), Antigen: "diphtheria", GivenOn: d})
+	}
+	return out
+}
+
+// diphtheriaOff dismisses the first lines: "u" as given_unknown, "n" as not_needed, " " not at all.
+func diphtheriaOff(reasons string) map[string]string {
+	off := map[string]string{}
+	for i, r := range reasons {
+		if reason := map[rune]string{'u': "given_unknown", 'n': "not_needed"}[r]; reason != "" {
+			off["diphtheria-"+string(rune('1'+i))] = reason
+		}
+	}
+	return off
+}
+
+// A line dismissed as given_unknown takes a dose from before the next open line was due (owner, 2026-12-25). The lines
+// are due from 2025-03-10, 2025-05-10, 2025-07-10, 2026-04-10 and 2029-01-10.
+func TestAnOldDoseFillsALineDismissedAsGiven(t *testing.T) {
+	for _, c := range []struct {
+		name, off string
+		given     []string
+		want      [5]string
+	}{
+		{"one old dose", "u", []string{"2025-03-12"}, [5]string{"d1", "", "", "", ""}},
+		{"the day before dose 2 is due", "u", []string{"2025-05-09"}, [5]string{"d1", "", "", "", ""}},
+		{"the day dose 2 is due", "u", []string{"2025-05-10"}, [5]string{"-", "d1", "", "", ""}},
+		{"before dose 1 was due", "u", []string{"2025-02-01"}, [5]string{"d1", "", "", "", ""}},
+		{"one old and one new", "u", []string{"2025-03-12", "2025-05-12"}, [5]string{"d1", "d2", "", "", ""}},
+		{"two old", "u", []string{"2025-03-12", "2025-04-12"}, [5]string{"d1", "d2", "", "", ""}},
+		{"two dismissed, one old", "uu", []string{"2025-03-12"}, [5]string{"d1", "-", "", "", ""}},
+		{"two dismissed, two old", "uu", []string{"2025-03-12", "2025-05-12"}, [5]string{"d1", "d2", "", "", ""}},
+		{"two dismissed, the day dose 3 is due", "uu", []string{"2025-07-10"}, [5]string{"-", "-", "d1", "", ""}},
+		{"two dismissed, one old and one new", "uu", []string{"2025-03-12", "2025-07-12"}, [5]string{"d1", "-", "d2", "", ""}},
+		{"then one not needed", "un", []string{"2025-03-12"}, [5]string{"d1", "-", "", "", ""}},
+		{"then one not needed, two doses", "un", []string{"2025-03-12", "2025-07-12"}, [5]string{"d1", "-", "d2", "", ""}},
+		{"after one not needed", "nu", []string{"2025-03-12"}, [5]string{"-", "d1", "", "", ""}},
+		{"after one not needed, a dose for each other line", "nu", []string{"2025-03-12", "2025-07-12", "2026-04-12", "2029-01-12"},
+			[5]string{"-", "d1", "d2", "d3", "d4"}},
+		{"not needed takes none", "n", []string{"2025-03-12"}, [5]string{"-", "d1", "", "", ""}},
+		{"no open line follows", "   uu", []string{"2025-03-12", "2025-05-12", "2025-07-12"}, [5]string{"d1", "d2", "d3", "-", "-"}},
+		{"no open line follows, a further dose", "   uu", []string{"2025-03-12", "2025-05-12", "2025-07-12", "2025-08-12"},
+			[5]string{"d1", "d2", "d3", "d4", "-"}},
+		{"every line dismissed", "uuuuu", []string{"2025-03-12"}, [5]string{"d1", "-", "-", "-", "-"}},
+		// Undo of a dismissal: the first of two, the second of two, the only one.
+		{"two dismissed, a dose of the second's time", "uu", []string{"2025-05-12"}, [5]string{"d1", "-", "", "", ""}},
+		{"undo of the first", " u", []string{"2025-05-12"}, [5]string{"d1", "-", "", "", ""}},
+		{"undo of the second", "u", []string{"2025-05-12"}, [5]string{"-", "d1", "", "", ""}},
+		{"undo of the only one", "", []string{"2025-03-12"}, [5]string{"d1", "", "", "", ""}},
+	} {
+		e := mustEval(t, dtSeries(), diphtheriaDoses(c.given...), diphtheriaOff(c.off), usBorn, "2025-05-20")
+		if got := diphtheriaLines(e); got != c.want || len(e.Other) != 0 {
+			t.Errorf("%s: %q; want %q; other %+v", c.name, got, c.want, e.Other)
+		}
+	}
+	e := mustEval(t, dtSeries(), diphtheriaDoses("2025-03-12"), diphtheriaOff("u"), usBorn, "2025-05-20")
+	if got := statusOf(t, e, "diphtheria-2"); got != StatusDue {
+		t.Errorf("dose 2 after an old dose = %q; want due", got)
+	}
+}
+
+// Every mix of dismissals with every choice of doses: each dose fills one line, in order of date, or is an Other one.
+func TestEveryDoseIsUsedOnceWhateverIsDismissed(t *testing.T) {
+	dates := []string{"2025-02-01", "2025-05-09", "2025-05-10", "2025-07-12", "2026-04-09", "2029-01-12"}
+	for mix := range 3 * 3 * 3 * 3 * 3 {
+		var reasons string
+		for i, m := 0, mix; i < 5; i, m = i+1, m/3 {
+			reasons += string(" un"[m%3])
+		}
+		for pick := range 1 << len(dates) {
+			var on []string
+			for i, d := range dates {
+				if pick&(1<<i) != 0 {
+					on = append(on, d)
+				}
+			}
+			doses := diphtheriaDoses(on...)
+			e := mustEval(t, dtSeries(), doses, diphtheriaOff(reasons), usBorn, "2030-01-01")
+			var used []string
+			for i, id := range diphtheriaLines(e) {
+				if id != "" && id != "-" {
+					used = append(used, id)
+				} else if id == "" && reasons[i] == ' ' && len(e.Other) != 0 {
+					t.Fatalf("%q with %v: line %d is open beside an Other dose", reasons, on, i+1)
+				}
+			}
+			for _, d := range e.Other {
+				used = append(used, d.ID)
+			}
+			var want []string
+			for _, d := range doses {
+				want = append(want, d.ID)
+			}
+			if !reflect.DeepEqual(used, want) || len(e.Other) != max(0, len(doses)-5) {
+				t.Fatalf("%q with %v: used %v, other %+v", reasons, on, used, e.Other)
+			}
+		}
+	}
+}
+
+// One injection counts for each of its vaccines by that vaccine's own dates.
+func TestAnOldDoseOfACombinedVaccine(t *testing.T) {
+	s := dtSeries()
+	s.Lines = append(s.Lines,
+		line("hepatitis_b-1", "HepB", "hepatitis_b", 1, age(0, UnitDay), nil, KindRoutine),
+		line("hepatitis_b-2", "HepB", "hepatitis_b", 2, age(1, UnitMonth), nil, KindRoutine))
+	doses := []Dose{{ID: "x-d", Administration: "x", Antigen: "diphtheria", GivenOn: "2025-03-12"},
+		{ID: "x-h", Administration: "x", Antigen: "hepatitis_b", GivenOn: "2025-03-12"}}
+	e := mustEval(t, s, doses, map[string]string{"diphtheria-1": "given_unknown", "hepatitis_b-1": "given_unknown"}, usBorn, "2025-05-20")
+	for id, want := range map[string]Status{"diphtheria-1": StatusGiven, "diphtheria-2": StatusDue,
+		"hepatitis_b-1": StatusDismissed, "hepatitis_b-2": StatusGiven} {
+		if got := statusOf(t, e, id); got != want {
+			t.Errorf("%s = %q; want %q", id, got, want)
+		}
+	}
+}
+
 func TestOrphanDismissals(t *testing.T) {
 	e := mustEval(t, usShaped(), nil, map[string]string{"gone-1": "not_needed", "diphtheria-9": "given_unknown"}, usBorn, "2025-03-15")
 	for _, l := range append(e.Lines, e.Also...) {
@@ -337,9 +494,12 @@ func TestDueGroups(t *testing.T) {
 	}}
 	e := mustEval(t, s, nil, nil, usBorn, "2025-06-01")
 	want := []DueGroup{
-		{From: age(8, UnitWeek), FromDate: "2025-03-07", Status: StatusDue, Count: 1},
-		{From: age(2, UnitMonth), FromDate: "2025-03-10", Status: StatusOverdue, Count: 2},
-		{From: age(4, UnitMonth), FromDate: "2025-05-10", Status: StatusDue, Count: 2},
+		{From: age(8, UnitWeek), FromDate: "2025-03-07", Status: StatusDue, Count: 1,
+			Doses: []DueDose{{Group: "RV", Series: 1, Status: StatusDue}}},
+		{From: age(2, UnitMonth), FromDate: "2025-03-10", Status: StatusOverdue, Count: 2,
+			Doses: []DueDose{{Group: "DTaP", Series: 1, Status: StatusOverdue}}},
+		{From: age(4, UnitMonth), FromDate: "2025-05-10", Status: StatusDue, Count: 2,
+			Doses: []DueDose{{Group: "DTaP", Series: 2, Status: StatusDue}, {Group: "RV", Series: 2, Status: StatusDue}}},
 	}
 	if got := e.Due(); !reflect.DeepEqual(got, want) {
 		t.Errorf("Due() = %+v; want %+v", got, want)

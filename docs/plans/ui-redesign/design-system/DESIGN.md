@@ -78,7 +78,7 @@ Known imbalances (accepted, not bugs): Vaccines, Admin and Choose child have a m
 ### 3.1 Primary
 - **Phone:** bottom tab bar, four items: Home, Timeline, Growth, More. 22 px icons, 12 px labels (floor). Current item: `aria-current="page"`, primary colour.
 - **Side nav (≥ 768, including wide):** Home, Timeline, Growth, a hairline, then every More entry inline, so each is one click. "More" does not exist at ≥ 768. *(owner decision: two fewer clicks.)*
-- **One source of both lists.** A single function returns `{ more[], side[] }` from one entry table, so the phone sheet and the side nav cannot drift. Entries, in order: Vaccines, Medication, Milestones, Export PDF, Modules*, Child profile*, My profile, Change theme, **Sign out** (last). *Guardian only.
+- **One source of both lists.** A single function returns `{ more[], side[] }` from one entry table, so the phone sheet and the side nav cannot drift. Entries, in order: Vaccines, Medication, Visits, Milestones, Export PDF, Modules*, Child profile*, Account, and after them the two that are no pages: Change theme, **Sign out** (last). *Guardian only. Account, once "My profile", is the last page of the list, for a parent and for the admin *(owner, 2026-12-24)*.
 - **Module on/off.** An entry for a module that is switched off for the child is hidden only where the owner decided so (open question for Medication in this product; see the preset notes). A page reached directly for a switched-off module MUST show its off state (section 8.5), never an empty list.
 - **Current page.** Child routes of a section count as the section (a Course/Dose form highlights Medication; the Milestone form highlights Milestones).
 - **Sign out.** Last entry in More and in the side nav, note "This device". Production: a form POST to the sign-out route that clears the local session even if the API cannot be reached.
@@ -90,7 +90,7 @@ One 48 px row built once and shared. Left: **child switcher**. Right: **notifica
 - The Drawer-hosted copy of a page hides the header, tabs, back link, title and age line (section 4.1).
 
 ### 3.3 Title line
-A page about a child: `h1` (30 px) then the child's age line (muted). *(Owner decision, 2026-12-02: no page about a child has an age line any more; the header's child switcher shows the age, and the corrected age for a baby born early. On Home the `h1` with the child's name is visually hidden. Vaccines keeps the sentence "Ages here count from birth, not corrected age".)* Account pages (My profile, Notifications, Admin): `h1` then a 1 px hairline instead of an age line. Module titles are the module name only ("Medication", not "Medication for Leo"): the child is in the header. *(owner decision.)*
+A page about a child: `h1` (30 px) then the child's age line (muted). *(Owner decision, 2026-12-02: no page about a child has an age line any more; the header's child switcher shows the age, and the corrected age for a baby born early. On Home the `h1` with the child's name is visually hidden. Vaccines keeps the sentence "Ages here count from birth, not corrected age".)* Account pages (My profile, Notifications, Admin): `h1` then a 1 px hairline instead of an age line. Module titles are the module name only ("Medication", not "Medication for Leo"): the child is in the header. *(owner decision.)* A title and its button share a row and are centred on each other; a description stands under both, over the full width; the button drops below the title only when the two do not fit on one line *(owner, 2026-12-24; the kit's PageHeader; before, each page drew its own row)*.
 
 ### 3.4 Pages outside the shell
 Sign in, set password (invite and reset), 404 and 503 render with no tabs, bell or switcher, so a failing API cannot break them. Admin is a separate sign-in surface with no navigation.
@@ -112,10 +112,10 @@ Bottom sheet, max width 480 px, radius `20 20 0 0`, handle 36 × 4 px (radius 2)
 ### 4.3 Validation and failure
 - Field-level messages sit under the field, `role="alert"` is not used per field; the field gets `aria-invalid="true"` and `aria-describedby` to its message; the message uses words (never colour alone), 12.5 px/600.
 - A form-level summary alert ("Check the fields with a message.") appears above the fields when any field is refused.
-- A **failed save** (offline/server) keeps the sheet open, keeps every value, and shows an alert "Couldn't save. {reason}" inside the sheet. A toast is used only when no sheet is open. Retry is the same button.
+- A **failed save** (offline/server) keeps the sheet open, keeps every value, and shows an alert "Couldn’t save. {reason}" inside the sheet. A form on a page of its own shows the same alert above the form, refused or failed *(owner, 2026-12-24)*. A toast is used only when no form is open. Retry is the same button.
 - **Conflicts** (another phone changed the thing) show the fixed sentences in 8.2 and refresh the list in place.
-- Dates: never in the future beyond a 5-minute tolerance; never before the birth date; error words state the rule ("The date can't be in the future.").
-- Passwords: at least 12 characters; mismatch is refused on the confirm field.
+- Dates: never in the future beyond a 5-minute tolerance; never before the birth date; error words state the rule ("The date can’t be in the future.").
+- Passwords: at least 16 characters, the kit's rule *(owner, 2026-12-24; before: 12)*; mismatch is refused on the confirm field.
 - `novalidate` on forms so only the product's messages show, never the browser's bubbles.
 - Inputs, selects and textareas: 16 px text (prevents iOS focus zoom), 48 px high (44 px for the narrow inline weight fields), radius 8, `0 12px` padding, 1 px `--border`, `--background` fill, shadow `0 1px 2px rgb(0 0 0 / .05)`. Focus: border becomes `--primary` and a 3 px ring (`--primary` at 32 %) is added. `aria-invalid="true"` switches the border colour to `--destructive`; the message beside it carries the meaning.
 
@@ -125,7 +125,7 @@ Bottom sheet, max width 480 px, radius `20 20 0 0`, handle 36 × 4 px (radius 2)
 - **Native elements under the styling layer.** The control layer styles native `input/select/textarea`, so the no-JS pages look identical and no markup depends on JS.
 
 ### 4.5 Destructive actions
-Destructive and irreversible actions keep a **text label** ("Remove", "Remove access", "Delete this dose") and reveal a confirm: card fill, 1.5 px destructive border and text, consequence sentence first ("Entries stay and keep their name."). Deleting a child is two steps (consequence list, then type the name + tick). Undo (toast action) is offered for reversible edits (role change, remove, add, mark/unmark) and, by owner decision of 2026-11-26, for deleting an entry of the seven daily trackers (a client-held re-POST); not for any other permanent deletion.
+Destructive and irreversible actions keep a **text label** ("Remove", "Remove access", "Delete this dose"). Every Delete at the end of a form or page is one and the same: the destructive button in full width (at most 448 px), under a line *(owner, 2026-12-24; before: another look on every page)*. They reveal a confirm: card fill, 1.5 px destructive border and text, consequence sentence first ("Entries stay and keep their name."). Deleting a child is two steps (consequence list, then type the name + tick). Undo (toast action) is offered for reversible edits (role change, remove, add, mark/unmark) and, by owner decision of 2026-11-26, for deleting an entry of the seven daily trackers (a client-held re-POST); not for any other permanent deletion.
 
 ## 5. Components and sizes (summary; the contract is `components/COMPONENTS.md`)
 
@@ -166,21 +166,33 @@ Destructive and irreversible actions keep a **text label** ("Remove", "Remove ac
 | Kind | Anatomy | Use |
 |---|---|---|
 | **Toast** | inverse surface (`--foreground` background, `--background` text), radius 12, 14 px, shadow menu, `z` above sheets, auto-dismiss 6 s (9 s for a failure that offers Try again, announced as `role="alert"`; others `role="status"`); actions are 44 px: Undo, Try again, View, "Add weight after" | result of a write when no sheet is open |
-| **Alert** (error) | `role="alert"`, 1.5 px solid `--foreground` border, `--background` fill, radius 12, 13.5 px, bold lead ("Couldn't save.") | a failure the user must read; inside the sheet or page where it happened |
+| **Alert** (error) | `role="alert"`, 1.5 px solid `--foreground` border, `--background` fill, radius 12, 13.5 px, bold lead ("Couldn’t save.") | a failure the user must read; inside the sheet or page where it happened |
 | **Status** | `role="status"`, same box, muted | a neutral outcome ("Marked as reached: ...") |
 | **Field message** | under the field, 12.5/600, words | a refused field |
 
 Toast action colour is its own token (`--toast-link`) because the toast surface is inverted: on a light-theme toast (dark surface) it is light; on a dark-theme toast (light surface) it is dark. Never reuse `--primary` there.
 
+**The words of a toast** *(owner, 2026-12-24)*: the thing and what became of it, without a full stop.
+- A record: "Measurement added", "Measurement saved", "Measurement deleted", and so with Child, Course, Dose, Entry, Milestone, Vaccination and Visit where they have the action. A visit's outcome is "Visit recorded", a vaccination "Vaccination recorded", a dose "Dose logged". Cancel says "Visit cancelled", a milestone taken back "Milestone removed", a dismissed vaccine "Dismissed".
+- A quick log says what was logged: "Bottle logged · 120 ml", "Sleep started", "Slept 47 min", "Nursing logged · 12 min".
+- Undo reached: "Entry restored", "Milestone restored", "Visit restored", "Access restored", "Role restored", "Dismissal undone". Undo refused: "Could not undo that".
+- Settings: "Details saved" (a child), "Modules saved", "Saved" (Account's details, notifications), "Password changed", "Link copied".
+- People: "Access added", "Role changed", "Access removed", "{name} already has access as a caregiver" or "… as a guardian" when nothing changed, "Disabled {name}", "Enabled {name}".
+
 ### 8.2 Write outcomes (fixed wording)
 | Outcome | Sentence |
 |---|---|
-| Offline | "No connection, so this wasn't saved. Try again when you're back online." |
-| Server error | "Something went wrong on our side and this wasn't saved. Try again in a moment." |
-| Already running (another phone started it) | "Someone else already started this on another phone. It's shown now." |
-| Already ended | "Someone else already ended this on another phone. It's updated now." |
-| Deleted by someone else | "Someone deleted this entry, so it can't be saved. It's been removed from your list." |
+| Offline | "No connection, so this wasn’t saved. Try again when you’re back online." |
+| Server error | "Something went wrong on our side and this wasn’t saved. Try again in a moment." |
+| Already running | "This was already started. It’s shown now." It may be the same person's second tap, so no one is named *(owner, 2026-12-24)* |
+| Already ended | "This was already ended. It’s updated now." *(owner, 2026-12-24)* |
+| A visit changed in the meantime | "This visit was changed after you opened it. It’s shown now; your entries are kept." *(owner, 2026-12-24)* |
+| A vaccine recorded or dismissed in the meantime | "Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open." *(owner, 2026-12-24)* |
+| Deleted by someone else | "Someone deleted this entry, so it can’t be saved. It’s been removed from your list." |
 | Rate limited | "Too many attempts, try again in a minute" |
+| Signed out | "You've been signed out, so this wasn't saved. Sign in, then save again." with the link Sign in, in a new tab *(owner, 2026-12-24)* |
+| Somebody else is signed in | "Someone else is signed in on this device." with the button Reload; nothing is sent *(owner, 2026-12-24)* |
+| No answer | "No answer. We can't tell whether it worked. Check before you try again." It is never told as not saved *(owner, 2026-12-24)* |
 
 Offline and server error MUST be distinguishable only by cause and keep the typed values. Optimistic UI is not used for writes whose refusal is possible; the control shows its busy state until the server answers.
 
@@ -194,18 +206,20 @@ Wrong username or password is **one** message ("Incorrect username or password")
 The page shows "{Module} is switched off for {child}", states that data is kept, hides add controls and lists, and offers "Open modules" to a guardian only (a caregiver reads that a guardian can switch it on).
 
 ### 8.6 Last-guardian and access rules
-A child always has at least one active guardian. The check is made on the server inside the change; the UI states the rule where it would apply ("A child needs at least one guardian.") and does not offer the action to a caregiver. Leave is caregiver-only.
+A child always has at least one active guardian. The check is made on the server inside the change; the UI states the rule where it would apply ("A child needs at least one guardian.") and does not offer the action to a caregiver. A caregiver can always leave; a guardian can leave while another active guardian remains *(owner, 2026-12-24; before: caregiver-only)*. A disabled guardian does not count.
 
 ## 9. Copy and voice
 
-1. Sentence case everywhere, plain verbs, no filler, no exclamation marks, no apologising ("Couldn't save." not "Sorry!").
+1. Sentence case everywhere, plain verbs, no filler, no exclamation marks, no apologising ("Couldn’t save." not "Sorry!").
 2. Actions say what happens ("Save changes", "Log dose now"). **An action keeps one name through the whole flow** (a button "Publish" produces a toast "Published").
 3. Name things by what the user knows, not how the system is built ("Notification settings", not "ntfy topic" except where the user must type it).
 4. Errors say what happened and what to do, in the interface's voice.
-5. **Developmental content never judges.** Banned in milestone/growth wording: late, behind, delayed, delay, normal, abnormal, typical, atypical, on track, ahead, missed, missing, concern, worry, should, red flag, warning. No colour, status icon, check, count or progress on a milestone. Reached and unreached differ only by the "Reached on {d Month yyyy}" line. Required reference sentences and attributions stay visible. A test asserts the denylist.
-6. Typographic apostrophes (’) in prose; straight only in code.
+5. **Developmental content never judges.** Banned in milestone/growth wording: late, behind, delayed, delay, normal, abnormal, typical, atypical, on track, ahead, missed, missing, concern, worry, should, red flag, warning. No colour, status icon, check, count or progress on a milestone. Reached and unreached differ only by the "Reached on {day}" line, with the day as in 10 below *(owner, 2026-12-24; before: "3 December 2026")*. Required reference sentences and attributions stay visible. A test asserts the denylist.
+6. Typographic apostrophes (’) in every sentence of the app, the PDF too; straight only in code. The kit's own sentences take theirs with its next version *(owner, 2026-12-24)*.
 7. Numbers: age as "4 months 13 days" (corrected age on the next line, "Corrected age 3 months 11 days · born 35w 2d"); times in the child's time zone, stated once on the page ("Times are in America/Los_Angeles").
 8. Names of people and children are user data: they wrap anywhere, never truncate except the switcher button.
+9. **One name for one thing** *(owner, 2026-12-24)*: "Symptoms", "Vaccines" and "Modules", on Home, in the menu, on the Timeline, on Child profile and in the PDF, and "Happy baby" for the product. "Sickness", "Vaccination" and "Trackers" name no module any more; one entry stays "a symptom" and one record "a vaccination". Addresses keep their words.
+10. **Dates have one form** *(owner, 2026-12-24)*, from one function (`ui/src/lib/dates.ts`); it replaces every form drawn or measured in the page specs and the prototype. A time is "09:37" today, "Yesterday 09:37", "Tomorrow 09:37", and "22 Dec, 09:37" on another day of this year. A day is "Today", "Yesterday", "Tomorrow", else "22 Dec". A time of an earlier year has its year, and keeps its clock while its day lies at most 30 days back, "31 Dec 2026, 09:37"; an older one is its date alone, "22 Nov 2026" *(owner, 2026-12-25)*. A day of an earlier year is "22 Dec 2025". A later year keeps the time, "4 Jan 2027, 10:00". A date whose year matters always has it: the birth date and the day a schedule was read. Inside a sentence the words are small ("Next due tomorrow 09:00", "Given yesterday"); the two ends of a window, and "Reached on", take the date and never a word. Latest on Home names the day too ("Yesterday 19:10"). The week strip keeps its short weekdays, a date field the browser's form, and the PDF its own dates.
 
 ## 10. Accessibility contract
 

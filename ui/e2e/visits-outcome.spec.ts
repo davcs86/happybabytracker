@@ -85,7 +85,7 @@ const save = (where: Page | Locator) =>
 const recordLink = (page: Page) => page.getByRole('link', { name: 'Record the visit' });
 const toast = (page: Page, text: string) =>
 	page.locator('[data-sonner-toast]').filter({ hasText: text });
-const STALE = 'Someone changed this visit on another phone. It’s shown now; your entries are kept.';
+const STALE = 'This visit was changed after you opened it. It’s shown now; your entries are kept.';
 const recorded = (page: Page) => page.getByRole('main');
 
 test('record growth, two vaccines and a course in the sheet; the module pages show them', async ({
@@ -105,7 +105,7 @@ test('record growth, two vaccines and a course in the sheet; the module pages sh
 	await box(sheet, 'Add a growth measurement').check();
 	const day = v.starts_at.slice(0, 10);
 	await expect(field(sheet, 'Date')).toHaveValue(day);
-	await field(sheet, 'Kilograms').fill('6.4');
+	await field(sheet, 'Weight, kilograms').fill('6.4');
 
 	await box(sheet, 'Add vaccines given').check();
 	await expect(vaccine(sheet, 2)).toHaveCount(0);
@@ -143,7 +143,7 @@ test('record growth, two vaccines and a course in the sheet; the module pages sh
 	// What was saved, read back: the measurement on the visit's day, the vaccines with their lot, the course from the
 	// visit's start (outcome-form.spec.ts has the body).
 	await page.goto(growthHref);
-	await expect(field(page, 'Kilograms')).toHaveValue('6.4');
+	await expect(field(page, 'Weight, kilograms')).toHaveValue('6.4');
 	await page.goto(vaccineHrefs[1]);
 	await expect(field(page, 'Date given')).toHaveValue(day);
 	await expect(field(page, 'Measles')).toBeChecked();
@@ -161,6 +161,32 @@ test('record growth, two vaccines and a course in the sheet; the module pages sh
 	}
 	await page.goto(`/kids/${kid.id}/medication`);
 	await expect(page.locator(`a[href="${courseHref}"]`)).toHaveCount(1);
+});
+
+test('a visit with notes or a record cannot be cancelled, so it does not offer to', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	for (const outcome of [
+		{ outcome_notes: 'Healthy.' },
+		{ outcome_notes: '', add_growth: 'on', 'growth.weight_kg': '6.4' }
+	]) {
+		const v = await seedVisit(page, kid);
+		await page.goto(visitUrl(kid, v.id));
+		await expect(page.getByRole('button', { name: 'Cancel visit' })).toBeVisible();
+		await postRedirect(page, `${outcomeUrl(kid, v.id)}?/save`, {
+			revision: await revisionOf(page, kid, v),
+			'growth.measured_on': v.starts_at.slice(0, 10),
+			'growth.weight_unit': 'kg',
+			'growth.length_unit': 'cm',
+			'growth.head_unit': 'cm',
+			...outcome
+		});
+		await page.goto(visitUrl(kid, v.id));
+		await expect(page.getByRole('link', { name: 'Edit visit' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Cancel visit' })).toHaveCount(0);
+		await expect(page.getByText('Delete visit', { exact: true })).toBeVisible();
+	}
 });
 
 test('the growth, vaccination and course a visit recorded say so on their edit pages, linked to it', async ({
@@ -314,7 +340,7 @@ test.describe('without JavaScript', () => {
 		await field(medication(page, 1), 'Name').fill('Amoxicillin');
 		await field(medication(page, 1), 'Dose').fill('5 ml');
 		await save(page);
-		await expect(page).toHaveURL(visitUrl(kid, v.id));
+		await expect(page).toHaveURL(`${visitUrl(kid, v.id)}?saved=Visit+recorded`);
 		await expect(
 			page.getByRole('heading', { level: 2, name: 'Recorded at this visit' })
 		).toBeVisible();
@@ -324,7 +350,7 @@ test.describe('without JavaScript', () => {
 		await box(page, 'Add vaccines given').check();
 		await field(vaccine(page, 1), 'Diphtheria').check();
 		await save(page);
-		await expect(page).toHaveURL(visitUrl(kid, v.id));
+		await expect(page).toHaveURL(`${visitUrl(kid, v.id)}?saved=Visit+recorded`);
 		const main = recorded(page);
 		await expect(main.getByRole('link', { name: /^Vaccines/ })).toHaveCount(2);
 		await expect(main.getByRole('link', { name: /^Medication/ })).toHaveCount(1);
@@ -353,17 +379,17 @@ test.describe('without JavaScript', () => {
 			await p.goto(outcomeUrl(kid, v.id));
 			await field(p, 'Notes from the visit').fill('Healthy.');
 			await box(p, 'Add a growth measurement').check();
-			await field(p, 'Kilograms').fill('6.4');
+			await field(p, 'Weight, kilograms').fill('6.4');
 		}
 		await save(page);
-		await expect(page).toHaveURL(visitUrl(kid, v.id));
+		await expect(page).toHaveURL(`${visitUrl(kid, v.id)}?saved=Visit+recorded`);
 
 		await save(other);
 		await expect(other).toHaveURL(`${outcomeUrl(kid, v.id)}?/save`);
 		await expect(other.getByRole('alert')).toHaveText(STALE);
 		await expect(field(other, 'Notes from the visit')).toHaveValue('Healthy.');
 		await expect(box(other, 'Add a growth measurement')).toBeChecked();
-		await expect(field(other, 'Kilograms')).toHaveValue('6.4');
+		await expect(field(other, 'Weight, kilograms')).toHaveValue('6.4');
 		await expect(other.locator('input[name="revision"]')).toHaveValue(String(revision + 1));
 		await page.goto(visitUrl(kid, v.id));
 		await expect(recorded(page).getByRole('link', { name: /^Growth/ })).toHaveCount(1);

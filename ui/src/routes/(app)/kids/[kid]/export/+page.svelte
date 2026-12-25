@@ -5,6 +5,7 @@
 	import { Alert, Button, Input } from '@hom3lab/tenant-kit-ui';
 	import { MODULE_LABEL } from '#lib/constants.js';
 	import { exportPdfPath } from '#lib/paths.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { ModuleId } from '#lib/types.js';
 	import type { PageProps } from './$types';
 
@@ -14,7 +15,7 @@
 </script>
 
 <svelte:head>
-	<title>Export PDF · {data.kid.name} · happybabytracker</title>
+	<title>Export PDF · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
 <!-- A chip is a label around a native checkbox laid over it: pressed = fill, border and a leading check. -->
@@ -47,12 +48,19 @@
 		</p>
 	</div>
 
-	{#if error('busy')}<Alert.Root role="alert" class="[overflow-wrap:anywhere]">{error('busy')}</Alert.Root>{/if}
+	{#if error('busy')}<Alert.Root
+			variant="destructive"
+			role="alert"
+			class="[overflow-wrap:anywhere]"
+		>
+			{error('busy')}
+		</Alert.Root>{/if}
 
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a POST endpoint, not a page -->
 	<form
 		method="POST"
 		action={exportPdfPath(data.kid.id)}
+		novalidate
 		class="flex flex-col gap-[18px] xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:gap-x-6"
 	>
 		<div class="grid grid-cols-2 gap-3">

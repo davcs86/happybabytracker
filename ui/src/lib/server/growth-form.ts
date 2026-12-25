@@ -12,6 +12,7 @@ import {
 import { decimal } from '../growth';
 import type { EntryBody, GrowthLength, GrowthRow, Measure, Units } from '../types';
 import { failAction, type ApiFailure } from './outcome';
+import { fieldsFailure, readResult, type Refusal } from './refused';
 
 export type GrowthFormValues = Record<string, string>;
 export type GrowthMode = { kind: 'create' } | { kind: 'edit' };
@@ -125,7 +126,7 @@ export function growthFieldFailure<T extends object>(
 	extra: T,
 	message: string | null = null
 ) {
-	return fail(422, { ...extra, values, field, message: message ?? GROWTH_FIELD_MESSAGES[field] });
+	return fieldsFailure(values, { [field]: message ?? GROWTH_FIELD_MESSAGES[field] }, extra);
 }
 
 // A refused field lands on its input, the row cap on the form, anything else as failAction decides.
@@ -211,19 +212,18 @@ function length(m: 'length' | 'head', v: GrowthFormValues): Measured {
 	return amount === null ? { message: null } : ranged(m, unit, amount);
 }
 
-type Outcome = { input: EntryBody } | { field: string; message: string | null };
-
-// Fields are checked in the API's order: measured_on, weight, length, head, then measurements.
-function build(v: GrowthFormValues, mode: GrowthMode): Outcome {
+// Fields are checked in the API's order: measured_on, weight, length, head, then measurements. today is the child's.
+function build(v: GrowthFormValues, mode: GrowthMode, today: string) {
 	const edit = mode.kind === 'edit';
 	const original = (k: string) => v[`${k}_original`];
-	const same = (k: string) => original(k).trim() === v[k].trim();
+	const same = (k: string) => original(k)?.trim() === v[k].trim();
 	const input: EntryBody = {};
+	const refusals: Refusal[] = [];
 
-	if (edit && original('measured_on') === undefined) return { field: 'measured_on', message: null };
 	const date = v.measured_on.trim();
-	if (!edit || !same('measured_on')) {
-		if (!validDate(date)) return { field: 'measured_on', message: null };
+	if (edit && original('measured_on') === undefined) refusals.push({ field: 'measured_on' });
+	else if (!edit || !same('measured_on')) {
+		if (!validDate(date) || date > today) refusals.push({ field: 'measured_on' });
 		input.measured_on = date;
 	}
 
@@ -235,7 +235,9 @@ function build(v: GrowthFormValues, mode: GrowthMode): Outcome {
 		];
 		const shown = edit ? ACTIVE[m](original(`${m}_unit`) ?? '') : [];
 		if (edit && (names.some((n) => original(n) === undefined) || shown === null)) {
-			return { field: m, message: null };
+			refusals.push({ field: m });
+			present = true;
+			continue;
 		}
 		const wasFilled = (shown ?? []).some((n) => original(n).trim() !== '');
 		const active = ACTIVE[m](v[`${m}_unit`]) ?? [];
@@ -248,26 +250,20 @@ function build(v: GrowthFormValues, mode: GrowthMode): Outcome {
 			if (edit && wasFilled) input[m] = null;
 			continue;
 		}
-		if ('message' in r) return { field: m, message: r.message };
-		input[m] = r.body;
+		if ('message' in r) refusals.push({ field: m, message: r.message });
+		else input[m] = r.body;
 		present = true;
 	}
-	if (!present) return { field: 'measurements', message: null };
+	if (!present) refusals.push({ field: 'measurements' });
 	input.note = v.note.trim() || null;
-	return { input };
+	return { input, refusals };
 }
 
-// message is null when the field's own message (GROWTH_FIELD_MESSAGES) applies.
 export function readGrowthForm(
 	form: FormData,
 	mode: GrowthMode,
-	{ prefix = '' }: { prefix?: string } = {}
-): {
-	values: GrowthFormValues;
-	input: EntryBody | null;
-	field: string | null;
-	message: string | null;
-} {
+	{ today, prefix = '' }: { today: string; prefix?: string }
+) {
 	const values: GrowthFormValues = Object.fromEntries(
 		TEXT_FIELDS.map((k) => [k, String(form.get(`${prefix}${k}`) ?? '')])
 	);
@@ -277,8 +273,6 @@ export function readGrowthForm(
 			if (o !== null) values[`${k}_original`] = String(o);
 		}
 	}
-	const r = build(values, mode);
-	return 'field' in r
-		? { values, input: null, field: r.field, message: r.message }
-		: { values, input: r.input, field: null, message: null };
+	const { input, refusals } = build(values, mode, today);
+	return readResult(values, input, refusals, GROWTH_FIELD_MESSAGES);
 }

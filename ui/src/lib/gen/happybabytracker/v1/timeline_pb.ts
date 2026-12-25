@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file happybabytracker/v1/timeline.proto.
  */
 export const file_happybabytracker_v1_timeline: GenFile = /*@__PURE__*/
-  fileDesc("CiJoYXBweWJhYnl0cmFja2VyL3YxL3RpbWVsaW5lLnByb3RvEhNoYXBweWJhYnl0cmFja2VyLnYxItcDCgxUaW1lbGluZUl0ZW0SDAoEdHlwZRgBIAEoCRIKCgJhdBgCIAEoCRItCgZib3R0bGUYAyABKAsyGy5oYXBweWJhYnl0cmFja2VyLnYxLkJvdHRsZUgAEi8KB251cnNpbmcYBCABKAsyHC5oYXBweWJhYnl0cmFja2VyLnYxLk51cnNpbmdIABIvCgdwdW1waW5nGAUgASgLMhwuaGFwcHliYWJ5dHJhY2tlci52MS5QdW1waW5nSAASKwoFc2xlZXAYBiABKAsyGi5oYXBweWJhYnl0cmFja2VyLnYxLlRpbWVySAASKwoFdHVtbXkYByABKAsyGi5oYXBweWJhYnl0cmFja2VyLnYxLlRpbWVySAASLQoGZGlhcGVyGAggASgLMhsuaGFwcHliYWJ5dHJhY2tlci52MS5EaWFwZXJIABIpCgRtZWFsGAkgASgLMhkuaGFwcHliYWJ5dHJhY2tlci52MS5NZWFsSAASLwoHc3ltcHRvbRgKIAEoCzIcLmhhcHB5YmFieXRyYWNrZXIudjEuU3ltcHRvbUgAEi4KBXZpc2l0GAsgASgLMh0uaGFwcHliYWJ5dHJhY2tlci52MS5WaXNpdFJvd0gAQgcKBWVudHJ5IkIKDFZvbHVtZVRvdGFscxINCgVjb3VudBgBIAEoBRIKCgJtbBgCIAEoBRIXCg9mbG96X2h1bmRyZWR0aHMYAyABKAUiMAoORHVyYXRpb25Ub3RhbHMSDQoFY291bnQYASABKAUSDwoHc2Vjb25kcxgCIAEoBSJUCgxEaWFwZXJUb3RhbHMSDQoFdG90YWwYASABKAUSCwoDd2V0GAIgASgFEg0KBWRpcnR5GAMgASgFEgwKBGJvdGgYBCABKAUSCwoDZHJ5GAUgASgFIh4KC1NsZWVwVG90YWxzEg8KB3NlY29uZHMYASABKAUiGwoKTWVhbFRvdGFscxINCgVjb3VudBgBIAEoBSKBAwoKRGF5U3VtbWFyeRIMCgRkYXRlGAEgASgJEjIKB2JvdHRsZXMYAiABKAsyIS5oYXBweWJhYnl0cmFja2VyLnYxLlZvbHVtZVRvdGFscxI0CgdudXJzaW5nGAMgASgLMiMuaGFwcHliYWJ5dHJhY2tlci52MS5EdXJhdGlvblRvdGFscxIyCgdwdW1waW5nGAQgASgLMiEuaGFwcHliYWJ5dHJhY2tlci52MS5Wb2x1bWVUb3RhbHMSMgoHZGlhcGVycxgFIAEoCzIhLmhhcHB5YmFieXRyYWNrZXIudjEuRGlhcGVyVG90YWxzEi8KBXNsZWVwGAYgASgLMiAuaGFwcHliYWJ5dHJhY2tlci52MS5TbGVlcFRvdGFscxIyCgV0dW1teRgHIAEoCzIjLmhhcHB5YmFieXRyYWNrZXIudjEuRHVyYXRpb25Ub3RhbHMSLgoFbWVhbHMYCCABKAsyHy5oYXBweWJhYnl0cmFja2VyLnYxLk1lYWxUb3RhbHMilAEKDVJ1bm5pbmdUaW1lcnMSKQoFc2xlZXAYASABKAsyGi5oYXBweWJhYnl0cmFja2VyLnYxLlRpbWVyEi0KB251cnNpbmcYAiABKAsyHC5oYXBweWJhYnl0cmFja2VyLnYxLk51cnNpbmcSKQoFdHVtbXkYAyABKAsyGi5oYXBweWJhYnl0cmFja2VyLnYxLlRpbWVyIj0KCER1ZVZpc2l0EgoKAmlkGAEgASgJEhEKCXN0YXJ0c19hdBgCIAEoCRISCgp2aXNpdF9raW5kGAMgASgJIloKCkR1ZVZhY2NpbmUSLQoEZnJvbRgBIAEoCzIfLmhhcHB5YmFieXRyYWNrZXIudjEuVmFjY2luZUFnZRIOCgZzdGF0dXMYAiABKAkSDQoFY291bnQYAyABKAUiLAoQRHVlTWVkaWNhdGlvblJlZhIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJImkKDUR1ZU1lZGljYXRpb24SOQoKbWVkaWNhdGlvbhgBIAEoCzIlLmhhcHB5YmFieXRyYWNrZXIudjEuRHVlTWVkaWNhdGlvblJlZhIOCgZkdWVfYXQYAiABKAkSDQoFc3RhdGUYAyABKAkivAEKB0R1ZUl0ZW0SDAoEa2luZBgBIAEoCRIyCgd2YWNjaW5lGAIgASgLMh8uaGFwcHliYWJ5dHJhY2tlci52MS5EdWVWYWNjaW5lSAASOAoKbWVkaWNhdGlvbhgDIAEoCzIiLmhhcHB5YmFieXRyYWNrZXIudjEuRHVlTWVkaWNhdGlvbkgAEi4KBXZpc2l0GAQgASgLMh0uaGFwcHliYWJ5dHJhY2tlci52MS5EdWVWaXNpdEgAQgUKA2R1ZSI+CgtMYXRlc3RFbnRyeRIvCgRpdGVtGAEgASgLMiEuaGFwcHliYWJ5dHJhY2tlci52MS5UaW1lbGluZUl0ZW0ihQIKE0xpc3RUaW1lbGluZVJlcXVlc3QSNAoGa2lkX2lkGAEgASgJQiS6SBhyFjIUXltBLVphLXowLTktXXsxLDY0fSSKtRgFCgNraWQSGgoEZnJvbRgCIAEoCUIHukgEcgIYQEgAiAEBEhgKAnRvGAMgASgJQge6SARyAhhASAGIAQESFgoFbGltaXQYBCABKANCAjACSAKIAQESHQoGY3Vyc29yGAUgASgJQgi6SAVyAxiAAkgDiAEBEhwKBXR5cGVzGAYgASgJQgi6SAVyAxiAAkgEiAEBQgcKBV9mcm9tQgUKA190b0IICgZfbGltaXRCCQoHX2N1cnNvckIICgZfdHlwZXMicgoUTGlzdFRpbWVsaW5lUmVzcG9uc2USMAoFaXRlbXMYASADKAsyIS5oYXBweWJhYnl0cmFja2VyLnYxLlRpbWVsaW5lSXRlbRIYCgtuZXh0X2N1cnNvchgCIAEoCUgAiAEBQg4KDF9uZXh0X2N1cnNvciKPAQoRR2V0U3VtbWFyeVJlcXVlc3QSNAoGa2lkX2lkGAEgASgJQiS6SBhyFjIUXltBLVphLXowLTktXXsxLDY0fSSKtRgFCgNraWQSGgoEZnJvbRgCIAEoCUIHukgEcgIYQEgAiAEBEhgKAnRvGAMgASgJQge6SARyAhhASAGIAQFCBwoFX2Zyb21CBQoDX3RvIkMKEkdldFN1bW1hcnlSZXNwb25zZRItCgRkYXlzGAEgAygLMh8uaGFwcHliYWJ5dHJhY2tlci52MS5EYXlTdW1tYXJ5IkYKDkdldEhvbWVSZXF1ZXN0EjQKBmtpZF9pZBgBIAEoCUIkukgYchYyFF5bQS1aYS16MC05LV17MSw2NH0kirUYBQoDa2lkIr0DCg9HZXRIb21lUmVzcG9uc2USEgoKYWdlX21vbnRocxgBIAEoBRIhChRjb3JyZWN0ZWRfYmlydGhfZGF0ZRgCIAEoCUgAiAEBEgwKBGJhbmQYAyABKAkSLwoHbW9kdWxlcxgEIAMoCzIeLmhhcHB5YmFieXRyYWNrZXIudjEuS2lkTW9kdWxlEjMKB3J1bm5pbmcYBSABKAsyIi5oYXBweWJhYnl0cmFja2VyLnYxLlJ1bm5pbmdUaW1lcnMSLgoFdG9kYXkYBiABKAsyHy5oYXBweWJhYnl0cmFja2VyLnYxLkRheVN1bW1hcnkSKQoDZHVlGAcgAygLMhwuaGFwcHliYWJ5dHJhY2tlci52MS5EdWVJdGVtEjwKBGxhc3QYCCADKAsyLi5oYXBweWJhYnl0cmFja2VyLnYxLkdldEhvbWVSZXNwb25zZS5MYXN0RW50cnkaTQoJTGFzdEVudHJ5EgsKA2tleRgBIAEoCRIvCgV2YWx1ZRgCIAEoCzIgLmhhcHB5YmFieXRyYWNrZXIudjEuTGF0ZXN0RW50cnk6AjgBQhcKFV9jb3JyZWN0ZWRfYmlydGhfZGF0ZUJQWk5naXRodWIuY29tL2RhdmNzODYvaGFwcHliYWJ5dHJhY2tlci9nZW4vaGFwcHliYWJ5dHJhY2tlci92MTtoYXBweWJhYnl0cmFja2VydjFiBnByb3RvMw", [file_happybabytracker_v1_trackers, file_happybabytracker_v1_health_records, file_happybabytracker_v1_kids, file_buf_validate_validate, file_tenantkit_auth_v1_options]);
+  fileDesc("CiJoYXBweWJhYnl0cmFja2VyL3YxL3RpbWVsaW5lLnByb3RvEhNoYXBweWJhYnl0cmFja2VyLnYxItcDCgxUaW1lbGluZUl0ZW0SDAoEdHlwZRgBIAEoCRIKCgJhdBgCIAEoCRItCgZib3R0bGUYAyABKAsyGy5oYXBweWJhYnl0cmFja2VyLnYxLkJvdHRsZUgAEi8KB251cnNpbmcYBCABKAsyHC5oYXBweWJhYnl0cmFja2VyLnYxLk51cnNpbmdIABIvCgdwdW1waW5nGAUgASgLMhwuaGFwcHliYWJ5dHJhY2tlci52MS5QdW1waW5nSAASKwoFc2xlZXAYBiABKAsyGi5oYXBweWJhYnl0cmFja2VyLnYxLlRpbWVySAASKwoFdHVtbXkYByABKAsyGi5oYXBweWJhYnl0cmFja2VyLnYxLlRpbWVySAASLQoGZGlhcGVyGAggASgLMhsuaGFwcHliYWJ5dHJhY2tlci52MS5EaWFwZXJIABIpCgRtZWFsGAkgASgLMhkuaGFwcHliYWJ5dHJhY2tlci52MS5NZWFsSAASLwoHc3ltcHRvbRgKIAEoCzIcLmhhcHB5YmFieXRyYWNrZXIudjEuU3ltcHRvbUgAEi4KBXZpc2l0GAsgASgLMh0uaGFwcHliYWJ5dHJhY2tlci52MS5WaXNpdFJvd0gAQgcKBWVudHJ5IkIKDFZvbHVtZVRvdGFscxINCgVjb3VudBgBIAEoBRIKCgJtbBgCIAEoBRIXCg9mbG96X2h1bmRyZWR0aHMYAyABKAUiMAoORHVyYXRpb25Ub3RhbHMSDQoFY291bnQYASABKAUSDwoHc2Vjb25kcxgCIAEoBSJUCgxEaWFwZXJUb3RhbHMSDQoFdG90YWwYASABKAUSCwoDd2V0GAIgASgFEg0KBWRpcnR5GAMgASgFEgwKBGJvdGgYBCABKAUSCwoDZHJ5GAUgASgFIjwKC1NsZWVwVG90YWxzEg8KB3NlY29uZHMYASABKAUSEgoFY291bnQYAiABKAVIAIgBAUIICgZfY291bnQiGwoKTWVhbFRvdGFscxINCgVjb3VudBgBIAEoBSIeCg1TeW1wdG9tVG90YWxzEg0KBWNvdW50GAEgASgFIhwKC1Zpc2l0VG90YWxzEg0KBWNvdW50GAEgASgFIukDCgpEYXlTdW1tYXJ5EgwKBGRhdGUYASABKAkSMgoHYm90dGxlcxgCIAEoCzIhLmhhcHB5YmFieXRyYWNrZXIudjEuVm9sdW1lVG90YWxzEjQKB251cnNpbmcYAyABKAsyIy5oYXBweWJhYnl0cmFja2VyLnYxLkR1cmF0aW9uVG90YWxzEjIKB3B1bXBpbmcYBCABKAsyIS5oYXBweWJhYnl0cmFja2VyLnYxLlZvbHVtZVRvdGFscxIyCgdkaWFwZXJzGAUgASgLMiEuaGFwcHliYWJ5dHJhY2tlci52MS5EaWFwZXJUb3RhbHMSLwoFc2xlZXAYBiABKAsyIC5oYXBweWJhYnl0cmFja2VyLnYxLlNsZWVwVG90YWxzEjIKBXR1bW15GAcgASgLMiMuaGFwcHliYWJ5dHJhY2tlci52MS5EdXJhdGlvblRvdGFscxIuCgVtZWFscxgIIAEoCzIfLmhhcHB5YmFieXRyYWNrZXIudjEuTWVhbFRvdGFscxI0CghzeW1wdG9tcxgJIAEoCzIiLmhhcHB5YmFieXRyYWNrZXIudjEuU3ltcHRvbVRvdGFscxIwCgZ2aXNpdHMYCiABKAsyIC5oYXBweWJhYnl0cmFja2VyLnYxLlZpc2l0VG90YWxzIpQBCg1SdW5uaW5nVGltZXJzEikKBXNsZWVwGAEgASgLMhouaGFwcHliYWJ5dHJhY2tlci52MS5UaW1lchItCgdudXJzaW5nGAIgASgLMhwuaGFwcHliYWJ5dHJhY2tlci52MS5OdXJzaW5nEikKBXR1bW15GAMgASgLMhouaGFwcHliYWJ5dHJhY2tlci52MS5UaW1lciI9CghEdWVWaXNpdBIKCgJpZBgBIAEoCRIRCglzdGFydHNfYXQYAiABKAkSEgoKdmlzaXRfa2luZBgDIAEoCSI/Cg5EdWVWYWNjaW5lRG9zZRINCgVncm91cBgBIAEoCRIOCgZzZXJpZXMYAiABKAUSDgoGc3RhdHVzGAMgASgJIo4BCgpEdWVWYWNjaW5lEi0KBGZyb20YASABKAsyHy5oYXBweWJhYnl0cmFja2VyLnYxLlZhY2NpbmVBZ2USDgoGc3RhdHVzGAIgASgJEg0KBWNvdW50GAMgASgFEjIKBWRvc2VzGAQgAygLMiMuaGFwcHliYWJ5dHJhY2tlci52MS5EdWVWYWNjaW5lRG9zZSIsChBEdWVNZWRpY2F0aW9uUmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkiaQoNRHVlTWVkaWNhdGlvbhI5CgptZWRpY2F0aW9uGAEgASgLMiUuaGFwcHliYWJ5dHJhY2tlci52MS5EdWVNZWRpY2F0aW9uUmVmEg4KBmR1ZV9hdBgCIAEoCRINCgVzdGF0ZRgDIAEoCSK8AQoHRHVlSXRlbRIMCgRraW5kGAEgASgJEjIKB3ZhY2NpbmUYAiABKAsyHy5oYXBweWJhYnl0cmFja2VyLnYxLkR1ZVZhY2NpbmVIABI4CgptZWRpY2F0aW9uGAMgASgLMiIuaGFwcHliYWJ5dHJhY2tlci52MS5EdWVNZWRpY2F0aW9uSAASLgoFdmlzaXQYBCABKAsyHS5oYXBweWJhYnl0cmFja2VyLnYxLkR1ZVZpc2l0SABCBQoDZHVlIj4KC0xhdGVzdEVudHJ5Ei8KBGl0ZW0YASABKAsyIS5oYXBweWJhYnl0cmFja2VyLnYxLlRpbWVsaW5lSXRlbSKFAgoTTGlzdFRpbWVsaW5lUmVxdWVzdBI0CgZraWRfaWQYASABKAlCJLpIGHIWMhReW0EtWmEtejAtOS1dezEsNjR9JIq1GAUKA2tpZBIaCgRmcm9tGAIgASgJQge6SARyAhhASACIAQESGAoCdG8YAyABKAlCB7pIBHICGEBIAYgBARIWCgVsaW1pdBgEIAEoA0ICMAJIAogBARIdCgZjdXJzb3IYBSABKAlCCLpIBXIDGIACSAOIAQESHAoFdHlwZXMYBiABKAlCCLpIBXIDGIACSASIAQFCBwoFX2Zyb21CBQoDX3RvQggKBl9saW1pdEIJCgdfY3Vyc29yQggKBl90eXBlcyJyChRMaXN0VGltZWxpbmVSZXNwb25zZRIwCgVpdGVtcxgBIAMoCzIhLmhhcHB5YmFieXRyYWNrZXIudjEuVGltZWxpbmVJdGVtEhgKC25leHRfY3Vyc29yGAIgASgJSACIAQFCDgoMX25leHRfY3Vyc29yIo8BChFHZXRTdW1tYXJ5UmVxdWVzdBI0CgZraWRfaWQYASABKAlCJLpIGHIWMhReW0EtWmEtejAtOS1dezEsNjR9JIq1GAUKA2tpZBIaCgRmcm9tGAIgASgJQge6SARyAhhASACIAQESGAoCdG8YAyABKAlCB7pIBHICGEBIAYgBAUIHCgVfZnJvbUIFCgNfdG8iQwoSR2V0U3VtbWFyeVJlc3BvbnNlEi0KBGRheXMYASADKAsyHy5oYXBweWJhYnl0cmFja2VyLnYxLkRheVN1bW1hcnkiRgoOR2V0SG9tZVJlcXVlc3QSNAoGa2lkX2lkGAEgASgJQiS6SBhyFjIUXltBLVphLXowLTktXXsxLDY0fSSKtRgFCgNraWQivQMKD0dldEhvbWVSZXNwb25zZRISCgphZ2VfbW9udGhzGAEgASgFEiEKFGNvcnJlY3RlZF9iaXJ0aF9kYXRlGAIgASgJSACIAQESDAoEYmFuZBgDIAEoCRIvCgdtb2R1bGVzGAQgAygLMh4uaGFwcHliYWJ5dHJhY2tlci52MS5LaWRNb2R1bGUSMwoHcnVubmluZxgFIAEoCzIiLmhhcHB5YmFieXRyYWNrZXIudjEuUnVubmluZ1RpbWVycxIuCgV0b2RheRgGIAEoCzIfLmhhcHB5YmFieXRyYWNrZXIudjEuRGF5U3VtbWFyeRIpCgNkdWUYByADKAsyHC5oYXBweWJhYnl0cmFja2VyLnYxLkR1ZUl0ZW0SPAoEbGFzdBgIIAMoCzIuLmhhcHB5YmFieXRyYWNrZXIudjEuR2V0SG9tZVJlc3BvbnNlLkxhc3RFbnRyeRpNCglMYXN0RW50cnkSCwoDa2V5GAEgASgJEi8KBXZhbHVlGAIgASgLMiAuaGFwcHliYWJ5dHJhY2tlci52MS5MYXRlc3RFbnRyeToCOAFCFwoVX2NvcnJlY3RlZF9iaXJ0aF9kYXRlQlBaTmdpdGh1Yi5jb20vZGF2Y3M4Ni9oYXBweWJhYnl0cmFja2VyL2dlbi9oYXBweWJhYnl0cmFja2VyL3YxO2hhcHB5YmFieXRyYWNrZXJ2MWIGcHJvdG8z", [file_happybabytracker_v1_trackers, file_happybabytracker_v1_health_records, file_happybabytracker_v1_kids, file_buf_validate_validate, file_tenantkit_auth_v1_options]);
 
 /**
  * TimelineItem is one tracker row: its type, its time and the tracker's own view in the field named by type.
@@ -197,6 +197,13 @@ export type SleepTotals = Message<"happybabytracker.v1.SleepTotals"> & {
    * @generated from field: int32 seconds = 1;
    */
   seconds: number;
+
+  /**
+   * Sleeps that started this day; an API that does not count them leaves it unset.
+   *
+   * @generated from field: optional int32 count = 2;
+   */
+  count?: number | undefined;
 };
 
 /**
@@ -222,6 +229,40 @@ export type MealTotals = Message<"happybabytracker.v1.MealTotals"> & {
  */
 export const MealTotalsSchema: GenMessage<MealTotals> = /*@__PURE__*/
   messageDesc(file_happybabytracker_v1_timeline, 5);
+
+/**
+ * @generated from message happybabytracker.v1.SymptomTotals
+ */
+export type SymptomTotals = Message<"happybabytracker.v1.SymptomTotals"> & {
+  /**
+   * @generated from field: int32 count = 1;
+   */
+  count: number;
+};
+
+/**
+ * Describes the message happybabytracker.v1.SymptomTotals.
+ * Use `create(SymptomTotalsSchema)` to create a new message.
+ */
+export const SymptomTotalsSchema: GenMessage<SymptomTotals> = /*@__PURE__*/
+  messageDesc(file_happybabytracker_v1_timeline, 6);
+
+/**
+ * @generated from message happybabytracker.v1.VisitTotals
+ */
+export type VisitTotals = Message<"happybabytracker.v1.VisitTotals"> & {
+  /**
+   * @generated from field: int32 count = 1;
+   */
+  count: number;
+};
+
+/**
+ * Describes the message happybabytracker.v1.VisitTotals.
+ * Use `create(VisitTotalsSchema)` to create a new message.
+ */
+export const VisitTotalsSchema: GenMessage<VisitTotals> = /*@__PURE__*/
+  messageDesc(file_happybabytracker_v1_timeline, 7);
 
 /**
  * DaySummary totals one kid-local day.
@@ -268,6 +309,18 @@ export type DaySummary = Message<"happybabytracker.v1.DaySummary"> & {
    * @generated from field: happybabytracker.v1.MealTotals meals = 8;
    */
   meals?: MealTotals | undefined;
+
+  /**
+   * @generated from field: happybabytracker.v1.SymptomTotals symptoms = 9;
+   */
+  symptoms?: SymptomTotals | undefined;
+
+  /**
+   * Visits that start this day, cancelled ones too; an API that does not count them leaves it unset.
+   *
+   * @generated from field: happybabytracker.v1.VisitTotals visits = 10;
+   */
+  visits?: VisitTotals | undefined;
 };
 
 /**
@@ -275,7 +328,7 @@ export type DaySummary = Message<"happybabytracker.v1.DaySummary"> & {
  * Use `create(DaySummarySchema)` to create a new message.
  */
 export const DaySummarySchema: GenMessage<DaySummary> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 6);
+  messageDesc(file_happybabytracker_v1_timeline, 8);
 
 /**
  * @generated from message happybabytracker.v1.RunningTimers
@@ -302,7 +355,7 @@ export type RunningTimers = Message<"happybabytracker.v1.RunningTimers"> & {
  * Use `create(RunningTimersSchema)` to create a new message.
  */
 export const RunningTimersSchema: GenMessage<RunningTimers> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 7);
+  messageDesc(file_happybabytracker_v1_timeline, 9);
 
 /**
  * @generated from message happybabytracker.v1.DueVisit
@@ -329,7 +382,36 @@ export type DueVisit = Message<"happybabytracker.v1.DueVisit"> & {
  * Use `create(DueVisitSchema)` to create a new message.
  */
 export const DueVisitSchema: GenMessage<DueVisit> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 8);
+  messageDesc(file_happybabytracker_v1_timeline, 10);
+
+/**
+ * DueVaccineDose is one open dose of a schedule group: "Rotavirus", 2.
+ *
+ * @generated from message happybabytracker.v1.DueVaccineDose
+ */
+export type DueVaccineDose = Message<"happybabytracker.v1.DueVaccineDose"> & {
+  /**
+   * @generated from field: string group = 1;
+   */
+  group: string;
+
+  /**
+   * @generated from field: int32 series = 2;
+   */
+  series: number;
+
+  /**
+   * @generated from field: string status = 3;
+   */
+  status: string;
+};
+
+/**
+ * Describes the message happybabytracker.v1.DueVaccineDose.
+ * Use `create(DueVaccineDoseSchema)` to create a new message.
+ */
+export const DueVaccineDoseSchema: GenMessage<DueVaccineDose> = /*@__PURE__*/
+  messageDesc(file_happybabytracker_v1_timeline, 11);
 
 /**
  * @generated from message happybabytracker.v1.DueVaccine
@@ -349,6 +431,13 @@ export type DueVaccine = Message<"happybabytracker.v1.DueVaccine"> & {
    * @generated from field: int32 count = 3;
    */
   count: number;
+
+  /**
+   * The visit's due and overdue doses, in the schedule's order.
+   *
+   * @generated from field: repeated happybabytracker.v1.DueVaccineDose doses = 4;
+   */
+  doses: DueVaccineDose[];
 };
 
 /**
@@ -356,7 +445,7 @@ export type DueVaccine = Message<"happybabytracker.v1.DueVaccine"> & {
  * Use `create(DueVaccineSchema)` to create a new message.
  */
 export const DueVaccineSchema: GenMessage<DueVaccine> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 9);
+  messageDesc(file_happybabytracker_v1_timeline, 12);
 
 /**
  * @generated from message happybabytracker.v1.DueMedicationRef
@@ -378,7 +467,7 @@ export type DueMedicationRef = Message<"happybabytracker.v1.DueMedicationRef"> &
  * Use `create(DueMedicationRefSchema)` to create a new message.
  */
 export const DueMedicationRefSchema: GenMessage<DueMedicationRef> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 10);
+  messageDesc(file_happybabytracker_v1_timeline, 13);
 
 /**
  * @generated from message happybabytracker.v1.DueMedication
@@ -405,7 +494,7 @@ export type DueMedication = Message<"happybabytracker.v1.DueMedication"> & {
  * Use `create(DueMedicationSchema)` to create a new message.
  */
 export const DueMedicationSchema: GenMessage<DueMedication> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 11);
+  messageDesc(file_happybabytracker_v1_timeline, 14);
 
 /**
  * DueItem is one thing due, in the field named by kind.
@@ -447,7 +536,7 @@ export type DueItem = Message<"happybabytracker.v1.DueItem"> & {
  * Use `create(DueItemSchema)` to create a new message.
  */
 export const DueItemSchema: GenMessage<DueItem> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 12);
+  messageDesc(file_happybabytracker_v1_timeline, 15);
 
 /**
  * LatestEntry holds a tracker's latest row; item is absent when the tracker has none.
@@ -466,7 +555,7 @@ export type LatestEntry = Message<"happybabytracker.v1.LatestEntry"> & {
  * Use `create(LatestEntrySchema)` to create a new message.
  */
 export const LatestEntrySchema: GenMessage<LatestEntry> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 13);
+  messageDesc(file_happybabytracker_v1_timeline, 16);
 
 /**
  * @generated from message happybabytracker.v1.ListTimelineRequest
@@ -508,7 +597,7 @@ export type ListTimelineRequest = Message<"happybabytracker.v1.ListTimelineReque
  * Use `create(ListTimelineRequestSchema)` to create a new message.
  */
 export const ListTimelineRequestSchema: GenMessage<ListTimelineRequest> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 14);
+  messageDesc(file_happybabytracker_v1_timeline, 17);
 
 /**
  * @generated from message happybabytracker.v1.ListTimelineResponse
@@ -532,7 +621,7 @@ export type ListTimelineResponse = Message<"happybabytracker.v1.ListTimelineResp
  * Use `create(ListTimelineResponseSchema)` to create a new message.
  */
 export const ListTimelineResponseSchema: GenMessage<ListTimelineResponse> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 15);
+  messageDesc(file_happybabytracker_v1_timeline, 18);
 
 /**
  * @generated from message happybabytracker.v1.GetSummaryRequest
@@ -559,7 +648,7 @@ export type GetSummaryRequest = Message<"happybabytracker.v1.GetSummaryRequest">
  * Use `create(GetSummaryRequestSchema)` to create a new message.
  */
 export const GetSummaryRequestSchema: GenMessage<GetSummaryRequest> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 16);
+  messageDesc(file_happybabytracker_v1_timeline, 19);
 
 /**
  * @generated from message happybabytracker.v1.GetSummaryResponse
@@ -576,7 +665,7 @@ export type GetSummaryResponse = Message<"happybabytracker.v1.GetSummaryResponse
  * Use `create(GetSummaryResponseSchema)` to create a new message.
  */
 export const GetSummaryResponseSchema: GenMessage<GetSummaryResponse> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 17);
+  messageDesc(file_happybabytracker_v1_timeline, 20);
 
 /**
  * @generated from message happybabytracker.v1.GetHomeRequest
@@ -593,7 +682,7 @@ export type GetHomeRequest = Message<"happybabytracker.v1.GetHomeRequest"> & {
  * Use `create(GetHomeRequestSchema)` to create a new message.
  */
 export const GetHomeRequestSchema: GenMessage<GetHomeRequest> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 18);
+  messageDesc(file_happybabytracker_v1_timeline, 21);
 
 /**
  * @generated from message happybabytracker.v1.GetHomeResponse
@@ -645,5 +734,5 @@ export type GetHomeResponse = Message<"happybabytracker.v1.GetHomeResponse"> & {
  * Use `create(GetHomeResponseSchema)` to create a new message.
  */
 export const GetHomeResponseSchema: GenMessage<GetHomeResponse> = /*@__PURE__*/
-  messageDesc(file_happybabytracker_v1_timeline, 19);
+  messageDesc(file_happybabytracker_v1_timeline, 22);
 

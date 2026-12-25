@@ -105,7 +105,6 @@ import type {
 	Role,
 	Schedule,
 	Session,
-	SessionInfo,
 	SessionKind,
 	Sleep,
 	Symptom,
@@ -176,8 +175,6 @@ type Endpoint =
 	| 'enable_parent'
 	| 'update_profile'
 	| 'change_password'
-	| 'list_sessions'
-	| 'delete_session'
 	| 'list_kids'
 	| 'create_kid'
 	| 'get_kid'
@@ -382,17 +379,6 @@ function toParentLink(v: unknown): ParentLink {
 	return { kind: 'invite', url: string(l.invite_url), expiresAt };
 }
 
-function toSessionInfo(v: unknown): SessionInfo {
-	const s = object(v);
-	return {
-		id: string(s.id),
-		createdAt: string(s.created_at),
-		lastSeenAt: string(s.last_seen_at),
-		current: boolean(s.current),
-		deviceLabel: stringOrNull(s.device_label ?? null)
-	};
-}
-
 function toVolume(v: unknown): Volume {
 	const o = object(v);
 	return {
@@ -553,6 +539,7 @@ function toDaySummary(v: unknown): DaySummary {
 	const o = object(v);
 	const nursing = object(o.nursing);
 	const diapers = object(o.diapers);
+	const sleep = object(o.sleep);
 	return {
 		date: string(o.date),
 		bottles: toVolumeTotal(o.bottles),
@@ -565,9 +552,11 @@ function toDaySummary(v: unknown): DaySummary {
 			both: int(diapers.both),
 			dry: int(diapers.dry)
 		},
-		sleep: { seconds: int(object(o.sleep).seconds) },
+		sleep: { seconds: int(sleep.seconds), count: intOrNull(sleep.count ?? null) },
 		tummy: { count: int(object(o.tummy).count), seconds: int(object(o.tummy).seconds) },
-		meals: { count: int(object(o.meals).count) }
+		meals: { count: int(object(o.meals).count) },
+		symptoms: { count: o.symptoms ? int(object(o.symptoms).count) : 0 },
+		visits: { count: o.visits ? int(object(o.visits).count) : null }
 	};
 }
 
@@ -643,7 +632,15 @@ function toHomeDue(v: unknown): HomeDue {
 		kind: oneOf(o.kind, ['vaccine']),
 		from: toVaccineAge(o.from),
 		status: oneOf(o.status, ['due', 'overdue']),
-		count: int(o.count)
+		count: int(o.count),
+		doses: list(o, 'doses', (d) => {
+			const dose = object(d);
+			return {
+				group: string(dose.group),
+				series: int(dose.series),
+				status: oneOf(dose.status, ['due', 'overdue'])
+			};
+		})
 	};
 }
 
@@ -785,6 +782,7 @@ function toMedication(v: unknown): Medication {
 			};
 		}),
 		nextDue: nullOr(o.next_due, (d) => ({ dueAt: string(object(d).due_at) })),
+		overdue: nullOr(o.overdue, (d) => ({ dueAt: string(object(d).due_at) })),
 		doseCount: int(o.dose_count)
 	};
 }
@@ -1296,6 +1294,8 @@ export function failureOf(r: Refusal | undefined): Extract<ApiResult<never>, { o
 		case Code.Unavailable:
 			return named(503, 'unavailable');
 		case Code.DeadlineExceeded:
+			// Nobody can tell whether a save was stored (HB-85).
+			return { ok: false, status: 0, reason: 'unavailable', code: 'no_answer' };
 		case Code.Canceled:
 			return { ok: false, status: 0, reason: 'unavailable' };
 		default:
@@ -1523,15 +1523,24 @@ export function createApi(clients: ApiClients) {
 		run: (kidId: string, id: string) => Promise<ApiResult<T>>
 	) => withId(kidId, (k) => withId(id, (i) => run(k, i)));
 
-	// A schedule line id outside VACCINE_LINE_PATTERN answers 404 without a call.
-	const withKidLine = <T>(
+	// The lines of one card, all of them or none; a line id outside VACCINE_LINE_PATTERN answers 404 without a call.
+	const withKidLines = (
 		kidId: string,
-		line: string,
-		run: (kidId: string, line: string) => Promise<ApiResult<T>>
-	) =>
-		withId(kidId, (k) =>
-			VACCINE_LINE_PATTERN.test(line) ? run(k, line) : Promise.resolve<ApiResult<T>>(NOT_FOUND)
-		);
+		lines: string[],
+		run: (kidId: string, line: string, more: string[]) => Promise<ApiResult<string[]>>
+	): Promise<ApiResult<string[]>> =>
+		withId(kidId, async (k) => {
+			if (lines.length === 0 || !lines.every((l) => VACCINE_LINE_PATTERN.test(l))) return NOT_FOUND;
+			const [first, ...more] = lines;
+			const r = await run(k, first, more);
+			if (!r.ok || r.data.length === more.length) return r;
+			// An API that predates the repeated field took only the first line: the others follow one by one.
+			for (const line of more) {
+				const next = await run(k, line, []);
+				if (!next.ok) return next;
+			}
+			return { ...r, data: more };
+		});
 
 	// An invite or reset link's token: anything outside TOKEN_PATTERN never reaches the API.
 	const withToken = <T>(token: string, run: (token: string) => Promise<ApiResult<T>>) =>
@@ -1622,37 +1631,6 @@ export function createApi(clients: ApiClients) {
 		updateProfile: (displayName: string, units: Units) =>
 			call('update_profile', M.updateProfile, { display_name: displayName, units }, toParent, {
 				wrap: 'profile'
-			}),
-		// The kit's own sessions: the signed-in person's, ended one by one.
-		listSessions: async (): Promise<ApiResult<SessionInfo[]>> => {
-			try {
-				const res = await (person ??= clients.person()).session.listSessions({});
-				return {
-					ok: true,
-					data: res.sessions.map((s) => ({
-						id: s.id,
-						createdAt: s.createdAt ? rfc3339(s.createdAt) : '',
-						lastSeenAt: s.lastSeenAt ? rfc3339(s.lastSeenAt) : '',
-						current: s.current,
-						deviceLabel: s.deviceLabel === '' ? null : s.deviceLabel
-					}))
-				};
-			} catch (e) {
-				const f = failureOf(clients.refusal(e));
-				logFailure('list_sessions', f.status);
-				return f;
-			}
-		},
-		deleteSession: (id: string) =>
-			withId(id, async (i): Promise<ApiResult<null>> => {
-				try {
-					await (person ??= clients.person()).session.revokeSession({ sessionId: i });
-					return { ok: true, data: null };
-				} catch (e) {
-					const f = failureOf(clients.refusal(e));
-					logFailure('delete_session', f.status);
-					return f;
-				}
 			}),
 
 		listKids: () => call('list_kids', M.listKids, {}, (b) => list(b, 'kids', toKid)),
@@ -2128,16 +2106,20 @@ export function createApi(clients: ApiClients) {
 			withKidEntry(kidId, id, (k, i) =>
 				call('delete_vaccination', M.deleteVaccination, { kid_id: k, administration_id: i }, NONE)
 			),
-		setDismissal: (kidId: string, line: string, reason: string) =>
-			withKidLine(kidId, line, (k, l) =>
-				call('set_dismissal', M.setVaccineDismissal, { kid_id: k, line: l, reason }, (b) => ({
-					line: string(b.line),
-					reason: toDismissReason(b.reason)
-				}))
+		setDismissal: (kidId: string, lines: string[], reason: string) =>
+			withKidLines(kidId, lines, (k, line, more) =>
+				call(
+					'set_dismissal',
+					M.setVaccineDismissal,
+					{ kid_id: k, line, reason, lines: more },
+					(b) => list(b, 'lines', string)
+				)
 			),
-		clearDismissal: (kidId: string, line: string) =>
-			withKidLine(kidId, line, (k, l) =>
-				call('clear_dismissal', M.clearVaccineDismissal, { kid_id: k, line: l }, NONE)
+		clearDismissal: (kidId: string, lines: string[]) =>
+			withKidLines(kidId, lines, (k, line, more) =>
+				call('clear_dismissal', M.clearVaccineDismissal, { kid_id: k, line, lines: more }, (b) =>
+					list(b, 'lines', string)
+				)
 			),
 		// before is YYYY-MM-DD in the kid's zone; the answer is how many lines were dismissed.
 		dismissBefore: (kidId: string, before: string, reason: string) =>

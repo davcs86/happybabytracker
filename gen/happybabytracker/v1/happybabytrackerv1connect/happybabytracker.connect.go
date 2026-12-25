@@ -452,7 +452,7 @@ type HappybabytrackerServiceClient interface {
 	DeletePushDevice(context.Context, *connect.Request[v1.DeletePushDeviceRequest]) (*connect.Response[v1.DeletePushDeviceResponse], error)
 	// Whether ntfy is on, and the caller's topic.
 	GetNtfyState(context.Context, *connect.Request[v1.GetNtfyStateRequest]) (*connect.Response[v1.GetNtfyStateResponse], error)
-	// Gives the caller an ntfy topic; an existing topic is kept.
+	// Gives the caller an ntfy topic with an opt-in for every kid they have; an existing topic is kept as it is.
 	EnableNtfy(context.Context, *connect.Request[v1.EnableNtfyRequest]) (*connect.Response[v1.EnableNtfyResponse], error)
 	// Replaces the caller's ntfy topic, keeping its opt-ins.
 	RegenerateNtfyTopic(context.Context, *connect.Request[v1.RegenerateNtfyTopicRequest]) (*connect.Response[v1.RegenerateNtfyTopicResponse], error)
@@ -2270,7 +2270,7 @@ type HappybabytrackerServiceHandler interface {
 	DeletePushDevice(context.Context, *connect.Request[v1.DeletePushDeviceRequest]) (*connect.Response[v1.DeletePushDeviceResponse], error)
 	// Whether ntfy is on, and the caller's topic.
 	GetNtfyState(context.Context, *connect.Request[v1.GetNtfyStateRequest]) (*connect.Response[v1.GetNtfyStateResponse], error)
-	// Gives the caller an ntfy topic; an existing topic is kept.
+	// Gives the caller an ntfy topic with an opt-in for every kid they have; an existing topic is kept as it is.
 	EnableNtfy(context.Context, *connect.Request[v1.EnableNtfyRequest]) (*connect.Response[v1.EnableNtfyResponse], error)
 	// Replaces the caller's ntfy topic, keeping its opt-ins.
 	RegenerateNtfyTopic(context.Context, *connect.Request[v1.RegenerateNtfyTopicRequest]) (*connect.Response[v1.RegenerateNtfyTopicResponse], error)

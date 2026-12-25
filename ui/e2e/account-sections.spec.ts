@@ -3,11 +3,26 @@ import { expectAccessible } from './accessible';
 import { ownAddress } from './env';
 import { addKid, adminPage, newLink, signedInParent, signInParent } from './hbt';
 
-// The legacy /account page (account.spec.ts) as the kit account page's sections: Details, Signed-in devices,
-// Children you can see, Notifications. The password card is the kit's (ui/e2e/account.spec.ts, kit-owned).
+// The legacy /account page (account.spec.ts) as the kit account page's sections: Details, Signed-in devices (the kit's,
+// ui/e2e/devices.spec.ts: here for a parent's own sessions), Children you can see, Notifications. The password card is the
+// kit's (ui/e2e/account.spec.ts).
 
 const sessions = (page: import('@playwright/test').Page) =>
-	page.getByRole('list', { name: 'Sessions' }).getByRole('listitem');
+	page.getByRole('list', { name: 'Signed-in devices' }).getByRole('listitem');
+
+test('the old address of the signed-in devices leads to Account, for a parent and for the admin', async ({
+	page,
+	browser
+}) => {
+	await signedInParent(page, 'Ana');
+	const admin = await adminPage(browser);
+	for (const person of [page, admin]) {
+		await person.goto('/account/sessions');
+		await expect(person).toHaveURL('/account');
+		await expect(person.getByRole('heading', { name: 'Signed-in devices' })).toBeVisible();
+	}
+	await admin.context().close();
+});
 
 test('units and display name persist', async ({ page }) => {
 	await signedInParent(page, 'Ana');
@@ -22,7 +37,8 @@ test('units and display name persist', async ({ page }) => {
 	await page.getByLabel('Volume').selectOption({ label: 'fl oz' });
 	await page.getByLabel('Temperature').selectOption({ label: '°F' });
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+	await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'Saved' })).toBeVisible();
+	await expect(page).toHaveURL('/account');
 	await expectAccessible(page);
 
 	await page.reload();
@@ -47,15 +63,21 @@ test('a blank display name is refused on its field', async ({ page }) => {
 
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
-	test('the Details form posts to its own page and comes back saved', async ({ page }) => {
+	test('the Details form comes back to Account saved, and is a page of its own only when refused', async ({
+		page
+	}) => {
 		await signedInParent(page);
 		await page.goto('/account');
 		await page.getByLabel('Display name').fill('Plain');
 		await page.getByRole('button', { name: 'Save', exact: true }).click();
-		await expect(page).toHaveURL(/\/account\/profile/);
+		await expect(page).toHaveURL('/account?saved=Saved');
 		await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
-		await page.goto('/account');
 		await expect(page.getByLabel('Display name')).toHaveValue('Plain');
+
+		await page.getByLabel('Display name').fill('  ');
+		await page.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(page).toHaveURL(/\/account\/profile/);
+		await expect(page.getByLabel('Display name')).toHaveAttribute('aria-invalid', 'true');
 	});
 });
 
@@ -74,8 +96,9 @@ test('sign out another session', async ({ page, browser }) => {
 	const current = sessions(page).filter({ hasText: 'This device' });
 	await expect(current.getByRole('button')).toHaveCount(0);
 	await expectAccessible(page);
+	await page.waitForLoadState('networkidle');
 	await sessions(page)
-		.filter({ hasNotText: 'Active now' })
+		.filter({ hasNotText: 'This device' })
 		.getByRole('button', { name: /^Sign out/ })
 		.click();
 	await expect(sessions(page)).toHaveCount(1);
@@ -119,10 +142,10 @@ test('a device shows the name it signed in with and when it was last active', as
 	const current = sessions(page).filter({ hasText: 'Active now' });
 	await expect(current).toHaveCount(1);
 	await expect(current).toContainText(/^(Chrome|Safari|Firefox|Edge|Browser)\b.*This device/);
-	const other = sessions(page).filter({ hasText: 'Last active' });
+	const other = sessions(page).filter({ hasNotText: 'This device' });
 	await expect(other).toHaveCount(1);
 	await expect(other).toContainText(/^Chrome on Linux\b/);
-	await expect(other).toContainText(/Last active (Just now|\d+ min ago)/);
+	await expect(other).toContainText(/(Signed in|Last active) (just now|\d+ minutes? ago)/);
 	await redeemed.close();
 });
 
@@ -135,9 +158,15 @@ test('Sign out all other devices asks first, then ends every other session', asy
 	const two = await otherSession(browser, parent);
 	await page.goto('/account');
 	await expect(sessions(page)).toHaveCount(3);
-	await page.getByText('Sign out all other devices', { exact: true }).click();
-	await expect(page.getByText('This signs out 2 other devices.')).toBeVisible();
-	await page.getByRole('button', { name: 'Yes, sign out all other devices' }).click();
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('button', { name: 'Sign out all other devices' }).click();
+	const question = page.getByRole('alertdialog', { name: 'Sign out all other devices?' });
+	await expect(question).toContainText(
+		'You’ll be signed out on 2 other devices. This device stays signed in.'
+	);
+	// A second click within half a second would not answer the question that the first one opened.
+	await page.waitForTimeout(600);
+	await question.getByRole('button', { name: 'Sign out 2 devices' }).click();
 	await expect(sessions(page)).toHaveCount(1);
 	await expect(page.getByText('No other devices are signed in.')).toBeVisible();
 	for (const context of [one, two]) {
@@ -168,7 +197,7 @@ test('a session made by redeeming a link carries the device label a sign-in gets
 	await page.goto(link);
 	const password = 'another password, long enough';
 	await page.getByLabel('New password').fill(password);
-	await page.getByLabel('Confirm password').fill(password);
+	await page.getByLabel('Repeat the password').fill(password);
 	await page.getByRole('button', { name: 'Set password' }).click();
 	await page.waitForURL((u) => !u.pathname.startsWith('/reset/'));
 	await page.goto('/account');

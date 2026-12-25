@@ -1,32 +1,45 @@
-import { fail, redirect } from '@sveltejs/kit';
-import { HOME_LATEST_MAX, NURSING_SIDES } from '#lib/constants.js';
+import { fail } from '@sveltejs/kit';
+import {
+	ALREADY_ENDED,
+	ALREADY_STARTED,
+	HOME_LATEST_MAX,
+	NURSING_SIDES,
+	SAVE_FAILED,
+	TRACKER_LABEL
+} from '#lib/constants.js';
+import { endedMessage } from '#lib/logged.js';
+import { checklistTitle, openChecklist } from '#lib/milestones.js';
+import { dueOrder } from '#lib/due.js';
 import { quickLog } from '#lib/quick-log.js';
 import { todayRows } from '#lib/today.js';
-import { todayInOrUtc } from '#lib/time-zone.js';
-import { FAILURE_MESSAGE, KID_COOKIE, PARENT_HOME } from '#lib/server/constants.js';
+import { KID_COOKIE, PARENT_HOME } from '#lib/server/constants.js';
 import { clearKidCookie, setKidCookie } from '#lib/server/cookie.js';
 import { failAction, failPage, type ApiFailure } from '#lib/server/outcome.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { TimerKind } from '#lib/types.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, cookies, parent }) => {
-	const [kid, home, latest, { session }] = await Promise.all([
+	const [kid, home, latest, milestones, { session }] = await Promise.all([
 		locals.api.getKid(params.kid),
 		locals.api.home(params.kid),
 		locals.api.timeline(params.kid, { limit: HOME_LATEST_MAX }),
+		locals.api.milestones.list(params.kid),
 		parent()
 	]);
 	if (!kid.ok) failPage(kid);
 	if (!home.ok) failPage(home);
 	setKidCookie(cookies, kid.data.id);
 	const enabled = new Set(home.data.modules.filter((m) => m.enabled).map((m) => m.module));
-	const today = todayInOrUtc(kid.data.timeZone);
+	// A failed call leaves the tile its plain line rather than failing the page.
+	const list = milestones.ok ? openChecklist(milestones.data.checklists) : null;
 	return {
 		kid: kid.data,
+		now: Date.now(),
 		running: home.data.running,
 		quickLog: quickLog(home.data.band, home.data.modules, home.data.running, home.data.last),
-		due: home.data.due,
-		todayDate: today,
+		milestoneList: list && checklistTitle(list.ageMonths),
+		due: dueOrder(home.data.due, new Date()),
 		today: todayRows(
 			home.data.today,
 			enabled,
@@ -49,6 +62,15 @@ const settled = (r: ApiFailure, code: string) => r.reason === 'conflict' && r.co
 
 const formId = async (request: Request) => String((await request.formData()).get('id') ?? '');
 
+function startTimer(kind: 'sleep' | 'tummy', form: 'startSleep' | 'startTummy') {
+	return async ({ locals, params }: { locals: App.Locals; params: { kid: string } }) => {
+		const r = await locals.api.tracker(kind).create(params.kid, {});
+		if (r.ok) return { form, said: `${TRACKER_LABEL[kind]} started` };
+		if (settled(r, 'already_running')) return { form, said: ALREADY_STARTED };
+		return failAction(r, { form });
+	};
+}
+
 function endTimer(kind: TimerKind, form: 'endSleep' | 'endNursing' | 'endTummy') {
 	return async ({
 		request,
@@ -60,7 +82,8 @@ function endTimer(kind: TimerKind, form: 'endSleep' | 'endNursing' | 'endTummy')
 		params: { kid: string };
 	}) => {
 		const r = await locals.api.endTimer(kind, params.kid, await formId(request));
-		if (r.ok || settled(r, 'not_running')) return { form };
+		if (r.ok) return { form, said: endedMessage(kind, r.data) };
+		if (settled(r, 'not_running')) return { form, said: ALREADY_ENDED };
 		// 422 on at: the timer ran over 24 hours, so the end time needs a person.
 		if (r.reason === 'invalid' && r.field === 'at') return fail(422, { form, overrun: true });
 		return failAction(r, { form });
@@ -68,16 +91,8 @@ function endTimer(kind: TimerKind, form: 'endSleep' | 'endNursing' | 'endTummy')
 }
 
 export const actions: Actions = {
-	startSleep: async ({ locals, params }) => {
-		const r = await locals.api.tracker('sleep').create(params.kid, {});
-		if (r.ok || settled(r, 'already_running')) return { form: 'startSleep' as const };
-		return failAction(r, { form: 'startSleep' as const });
-	},
-	startTummy: async ({ locals, params }) => {
-		const r = await locals.api.tracker('tummy').create(params.kid, {});
-		if (r.ok || settled(r, 'already_running')) return { form: 'startTummy' as const };
-		return failAction(r, { form: 'startTummy' as const });
-	},
+	startSleep: startTimer('sleep', 'startSleep'),
+	startTummy: startTimer('tummy', 'startTummy'),
 	endSleep: endTimer('sleep', 'endSleep'),
 	endTummy: endTimer('tummy', 'endTummy'),
 	endNursing: endTimer('nursing', 'endNursing'),
@@ -86,7 +101,7 @@ export const actions: Actions = {
 		const side = String(data.get('side') ?? '');
 		const form = 'switchSide' as const;
 		if (!(NURSING_SIDES as readonly string[]).includes(side)) {
-			return fail(400, { form, message: FAILURE_MESSAGE });
+			return fail(400, { form, message: SAVE_FAILED['server-error'].sentence });
 		}
 		const r = await locals.api.switchNursingSide(
 			params.kid,
@@ -97,7 +112,7 @@ export const actions: Actions = {
 		return failAction(r, { form });
 	},
 	// The parent is always the signed-in principal; posted fields are never read.
-	leave: async ({ locals, params, cookies }) => {
+	leave: async ({ request, locals, params, cookies }) => {
 		const me = locals.session?.parent?.id;
 		if (!me) failPage({ ok: false, status: 401, reason: 'unauthorized', code: 'no_session' });
 		// A caregiver ends their own grant through LeaveKid; a guardian's sharing right covers their own.
@@ -109,7 +124,7 @@ export const actions: Actions = {
 		// not_found: already left, or the grant was revoked meanwhile.
 		if (r.ok || r.reason === 'not_found') {
 			if (cookies.get(KID_COOKIE) === params.kid) clearKidCookie(cookies);
-			redirect(303, PARENT_HOME);
+			redirectSaved(request, PARENT_HOME, 'You left');
 		}
 		return failAction(r, { form: 'leave' as const });
 	}

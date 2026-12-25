@@ -50,9 +50,19 @@ message DiaperTotals {
 
 message SleepTotals {
   int32 seconds = 1;
+  // Sleeps that started this day; an API that does not count them leaves it unset.
+  optional int32 count = 2;
 }
 
 message MealTotals {
+  int32 count = 1;
+}
+
+message SymptomTotals {
+  int32 count = 1;
+}
+
+message VisitTotals {
   int32 count = 1;
 }
 
@@ -66,6 +76,9 @@ message DaySummary {
   SleepTotals sleep = 6;
   DurationTotals tummy = 7;
   MealTotals meals = 8;
+  SymptomTotals symptoms = 9;
+  // Visits that start this day, cancelled ones too; an API that does not count them leaves it unset.
+  VisitTotals visits = 10;
 }
 
 message RunningTimers {
@@ -80,10 +93,19 @@ message DueVisit {
   string visit_kind = 3;
 }
 
+// DueVaccineDose is one open dose of a schedule group: "Rotavirus", 2.
+message DueVaccineDose {
+  string group = 1;
+  int32 series = 2;
+  string status = 3;
+}
+
 message DueVaccine {
   VaccineAge from = 1;
   string status = 2;
   int32 count = 3;
+  // The visit's due and overdue doses, in the schedule's order.
+  repeated DueVaccineDose doses = 4;
 }
 
 message DueMedicationRef {

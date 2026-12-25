@@ -373,7 +373,7 @@ describe('failureOf', () => {
 		],
 		[
 			{ code: Code.DeadlineExceeded, name: 'deadline' },
-			{ status: 0, reason: 'unavailable' }
+			{ status: 0, reason: 'unavailable', code: 'no_answer' }
 		],
 		[
 			{ code: Code.Internal, name: 'internal error' },

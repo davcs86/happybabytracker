@@ -18,6 +18,8 @@ export type ParentNavInput = {
 	role: Role | null;
 	// null when the modules could not be read: nothing is hidden.
 	modules: ModuleState[] | null;
+	// The page's path, which says whether Home stands for it.
+	path: string;
 };
 
 // Each entry names the module that must be on for the child, if any.
@@ -32,10 +34,14 @@ const MODULE_OF: Partial<Record<string, ModuleId>> = {
 export function parentNav(i: ParentNavInput): AppNavEntry[] {
 	const off = new Set((i.modules ?? []).filter((m) => !m.enabled).map((m) => m.module));
 	const kid = i.kidId ? `/kids/${i.kidId}` : null;
-	const section = (id: string, label: string, note: string): AppNavEntry[] =>
-		kid === null || off.has(MODULE_OF[id] as ModuleId) ? [] : [{ id, href: `${kid}/${id}`, label, note }];
+	const section = (id: string, label: string, note: string, match?: string[]): AppNavEntry[] =>
+		kid === null || off.has(MODULE_OF[id] as ModuleId)
+			? []
+			: [{ id, href: `${kid}/${id}`, label, note, match }];
+	// Only on these pages: the pattern covers every page of the child, one without an entry of its own too.
+	const onHome = kid !== null && (i.path === kid || i.path.startsWith(`${kid}/log/`));
 	return [
-		{ id: 'home', href: '/', label: 'Home', primary: true },
+		{ id: 'home', href: '/', label: 'Home', primary: true, ...(onHome && { match: ['/kids/*'] }) },
 		// /timeline and /growth send on to the child's page, where the tab is current too.
 		{ id: 'timeline', href: '/timeline', label: 'Timeline', primary: true, match: ['/kids/*/timeline'] },
 		{ id: 'growth', href: '/growth', label: 'Growth', primary: true, match: ['/kids/*/growth'] },
@@ -45,12 +51,15 @@ export function parentNav(i: ParentNavInput): AppNavEntry[] {
 		...section('milestones', 'Milestones', 'Open'),
 		...section('export', 'Export PDF', 'Open'),
 		...(i.role === 'guardian'
-			? [...section('modules', 'Modules', 'Guardian'), ...section('profile', 'Child profile', 'Guardian')]
+			? [
+					...section('modules', 'Modules', 'Guardian'),
+					...section('profile', 'Child profile', 'Guardian', ['/kids/*/access', '/kids/*/settings'])
+				]
 			: [])
 	];
 }
 
-/** The admin's entries: the parents' list; the kit's own follow. */
+/** The admin's entries: the parents' list, a tab on a phone; the kit's own follow. */
 export const adminNav = (): AppNavEntry[] => [
-	{ id: 'admin-parents', href: '/admin/parents', label: 'Parents', note: 'Open' }
+	{ id: 'admin-parents', href: '/admin/parents', label: 'Parents', note: 'Open', primary: true }
 ];

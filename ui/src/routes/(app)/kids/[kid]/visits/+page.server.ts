@@ -7,7 +7,8 @@ import type { PageServerLoad } from './$types';
 // Upcoming is [now, horizon) soonest first; Past is before now, newest first, paged by its cursor.
 export const load: PageServerLoad = async ({ locals, params, cookies, url }) => {
 	const cursor = url.searchParams.get('cursor') ?? undefined;
-	const now = rfc3339(Date.now());
+	const at = Date.now();
+	const now = rfc3339(at);
 	const [kid, upcoming, past, modules] = await Promise.all([
 		locals.api.getKid(params.kid),
 		locals.api.visits.list(params.kid, { from: now, order: 'asc' }),
@@ -22,6 +23,7 @@ export const load: PageServerLoad = async ({ locals, params, cookies, url }) => 
 	setKidCookie(cookies, kid.data.id);
 	return {
 		kid: kid.data,
+		now: at,
 		paged: cursor !== undefined,
 		upcoming: upcoming.data.items,
 		past: past.ok ? past.data.items : [],

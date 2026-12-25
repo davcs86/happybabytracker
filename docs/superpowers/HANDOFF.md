@@ -304,9 +304,9 @@ log.
   obtained and their licence permits bundling in a public repository. BMI-for-age and corrected age
   for preterm babies are in.
 - Vaccination schemas: United States, Mexico, United Kingdom; Switzerland waits for the BAG's written
-  consent (plan 5). Canada is out for now. Doses are matched by count per antigen; the app never judges
-  validity. Overdue is a soft flag only. The owner reviews the transcribed schedule files in the pull
-  request.
+  consent (plan 5). Canada is out for now. Doses are matched by count per antigen, dismissed lines
+  last (owner, 2026-12-24); the app never judges validity. Overdue is a soft flag only. The owner
+  reviews the transcribed schedule files in the pull request.
 - Reminders are for medication only in this phase. "Every N hours" is a fixed clock grid and is never
   recomputed from the last dose logged.
 - Notification text is generic: "<Category> due for <kid's name>". It never names the medication.

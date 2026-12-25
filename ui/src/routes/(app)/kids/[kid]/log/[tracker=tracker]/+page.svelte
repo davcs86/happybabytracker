@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fieldErrors } from '#lib/components/field.js';
 	import TrackerForm from '#lib/components/entry/TrackerForm.svelte';
 	import { TRACKER_TITLE } from '#lib/constants.js';
 	import { advancedToggle } from '#lib/entry-edit.js';
@@ -7,7 +8,7 @@
 	let { data, form }: PageProps = $props();
 
 	const values = $derived(form?.values ?? data.values);
-	const error = (name: string) => (form?.field === name ? form.message : null);
+	const error = $derived(fieldErrors(form));
 	const title = $derived(TRACKER_TITLE[data.kind].log);
 	const toggle = $derived(advancedToggle(data.kind, values.advanced === '1'));
 </script>

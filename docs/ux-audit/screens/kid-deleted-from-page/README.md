@@ -12,8 +12,8 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
-| minor | [HB-27](../../README.md#hb-27) A change outside a sheet is not confirmed | open |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | fixed |
+| minor | [HB-27](../../README.md#hb-27) A change outside a sheet is not confirmed | fixed |
 
 ## Screenshots
 

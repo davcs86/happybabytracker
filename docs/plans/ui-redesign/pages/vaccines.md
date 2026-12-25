@@ -107,3 +107,40 @@ Phone frame 390 px wide, content height 2100 px; side-nav frame 980 px wide, con
 - axe clean per state; targets ≥ 44 px; no horizontal scroll at 390 px and 200 % zoom; at ≥ 1280 px the content block is 920 px wide and the left column precedes the right in the DOM (`DESIGN.md` §2.1).
 - Accessible names equal the `Name` column (or are listed in `IMPLEMENTATION.md` section 6).
 - The no-JS path in the notes above works with JavaScript disabled.
+
+## Owner decision 2026-12-24: RSV
+
+- "Record birth vaccines" lists RSV when it is due but does not tick it: whether a baby needs it depends on what the
+  mother was given. Every other due or overdue shot of the visit starts ticked, as drawn.
+
+## Owner decision 2026-12-24: names of the visits
+
+- A visit is "2-month vaccines", "12-week vaccines", "1-year vaccines", and its button "Record 2-month vaccines"; in
+  place of "Record 12 weeks vaccines" and the like above. The PDF uses the same names. An age that stands alone stays
+  "2 months".
+- An age below two years is in months, as the official schedules have it: "15-month vaccines", but 12 months is
+  "1-year vaccines". From two years on it is in years and months, "3-year 4-month vaccines" (2026-12-25; before:
+  "1-year 3-month vaccines").
+
+## Owner decision 2026-12-24: the open doses first
+
+- In a visit the open doses (overdue, due, upcoming, available) stand first, then the dismissed ones. The given ones
+  fold into one row under them, "6 given", closed at first. A visit with nothing open lists all its doses, as drawn.
+- The visit's header names its open doses under its title: "Rotavirus · dose 1", several with a comma between them.
+
+## Owner decision 2026-12-24: dates
+
+"Given 7 Oct", "Given yesterday", "Usual window 24 Oct – 24 Jan 2027", "Available from 24 Jun" and "(retrieved
+22 Nov 2026)": the one form of DESIGN 9.
+
+## Owner decision 2026-12-24: Delete
+
+"Delete this vaccination": the red outlined button of Dose and Course (DESIGN 4.5), and not the look drawn here.
+
+## Owner decision 2026-12-24: Dismiss names its vaccines
+
+- Under "{vaccine} stays on the page as Dismissed and can be restored." the Dismiss sheet lists the diseases that the
+  card covers, since one Dismiss takes them all.
+- A save whose vaccines were recorded or dismissed in the meantime is refused above the form, with nothing stored:
+  "Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to
+  see what’s still open."

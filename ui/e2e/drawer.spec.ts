@@ -33,7 +33,7 @@ test.describe('as Ana', () => {
 		await expect(page).toHaveURL(`${list}/new`);
 		await expect(page.getByRole('heading', { name: 'Growth', level: 1 })).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Add a measurement', level: 1 })).toHaveCount(0);
-		await expect(sheet(page, 'Add a measurement').getByLabel('Kilograms')).toBeVisible();
+		await expect(sheet(page, 'Add a measurement').getByLabel('Weight, kilograms')).toBeVisible();
 		await expectAccessible(page);
 	});
 
@@ -41,7 +41,7 @@ test.describe('as Ana', () => {
 		const list = await growthList(page);
 		await openSheet(page, list, addLink, 'Add a measurement');
 		const dialog = sheet(page, 'Add a measurement');
-		await dialog.getByLabel('Kilograms').fill('9.5');
+		await dialog.getByLabel('Weight, kilograms').fill('9.5');
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 		await expect(dialog).toBeHidden();
 		await expect(page).toHaveURL(list);
@@ -77,6 +77,24 @@ test.describe('as Ana', () => {
 		await expect(sheet(page, 'Add a measurement')).toBeHidden();
 		await expect(page).toHaveURL(list);
 		await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+	});
+
+	test('a sheet opened again asks the server again', async ({ page }) => {
+		const list = await growthList(page);
+		await openSheet(page, list, addLink, 'Add a measurement');
+		const dialog = sheet(page, 'Add a measurement');
+		await dialog.getByLabel('Note').fill('kept');
+		await expect(dialog.getByLabel('Note')).toHaveValue('kept');
+		await dialog.getByRole('button', { name: 'Cancel' }).click();
+		await expect(dialog).toBeHidden();
+		const asked = page.waitForResponse(
+			(r) => new URL(r.url()).pathname === `${list}/new/__data.json`,
+			{ timeout: 5000 }
+		);
+		await addLink(page).click();
+		await expect(dialog).toBeVisible();
+		await asked;
+		await expect(dialog.getByLabel('Note')).toHaveValue('');
 	});
 
 	test('Back closes the sheet', async ({ page }) => {

@@ -1,3 +1,4 @@
+import type { SaveFailure } from '@hom3lab/tenant-kit-ui';
 import type {
 	AgeBand,
 	BottleContent,
@@ -38,10 +39,69 @@ export type Theme = (typeof THEMES)[number];
 export const AUTH_MODES = ['local', 'oidc', 'both'] as const;
 // The child switcher shows its search field above this many children.
 export const FIND_CHILD_MIN = 6;
-// Toast display time; a failure that offers Try again stays longer.
-export const TOAST_MS = 6000;
-export const TOAST_FAILURE_MS = 9000;
 export const UNDO_FAILED = 'Could not undo that';
+export const NOT_SAVED = 'Couldn’t save.';
+export const GONE =
+	'Someone deleted this entry, so it can’t be saved. It’s been removed from your list.';
+/** What leaving a child costs: said on Home and on Access before the button. */
+export const leaveText = (kid: string) =>
+	`You will stop seeing ${kid}. Entries stay for everyone else, and a guardian can invite you again.`;
+/** A second tap this soon after the first one is the same tap: the button stays busy and its list where it is. */
+export const SECOND_TAP_MS = 1000;
+/** How long a button waits for the list that shows its change, before it can be pressed again without it. */
+export const SHOWN_WITHIN_MS = 5000;
+/** How many days back a time of an earlier year still has its clock (DESIGN 9). */
+export const EARLIER_YEAR_CLOCK_DAYS = 30;
+export const UNREACHABLE = 'The app can’t reach its server right now';
+/** What an alert or a toast says of a save that did not happen, and the step it offers, if there is one. */
+export type Told = Pick<SaveFailure, 'title' | 'sentence' | 'offer'>;
+/** A save that did not happen, by the kit's outcome, in the words of DESIGN 8.2. The other outcomes have the kit's own. */
+export const SAVE_FAILED = {
+	offline: {
+		title: NOT_SAVED,
+		sentence: 'No connection, so this wasn’t saved. Try again when you’re back online.'
+	},
+	'server-error': {
+		title: NOT_SAVED,
+		sentence: 'Something went wrong on our side and this wasn’t saved. Try again in a moment.'
+	},
+	'too-many-attempts': { title: NOT_SAVED, sentence: 'Too many attempts, try again in a minute' }
+} satisfies Partial<Record<SaveFailure['outcome'], Told>>;
+/** What a save that goes to another page says there: without JavaScript its address names one of these (HB-27). */
+export const SAVED = [
+	'Child added',
+	'Child deleted',
+	'Course added',
+	'Course deleted',
+	'Course saved',
+	'Dismissal undone',
+	'Dismissed',
+	'Dose deleted',
+	'Dose saved',
+	'Entry added',
+	'Entry deleted',
+	'Entry saved',
+	'Measurement added',
+	'Measurement deleted',
+	'Measurement saved',
+	'Milestone removed',
+	'Milestone saved',
+	'Saved',
+	'Vaccination deleted',
+	'Vaccination recorded',
+	'Vaccination saved',
+	'Visit added',
+	'Visit cancelled',
+	'Visit deleted',
+	'Visit recorded',
+	'Visit restored',
+	'Visit saved',
+	'You left'
+] as const;
+export type Saved = (typeof SAVED)[number];
+// DESIGN 8.2 names no one: the API does not tell who was first, and it may be the same person's second tap.
+export const ALREADY_STARTED = 'This was already started. It’s shown now.';
+export const ALREADY_ENDED = 'This was already ended. It’s updated now.';
 // The kit's local identity floor (MinPasswordLen), a parent's too since B8 (owner, 2026-12-16): a password set
 // from an invite or a reset link.
 export const MIN_PASSWORD_LEN = 16;
@@ -51,6 +111,8 @@ export const USERNAME_MAX_LEN = 32;
 export const DISPLAY_NAME_MAX_LEN = 64;
 export const KID_NAME_MAX_LEN = 64;
 export const KID_MIN_BIRTH_DATE = '1900-01-01';
+/** How far ahead of the server's clock an entry's time may be. */
+export const MAX_FUTURE_SKEW_MINUTES = 5;
 export const GESTATION_WEEKS = { min: 22, max: 44 } as const;
 export const GESTATION_DAYS = { min: 0, max: 6 } as const;
 // Longest sleep, nursing or pumping session the API accepts (MaxSessionDuration).
@@ -116,6 +178,16 @@ export const GROWTH_SCORE_REASONS = [
 export const DEFAULT_TIME_ZONE = 'UTC';
 // The API's default source for a new kid.
 export const DEFAULT_GROWTH_SOURCE: GrowthSourceId = 'who';
+// The selects' short names, which fit a phone; the hint under each has the full ones.
+export const GROWTH_SOURCE_LABEL: Record<GrowthSourceId, string> = {
+	who: 'WHO (2006, 2007)',
+	cdc: 'CDC (2000)'
+};
+export const VACCINE_SCHEMA_LABEL: Partial<Record<string, string>> = {
+	us: 'United States (CDC)',
+	uk: 'United Kingdom (UKHSA)',
+	mx: 'Mexico (CeNSIA)'
+};
 // Vaccination (constants.go): lot, product name and note lengths in characters.
 export const VACCINE_LOT_MAX_LEN = 40;
 export const VACCINE_PRODUCT_MAX_LEN = 80;
@@ -153,6 +225,8 @@ export const VACCINE_UNIT_LABEL: Record<VaccineAgeUnit, { one: string }> = {
 	m: { one: 'month' },
 	y: { one: 'year' }
 };
+// RSV depends on what the mother was given: a visit's form offers it and leaves the tick to the person.
+export const VACCINES_NOT_TICKED: readonly string[] = ['rsv'];
 // Milestones (constants.go): MilestoneTextMaxLen, a custom milestone's text in characters after trimming.
 export const MILESTONE_TEXT_MAX = 200;
 // MilestoneCatalogAges: the checklist ages, in months.
@@ -313,7 +387,11 @@ export const TRACKER_TITLE = Object.fromEntries(
 export const TRACKER_LABEL = Object.fromEntries(
 	TRACKER_MODULES.map((m) => [m.tracker.kind, m.tracker.label])
 ) as Record<TrackerKind, string>;
-export const TIMELINE_LABEL: Record<TimelineKind, string> = { ...TRACKER_LABEL, visit: 'Visits' };
+export const TIMELINE_LABEL: Record<TimelineKind, string> = {
+	...TRACKER_LABEL,
+	symptoms: 'Symptoms',
+	visit: 'Visits'
+};
 // Longest range the summary endpoint answers (SummaryMaxDays), so a longer timeline range is refused here.
 export const SUMMARY_MAX_DAYS = 93;
 export const VOLUME_UNITS = ['ml', 'floz'] as const satisfies readonly VolumeUnit[];
@@ -326,7 +404,7 @@ export const BOTTLE_CONTENTS = [
 export const BOTTLE_CONTENT_LABEL: Record<BottleContent, string> = {
 	breast_milk: 'Breast milk',
 	formula: 'Formula',
-	cow_milk: "Cow's milk",
+	cow_milk: 'Cow’s milk',
 	other: 'Other'
 };
 export const DIAPER_KINDS = [

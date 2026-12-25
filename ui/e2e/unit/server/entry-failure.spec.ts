@@ -26,7 +26,8 @@ describe('entryFieldFailure', () => {
 			form: 'save',
 			values,
 			field: 'contents',
-			message: ENTRY_FIELD_MESSAGES.contents
+			message: ENTRY_FIELD_MESSAGES.contents,
+			fields: { contents: ENTRY_FIELD_MESSAGES.contents }
 		});
 	});
 });

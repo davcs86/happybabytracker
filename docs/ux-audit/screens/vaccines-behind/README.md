@@ -12,16 +12,16 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-06](../../README.md#hb-06) The one overdue vaccine is buried under the ones already given | open |
-| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | open |
-| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | open |
-| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | open |
-| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | open |
-| minor | [HB-15](../../README.md#hb-15) The current tab is marked by color alone, and More never | open |
-| minor | [HB-19](../../README.md#hb-19) Home does not say which vaccine is due | open |
-| minor | [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms | open |
-| minor | [HB-25](../../README.md#hb-25) "Note" on a vaccine does not look like something that opens | open |
-| minor | [HB-32](../../README.md#hb-32) Words from the code reach the parent | open |
+| major | [HB-06](../../README.md#hb-06) The one overdue vaccine is buried under the ones already given | fixed |
+| major | [HB-11](../../README.md#hb-11) The header has no bell, so Notifications is hard to find | fixed |
+| major | [HB-13](../../README.md#hb-13) On a wide screen the header is not in the content block | fixed |
+| major | [HB-44](../../README.md#hb-44) Account has no icon and no note in the navigation | fixed |
+| major | [HB-70](../../README.md#hb-70) The current page is not marked in the navigation | fixed |
+| minor | [HB-15](../../README.md#hb-15) The current tab is marked by color alone, and More never | fixed |
+| minor | [HB-19](../../README.md#hb-19) Home does not say which vaccine is due | fixed |
+| minor | [HB-20](../../README.md#hb-20) The Vaccines page writes its dates as code, and the app has six forms | fixed |
+| minor | [HB-25](../../README.md#hb-25) "Note" on a vaccine does not look like something that opens | fixed |
+| minor | [HB-32](../../README.md#hb-32) Words from the code reach the parent | fixed |
 
 ## Screenshots
 

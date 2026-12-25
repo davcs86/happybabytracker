@@ -112,3 +112,20 @@ Phone frame 390 px wide, content height 1666 px; side-nav frame 980 px wide, con
 - axe clean per state; targets ≥ 44 px; no horizontal scroll at 390 px and 200 % zoom; at ≥ 1280 px the content block is 920 px wide and the left column precedes the right in the DOM (`DESIGN.md` §2.1).
 - Accessible names equal the `Name` column (or are listed in `IMPLEMENTATION.md` section 6).
 - The no-JS path in the notes above works with JavaScript disabled.
+
+## Owner decision 2026-12-24: dates
+
+The dates measured above ("Calpol, 2026-11-23 20:05") take the one form of DESIGN 9: "Calpol, Yesterday 20:05",
+"Next due tomorrow 09:00". "Last dose logged at 09:37" is for today; with a day named it is "Last dose logged
+yesterday 09:37". A dose of an earlier year keeps its clock for 30 days, "31 Dec 2026, 09:37" (owner, 2026-12-25).
+
+## Owner decision 2026-12-24: headings and empty lists
+
+"Courses" and "Recent doses" are the uppercase label of the other lists, and an empty list is the dashed card of the
+other pages: "No courses yet" with "Add a medicine with its dose and when to give it. A dose that is due shows here and
+on Home.", "No active courses", "No doses logged yet".
+
+## Owner decision 2026-12-24: a deleted dose
+
+A dose that is deleted, or taken back with Undo, leaves its occurrence due again, here and on Home. It reverses D7 of
+the Plan 6 handoff, by which a deleted dose stayed done.

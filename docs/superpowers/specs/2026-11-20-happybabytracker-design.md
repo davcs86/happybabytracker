@@ -673,9 +673,18 @@ phone and desktop width **(owner: no functionality gaps)**.
   product name) writes one row for each antigen the vaccine covers. Because doses are counted per
   antigen and not per schedule line, switching the kid's schema keeps every recorded dose and only
   changes what is shown as due **(owner: changeable at any time)**.
-- A schema file lists, per antigen, a numbered series of doses with windows. Matching is by count
-  only: the kid's Nth recorded dose of an antigen fills the Nth line of that antigen's series, whenever
-  it was given. The app never judges whether a dose was valid, too early or too late **(call)**.
+- A schema file lists, per antigen, a numbered series of doses with windows. Matching is by count:
+  the kid's Nth recorded dose of an antigen fills the Nth line of that antigen's series that is not
+  dismissed, whenever it was given; only further doses fill dismissed lines **(owner, 2026-12-24)**.
+  A line dismissed as "given, date unknown" takes the next dose too when that dose was given before the
+  next line that is not dismissed was due, so an old dose does not hide a due one **(owner,
+  2026-12-25)**. A dose given a few days before its own line was due then counts for the dismissed
+  line, and its line stays due: it shows too much rather than too little.
+  The record form names the lines that it lists. Its save is refused, with nothing stored, once one of them is
+  given or dismissed **(owner, 2026-12-24)**, and also when it gives one of them an antigen that the kid has on the
+  same date already, since the first save may not have closed the line **(call, 2026-12-25)**. Two dates are two
+  injections.
+  The app never judges whether a dose was valid, too early or too late **(call)**.
 - Where a series length depends on the product (rotavirus, Hib), the file lists the longest series and
   marks the product-dependent lines "may not be needed". Recurring doses (seasonal influenza) are
   listed as recurring and are never due or overdue **(call)**.
@@ -746,7 +755,15 @@ object; the timeline filtered to sickness shows the course **(call)**.
   **(call)**. The home screen's "Due" list and each course's "next due" read the same `reminders`
   rows, so the list and the pushes never disagree. A missed dose stays `overdue` on the Due list until
   its due time plus the kid's `reminder_overdue_minutes` (a guardian's kid setting, 5 to 1440, default
-  60) or the course's next occurrence, whichever comes first **(owner, 2026-11-23)**.
+  60) or the course's next occurrence, whichever comes first **(owner, 2026-11-23)**. On the Medication
+  screen it stays until a dose is logged or the next one is due **(owner, 2026-12-24)**. After a
+  course's last day that is the time at which its next dose would have been due, on both screens; a
+  course that has become "as needed" has no such time, and its missed dose leaves both together. Once
+  the "Due" list has dropped it, a dose settles it that was given at or after the due time. A late dose
+  counts for the time that was missed, unless the next one is nearly due: one given before the due time
+  counts for the due time before while no other dose accounts for that, until the last quarter of the
+  time between the two begins. When another dose does, or the course had not begun by then, it counts
+  for the nearer of the two. A border counts for the earlier one **(call, 2026-12-25)**.
 - On iOS the settings screen explains that notifications need the app added to the home screen.
 - The service worker handles install, push and notificationclick only, with no fetch handler **(owner,
   2026-11-23)**. It caches no kid data **(owner: online-only)**. The offline page planned here is
@@ -762,7 +779,9 @@ object; the timeline filtered to sickness shows the course **(call)**.
   shows the server address (`NTFY_PUBLIC_URL`, or `NTFY_URL` when that is unset) and the topic to
   subscribe to in the ntfy app. The parent can regenerate the topic (the old one stops receiving) or
   turn ntfy off (the topic is deleted).
-- The parent chooses the kids to be reminded about on that topic, as for a Web Push device. Only a
+- A new topic is opted in for every kid the parent has at that moment; the parent then chooses the kids to be reminded
+  about on it, as for a Web Push device. With none chosen the card says "No child is chosen, so no reminders are sent."
+  **(owner, 2026-12-24: turning ntfy on ticks every child)**. Only a
   parent with a grant on the kid can opt in; revoking the grant removes the opt-in. So a reminder for
   a kid only ever goes to topics of parents who can see that kid.
 - The message is the same generic text as the push, "<Category> due for <kid's name>", with the app's

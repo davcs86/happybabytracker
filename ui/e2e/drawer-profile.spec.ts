@@ -54,7 +54,7 @@ test('a settings row opens Edit details with its field focused', async ({ page }
 
 test('Modules opens in a sheet and saves', async ({ page }) => {
 	const { mia, profile } = await anaAndMia(page);
-	const sheet = await openSheet(page, profile, link(/^Trackers/), `Modules for ${mia.name}`);
+	const sheet = await openSheet(page, profile, link(/^Modules Choose/), `Modules for ${mia.name}`);
 	await expect(page).toHaveURL(`/kids/${mia.id}/modules`);
 	await expectAccessible(page);
 	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
@@ -68,6 +68,9 @@ test('Access changes update the open sheet in place', async ({ page, browser }) 
 	const { mia, profile } = await anaAndMia(page);
 	const sheet = await openSheet(page, profile, link('Manage access'), 'Access');
 	await expect(page).toHaveURL(`/kids/${mia.id}/access`);
+	// The sheet stands in the profile's document: a label must find its own element.
+	const ids = await page.locator('[id]').evaluateAll((els) => els.map((el) => el.id));
+	expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 	await sheet.getByLabel('Parent’s username').fill(dan.username);
 	await sheet.getByRole('button', { name: 'Give access', exact: true }).click();
 	const row = sheet.getByRole('listitem').filter({ hasText: 'Dan' });
@@ -165,4 +168,22 @@ test('Undo restores a deleted entry', async ({ page }) => {
 	await undo(page, 'Entry deleted').click();
 	await expect(toast(page, 'Entry restored')).toBeVisible();
 	await expect(page.getByRole('link', { name: /Diaper dirty/ })).toHaveCount(1);
+});
+
+test('Undo restores an entry deleted on its own page', async ({ page }) => {
+	const { mia } = await anaAndMia(page);
+	await page.goto(`/kids/${mia.id}/log/diapers`);
+	await page.getByRole('radio', { name: 'Dirty', exact: true }).check();
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(toast(page, 'Diaper logged · dirty')).toBeVisible();
+	const entry = page.getByRole('link', { name: /Diaper dirty/ });
+	await page.goto((await entry.getAttribute('href'))!);
+	await page.waitForLoadState('networkidle');
+	await page.getByText('Delete this entry', { exact: true }).click();
+	await page.getByRole('button', { name: 'Yes, delete this entry' }).click();
+	await page.waitForURL(/\/timeline\?/);
+	await expect(entry).toHaveCount(0);
+	await undo(page, 'Entry deleted').click();
+	await expect(toast(page, 'Entry restored')).toBeVisible();
+	await expect(entry).toHaveCount(1);
 });

@@ -4,6 +4,7 @@ import {
 	INVALID_CURSOR,
 	INVALID_DATE,
 	defaultKinds,
+	filterFold,
 	groupByDay,
 	readFilter,
 	shownModules,
@@ -31,7 +32,8 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies, paren
 	setKidCookie(cookies, kid.data.id);
 	const zone = kid.data.timeZone;
 	const unit = session?.parent?.units.volume ?? 'ml';
-	const today = todayInOrUtc(zone);
+	const now = new Date();
+	const today = todayInOrUtc(zone, now);
 	const { filter, query, error } = readFilter(url.searchParams, {
 		zone,
 		today,
@@ -43,8 +45,9 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies, paren
 	const day = (date: string) =>
 		timelineSearch({ ...filter, from: date, to: date, cursor: null }, null);
 	const view = {
+		now: now.getTime(),
 		week: weekR.ok
-			? weekCells(weekR.data, today, unit).map((c) => ({
+			? weekCells(weekR.data, now, zone, unit).map((c) => ({
 					...c,
 					query: day(c.date),
 					current: filter.from === c.date && filter.to === c.date
@@ -64,6 +67,8 @@ export const load: PageServerLoad = async ({ locals, params, url, cookies, paren
 			temp: session?.parent?.units.temp ?? 'c'
 		},
 		filter,
+		// Refused dates have no words, and their fields have to be seen.
+		fold: error ? { label: 'Filter', open: true } : filterFold(filter, now, zone),
 		newest: filter.cursor ? timelineSearch(filter, null) : null,
 		days: [] as Day[],
 		older: null as string | null,

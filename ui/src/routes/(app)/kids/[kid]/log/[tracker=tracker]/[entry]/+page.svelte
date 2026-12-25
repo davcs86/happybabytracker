@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
+	import { fieldErrors } from '#lib/components/field.js';
+	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
 	import TrackerForm from '#lib/components/entry/TrackerForm.svelte';
-	import { ERROR_CLASS } from '#lib/components/field.js';
-	import { Button, buttonVariants } from '@hom3lab/tenant-kit-ui';
 	import { MAX_SESSION_HOURS, TRACKER_TITLE } from '#lib/constants.js';
-	import { savedAs } from '#lib/drawer.js';
+	import { saved } from '#lib/saved.svelte.js';
 	import { advancedToggle } from '#lib/entry-edit.js';
 	import type { PageProps } from './$types';
 
@@ -27,7 +27,7 @@
 			Object.entries(save?.values ?? {}).filter(([name]) => !name.endsWith('_original'))
 		)
 	});
-	const error = (name: string) => (save?.field === name ? save.message : null);
+	const error = $derived(fieldErrors(save));
 	const title = $derived(TRACKER_TITLE[data.kind].edit);
 	const toggle = $derived(advancedToggle(data.kind, values.advanced === '1'));
 </script>
@@ -49,36 +49,23 @@
 	refused={!!save?.field}
 >
 	{#snippet footer()}
-		<!-- Two steps without JavaScript: the button exists only inside the opened details.
-		     A failure reopens it, so its message shows after a full-page POST too. -->
-		<details class="mt-4 border-t pt-4" open={!!del?.message}>
-			<summary
-				class="{buttonVariants({
-					variant: 'destructive'
-				})} w-full cursor-pointer list-none px-5 [&::-webkit-details-marker]:hidden"
-				>Delete this entry</summary
-			>
-			<form
-				method="POST"
-				action="?/delete"
-				class="flex flex-col gap-2.5 pt-2.5 pb-2"
-				use:enhance={savedAs('Entry deleted', {
-					// The stored values are the form's own fields: posting them to the create action restores the entry.
-					restore: () => ({
-						action: `/kids/${data.kid.id}/log/${data.kind}?/save`,
-						fields: { ...values }
-					}),
+		<DeleteReveal
+			class="mt-4"
+			trigger="Delete this entry"
+			confirm="Yes, delete this entry"
+			message={del?.message}
+			submit={saved('Entry deleted', {
+				// Posting the stored values to the create action restores the entry.
+				undo: () => ({
+					action: `/kids/${data.kid.id}/log/${data.kind}?/save`,
+					fields: { ...data.restore, ...ended },
 					undone: 'Entry restored'
-				})}
-			>
-				{#if del?.message}
-					<p class={ERROR_CLASS} role="alert">{del.message}</p>
-				{/if}
-				<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
-					This removes the entry for everyone with access to {data.kid.name}.
-				</p>
-				<Button type="submit" variant="destructive" class="px-5">Yes, delete this entry</Button>
-			</form>
-		</details>
+				})
+			})}
+		>
+			<p class="text-muted-foreground">
+				This removes the entry for everyone with access to {data.kid.name}.
+			</p>
+		</DeleteReveal>
 	{/snippet}
 </TrackerForm>

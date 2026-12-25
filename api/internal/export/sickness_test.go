@@ -66,7 +66,7 @@ func TestExportSickness(t *testing.T) {
 	)
 	c := renderWith(t, snap, metric, time.UTC, "sickness")
 	f := renderWith(t, snap, imperial, time.UTC, "sickness")
-	wantIn(t, "°C", joined(c), "Sickness", "2026-11-18 09:00", "Fever 38.6 °C (oral)", "cool cloth", "2026-11-18 10:00", "Fever 38.5 °C (armpit), severe",
+	wantIn(t, "°C", joined(c), "Symptoms", "2026-11-18 09:00", "Fever 38.6 °C (oral)", "cool cloth", "2026-11-18 10:00", "Fever 38.5 °C (armpit), severe",
 		"2026-11-18 11:00", "Cough, moderate", "2026-11-18 12:00", "Other: hiccups", "after lunch")
 	wantNotIn(t, "°C", joined(c), "°F")
 	wantIn(t, "°F", joined(f), "Fever 101.48 °F (oral)", "Fever 101.3 °F (armpit), severe")
@@ -82,7 +82,7 @@ func TestExportSickness(t *testing.T) {
 	}
 
 	empty := renderWith(t, sicknessSnap(), metric, time.UTC, "sickness")
-	if j := slices.Index(empty, noEntries); j < 2 || empty[j-1] != "Sickness" || empty[j-2] != "Sickness" {
+	if j := slices.Index(empty, noEntries); j < 2 || empty[j-1] != "Symptoms" || empty[j-2] != "Symptoms" {
 		t.Errorf("empty sickness: %q", empty)
 	}
 }

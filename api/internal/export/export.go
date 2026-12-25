@@ -34,7 +34,7 @@ var (
 const (
 	notice      = "Some characters cannot be shown in this PDF and appear as ?"
 	footerLeft  = "Generated "
-	footerRight = " by happybabytracker"
+	footerRight = " by " + constants.ExportProducer
 )
 
 // moduleTitle is each module's section heading and its name in the profile.

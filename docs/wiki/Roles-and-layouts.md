@@ -7,8 +7,8 @@ Facts that hold on every screen. The other pages assume them.
 | Role | What they can do | What they cannot |
 |---|---|---|
 | **Guardian** | Everything for a child: log, view, export, change settings and modules, add or remove people, delete the child. | Leave when they are the child's only guardian. |
-| **Caregiver** | Log, view and export for a child. Leave a child they were added to. | Open guardian pages (Modules, Child profile, Edit details, Access). They get the same "Not found" page as for a child that does not exist. |
-| **Admin** | Create parents, issue invite and reset links, disable and enable accounts, on `/admin/parents` only. | Everything else. The admin never sees a child, a child's name or a count of children. |
+| **Caregiver** | Log, view and export for a child. Leave a child they were added to. | Open guardian pages (Modules, Child profile, Edit details, Access). They get the same "We can’t find that page" page as for a child that does not exist. |
+| **Admin** | Create parents, issue invite and reset links, disable and enable accounts, on `/admin/parents`; their own Account. | Everything of a parent. The admin never sees a child or a child's name. |
 
 Three rules the screens show repeatedly:
 
@@ -30,7 +30,7 @@ The header is the same everywhere: the child switcher on the left, the notificat
 
 ## Modules
 
-Each child has trackers and tools that can be switched on or off (Bottles, Nursing, Pumping, Diapers, Sleep, Feeding, Milestones, Growth, Vaccination, Sickness, Medication, Medical visits). The defaults depend on the child's age: for a child past two years the baby trackers and Milestones start off. A guardian changes them on the Modules page ([Children and access](Children-and-access.md)).
+Each child has trackers and tools that can be switched on or off (Bottle, Nursing, Pumping, Diaper, Sleep, Tummy time, Solids, Milestones, Growth, Vaccines, Symptoms, Medication, Medical visits). The defaults depend on the child's age: for a child past two years the baby trackers and Milestones start off. A guardian changes them on the Modules page ([Children and access](Children-and-access.md)).
 
 - A switched-off module has no quick-log tile on Home and its entries are hidden from the Timeline unless you ask for them.
 - Its entry in More and in the side navigation is hidden. Its page, opened by address, says it is switched off and that nothing was deleted.
@@ -39,7 +39,7 @@ Each child has trackers and tools that can be switched on or off (Bottles, Nursi
 
 - **Times** are shown in the child's time zone, and each page that shows times says which zone.
 - **Ages** are counted from the birth date ("4 months 16 days"). For a child born before 37 weeks, a corrected age appears on the next line, with the weeks at birth, until the child's second birthday; after that only the age shows. A child still before their expected term is shown as "before expected term" rather than as a zero or negative corrected age.
-- **Units** are a personal choice (kilograms or pounds, millilitres or fluid ounces, °C or °F) set on [My profile](My-profile.md). Entries are stored in one unit and shown in yours.
+- **Units** are a personal choice (kilograms or pounds, millilitres or fluid ounces, °C or °F) set on [Account](My-profile.md). Entries are stored in one unit and shown in yours.
 - **No judgement.** The app states facts and the next action. It never says a child is behind, late, ahead or typical.
 - **Colour is never the only signal.** Every status has a word, and usually an icon or a border shape.
 - **Themes.** The app has Light, Dark and Auto (follows the device). Every screenshot here is the light theme.

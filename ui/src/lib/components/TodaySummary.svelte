@@ -5,6 +5,10 @@
 	import type { TodayRow } from '#lib/today.js';
 
 	let { rows, now }: { rows: TodayRow[]; now: Date } = $props();
+
+	const figures = $derived(rows.filter((r) => r.progress === undefined));
+	// The last of an odd number of figures has the row to itself.
+	const alone = $derived(figures.length % 2 === 1 ? figures.at(-1) : undefined);
 </script>
 
 {#if rows.length > 0}
@@ -29,7 +33,7 @@
 						</dd>
 					</div>
 				{:else}
-					<div class="-mr-px -mb-px border-r border-b p-3">
+					<div class={['-mr-px -mb-px border-r border-b p-3', row === alone && 'col-span-2']}>
 						<dt class="text-xs text-muted-foreground">{row.label}</dt>
 						<dd class="mt-0.5 text-lg font-semibold [overflow-wrap:anywhere]">
 							{row.value}

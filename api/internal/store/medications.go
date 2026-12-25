@@ -82,9 +82,21 @@ func (a courseTiming) course() schedule.Course {
 	return c
 }
 
+// endless is the course without its last day.
+func (a courseTiming) endless() schedule.Course {
+	c := a.course()
+	c.EndOn = ""
+	return c
+}
+
 func (a courseTiming) same(b courseTiming) bool {
 	return a.Kind == b.Kind && a.EveryHours == b.EveryHours && slices.Equal(a.Times, b.Times) && a.StartAt.Equal(b.StartAt) &&
 		a.Active == b.Active && (a.EndOn == nil) == (b.EndOn == nil) && (a.EndOn == nil || *a.EndOn == *b.EndOn)
+}
+
+// covers is the one rule for a reminder row the course still has: on, started by due, and not ended before due's day.
+func (a courseTiming) covers(due time.Time, loc *time.Location) bool {
+	return a.Active && !due.Before(a.StartAt) && (a.EndOn == nil || due.In(loc).Format(time.DateOnly) <= *a.EndOn)
 }
 
 // loadZone refuses names LoadLocation maps to something other than a real zone ("" is UTC, "Local" the host's);
@@ -218,7 +230,7 @@ func rematerialiseKid(ctx context.Context, tx *sql.Tx, kidID, zone string, now t
 }
 
 // readMedications reads the kid's courses (or just course id when it is not empty), newest start first, with each
-// one's last dose, next due and dose count, all through q so a snapshot q shows one moment.
+// one's last dose, next due, overdue dose and dose count, all through q so a snapshot q shows one moment.
 func readMedications(ctx context.Context, q querier, kidID, id string, now time.Time) ([]model.Medication, error) {
 	where, args := ` WHERE m.kid_id = ?`, []any{kidID}
 	if id != "" {
@@ -276,6 +288,9 @@ func readMedications(ctx context.Context, q querier, kidID, id string, now time.
 	}); err != nil {
 		return nil, err
 	}
+	if err := readOverdue(ctx, q, kidID, out, at, now); err != nil {
+		return nil, err
+	}
 	if err := eachRow(ctx, q, `SELECT m.id, (SELECT COUNT(*) FROM medication_doses d WHERE d.medication_id = m.id) FROM medications m`+where, args,
 		func(row rowScanner) error {
 			var medication string
@@ -289,6 +304,68 @@ func readMedications(ctx context.Context, q querier, kidID, id string, now time.
 		return nil, err
 	}
 	return out, nil
+}
+
+// readOverdue fills in each course's missed dose at now: while the kid's Due list has it, and after that until its dose is
+// given or its Next is due. at is a course's place in list, which has its last doses already.
+func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medication, at map[string]int, now time.Time) error {
+	var (
+		zone    string
+		minutes int
+	)
+	if err := q.QueryRowContext(ctx, `SELECT time_zone, reminder_overdue_minutes FROM kids WHERE id = ?`, kidID).Scan(&zone, &minutes); err != nil {
+		return err
+	}
+	loc, err := loadZone(zone)
+	if err != nil {
+		return err
+	}
+	due, err := dueEntries(ctx, q, kidID, loc, time.Time{}, now, now.Add(time.Second))
+	if err != nil {
+		return err
+	}
+	listed := now.Add(-time.Duration(minutes) * time.Minute)
+	for _, e := range due {
+		i, ok := at[e.MedicationID]
+		if !ok {
+			continue
+		}
+		missed := !e.Next.IsZero()
+		if missed && list[i].LastDose != nil {
+			given, err := givenFor(ctx, q, list[i], e, loc)
+			if err != nil {
+				return err
+			}
+			missed = !given
+		}
+		if e.DueAt.After(listed) || missed {
+			list[i].Overdue = &e.DueAt
+		}
+	}
+	return nil
+}
+
+// givenFor reports whether v's last dose belongs to e: given at or after it, or early for it. A dose is early from the last
+// 1/EarlyDoseShare of the time since the due time before on, while no other dose accounts for that one; else once it is
+// nearer to e, as it is when v had not begun by then. A border is the earlier one's.
+func givenFor(ctx context.Context, q querier, v model.Medication, e DueEntry, loc *time.Location) (bool, error) {
+	early := e.DueAt.Sub(v.LastDose.GivenAt)
+	if early <= 0 {
+		return true, nil
+	}
+	before, ok := schedule.Previous(timingOf(v).course(), loc, e.DueAt)
+	if !ok {
+		return false, nil
+	}
+	share := 2
+	if !before.Before(v.StartAt) {
+		if other, err := accounted(ctx, q, v, loc, model.Reminder{DueAt: before}, v.LastDose.ID); err != nil {
+			return false, err
+		} else if !other {
+			share = constants.EarlyDoseShare
+		}
+	}
+	return early*time.Duration(share) < e.DueAt.Sub(before), nil
 }
 
 // prefixed puts prefix before each column of a comma-separated list.

@@ -1,9 +1,15 @@
 <script lang="ts">
+	import { onDestroy, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { ERROR_CLASS } from '#lib/components/field.js';
-	import { Alert, Badge, Button, FormFrame, Input, Label } from '@hom3lab/tenant-kit-ui';
-	import { savedAs } from '#lib/drawer.js';
-	import type { Role } from '#lib/types.js';
+	import { refreshAll } from '$app/navigation';
+	import DeleteReveal from '#lib/components/DeleteReveal.svelte';
+	import { ERROR_CLASS, LEGEND_CLASS } from '#lib/components/field.js';
+	import { Alert, Badge, Button, FormFrame, Input, Label, loadAgain } from '@hom3lab/tenant-kit-ui';
+	import { leaveText } from '#lib/constants.js';
+	import { reloadSheet } from '#lib/drawer.js';
+	import { saved, sheetOpen, stays, type Undo } from '#lib/saved.svelte.js';
+	import { PRODUCT } from '#lib/product.js';
+	import type { Grant, Role } from '#lib/types.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -18,15 +24,44 @@
 	const pageError = $derived(
 		form && 'message' in form && (form.action !== 'add' || !form.field) ? form.message : null
 	);
-	const onlyGuardian = $derived(data.grants.filter((g) => g.role === 'guardian').length === 1);
+	// A disabled guardian does not count, as on the server.
+	const onlyGuardian = $derived(
+		data.grants.filter((g) => g.role === 'guardian' && !g.disabled).length === 1
+	);
 	// An undo posts to this page's own actions, whichever page the sheet opened over.
 	const action = (name: string) => `/kids/${data.kid.id}/access?/${name}`;
+
+	// The person's until Give access has worked: each change loads the list that stands beside it.
+	let username = $state(
+		untrack(() => (form?.action === 'add' && 'username' in form ? (form.username ?? '') : ''))
+	);
+	let role = $state<Role>('caregiver');
+	let gone = false;
+	onDestroy(() => (gone = true));
+	// The list is on this form page or in its sheet; the page under it loads too, once no sheet is open.
+	const again = () =>
+		new Promise<void>((done) => {
+			const load = sheetOpen() ? reloadSheet : refreshAll;
+			if (gone) done();
+			else loadAgain(() => load().finally(done));
+			loadAgain();
+		});
+	// The role is the one before the change: the list may have loaded again by its answer.
+	const asBefore = (username: string, before: Role, undone: string): Undo => ({
+		action: action('role'),
+		fields: { username, role: before },
+		undone
+	});
+	const undoOf = (g: Grant, undone: string) => () => {
+		const back = asBefore(g.username, g.role, undone);
+		return () => back;
+	};
 	const CARD = 'flex flex-col gap-3 rounded-2xl border bg-card p-4';
 </script>
 
 <FormFrame
 	class="mt-5 flex flex-col gap-[18px] xl:grid xl:grid-cols-[448px_448px] xl:items-start xl:gap-x-6"
-	documentTitle="Access · happybabytracker"
+	documentTitle="Access · {PRODUCT}"
 >
 	{#snippet chrome()}
 		<div class="flex flex-col gap-1.5 xl:col-span-2">
@@ -37,12 +72,12 @@
 		</div>
 	{/snippet}
 	{#if pageError}
-		<Alert.Root role="alert" class="xl:col-span-2">{pageError}</Alert.Root>
+		<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">{pageError}</Alert.Root>
 	{/if}
 
 	<div class="contents xl:block">
-		<section aria-labelledby="people-heading" class={CARD}>
-			<h2 id="people-heading" class="text-base font-semibold">People with access</h2>
+		<section aria-labelledby="access-people-heading" class={CARD}>
+			<h2 id="access-people-heading" class="text-base font-semibold">People with access</h2>
 			<p class="text-[13px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
 				Guardians can change who sees {data.kid.name}. Caregivers can log, view and export. A child
 				always keeps at least one active guardian.
@@ -70,32 +105,29 @@
 									You are {data.kid.name}’s only active guardian. Give another person guardian
 									access before you leave or change your role.
 								</p>
+							{:else}
+								<DeleteReveal
+									look="row"
+									action="?/remove"
+									trigger="Leave"
+									confirm="Leave {data.kid.name}"
+									message={null}
+									submit={saved('You left', { follow: true })}
+								>
+									<input type="hidden" name="parent_id" value={g.parentId} />
+									<p>{leaveText(data.kid.name)}</p>
+								</DeleteReveal>
 							{/if}
-							<form
-								method="POST"
-								action="?/remove"
-								use:enhance={savedAs('You left', { follow: true, stay: true })}
-							>
-								<input type="hidden" name="parent_id" value={g.parentId} />
-								<Button type="submit" variant="outline">Leave</Button>
-							</form>
 						{:else}
 							<div class="flex flex-wrap gap-2">
 								<form
 									method="POST"
 									action="?/role"
-									use:enhance={savedAs('Role changed', {
-										stay: true,
-										restore: () => ({
-											action: action('role'),
-											fields: { username: g.username, role: g.role }
-										}),
-										undone: 'Role restored'
-									})}
+									use:enhance={stays({ undo: undoOf(g, 'Role restored'), again, guarded: true })}
 								>
 									<input type="hidden" name="username" value={g.username} />
 									<input type="hidden" name="role" value={target} />
-									<Button type="submit" variant="outline">
+									<Button type="submit" variant="outline" class="max-w-full whitespace-normal">
 										<span aria-hidden="true">Make {target}</span>
 										<span class="sr-only">Make {g.displayName} a {target}</span>
 									</Button>
@@ -103,17 +135,10 @@
 								<form
 									method="POST"
 									action="?/remove"
-									use:enhance={savedAs('Access removed', {
-										stay: true,
-										restore: () => ({
-											action: action('role'),
-											fields: { username: g.username, role: g.role }
-										}),
-										undone: 'Access restored'
-									})}
+									use:enhance={stays({ undo: undoOf(g, 'Access restored'), again, guarded: true })}
 								>
 									<input type="hidden" name="parent_id" value={g.parentId} />
-									<Button type="submit" variant="outline">
+									<Button type="submit" variant="outline" class="max-w-full whitespace-normal">
 										<span aria-hidden="true">Remove access</span>
 										<span class="sr-only">Remove {g.displayName}’s access to {data.kid.name}</span>
 									</Button>
@@ -138,18 +163,24 @@
 				action="?/add"
 				class="flex flex-col gap-4"
 				novalidate
-				use:enhance={savedAs('Access added', {
-					stay: true,
-					undo: (fd) => {
-						const username = String(fd.get('username') ?? '')
-							.trim()
-							.toLowerCase();
-						const added = data.grants.find((g) => g.username === username);
-						return added
-							? { action: action('remove'), fields: { parent_id: added.parentId } }
-							: null;
+				use:enhance={stays({
+					undo:
+						() =>
+						({ data: given }) => {
+							if (given?.before)
+								return asBefore(given.before.username, given.before.role, 'Role restored');
+							if (!given?.parentId) return null;
+							return {
+								action: action('remove'),
+								fields: { parent_id: given.parentId },
+								undone: 'Access removed'
+							};
+						},
+					done: () => {
+						username = '';
+						role = 'caregiver';
 					},
-					undone: 'Access removed'
+					again
 				})}
 			>
 				<div class="grid gap-1.5">
@@ -159,7 +190,7 @@
 						name="username"
 						autocomplete="off"
 						autocapitalize="none"
-						value={form?.action === 'add' && 'username' in form ? form.username : ''}
+						bind:value={username}
 						required
 						aria-invalid={fieldError('username') ? 'true' : undefined}
 						aria-describedby={fieldError('username') ? 'add-username-error' : undefined}
@@ -175,16 +206,14 @@
 					aria-invalid={fieldError('role') ? 'true' : undefined}
 					aria-describedby={fieldError('role') ? 'add-role-error' : undefined}
 				>
-					<legend id="add-role-legend" class="mb-1 p-0 text-[13px] text-muted-foreground"
-						>Role</legend
-					>
+					<legend id="add-role-legend" class={LEGEND_CLASS}>Role</legend>
 					{#each ROLES as [value, label] (value)}
 						<label class="flex min-h-11 items-center gap-3 text-[15px]">
 							<input
 								type="radio"
 								name="role"
 								{value}
-								checked={value === 'caregiver'}
+								bind:group={role}
 								class="size-5 shrink-0 accent-primary"
 							/>
 							{label}

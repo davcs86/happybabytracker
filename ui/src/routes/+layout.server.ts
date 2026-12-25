@@ -1,6 +1,7 @@
 import { formatAge } from '#lib/format.js';
 import { ageHeader, ageLines } from '#lib/growth.js';
 import { todayInOrUtc } from '#lib/time-zone.js';
+import { justSaved } from '#lib/server/cookie.js';
 import { currentKidId } from '#lib/server/current-kid.js';
 import { failPage } from '#lib/server/outcome.js';
 import type { ShellData } from '#lib/shell.js';
@@ -10,9 +11,10 @@ import type { LayoutServerLoad } from './$types';
 // only the user, so this layout reads them, as the legacy (app) layout did.
 export const load: LayoutServerLoad = async ({ locals, cookies, params }) => {
 	const session = locals.session;
+	const saved = justSaved(cookies);
 	if (session?.kind !== 'parent') {
 		const ages: Record<string, string> = {};
-		return { session, kids: [], kid: null, modules: null, kidAge: null, ages, shell: null };
+		return { session, saved, kids: [], kid: null, modules: null, kidAge: null, ages, shell: null };
 	}
 	const r = await locals.api.listKids();
 	if (!r.ok) failPage(r);
@@ -43,6 +45,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies, params }) => {
 	const shell: ShellData = { kids: r.data, kid, ages, kidAge };
 	return {
 		session,
+		saved,
 		kids: r.data,
 		kid,
 		modules: modules?.ok ? modules.data : null,

@@ -3,23 +3,116 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>%sveltekit.status% · happybabytracker</title>
+		<meta name="text-scale" content="scale" />
+		<title>Error %sveltekit.status% · Happy baby</title>
 		<style>
+			/* The palette of routes/layout.css, as the device is: the page of +error.svelte, for when the app cannot draw. */
 			:root {
 				color-scheme: light dark;
-				font-family: system-ui, sans-serif;
+				--background: oklch(0.982 0.008 70);
+				--foreground: oklch(0.24 0.02 50);
+				--muted-foreground: oklch(0.48 0.02 50);
+				--primary: oklch(0.53 0.17 38);
+				--primary-foreground: oklch(0.99 0 0);
+				font-family: Geist, system-ui, sans-serif;
+				line-height: 1.5;
+				background: var(--background);
+				color: var(--foreground);
+			}
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--background: oklch(0.19 0.015 50);
+					--foreground: oklch(0.95 0.01 70);
+					--muted-foreground: oklch(0.74 0.02 60);
+					--primary: oklch(0.78 0.13 55);
+					--primary-foreground: oklch(0.2 0.02 50);
+				}
+			}
+			* {
+				box-sizing: border-box;
+				margin: 0;
 			}
 			main {
-				max-width: 32rem;
+				display: flex;
+				min-height: 100vh;
+				flex-direction: column;
+				justify-content: center;
+				padding: 1.5rem 1.25rem;
+			}
+			section {
+				display: none;
+				width: 100%;
+				max-width: 25rem;
 				margin: 0 auto;
-				padding: 1rem;
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 1rem;
+			}
+			/* One of the three is shown, by the status. */
+			[data-status='404'] .missing,
+			[data-status='503'] .unreachable,
+			[data-status='504'] .unreachable,
+			main:not([data-status='404'], [data-status='503'], [data-status='504']) .other {
+				display: flex;
+			}
+			.product {
+				font-weight: 700;
+			}
+			h1 {
+				font-size: 1.875rem;
+				font-weight: 600;
+				letter-spacing: -0.02em;
+				line-height: 1.1;
+			}
+			.lead,
+			.code {
+				color: var(--muted-foreground);
+				font-size: 0.90625rem;
+			}
+			.code {
+				font-size: 0.78125rem;
+			}
+			a {
+				display: inline-flex;
+				min-height: 52px;
+				align-items: center;
+				border-radius: 12px;
+				padding: 0 1.25rem;
+				background: var(--primary);
+				color: var(--primary-foreground);
+				font-size: 0.9375rem;
+				font-weight: 600;
+				text-decoration: none;
+			}
+			a:focus-visible {
+				outline: 2px solid var(--primary);
+				outline-offset: 2px;
 			}
 		</style>
 	</head>
 	<body>
-		<main>
-			<h1>%sveltekit.error.message%</h1>
-			<p>Error %sveltekit.status%. <a href="">Try again</a></p>
+		<main data-status="%sveltekit.status%">
+			<section class="missing">
+				<p class="product">Happy baby</p>
+				<h1>We can’t find that page</h1>
+				<p class="lead">It may not exist, or you may not have access to it.</p>
+				<p class="code">Error %sveltekit.status%</p>
+				<a href="/">Go to Home</a>
+			</section>
+			<section class="unreachable">
+				<p class="product">Happy baby</p>
+				<h1>The app can’t reach its server right now</h1>
+				<p class="lead">Your sign-in is kept. Try again in a moment.</p>
+				<p class="code">Error %sveltekit.status%</p>
+				<a href="">Try again</a>
+			</section>
+			<section class="other">
+				<p class="product">Happy baby</p>
+				<h1>Something went wrong</h1>
+				<p class="lead">Your sign-in is kept. Try again in a moment.</p>
+				<p class="code">Error %sveltekit.status%</p>
+				<a href="">Try again</a>
+			</section>
 		</main>
 	</body>
 </html>

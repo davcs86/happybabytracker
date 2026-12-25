@@ -107,3 +107,19 @@ Supersedes "the chart is server-built SVG; tapping a row or point is a link" for
   "{age label}: {age}", "{measure (unit)}: {value}, {nth} percentile", one line per percentile line
   "{nth}: {value}", and a 44 px link "Show this measurement" to `?sel=<id>`. A tap keeps it open; another
   tap releases it. Points are no longer links; table rows still are.
+
+## Owner decision 2026-12-24: the chart's key and its vertical axis
+
+- The key shows the child as the chart draws it: a line in the primary colour with one point on it. The baselines show
+  a plain grey line, which on the chart is the 50th percentile.
+- The vertical axis has its title above it, at the left: the measure with its unit, "Weight (kg)", as the tooltip and the
+  chart data name it. The horizontal axis keeps its title.
+
+## Owner decision 2026-12-24: Delete
+
+"Delete this measurement": the red outlined button of Dose and Course (DESIGN 4.5), and not the look drawn here.
+
+## Owner decision 2026-12-24: the name of the third tab
+
+The tab says "Head", so that all four tabs are full targets on a phone. Everywhere else, the chart and the forms, it is
+"Head circumference".

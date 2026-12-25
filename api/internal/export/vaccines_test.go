@@ -69,7 +69,7 @@ func TestVaccinationSection(t *testing.T) {
 	strs := renderSnap(t, snap, "2026-11-20", "vaccination")
 	text := joined(strs)
 
-	wantIn(t, "schedule", text, "Vaccination", "Schedule: "+us.Authority+", "+us.Edition, us.Attribution,
+	wantIn(t, "schedule", text, "Vaccines", "Schedule: "+us.Authority+", "+us.Edition, us.Attribution,
 		"Birth", "Hepatitis B, dose 1", "Given 2026-03-04",
 		"1-month vaccines", "Hepatitis B, dose 2", "Due from 2026-04-04 · overdue from 2026-06-04",
 		"Rotavirus, dose 1", "Dismissed: not needed",
@@ -89,12 +89,12 @@ func TestVaccinationSection(t *testing.T) {
 
 	none := vaccineSnap(nil, map[string]string{}, hepB, travel)
 	text = joined(renderSnap(t, none, "2026-11-20", "vaccination"))
-	wantIn(t, "no schedule", text, "Vaccination", noSchedule, "2026-03-04", "Hepatitis B", "Engerix-B", "LOT-77", "left thigh",
+	wantIn(t, "no schedule", text, "Vaccines", noSchedule, "2026-03-04", "Hepatitis B", "Engerix-B", "LOT-77", "left thigh",
 		"2026-10-02", "Other (product name required)", "Travel jab")
 	wantNotIn(t, "no schedule", text, "Schedule: ", "Overdue", "Given 2026-03-04", us.Attribution)
 
 	empty := joined(renderSnap(t, vaccineSnap(nil, map[string]string{}), "2026-11-20", "vaccination"))
-	wantIn(t, "empty", empty, "Vaccination "+noSchedule+" "+noVaccinations)
+	wantIn(t, "empty", empty, "Vaccines "+noSchedule+" "+noVaccinations)
 }
 
 func TestRecordSectionsUpToTo(t *testing.T) {
@@ -175,6 +175,15 @@ func TestVaccinationRangeEndingToday(t *testing.T) {
 	}
 }
 
+// The kid's rotavirus lines are due from 2026-05-04 and 2026-07-04.
+func TestVaccinationOldDoseOfADismissedLine(t *testing.T) {
+	snap := vaccineSnap(ptr("us"), map[string]string{"rotavirus-1": "given_unknown"}, func() (model.Administration, []model.VaccineDose) {
+		return administered("a1", "2026-05-06", []string{"rotavirus"}, nil, nil, nil)
+	})
+	text := renderAt(t, snap, "2026-11-01", "2026-11-20", renderNow)
+	wantIn(t, "old dose", text, "Rotavirus, dose 1 Given", "Rotavirus, dose 2 Overdue")
+}
+
 func TestVaccinationDismissalsAsOf(t *testing.T) {
 	today := time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC)
 	dismissedAt := func(at time.Time) store.ExportSnapshot {
@@ -217,6 +226,28 @@ func TestVaccinationDismissalsAsOf(t *testing.T) {
 		}
 		if got := strings.Contains(joined(pdfText(t, buf.Bytes())), dismissed); got != c.shown {
 			t.Errorf("New York, made %v: dismissal shown = %v, want %v", c.at, got, c.shown)
+		}
+	}
+}
+
+// The same ages as groupTitle's in ui/e2e/unit/vaccines.spec.ts, but for "Birth".
+func TestVaccineGroupTitle(t *testing.T) {
+	for _, c := range []struct {
+		age  vaccines.Age
+		want string
+	}{
+		{vaccines.Age{N: 0, Unit: vaccines.UnitDay}, "Birth"},
+		{vaccines.Age{N: 8, Unit: vaccines.UnitWeek}, "8-week vaccines"},
+		{vaccines.Age{N: 2, Unit: vaccines.UnitMonth}, "2-month vaccines"},
+		{vaccines.Age{N: 12, Unit: vaccines.UnitMonth}, "1-year vaccines"},
+		{vaccines.Age{N: 18, Unit: vaccines.UnitMonth}, "18-month vaccines"},
+		{vaccines.Age{N: 23, Unit: vaccines.UnitMonth}, "23-month vaccines"},
+		{vaccines.Age{N: 24, Unit: vaccines.UnitMonth}, "2-year vaccines"},
+		{vaccines.Age{N: 40, Unit: vaccines.UnitMonth}, "3-year 4-month vaccines"},
+		{vaccines.Age{N: 11, Unit: vaccines.UnitYear}, "11-year vaccines"},
+	} {
+		if got := groupTitle(c.age); got != c.want {
+			t.Errorf("groupTitle(%+v) = %q, want %q", c.age, got, c.want)
 		}
 	}
 }

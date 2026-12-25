@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [HB-46](../../README.md#hb-46) The product has three names | open |
-| minor | [HB-75](../../README.md#hb-75) One thing has several names | open |
+| minor | [HB-75](../../README.md#hb-75) One thing has several names | fixed |
 
 ## Screenshots
 

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { SECTION_HEADING } from '#lib/components/home.js';
 	import TimelineRow from '#lib/components/TimelineRow.svelte';
+	import { when } from '#lib/dates.js';
 	import { timelinePath } from '#lib/paths.js';
 	import type { TimelineItem, Units } from '#lib/types.js';
 
@@ -8,12 +9,14 @@
 		items,
 		kidId,
 		zone,
-		units
+		units,
+		now
 	}: {
 		items: TimelineItem[];
 		kidId: string;
 		zone: string;
 		units: Pick<Units, 'weight' | 'volume' | 'temp'>;
+		now: Date;
 	} = $props();
 </script>
 
@@ -34,7 +37,7 @@
 	{:else}
 		<ul class="flex flex-col gap-1.5">
 			{#each items as item (item.entry.id)}
-				<TimelineRow {item} {kidId} {zone} {units} />
+				<TimelineRow {item} {kidId} {zone} {units} at={when(item.at, now, zone)} />
 			{/each}
 		</ul>
 	{/if}

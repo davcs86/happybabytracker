@@ -1,4 +1,4 @@
-import { DEFAULT_TIME_ZONE } from './constants';
+import { DEFAULT_TIME_ZONE, MAX_FUTURE_SKEW_MINUTES } from './constants';
 import { todayIn } from './format';
 
 // The runtime's own check; the API (Go tzdata) stays the only validator of what is stored.
@@ -98,3 +98,7 @@ export function instantToLocalInput(instant: string, zone: string): string {
 export function formatClock(instant: string, zone: string): string {
 	return instantToLocalInput(instant, zone).slice(-5);
 }
+
+/** Whether an instant is later than an entry may be, by the API's own allowance. */
+export const isAhead = (instant: string, now = Date.now()) =>
+	Date.parse(instant) > now + MAX_FUTURE_SKEW_MINUTES * 60 * 1000;

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
 	import NotificationDevice from '#lib/components/NotificationDevice.svelte';
-	import { keepValues } from '#lib/components/field.js';
-	import { Alert, Button, buttonVariants, Card } from '@hom3lab/tenant-kit-ui';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
+	import { LEGEND_CLASS } from '#lib/components/field.js';
+	import { Alert, Button, buttonVariants, Card, loadAgain } from '@hom3lab/tenant-kit-ui';
 	import { PUSH_OFF_MESSAGE } from '#lib/constants.js';
 	import { notificationsSubscribePath } from '#lib/paths.js';
 	import {
@@ -13,6 +13,8 @@
 		isOtherKey,
 		subscriptionBody
 	} from '#lib/push.js';
+	import { PRODUCT } from '#lib/product.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -25,6 +27,8 @@
 		'Notifications are blocked for this site. Allow them in the browser’s settings, then try again.';
 	const NOT_TURNED_ON = 'Notifications could not be turned on. Try again.';
 	const DISMISSED = 'Notifications were not turned on. You can try again.';
+	const NOT_ENDED =
+		'Notifications are off, but this browser could not remove its own subscription. Nothing is sent to it.';
 	const OTHER_KEY = 'Turn notifications off and on again on this device.';
 	const RESEND_FAILED =
 		'This device could not be checked with the server. Reload the page to try again.';
@@ -41,9 +45,7 @@
 	const current = $derived(data.devices.find((d) => d.id === data.currentDeviceId) ?? null);
 	const others = $derived(data.devices.filter((d) => d.id !== data.currentDeviceId));
 
-	const saved = $derived(
-		(form?.action === 'device' || form?.action === 'ntfy_kids') && form && 'saved' in form
-	);
+	const forms = pageForms();
 	const pageError = $derived(
 		form && 'field' in form && (!form.field || form.field === 'kid') && 'message' in form
 			? form.message
@@ -104,7 +106,7 @@
 				userVisibleOnly: true,
 				applicationServerKey: serverKey
 			});
-			if (await send(sub)) await invalidateAll();
+			if (await send(sub)) loadAgain();
 		} catch {
 			problem = NOT_TURNED_ON;
 		} finally {
@@ -125,7 +127,7 @@
 				problem = OTHER_KEY;
 				return;
 			}
-			if (await send(sub)) await invalidateAll();
+			if (await send(sub)) loadAgain();
 			else problem = RESEND_FAILED;
 		} catch {
 			problem = RESEND_FAILED;
@@ -133,12 +135,18 @@
 	}
 
 	// Without this, the next visit would not know the device is gone but the browser would stay subscribed.
+	// Turned on again before it has ended, the browser would end the new subscription with the old one.
 	async function forget() {
+		problem = null;
+		busy = true;
 		try {
 			const registration = await navigator.serviceWorker.getRegistration();
 			await (await registration?.pushManager.getSubscription())?.unsubscribe();
 		} catch {
 			// The device is already removed on the server; nothing is sent to it.
+			problem = NOT_ENDED;
+		} finally {
+			busy = false;
 		}
 	}
 
@@ -158,7 +166,7 @@
 </script>
 
 <svelte:head>
-	<title>Notifications · happybabytracker</title>
+	<title>Notifications · {PRODUCT}</title>
 </svelte:head>
 
 <div
@@ -168,8 +176,9 @@
 		<h1>Notifications</h1>
 		<div aria-hidden="true" class="mt-0.5 border-t"></div>
 	</div>
-	{#if saved}<Alert.Root role="status" class="xl:col-span-2">Saved</Alert.Root>{/if}
-	{#if pageError}<Alert.Root role="alert" class="xl:col-span-2">{pageError}</Alert.Root>{/if}
+	{#if pageError}<Alert.Root variant="destructive" role="alert" class="xl:col-span-2">
+			{pageError}
+		</Alert.Root>{/if}
 
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
 		{#if data.push.enabled}
@@ -189,9 +198,15 @@
 					<p class="text-[14.5px] leading-normal">This browser cannot receive notifications.</p>
 				{:else if support !== 'ios'}
 					{#if support === 'ready'}
-						<Button type="button" disabled={busy} aria-describedby="enable-help" onclick={enable}
-							>Turn on notifications on this device</Button
+						<Button
+							type="button"
+							disabled={busy}
+							aria-describedby="enable-help"
+							class="whitespace-normal"
+							onclick={enable}
 						>
+							Turn on notifications on this device
+						</Button>
 					{/if}
 					<p
 						id="enable-help"
@@ -200,10 +215,7 @@
 						Turning on notifications needs JavaScript, and the browser asks for your permission.
 					</p>
 				{/if}
-				<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
-					{PUSH_SIGN_OUT_SENTENCE}
-				</p>
-				{#if problem}<Alert.Root role="alert">{problem}</Alert.Root>{/if}
+				{#if problem}<Alert.Root variant="destructive" role="alert">{problem}</Alert.Root>{/if}
 			</Card.Root>
 			{#if others.length}
 				<Card.Root role="region" aria-labelledby="other-devices-heading" class="gap-3 p-4">
@@ -267,13 +279,11 @@
 					<form
 						method="POST"
 						action="?/ntfy_kids"
-						class="flex flex-col gap-2.5"
-						use:enhance={keepValues}
+						class="group/kids flex flex-col gap-2.5"
+						use:enhance={forms.stays({ at: 'kids', repeats: true })}
 					>
 						<fieldset class="flex flex-col">
-							<legend class="mb-1 text-[13px] text-muted-foreground"
-								>Reminders through ntfy for</legend
-							>
+							<legend class={LEGEND_CLASS}>Reminders through ntfy for</legend>
 							{#each data.kids as kid (kid.id)}
 								<label
 									class="flex min-h-11 items-center gap-3 text-[15px] [overflow-wrap:anywhere]"
@@ -288,10 +298,16 @@
 								</label>
 							{/each}
 						</fieldset>
+						<!-- CSS shows it while no box is ticked, so this works without JavaScript. -->
+						<p class="text-[13.5px] leading-normal group-has-checked/kids:hidden">
+							No child is chosen, so no reminders are sent.
+						</p>
+						<SaveAlert told={forms.told('kids')} />
 						<Button type="submit">Save</Button>
 					</form>
+					<SaveAlert told={forms.told()} />
 					<div class="flex flex-wrap items-start gap-2">
-						<form method="POST" action="?/ntfy_off" use:enhance>
+						<form method="POST" action="?/ntfy_off" use:enhance={forms.stays()}>
 							<Button type="submit" variant="outline">Turn off ntfy</Button>
 						</form>
 						<!-- Two steps without JavaScript: the button exists only inside the opened details. -->
@@ -306,24 +322,21 @@
 								method="POST"
 								action="?/ntfy_regenerate"
 								class="mt-2 flex flex-col gap-3 rounded-xl border-[1.5px] border-destructive bg-card p-3"
-								use:enhance
+								use:enhance={forms.stays()}
 							>
 								<p class="text-sm leading-normal">
 									The current topic stops working. Subscribe to the new topic in the ntfy app again.
-									{SIGN_OUT_SENTENCE}
 								</p>
 								<Button type="submit" variant="destructive">Yes, create a new topic</Button>
 							</form>
 						</details>
 					</div>
 				{:else}
-					<form method="POST" action="?/ntfy_on" use:enhance>
+					<SaveAlert told={forms.told()} />
+					<form method="POST" action="?/ntfy_on" use:enhance={forms.stays()}>
 						<Button type="submit" class="w-full">Turn on ntfy</Button>
 					</form>
 				{/if}
-				<p class="text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground">
-					{SIGN_OUT_SENTENCE}
-				</p>
 			</Card.Root>
 		{:else if data.ntfy.hasTopic}
 			<Card.Root role="region" aria-labelledby="ntfy-heading" class="gap-3 p-4">
@@ -331,7 +344,8 @@
 				<p class="text-sm leading-normal">
 					A topic from earlier is still stored for your account. Remove it.
 				</p>
-				<form method="POST" action="?/ntfy_off" use:enhance>
+				<SaveAlert told={forms.told()} />
+				<form method="POST" action="?/ntfy_off" use:enhance={forms.stays()}>
 					<Button type="submit" variant="outline">Remove the stored topic</Button>
 				</form>
 			</Card.Root>
@@ -343,4 +357,11 @@
 			</p>
 		{/if}
 	</div>
+	{#if data.push.enabled || data.ntfy.enabled}
+		<p
+			class="text-[13.5px] leading-normal [overflow-wrap:anywhere] text-muted-foreground xl:col-span-2"
+		>
+			{data.ntfy.enabled ? SIGN_OUT_SENTENCE : PUSH_SIGN_OUT_SENTENCE}
+		</p>
+	{/if}
 </div>

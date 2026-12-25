@@ -71,21 +71,21 @@ export const MODULE_REGISTRY = [
 	},
 	{
 		id: 'feeding',
-		label: 'Feeding',
+		label: 'Solids',
 		timeline: 'meal',
 		tracker: {
 			kind: 'meals',
 			label: 'Solids',
-			title: { log: 'Log a meal', edit: 'Edit meal' },
+			title: { log: 'Log solids', edit: 'Edit solids' },
 			timer: false
 		}
 	},
 	{ id: 'milestones', label: 'Milestones' },
 	{ id: 'growth', label: 'Growth' },
-	{ id: 'vaccination', label: 'Vaccination' },
+	{ id: 'vaccination', label: 'Vaccines' },
 	{
 		id: 'sickness',
-		label: 'Sickness',
+		label: 'Symptoms',
 		timeline: 'symptom',
 		tracker: {
 			kind: 'symptoms',

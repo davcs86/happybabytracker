@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { todayIn } from '../src/lib/format';
 import { instantToLocalInput } from '../src/lib/time-zone';
 import { expectAccessible } from './accessible';
@@ -13,6 +13,8 @@ import {
 	pathOf,
 	pageAs,
 	parentsTest as test,
+	PHONE,
+	searchOf,
 	setUnits,
 	share,
 	signedInParent,
@@ -39,7 +41,7 @@ const field = (page: Page, label: string) => page.getByLabel(label, { exact: tru
 const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true }).click();
 const TIMELINE_DAY = /\/timeline\?from=(\d{4}-\d{2}-\d{2})&to=\1$/;
 async function onTimeline(page: Page) {
-	await page.waitForURL(TIMELINE_DAY);
+	await page.waitForURL((u) => TIMELINE_DAY.test(u.pathname + searchOf(u)));
 	await expect(page.getByRole('heading', { name: 'Timeline', level: 1 })).toBeVisible();
 }
 
@@ -90,7 +92,7 @@ const CASES: Case[] = [
 	},
 	{
 		kind: 'meals',
-		heading: 'Log a meal',
+		heading: 'Log solids',
 		create: async (page) => {
 			await field(page, 'What').fill('Rice');
 			await field(page, 'Reaction').fill('liked it');
@@ -363,7 +365,7 @@ test.describe('as Ana', () => {
 		await untilHydrated(field(page, 'Volume'));
 		await field(page, 'Volume').fill('100');
 		await save(page);
-		for (const name of ['Breast milk', 'Formula', "Cow's milk", 'Other']) {
+		for (const name of ['Breast milk', 'Formula', 'Cow’s milk', 'Other']) {
 			await expectFieldError(page.getByRole('checkbox', { name }), 'Choose at least one');
 		}
 		await expect(field(page, 'Volume')).toHaveValue('100');
@@ -582,17 +584,17 @@ test.describe('as Ana', () => {
 		await deleteEntry(other);
 		await other.close();
 		await save(page);
-		await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 	});
 
-	test('the Sickness tile of a kid over 24 months opens the symptom form, not another', async ({
+	test('the Symptoms tile of a kid over 24 months opens the symptom form, not another', async ({
 		page
 	}) => {
 		const kid = await addKid(page, { name: 'Leo', birthDate: daysAgo(800) });
 		await openSheet(
 			page,
 			`/kids/${kid.id}`,
-			(p) => p.getByRole('link', { name: 'Sickness', exact: true }),
+			(p) => p.getByRole('link', { name: 'Symptoms', exact: true }),
 			'Log a symptom'
 		);
 		await expect(page).toHaveURL(`/kids/${kid.id}/log/symptoms`);
@@ -674,7 +676,9 @@ test.describe('as Ana', () => {
 			const hop = await (await landed).request().redirectedFrom()?.response();
 			const today = todayIn('UTC');
 			expect(hop?.status()).toBe(303);
-			expect(hop?.headers()['location']).toBe(`/kids/${kid.id}/timeline?from=${today}&to=${today}`);
+			expect(hop?.headers()['location']).toBe(
+				`/kids/${kid.id}/timeline?from=${today}&to=${today}&saved=Entry+added`
+			);
 			await expect(page.getByText(/Bottle 90 ml, breast milk \+ formula/)).toBeVisible();
 			await expect(page.getByText('no script')).toBeVisible();
 		});
@@ -866,11 +870,74 @@ test('editing only the note sends no volume and no time; an edited amount sends 
 // ---- The advanced bottle: a volume per source. Every save waits for its response ----
 
 const ADVANCED = '?advanced=1';
+/** Opens a tile's sheet from the child's Home, at a phone's width. */
+async function openTile(page: Page, kid: string, tile: string, title: string) {
+	await page.setViewportSize(PHONE);
+	await page.goto(`/kids/${kid}`);
+	await page.waitForLoadState('networkidle');
+	const link = page.getByRole('region', { name: 'Quick log' }).getByRole('link', { name: tile });
+	await link.click();
+	const sheet = page.getByRole('dialog', { name: title });
+	await expect(sheet).toBeVisible();
+	return sheet;
+}
+
+test.describe('the head of a log sheet', () => {
+	const top = async (l: Locator) => (await l.boundingBox())!.y;
+
+	for (const [tile, title, link] of [
+		['Bottle', 'Log a bottle', 'Advanced: volume per source'],
+		['Diaper', 'Log a diaper', null]
+	] as const) {
+		test(`${title}: the first field starts ${link ? 112 : 82} px under the title`, async ({
+			page
+		}) => {
+			await signedInParent(page);
+			const kid = await addKid(page);
+			const sheet = await openTile(page, kid.id, tile, title);
+			const head = await top(sheet.locator('[data-slot="sheet-header"]'));
+			const first = sheet.locator('label').filter({ hasText: /^\s*Time\s*$/ });
+			expect(Math.abs((await top(first)) - head - (link ? 112 : 82))).toBeLessThanOrEqual(2);
+			if (link) {
+				expect((await sheet.getByRole('link', { name: link }).boundingBox())!.height).toBe(44);
+				await sheet.getByRole('link', { name: link }).click();
+				await expect(sheet.getByRole('link', { name: 'Use one total' })).toBeVisible();
+				expect(
+					(await sheet.getByRole('link', { name: 'Use one total' }).boundingBox())!.height
+				).toBe(44);
+			}
+			await expectAccessible(page);
+		});
+	}
+});
+
+test('the message after a log says what was logged', async ({ page }) => {
+	await signedInParent(page);
+	const kid = await addKid(page);
+	const said = async (sheet: Locator, message: string) => {
+		await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(
+			page.locator('[data-sonner-toast]').getByText(message, { exact: true })
+		).toBeVisible();
+		await expect(sheet).toHaveCount(0);
+	};
+	const bottle = await openTile(page, kid.id, 'Bottle', 'Log a bottle');
+	await bottle.getByRole('checkbox', { name: 'Formula' }).check();
+	await bottle.getByLabel('Volume', { exact: true }).fill('120');
+	await said(bottle, 'Bottle logged · 120 ml');
+	const diaper = await openTile(page, kid.id, 'Diaper', 'Log a diaper');
+	await diaper.getByRole('radio', { name: 'Wet' }).check();
+	await said(diaper, 'Diaper logged · wet');
+	const solids = await openTile(page, kid.id, 'Solids', 'Log solids');
+	await solids.getByLabel('What', { exact: true }).fill('banana');
+	await said(solids, 'Solids logged · banana');
+});
+
 const SIMPLE_LINK = 'Advanced: volume per source';
 const ONE_TOTAL = 'Use one total';
 const SOURCES_HINT = 'Saving one total replaces the volumes per source';
 const SOURCE_MESSAGE = 'Enter a volume for each source you ticked';
-const CONTENTS = ['Breast milk', 'Formula', "Cow's milk", 'Other'];
+const CONTENTS = ['Breast milk', 'Formula', 'Cow’s milk', 'Other'];
 const box = (page: Page, name: string) => page.getByRole('checkbox', { name, exact: true });
 
 /** A bottle of breast milk 60 and formula 90 ml, typed per source. */
@@ -941,7 +1008,7 @@ test.describe('the advanced bottle form', () => {
 		await expect(page.getByRole('link', { name: ONE_TOTAL })).toBeVisible();
 		await expect(field(page, 'Breast milk volume')).toHaveValue('60');
 		await expect(field(page, 'Formula volume')).toHaveValue('90');
-		await expect(field(page, "Cow's milk volume")).toBeHidden();
+		await expect(field(page, 'Cow’s milk volume')).toBeHidden();
 		await expect(box(page, 'Other')).not.toBeChecked();
 		await expect(page.getByText('Total: 150 ml')).toBeVisible();
 		await expectAccessible(page);
@@ -2245,6 +2312,15 @@ test.describe('the sickness tracker', () => {
 		await page.goto(logUrl('symptoms', kid.id));
 		await saveAndWait(page);
 		await expectFieldError(field(page, 'Symptom'), 'Choose a symptom');
+		// The refused select has the border of a refused field.
+		const [select, message] = await Promise.all([
+			field(page, 'Symptom').evaluate((e) => getComputedStyle(e).borderTopColor),
+			page
+				.getByRole('alert')
+				.getByText('Choose a symptom')
+				.evaluate((e) => getComputedStyle(e).color)
+		]);
+		expect(select).toBe(message);
 		await expectAccessible(page);
 	});
 

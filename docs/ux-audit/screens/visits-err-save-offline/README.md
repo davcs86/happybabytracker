@@ -12,8 +12,8 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-82](../../README.md#hb-82) A failed save in a long sheet is told out of sight | open |
-| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
+| major | [HB-82](../../README.md#hb-82) A failed save in a long sheet is told out of sight | fixed |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | fixed |
 
 ## Screenshots
 

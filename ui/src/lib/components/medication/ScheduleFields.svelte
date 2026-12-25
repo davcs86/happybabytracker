@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Field from '#lib/components/entry/Field.svelte';
-	import { ERROR_CLASS } from '#lib/components/field.js';
+	import { ERROR_CLASS, LEGEND_CLASS } from '#lib/components/field.js';
 	import { Input } from '@hom3lab/tenant-kit-ui';
 	import { MAX_EVERY_HOURS, MAX_SCHEDULE_TIMES, MIN_EVERY_HOURS } from '#lib/constants.js';
 
@@ -30,9 +30,7 @@
 
 <!-- CSS shows the fields of the chosen kind, so this works without JavaScript. -->
 <fieldset class="group/schedule flex min-w-0 flex-col gap-2">
-	<legend id="{prefix}course-schedule-legend" class="mb-1 p-0 text-[13px] text-muted-foreground"
-		>Schedule</legend
-	>
+	<legend id="{prefix}course-schedule-legend" class={LEGEND_CLASS}>Schedule</legend>
 	<div
 		role="radiogroup"
 		aria-labelledby="{prefix}course-schedule-legend"

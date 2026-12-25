@@ -38,6 +38,17 @@ const MS_PER_SECOND = 1000;
 // The minutes a finished session's seconds pre-fill; never rounded up, so an unchanged edit fits its span.
 export const floorMinutes = (seconds: number) => Math.floor(seconds / SECONDS_PER_MINUTE);
 
+// Whole millilitres, or fluid ounces with up to two decimals (point or comma) as hundredths of an ounce.
+export function volumeAmount(unit: VolumeUnit, text: string): number | null {
+	const m = (unit === 'ml' ? /^(\d+)$/ : /^(\d+)(?:[.,](\d{1,2}))?$/).exec(text.trim());
+	if (!m) return null;
+	const n =
+		unit === 'ml'
+			? Number(m[1])
+			: Number(m[1]) * HUNDREDTHS_PER_FLOZ + Number((m[2] ?? '').padEnd(2, '0'));
+	return Number.isSafeInteger(n) ? n : null;
+}
+
 // The route matcher admits only the eight tracker names, so a path parameter that got here is one.
 export const trackerOf = (param: string) => param as TrackerKind;
 
@@ -375,4 +386,24 @@ export function editValues(
 		unit: units.volume,
 		note: { note: entry.note ?? '' }
 	});
+}
+
+// What the create action makes the same entry from: each amount in the unit it was typed in, where alone it is exact.
+export function restoreValues(
+	kind: TrackerKind,
+	entry: Entry,
+	zone: string,
+	units: FormUnits
+): Record<string, string> {
+	const typed = entry as Partial<Pick<TrackerEntries['bottles'], 'volume'>> &
+		Partial<Pick<TrackerEntries['symptoms'], 'temperature'>>;
+	const values = editValues(kind, entry, zone, {
+		...units,
+		volume: typed.volume?.typed_unit ?? units.volume,
+		temp: typed.temperature?.typedUnit ?? units.temp
+	});
+	return {
+		...Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value)])),
+		advanced: isAdvanced(kind, null, entry) ? '1' : ''
+	};
 }

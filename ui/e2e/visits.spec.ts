@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { VISIT_KIND_LABEL } from '../src/lib/constants';
+import { when } from '../src/lib/dates';
 import { instantToLocalInput } from '../src/lib/time-zone';
 import type { VisitKind } from '../src/lib/types';
-import { visitWhen, visitWhenLong } from '../src/lib/visits';
 import { expectAccessible } from './accessible';
 import {
 	asParent,
@@ -13,9 +13,12 @@ import {
 	openSheet,
 	parentSession,
 	postRedirect,
+	searchOf,
 	setModules,
 	share,
+	slowly,
 	submit,
+	tapTwice,
 	untilHydrated,
 	type ParentSession
 } from './hbt';
@@ -156,7 +159,7 @@ async function seedOutcome(page: Page, kid: Kid, v: Visit, o: Outcome) {
 
 // A row is named by its visible text: the kind, the date and time, then the provider and the badge.
 const rowName = (v: Pick<Visit, 'kind' | 'starts_at'>, kid: Kid) => {
-	const start = `${VISIT_KIND_LABEL[v.kind]} ${visitWhen(v.starts_at, kid.timeZone)}`;
+	const start = `${VISIT_KIND_LABEL[v.kind]} ${when(v.starts_at, new Date(), kid.timeZone)}`;
 	return new RegExp(`^${start.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`);
 };
 const group = (page: Page, name: 'Upcoming' | 'Past') =>
@@ -171,7 +174,7 @@ const toast = (page: Page, text: string) =>
 	page.locator('[data-sonner-toast]').filter({ hasText: text });
 
 async function onList(page: Page, kid: Kid) {
-	await page.waitForURL(new RegExp(`${listUrl(kid)}$`));
+	await page.waitForURL((u) => u.pathname === listUrl(kid) && searchOf(u) === '');
 	await expect(page.getByRole('heading', { level: 1, name: 'Medical visits' })).toBeVisible();
 }
 async function onVisit(page: Page, label: string) {
@@ -237,7 +240,9 @@ test('an empty list invites to add a visit', async ({ page }) => {
 	const kid = await mia(page);
 	await page.goto(listUrl(kid));
 	await onList(page, kid);
-	await expect(page.getByText('No visits yet.')).toBeVisible();
+	const empty = page.locator('[data-slot=empty-state]', { hasText: 'No visits yet' });
+	await expect(empty).toHaveCSS('border-style', 'dashed');
+	await expect(empty.getByRole('link', { name: 'Add a visit' })).toBeVisible();
 	await expect(addLink(page)).toHaveCount(1);
 	await expect(addLink(page)).toHaveAttribute('data-drawer', 'Add a visit');
 	await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(0);
@@ -299,7 +304,7 @@ test('add a visit in a sheet: it closes, says so and the list shows the visit', 
 	await rowsOf(page, 'Upcoming').first().click();
 	await onVisit(page, 'Dental visit');
 	await expect(
-		page.getByText(visitWhenLong({ startsAt: at, durationMin: 30 }, kid.timeZone), { exact: true })
+		page.getByText(`${when(at, new Date(), kid.timeZone)} · 30 min`, { exact: true })
 	).toBeVisible();
 	await expect(page.getByText('Dr. Lee · 12 Main St', { exact: true })).toBeVisible();
 	await expect(page.getByText('Reason: Check-up', { exact: true })).toBeVisible();
@@ -372,7 +377,7 @@ test.describe('without JavaScript', () => {
 		await expect(page).toHaveURL(editUrl(kid, v.id));
 		await field(page, 'Length (minutes)').fill('45');
 		await save(page);
-		await expect(page).toHaveURL(visitUrl(kid, v.id));
+		await expect(page).toHaveURL(`${visitUrl(kid, v.id)}?saved=Visit+saved`);
 		await expect(page.getByText(/· 45 min$/)).toBeVisible();
 
 		await submit(page.getByRole('button', { name: 'Cancel visit' }));
@@ -398,7 +403,7 @@ test('the visit page shows the visit on the kid’s clock with its actions', asy
 	await onVisit(page, 'Specialist visit');
 	await expect(page.getByText('Upcoming', { exact: true })).toBeVisible();
 	await expect(
-		page.getByText(visitWhenLong({ startsAt: v.starts_at, durationMin: 45 }, LEO.timeZone), {
+		page.getByText(`${when(v.starts_at, new Date(), LEO.timeZone)} · 45 min`, {
 			exact: true
 		})
 	).toBeVisible();
@@ -449,13 +454,27 @@ test('the edit page opened directly keeps the stored start and its Cancel return
 	await save(page);
 	await expect(page).toHaveURL(visitUrl(kid, v.id));
 	await expect(
-		page.getByText(visitWhenLong({ startsAt: v.starts_at, durationMin: 30 }, kid.timeZone), {
+		page.getByText(`${when(v.starts_at, new Date(), kid.timeZone)} · 30 min`, {
 			exact: true
 		})
 	).toBeVisible();
 	await page.goto(editUrl(kid, v.id));
 	await page.getByRole('link', { name: 'Cancel' }).click();
 	await expect(page).toHaveURL(visitUrl(kid, v.id));
+});
+
+// Restore visit comes where Cancel visit was: a second tap there would take the first one back.
+test('a second tap on Cancel visit does not restore it', async ({ page }) => {
+	const kid = await mia(page);
+	const v = await seedVisit(page, kid, { starts_at: days(3) });
+	await page.goto(visitUrl(kid, v.id));
+	await page.waitForLoadState('networkidle');
+	await slowly(page, 40);
+	await tapTwice(page, page.getByRole('button', { name: 'Cancel visit' }), 500);
+	await expect(toast(page, 'Visit cancelled')).toBeVisible();
+	await page.waitForTimeout(1500);
+	await page.reload();
+	await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
 });
 
 test('cancel and restore a visit, each with its toast', async ({ page }) => {
@@ -485,6 +504,9 @@ test('a visit with an outcome cannot be cancelled, and shows what was recorded',
 }) => {
 	const kid = await mia(page);
 	const v = await seedVisit(page, kid, { starts_at: days(-2), kind: 'sick' });
+	// A page opened before the outcome still offers the cancel, and the server refuses it.
+	const older = await page.context().newPage();
+	await older.goto(visitUrl(kid, v.id));
 	await seedOutcome(page, kid, v, {
 		notes: 'Healthy.',
 		kg: '6.4',
@@ -514,13 +536,16 @@ test('a visit with an outcome cannot be cancelled, and shows what was recorded',
 	);
 	await expectAccessible(page);
 
-	await submit(page.getByRole('button', { name: 'Cancel visit' }));
-	await expect(page.getByRole('alert')).toHaveText(
+	await expect(page.getByRole('button', { name: 'Cancel visit' })).toHaveCount(0);
+
+	await submit(older.getByRole('button', { name: 'Cancel visit' }));
+	await expect(older.getByRole('alert')).toHaveText(
 		'This visit has notes or records from the visit. Remove them first, or delete the visit.'
 	);
-	await expect(page.getByText('Past', { exact: true })).toBeVisible();
-	await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
-	await expectAccessible(page);
+	await expect(older.getByText('Past', { exact: true })).toBeVisible();
+	await expect(older.locator('[data-sonner-toast]')).toHaveCount(0);
+	await expectAccessible(older);
+	await older.close();
 });
 
 test('a guardian sees the switched-off card with a link to the modules page, and no list, add link or nav entry', async ({
@@ -627,13 +652,13 @@ test('a visit gone under an open edit form or an open delete confirm is the 404 
 	await postRedirect(page, `${visitUrl(kid, first.id)}?/delete`, {});
 	await field(page, 'Reason (optional)').fill('too late');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 
 	await page.goto(visitUrl(kid, second.id));
 	await openConfirm(page);
 	await postRedirect(page, `${visitUrl(kid, second.id)}?/delete`, {});
 	await page.getByRole('button', { name: 'Yes, delete this visit' }).click();
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 });
 
 // Delete and the calendar file.
@@ -702,6 +727,101 @@ async function expectRecords(page: Page, kid: Kid, kept: boolean) {
 	}
 }
 
+test('a visit’s notes and records come before its buttons on a phone, beside them on a wide screen', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	const v = await seedVisit(page, kid, { starts_at: days(-2), kind: 'sick' });
+	await seedOutcome(page, kid, v, { notes: 'Ears are clear.', kg: '6.4' });
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(visitUrl(kid, v.id));
+	const boxes = () =>
+		Promise.all(
+			[
+				page.getByRole('heading', { level: 1 }),
+				page.getByRole('heading', { name: 'After the visit' }),
+				page.getByRole('heading', { name: 'Recorded at this visit' }),
+				editLink(page),
+				confirmOf(page).locator('summary')
+			].map(async (l) => (await l.boundingBox())!)
+		);
+	const phone = await boxes();
+	expect(phone.map((b) => b.y)).toEqual(phone.map((b) => b.y).sort((a, b) => a - b));
+	await expectAccessible(page);
+
+	await page.setViewportSize({ width: 1280, height: 800 });
+	// The notes move in the page as the window grows, so the boxes are read again until they stand still.
+	await expect(async () => {
+		const [title, notes, records, edit, remove] = await boxes();
+		expect(edit.x).toBe(title.x);
+		expect(remove.x).toBe(title.x);
+		expect(notes.x).toBeGreaterThan(edit.x + edit.width);
+		expect(records.x).toBe(notes.x);
+		expect(Math.abs(notes.y - edit.y)).toBeLessThan(24);
+	}).toPass();
+});
+
+test('the keyboard reaches a visit’s records before its buttons on a phone, after them on a wide screen', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	const v = await seedVisit(page, kid, { starts_at: days(-2), kind: 'sick' });
+	await seedOutcome(page, kid, v, { notes: 'Ears are clear.', kg: '6.4' });
+	const record = page.getByRole('main').getByRole('link', { name: /^Growth/ });
+	const removal = confirmOf(page).locator('summary');
+	// The three in the order that Tab reaches them, from the heading on.
+	const order = async () => {
+		await page.goto(visitUrl(kid, v.id));
+		await page.waitForLoadState('networkidle');
+		await page.getByRole('heading', { level: 1 }).click();
+		const seen: string[] = [];
+		for (let i = 0; i < 8 && seen.length < 3; i++) {
+			await page.keyboard.press('Tab');
+			for (const [name, l] of [
+				['Edit', editLink(page)],
+				['record', record],
+				['Delete', removal]
+			] as const) {
+				if (await l.evaluate((e) => e === document.activeElement)) seen.push(name);
+			}
+		}
+		return seen;
+	};
+	await page.setViewportSize({ width: 390, height: 844 });
+	expect(await order()).toEqual(['record', 'Edit', 'Delete']);
+	await page.setViewportSize({ width: 1280, height: 800 });
+	expect(await order()).toEqual(['Edit', 'Delete', 'record']);
+	await expect(record).toHaveCount(1);
+});
+
+test('restoring a visit right after cancelling it shows one toast', async ({ page }) => {
+	const kid = await mia(page);
+	const v = await seedVisit(page, kid, { starts_at: days(3) });
+	await page.goto(visitUrl(kid, v.id));
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('button', { name: 'Cancel visit' }).click();
+	await expect(toast(page, 'Visit cancelled')).toBeVisible();
+	await page.getByRole('button', { name: 'Restore visit' }).click();
+	await expect(toast(page, 'Visit restored')).toBeVisible();
+	await expect(page.locator('[data-sonner-toast]')).toHaveCount(1);
+});
+
+test('Save and Cancel share the row of the visit sheets on a wide screen', async ({ page }) => {
+	const kid = await mia(page);
+	const v = await seedVisit(page, kid, { starts_at: days(3) });
+	await page.setViewportSize({ width: 1280, height: 800 });
+	for (const [from, link, title] of [
+		[listUrl(kid), addLink, 'Add a visit'],
+		[visitUrl(kid, v.id), editLink, 'Edit visit']
+	] as const) {
+		const sheet = await openSheet(page, from, link, title);
+		const button = async (name: string) =>
+			(await sheet.getByRole('button', { name, exact: true }).last().boundingBox())!.width;
+		expect(Math.abs((await button('Save')) - (await button('Cancel')))).toBeLessThan(2);
+		expect(await button('Save')).toBeGreaterThan(180);
+	}
+});
+
 test('delete a visit with its records: the confirm names them and they go with it', async ({
 	page
 }) => {
@@ -766,7 +886,7 @@ test('a visit with nothing recorded says the delete takes only the visit; Cancel
 	await submit(page.getByRole('button', { name: 'Yes, delete this visit' }));
 	await onList(page, kid);
 	await expect(toast(page, 'Visit deleted')).toBeVisible();
-	await expect(page.getByText('No visits yet.')).toBeVisible();
+	await expect(page.getByText('No visits yet')).toBeVisible();
 });
 
 test('an upcoming visit downloads its calendar file, without details unless chosen', async ({

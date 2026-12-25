@@ -1,18 +1,21 @@
-import { fail } from '@sveltejs/kit';
 import type { ApiResult } from './hbt-api';
 import { failAction } from './outcome';
+import { fieldsFailure, readResult, type Refusal } from './refused';
 import {
 	DEFAULT_GROWTH_SOURCE,
 	DEFAULT_TIME_ZONE,
 	GESTATION_DAYS,
 	GESTATION_WEEKS,
+	GROWTH_SOURCE_LABEL,
 	KID_MIN_BIRTH_DATE,
 	KID_NAME_MAX_LEN,
 	MAX_REMINDER_OVERDUE_MINUTES,
 	MIN_REMINDER_OVERDUE_MINUTES,
-	TUMMY_GOAL
+	TUMMY_GOAL,
+	VACCINE_SCHEMA_LABEL
 } from '../constants';
 import { coverageHint } from '../growth';
+import { todayInOrUtc } from '../time-zone';
 import type { GrowthSourceInfo, Kid, KidInput, VaccineSchemaInfo } from '../types';
 
 export type KidField =
@@ -77,6 +80,12 @@ export function kidValues(kid?: Kid): KidFormValues {
 	};
 }
 
+function validBirthDate(s: string, zone: string): boolean {
+	const real =
+		/^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toJSON()?.slice(0, 10) === s;
+	return real && s >= KID_MIN_BIRTH_DATE && s <= todayInOrUtc(zone);
+}
+
 const wholeNumber = (s: string) => (/^\d{1,3}$/.test(s) ? Number(s) : null);
 
 const overdueMinutes = (s: string) => {
@@ -93,13 +102,10 @@ const tummyGoalMinutes = (s: string) => {
 		: null;
 };
 
+// Name, birth date and sex are checked here too, so that a form names them beside its other faults.
 // With "Born early?" off the gestation is sent as null, which clears it on PATCH; a form without a growth
 // source or schedule field keeps the stored one, and a blank schedule sends null (no schedule).
-export function readKidForm(form: FormData): {
-	values: KidFormValues;
-	input: KidInput | null;
-	field: KidField | null;
-} {
+export function readKidForm(form: FormData) {
 	const text = (k: string) => String(form.get(k) ?? '');
 	const values: KidFormValues = {
 		name: text('name'),
@@ -116,25 +122,29 @@ export function readKidForm(form: FormData): {
 		tummyGoal: text('tummy_goal_minutes').trim(),
 		tummyGoalOriginal: text('tummy_goal_minutes_original')
 	};
+	const refusals: Refusal[] = [];
+	const bad = (field: KidField) => void refusals.push({ field });
+	const name = [...values.name.trim()].length;
+	if (name < 1 || name > KID_NAME_MAX_LEN) bad('name');
+	if (!validBirthDate(values.birthDate, values.timeZone)) bad('birth_date');
+	if (values.sex !== 'female' && values.sex !== 'male') bad('sex');
 	const weeks = values.bornEarly ? wholeNumber(values.weeks) : null;
 	const days = values.bornEarly ? wholeNumber(values.days) : null;
-	if (values.bornEarly && weeks === null) return { values, input: null, field: 'gestation_weeks' };
-	if (values.bornEarly && days === null) return { values, input: null, field: 'gestation_days' };
+	if (values.bornEarly && weeks === null) bad('gestation_weeks');
+	if (values.bornEarly && days === null) bad('gestation_days');
 	// Unchanged against the hidden original is checked before the range: a stored value outside it must not block.
 	const overdueChanged =
 		form.get('reminder_overdue_minutes') !== null &&
 		(form.get('reminder_overdue_minutes_original') === null ||
 			values.reminderOverdue !== values.reminderOverdueOriginal);
 	const overdue = overdueChanged ? overdueMinutes(values.reminderOverdue) : null;
-	if (overdueChanged && overdue === null) {
-		return { values, input: null, field: 'reminder_overdue_minutes' };
-	}
+	if (overdueChanged && overdue === null) bad('reminder_overdue_minutes');
 	const goalChanged =
 		form.get('tummy_goal_minutes') !== null &&
 		(form.get('tummy_goal_minutes_original') === null ||
 			values.tummyGoal !== values.tummyGoalOriginal);
 	const goal = goalChanged ? tummyGoalMinutes(values.tummyGoal) : null;
-	if (goalChanged && goal === null) return { values, input: null, field: 'tummy_goal_minutes' };
+	if (goalChanged && goal === null) bad('tummy_goal_minutes');
 	const input: KidInput = {
 		name: values.name,
 		birthDate: values.birthDate,
@@ -147,7 +157,7 @@ export function readKidForm(form: FormData): {
 	if (overdue !== null) input.reminderOverdueMinutes = overdue;
 	if (goal !== null) input.tummyGoalMinutes = goal;
 	if (form.get('vaccine_schema') !== null) input.vaccineSchema = values.vaccineSchema || null;
-	return { values, input, field: null };
+	return readResult(values, input, refusals, KID_FIELD_MESSAGES);
 }
 
 export function kidFieldFailure<T extends object>(
@@ -155,7 +165,7 @@ export function kidFieldFailure<T extends object>(
 	field: KidField,
 	extra: T
 ) {
-	return fail(400, { ...extra, values, field, message: KID_FIELD_MESSAGES[field] });
+	return fieldsFailure(values, { [field]: KID_FIELD_MESSAGES[field] }, extra, 400);
 }
 
 export function kidApiFailure<T extends object>(
@@ -169,8 +179,16 @@ export function kidApiFailure<T extends object>(
 
 // The source select offers exactly the API's list, each with its coverage on one line.
 export const sourceOptions = (sources: GrowthSourceInfo[]) =>
-	sources.map((s) => ({ id: s.id, name: s.name, hint: coverageHint(s.coverage) }));
+	sources.map((s) => ({
+		id: s.id,
+		label: GROWTH_SOURCE_LABEL[s.id] ?? s.name,
+		name: s.name,
+		hint: coverageHint(s.coverage)
+	}));
 
 // The schedule select offers exactly the API's list after "None yet".
 export const scheduleOptions = (schemas: VaccineSchemaInfo[]) =>
-	schemas.map((s) => ({ id: s.id, label: `${s.name} — ${s.authority}, ${s.edition}` }));
+	schemas.map((s) => {
+		const name = `${s.name} — ${s.authority}`;
+		return { id: s.id, label: VACCINE_SCHEMA_LABEL[s.id] ?? name, name };
+	});

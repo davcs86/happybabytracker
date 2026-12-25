@@ -1,15 +1,16 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
-	import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
+	import PillIcon from '@lucide/svelte/icons/pill';
 	import StethoscopeIcon from '@lucide/svelte/icons/stethoscope';
 	import SyringeIcon from '@lucide/svelte/icons/syringe';
 	import { SECTION_HEADING } from '#lib/components/home.js';
+	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import type { DueLine } from '#lib/due.js';
 
 	let { lines }: { lines: DueLine[] } = $props();
 
 	const VISUAL: Record<DueLine['kind'], { chip: string; icon: Component }> = {
-		medication: { chip: 'tracker-symptom', icon: NotebookPenIcon },
+		medication: { chip: 'tracker-symptom', icon: PillIcon },
 		vaccine: { chip: '[--h:235]', icon: SyringeIcon },
 		visit: { chip: 'tracker-visit', icon: StethoscopeIcon }
 	};
@@ -40,9 +41,13 @@
 							<span class="tracker-chip size-9 {VISUAL[line.kind].chip}">
 								<Icon aria-hidden="true" class="size-[18px]" />
 							</span>
-							<span class="min-w-0 flex-1 text-sm font-semibold [overflow-wrap:anywhere]"
-								>{line.text}</span
-							>
+							<span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
+								<span class="block text-sm font-semibold">{line.text}</span>
+								{#if line.detail}
+									<span class="block text-[12.5px] text-muted-foreground">{line.detail}</span>
+								{/if}
+							</span>
+							{#if line.status}<StatusBadge status={line.status} />{/if}
 						</a>
 					{/if}
 				</li>

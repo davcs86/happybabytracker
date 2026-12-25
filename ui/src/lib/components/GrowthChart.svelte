@@ -7,6 +7,7 @@
 	import { onMount, tick } from 'svelte';
 	import { Button } from '@hom3lab/tenant-kit-ui';
 	import { CHART_VALUE_DECIMALS, GROWTH_ZOOM_MAX } from '#lib/constants.js';
+	import { dayHeading } from '#lib/dates.js';
 	import {
 		buildChart,
 		CHART,
@@ -22,7 +23,6 @@
 		yDomainWithin,
 		type ChartInput
 	} from '#lib/growth-chart.js';
-	import { formatDayHeading } from '#lib/timeline.js';
 
 	let {
 		curves,
@@ -32,12 +32,16 @@
 		sourceName,
 		kidName,
 		selected = null,
-		selectHref
+		selectHref,
+		zone,
+		now
 	}: ChartInput & {
 		sourceName: string;
 		kidName: string;
 		selected?: string | null;
 		selectHref: (id: string) => string;
+		zone: string;
+		now: number;
 	} = $props();
 
 	const chart = $derived(buildChart({ curves, rows, measure, units }));
@@ -56,7 +60,10 @@
 	let mounted = $state(false);
 	onMount(() => (mounted = true));
 	let context = $state<ChartState>();
-	// The ages in view, read after each zoom or pan; null is the whole chart. The scales depend on
+	// The first range is scale 1, which Reset goes back to; zooming out from it reaches the whole chart.
+	const first = $derived(chart.firstDomain);
+	const whole = $derived((first.max - first.min) / (chart.xDomain.max - chart.xDomain.min));
+	// The ages in view, read after each zoom or pan; null is the first range. The scales depend on
 	// the y domain, so reading them inside a derived would loop.
 	let zoomed = $state<{ min: number; max: number } | null>(null);
 	const onTransform = () =>
@@ -64,8 +71,8 @@
 			const [min, max] = (context?.xScale.domain() ?? []) as number[];
 			zoomed = Number.isFinite(min) && Number.isFinite(max) ? { min, max } : null;
 		});
-	const viewMin = $derived(zoomed?.min ?? chart.xDomain.min);
-	const viewMax = $derived(zoomed?.max ?? chart.xDomain.max);
+	const viewMin = $derived(zoomed?.min ?? first.min);
+	const viewMax = $derived(zoomed?.max ?? first.max);
 	const view = $derived({ min: viewMin, max: viewMax });
 	const yMin = $derived(yDomainWithin(chart, viewMin, viewMax).min);
 	const yMax = $derived(yDomainWithin(chart, viewMin, viewMax).max);
@@ -109,15 +116,18 @@
 			>
 		</div>
 	{/if}
+	<!-- Above the axis and not along it, so the plot keeps its width on a phone. It lies over the chart's top
+	     padding by 24px, and by less with larger text: the top tick label grows towards it. -->
+	<p class="mb-[calc(0.25rem-28px)] pl-[2px] text-xs text-muted-foreground">{chart.yLabel}</p>
 	<div class="relative aspect-[340/250] w-full">
-		{#key measure}
+		{#key `${measure} ${first.max}`}
 			<Chart
 				ssr
 				bind:context
 				data={chart.points}
 				x="x"
 				y="y"
-				xDomain={[chart.xDomain.min, chart.xDomain.max]}
+				xDomain={[first.min, first.max]}
 				yDomain={[yMin, yMax]}
 				padding={{ left: CHART.left, right: CHART.right, top: CHART.top, bottom: CHART.bottom }}
 				width={mounted ? undefined : CHART.width}
@@ -126,7 +136,7 @@
 					mode: 'domain',
 					axis: 'x',
 					scrollMode: 'none',
-					scaleExtent: [1, GROWTH_ZOOM_MAX],
+					scaleExtent: [whole, whole * GROWTH_ZOOM_MAX],
 					domainExtent: { x: { min: chart.xDomain.min, max: chart.xDomain.max } }
 				}}
 				tooltipContext={{ mode: 'bisect-x', locked, onclick: () => (locked = !locked) }}
@@ -147,89 +157,102 @@
 						viewBox={mounted ? undefined : `0 0 ${CHART.width} ${CHART.height}`}
 						class="block text-xs"
 					>
-						<title id="growth-chart-title">{title}</title>
-						<desc id="growth-chart-desc">{desc}</desc>
-						<text x={0} y={-10} class="fill-muted-foreground">{chart.yLabel}</text>
-						{#each yTicks as t (t)}
-							<line x1={0} x2={c.width} y1={sy(t)} y2={sy(t)} class="stroke-border" />
-							<text
-								x={-4}
-								y={sy(t)}
-								text-anchor="end"
-								dominant-baseline="middle"
-								class="fill-muted-foreground">{t}</text
-							>
-						{/each}
-						{#each xTicks as t (t)}
-							<line x1={sx(t)} x2={sx(t)} y1={0} y2={c.height} class="stroke-border" />
-							<text x={sx(t)} y={c.height + 12} text-anchor="middle" class="fill-muted-foreground"
-								>{t}</text
-							>
-						{/each}
-						<text
-							x={c.width / 2}
-							y={c.height + CHART.bottom - 6}
-							text-anchor="middle"
-							class="fill-muted-foreground">{chart.xLabel}</text
-						>
-						<ChartClipPath>
-							{#each chart.series as line (line.percentile)}
-								<path
-									data-line={line.percentile}
-									d={linePath(line.data, sx, sy)}
-									fill="none"
-									stroke-dasharray={line.dash || undefined}
-									class="stroke-muted-foreground"
-									stroke-width="1"
-								/>
+						<!-- The <g> makes them SVG elements: beside a <title>, a <text> here is HTML and draws nothing. -->
+						<g>
+							<title id="growth-chart-title">{title}</title>
+							<desc id="growth-chart-desc">{desc}</desc>
+							{#each yTicks as t (t)}
+								<line x1={0} x2={c.width} y1={sy(t)} y2={sy(t)} class="stroke-border" />
+								<text
+									x={-4}
+									y={sy(t)}
+									text-anchor="end"
+									dominant-baseline="middle"
+									class="fill-muted-foreground"
+								>
+									{t}
+								</text>
 							{/each}
-							{#if chart.points.length > 1}
-								<path
-									d={linePath(chart.points, sx, sy)}
-									fill="none"
-									class="stroke-primary"
-									stroke-width="2"
-								/>
-							{/if}
-							{#each chart.points as p (p.id)}
-								{#if p.id === selected}
-									<circle
-										cx={sx(p.x)}
-										cy={sy(p.y)}
-										r="8"
+							{#each xTicks as t (t)}
+								<line x1={sx(t)} x2={sx(t)} y1={0} y2={c.height} class="stroke-border" />
+								<text
+									x={sx(t)}
+									y={c.height + 12}
+									text-anchor="middle"
+									class="fill-muted-foreground"
+								>
+									{t}
+								</text>
+							{/each}
+							<text
+								x={c.width / 2}
+								y={c.height + CHART.bottom - 6}
+								text-anchor="middle"
+								class="fill-muted-foreground"
+							>
+								{chart.xLabel}
+							</text>
+							<ChartClipPath>
+								{#each chart.series as line (line.percentile)}
+									<path
+										data-line={line.percentile}
+										d={linePath(line.data, sx, sy)}
+										fill="none"
+										stroke-dasharray={line.dash || undefined}
+										class="stroke-muted-foreground"
+										stroke-width="1"
+									/>
+								{/each}
+								{#if chart.points.length > 1}
+									<path
+										d={linePath(chart.points, sx, sy)}
 										fill="none"
 										class="stroke-primary"
 										stroke-width="2"
 									/>
 								{/if}
-								<circle
-									data-point
-									data-selected={p.id === selected ? '' : undefined}
-									cx={sx(p.x)}
-									cy={sy(p.y)}
-									r="4"
-									class="fill-primary stroke-background"
-								/>
+								{#each chart.points as p (p.id)}
+									{#if p.id === selected}
+										<circle
+											cx={sx(p.x)}
+											cy={sy(p.y)}
+											r="8"
+											fill="none"
+											class="stroke-primary"
+											stroke-width="2"
+										/>
+									{/if}
+									<circle
+										data-point
+										data-selected={p.id === selected ? '' : undefined}
+										cx={sx(p.x)}
+										cy={sy(p.y)}
+										r="4"
+										class="fill-primary stroke-background"
+									/>
+								{/each}
+								{#if c.tooltip.data}
+									<line
+										x1={sx(c.tooltip.data.x)}
+										x2={sx(c.tooltip.data.x)}
+										y1={0}
+										y2={c.height}
+										class="stroke-foreground"
+										stroke-dasharray="3 3"
+									/>
+								{/if}
+							</ChartClipPath>
+							{#each chart.series as line, i (line.percentile)}
+								<text
+									x={c.width + 4}
+									y={labelYs[i]}
+									dominant-baseline="middle"
+									class="fill-muted-foreground"
+								>
+									{line.label}
+								</text>
 							{/each}
-							{#if c.tooltip.data}
-								<line
-									x1={sx(c.tooltip.data.x)}
-									x2={sx(c.tooltip.data.x)}
-									y1={0}
-									y2={c.height}
-									class="stroke-foreground"
-									stroke-dasharray="3 3"
-								/>
-							{/if}
-						</ChartClipPath>
-						{#each chart.series as line, i (line.percentile)}
-							<text
-								x={c.width + 4}
-								y={labelYs[i]}
-								dominant-baseline="middle"
-								class="fill-muted-foreground">{line.label}</text
-							>
-						{/each}
+						</g>
 					</Svg>
 					<Tooltip.Root
 						motion="none"
@@ -240,7 +263,7 @@
 						class="text-xs"
 					>
 						{#snippet children({ data })}
-							<p class="font-semibold">{formatDayHeading(data.measuredOn)}</p>
+							<p class="font-semibold">{dayHeading(data.measuredOn, now, zone)}</p>
 							<p>{chart.pointAgeLabel}: {shown(data.x)}</p>
 							<p>
 								{chart.yLabel}: {shown(data.y)}{#if scoreOf(data.id)}, {scoreOf(data.id)} percentile{/if}
@@ -265,9 +288,14 @@
 	</div>
 	<p class="flex flex-wrap gap-x-3.5 gap-y-1.5 px-2 pb-1 text-xs text-muted-foreground">
 		<span class="inline-flex items-center gap-1.5">
-			<svg width="22" height="8" aria-hidden="true"
-				><line x1="0" y1="4" x2="22" y2="4" stroke="currentColor" stroke-width="2.2" /></svg
-			>{kidName}
+			<svg width="22" height="8" aria-hidden="true" data-key="kid">
+				<line x1="0" y1="4" x2="22" y2="4" class="stroke-primary" stroke-width="2" /><circle
+					cx="11"
+					cy="4"
+					r="3"
+					class="fill-primary"
+				/>
+			</svg>{kidName}
 		</span>
 		{#if chart.series.length > 0}
 			<span class="inline-flex items-center gap-1.5">
@@ -309,7 +337,7 @@
 				<tbody>
 					{#each chart.points as p (p.id)}
 						<tr class="border-t">
-							<td class="px-3 py-2">{formatDayHeading(p.measuredOn)}</td>
+							<td class="px-3 py-2">{dayHeading(p.measuredOn, now, zone)}</td>
 							<td class="px-3 py-2">{shown(p.x)}</td>
 							<td class="px-3 py-2">{shown(p.y)}</td>
 						</tr>

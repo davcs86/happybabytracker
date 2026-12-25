@@ -1,7 +1,8 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import { KID_COOKIE, PARENT_HOME } from '#lib/server/constants.js';
 import { clearKidCookie, setKidCookie } from '#lib/server/cookie.js';
 import { failAction, failPage, type ApiFailure } from '#lib/server/outcome.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Role } from '#lib/types.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -38,8 +39,23 @@ export const actions: Actions = {
 	add: async ({ request, locals, params }) => {
 		const form = await request.formData();
 		const username = String(form.get('username') ?? '');
-		const r = await locals.api.setAccess(params.kid, username, readRole(form));
-		return r.ok ? { action: 'add' as const, done: true } : refused(r, 'add', username);
+		const name = username.trim().toLowerCase();
+		const role = readRole(form);
+		const list = await locals.api.listAccess(params.kid);
+		const before = list.ok ? list.data.find((g) => g.username === name) : undefined;
+		const r = await locals.api.setAccess(params.kid, username, role);
+		if (!r.ok) return refused(r, 'add', username);
+		const action = 'add' as const;
+		if (before?.role === role) {
+			return { action, said: `${before.displayName} already has access as a ${role}` };
+		}
+		if (before) {
+			return { action, said: 'Role changed', before: { username: name, role: before.role } };
+		}
+		// The Undo of the toast needs the id; without both lists the toast offers none.
+		const now = list.ok ? await locals.api.listAccess(params.kid) : list;
+		const added = now.ok ? now.data.find((g) => g.username === name) : undefined;
+		return { action, said: 'Access added', parentId: added?.parentId };
 	},
 	role: async ({ request, locals, params }) => {
 		const form = await request.formData();
@@ -48,7 +64,7 @@ export const actions: Actions = {
 			String(form.get('username') ?? ''),
 			readRole(form)
 		);
-		return r.ok ? { action: 'role' as const, done: true } : refused(r, 'role');
+		return r.ok ? { action: 'role' as const, said: 'Role changed' } : refused(r, 'role');
 	},
 	remove: async ({ request, locals, params, cookies }) => {
 		const parentId = String((await request.formData()).get('parent_id') ?? '');
@@ -59,11 +75,14 @@ export const actions: Actions = {
 			kid?.ok && kid.data.role === 'caregiver'
 				? await locals.api.leaveKid(params.kid)
 				: await locals.api.removeAccess(params.kid, parentId);
-		if (!r.ok) return refused(r, 'remove');
+		// Gone already, as after a second tap, is what was asked; without the list the child is not theirs to see.
+		const gone =
+			!r.ok && !self && r.reason === 'not_found' && (await locals.api.listAccess(params.kid)).ok;
+		if (!r.ok && !gone) return refused(r, 'remove');
 		if (self) {
 			if (cookies.get(KID_COOKIE) === params.kid) clearKidCookie(cookies);
-			redirect(303, PARENT_HOME);
+			redirectSaved(request, PARENT_HOME, 'You left');
 		}
-		return { action: 'remove' as const, done: true };
+		return { action: 'remove' as const, said: 'Access removed' };
 	}
 };

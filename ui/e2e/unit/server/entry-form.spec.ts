@@ -125,6 +125,30 @@ describe('readEntryForm bottles', () => {
 		);
 		expect(r2.field).toBe('contents');
 	});
+
+	it('names every refused field at once, a volume out of range in its own words', () => {
+		const r = readEntryForm(
+			'bottles',
+			form({ ...valid, at: 'x', contents: [], volume: '99999' }),
+			MADRID,
+			CREATE
+		);
+		expect(r).toMatchObject({ input: null, field: 'at' });
+		expect(r.fields).toEqual({
+			at: ENTRY_FIELD_MESSAGES.at,
+			contents: ENTRY_FIELD_MESSAGES.contents,
+			volume: volumeRangeMessage('bottles')
+		});
+	});
+
+	it('names a time further ahead than the API takes, and no other', () => {
+		const at = (minutes: number) =>
+			new Date(Date.now() + minutes * 60_000).toISOString().slice(0, 16);
+		const read = (minutes: number) =>
+			readEntryForm('bottles', form({ ...valid, at: at(minutes) }), 'UTC', CREATE);
+		expect(read(4).fields).toEqual({});
+		expect(read(7).fields).toEqual({ at: ENTRY_FIELD_MESSAGES.at });
+	});
 });
 
 describe('readEntryForm diapers', () => {

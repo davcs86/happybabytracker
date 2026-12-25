@@ -1,3 +1,4 @@
+import { dayHeading, dayLabel, inSentence } from './dates';
 import { localDate, temperatureText } from './entry-edit';
 import {
 	BOTTLE_CONTENT_LABEL,
@@ -7,6 +8,7 @@ import {
 	TEMP_METHOD_LABEL,
 	TEMP_UNIT_LABEL,
 	TIMELINE_KINDS,
+	TIMELINE_LABEL,
 	TIMELINE_TYPE,
 	TRACKER_LABEL,
 	TRACKER_ROUTE,
@@ -15,7 +17,7 @@ import {
 } from './constants';
 import { MODULE_REGISTRY } from './registry';
 import { formatAgo, formatDuration, formatMilk, formatVolume } from './format';
-import { sinceAt } from './today';
+import { NONE_YET, sinceAt } from './today';
 import { formatClock, zonedLocalToInstant } from './time-zone';
 import type {
 	DaySummary,
@@ -155,19 +157,6 @@ export function groupByDay(items: readonly TimelineItem[], zone: string): DayGro
 	return groups;
 }
 
-// date is YYYY-MM-DD; formatted in UTC so neither the server's zone nor the locale moves it.
-export function formatDayHeading(date: string): string {
-	const parts = new Intl.DateTimeFormat('en-US', {
-		timeZone: 'UTC',
-		weekday: 'short',
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric'
-	}).formatToParts(new Date(`${date}T00:00:00Z`));
-	const part = (type: string) => parts.find((p) => p.type === type)?.value;
-	return `${part('weekday')} ${part('day')} ${part('month')} ${part('year')}`;
-}
-
 // A tracker's route kind, else a feed-only module's timeline type (visits).
 const moduleKind = (module: ModuleId): TimelineKind | undefined =>
 	TRACKER_ROUTE[module] ?? FEED_KIND[module];
@@ -192,7 +181,7 @@ export function shownModules(kinds: readonly TimelineKind[]): Set<ModuleId> {
 export type TimelineFilter = {
 	from: string;
 	to: string;
-	// What the boxes show: the typed selection, else the enabled kinds.
+	// What is listed: the pressed chips' kinds, else the enabled ones.
 	kinds: TimelineKind[];
 	// True when the selection differs from the enabled kinds, so the API is told.
 	narrowed: boolean;
@@ -272,13 +261,36 @@ const addDays = (date: string, n: number) =>
 export const weekDates = (today: string): string[] =>
 	Array.from({ length: WEEK_DAYS }, (_, i) => addDays(today, i - (WEEK_DAYS - 1)));
 
+/** The filter's fold on a phone: what the page shows, and whether that is more than a day or the week of the strip. */
+export function filterFold(
+	{ from, to, kinds, narrowed }: TimelineFilter,
+	now: Date | number,
+	zone: string
+): { label: string; open: boolean } {
+	const days = weekDates(localDate(new Date(now).toISOString(), zone));
+	const week = from === days[0] && to === days[days.length - 1];
+	const range = week
+		? `${WEEK_DAYS} days`
+		: from === to
+			? inSentence(dayHeading(from, now, zone))
+			: `${dayLabel(from, now, zone)} – ${dayLabel(to, now, zone)}`;
+	const shown = narrowed ? kinds.map((k) => TIMELINE_LABEL[k].toLowerCase()).join(', ') : 'all';
+	return {
+		label: `Filter: ${range}, ${shown}`,
+		open: narrowed || !(week || (from === to && days.includes(from)))
+	};
+}
+
 export type WeekCell = {
 	date: string;
 	dow: string;
 	label: string;
 	segs: { type: TimelineType; count: number }[];
+	// How many entries the day's list has.
+	total: number;
 };
 
+const visitsOf = (d: DaySummary) => d.visits.count ?? 0;
 const countOf = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 // What a day's summary says happened, for the strip's accessible name; volumes in the parent's unit.
@@ -289,52 +301,49 @@ function dayParts(d: DaySummary, unit: VolumeUnit): string[] {
 		d.nursing.count > 0 && `${d.nursing.count} nursing (${formatDuration(d.nursing.seconds)})`,
 		d.pumping.count > 0 && `${d.pumping.count} pumping (${formatVolume(d.pumping, unit)})`,
 		d.diapers.total > 0 && countOf(d.diapers.total, 'diaper', 'diapers'),
-		d.meals.count > 0 && countOf(d.meals.count, 'meal', 'meals'),
+		d.meals.count > 0 && `${d.meals.count} solids`,
 		d.sleep.seconds > 0 && `sleep ${formatDuration(d.sleep.seconds)}`,
-		d.tummy.count > 0 && `tummy time ${formatDuration(d.tummy.seconds)}`
+		d.tummy.count > 0 && `tummy time ${formatDuration(d.tummy.seconds)}`,
+		d.symptoms.count > 0 && countOf(d.symptoms.count, 'symptom', 'symptoms'),
+		visitsOf(d) > 0 && countOf(visitsOf(d), 'visit', 'visits')
 	].filter((p): p is string => p !== false);
 }
 
+const weekday = (date: string) =>
+	new Date(date).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+
 export function weekCells(
 	days: readonly DaySummary[],
-	today: string,
+	now: Date | number,
+	zone: string,
 	unit: VolumeUnit
 ): WeekCell[] {
 	return days.map((d) => {
 		const parts = dayParts(d, unit);
-		const heading =
-			d.date === today
-				? 'Today'
-				: d.date === addDays(today, -1)
-					? 'Yesterday'
-					: formatDayHeading(d.date);
-		const dow =
-			d.date === today
-				? 'Today'
-				: d.date === addDays(today, -1)
-					? 'Yest.'
-					: formatDayHeading(d.date).split(' ')[0];
+		const heading = dayHeading(d.date, now, zone);
+		const dow = heading === 'Today' ? heading : heading === 'Yesterday' ? 'Yest.' : weekday(d.date);
 		const segs: WeekCell['segs'] = [
 			{ type: 'bottle' as const, count: d.bottles.count },
 			{ type: 'nursing' as const, count: d.nursing.count },
 			{ type: 'pumping' as const, count: d.pumping.count },
-			{ type: 'sleep' as const, count: d.sleep.seconds > 0 ? 1 : 0 },
-			{ type: 'tummy' as const, count: d.tummy.count > 0 ? 1 : 0 },
+			{ type: 'sleep' as const, count: d.sleep.count ?? (d.sleep.seconds > 0 ? 1 : 0) },
+			{ type: 'tummy' as const, count: d.tummy.count },
 			{ type: 'diaper' as const, count: d.diapers.total },
-			{ type: 'meal' as const, count: d.meals.count }
+			{ type: 'meal' as const, count: d.meals.count },
+			{ type: 'symptom' as const, count: d.symptoms.count },
+			{ type: 'visit' as const, count: visitsOf(d) }
 		].filter((s) => s.count > 0);
 		return {
 			date: d.date,
 			dow,
 			label: `${heading}: ${parts.length === 0 ? 'nothing logged' : parts.join(' · ')}`,
-			segs
+			segs,
+			total: segs.reduce((n, s) => n + s.count, 0)
 		};
 	});
 }
 
 export type SinceCell = { label: string; value: string };
-
-const NONE_YET = 'None yet';
 
 // Time since the last feed, diaper and sleep; a cell appears only while its trackers are on.
 export function sinceLast(last: Home['last'], running: Home['running'], now: Date): SinceCell[] {

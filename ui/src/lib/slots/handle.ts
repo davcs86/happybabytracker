@@ -1,9 +1,17 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
-import { refusalOf } from '@hom3lab/tenant-kit-server';
+import { Code } from '@connectrpc/connect';
+import { refusalOf, toHttpError } from '@hom3lab/tenant-kit-server';
+import { UNREACHABLE } from '../constants.js';
 import { server } from '../server/api.js';
-import { ADMIN_HOME, UNAVAILABLE_MESSAGE } from '../server/constants.js';
+import { ADMIN_HOME } from '../server/constants.js';
+import { passSaved } from '../server/cookie.js';
 import { createApi } from '../server/hbt-api.js';
+
+// The kit's 504 is an answer that was lost, by the time limit or by a connection that broke once it was made: the API
+// may have done what was asked.
+const refusal = (err: unknown) =>
+	toHttpError(err).status === 504 ? { code: Code.DeadlineExceeded, name: '' } : refusalOf(err);
 
 const isHealth = (path: string) => path === '/healthz' || path.startsWith('/healthz/');
 const isAdminArea = (path: string) => path === '/admin' || path.startsWith('/admin/');
@@ -14,13 +22,14 @@ const sameOriginReferrer = (path: string) =>
 const isPublic = (path: string) =>
 	['/login', '/logout', '/theme'].includes(path) || sameOriginReferrer(path);
 
-// The admin's own pages: the parents' list, their account and its sessions, and '/' (owner 2026-12-17: the kit's
-// generated e2e specs sign the run's admin in to '/').
+// The admin's own pages: the parents' list, their account, '/' (owner 2026-12-17: the kit's generated e2e specs sign
+// the run's admin in to '/') and who is signed in, which the kit asks before a save goes on.
 const adminMay = (path: string) =>
 	isAdminArea(path) ||
 	path === '/' ||
 	path === '/account' ||
 	path === '/account/sessions' ||
+	path === '/api/session' ||
 	path.startsWith('/account/tokens');
 
 /**
@@ -35,7 +44,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.api = createApi({
 		person: () => api.forRequest(event),
 		service: () => api.forService(event),
-		refusal: refusalOf
+		refusal
 	});
 	event.locals.session = null;
 	if (isHealth(path)) return resolve(event);
@@ -51,13 +60,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 		if (user?.roles.includes('parent')) {
 			const r = await event.locals.api.profile();
 			// Keeps the cookie: an unreachable API is not a signed-out user.
-			if (!r.ok && r.reason !== 'unauthorized') error(503, UNAVAILABLE_MESSAGE);
+			if (!r.ok && r.reason !== 'unauthorized') error(503, UNREACHABLE);
 			if (r.ok) event.locals.session = { kind: 'parent', parent: r.data };
 		} else if (user?.roles.includes('admin')) {
 			event.locals.session = { kind: 'admin', admin: { username: user.username, ssoLinked: false } };
 		}
 	}
 	const response = await resolve(event);
+	passSaved(event, response);
 	if (!path.startsWith('/_app/')) response.headers.set('cache-control', 'no-store');
 	if (sameOriginReferrer(path)) response.headers.set('referrer-policy', 'same-origin');
 	return response;

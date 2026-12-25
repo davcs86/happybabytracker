@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { Alert, Button, FormCancel, Input, Label } from '@hom3lab/tenant-kit-ui';
-	import { ERROR_CLASS, SELECT_CLASS } from '#lib/components/field.js';
-	import { isEmbed, savedAs } from '#lib/drawer.js';
+	import { Alert, Button, FormCancel, Input, Label, isEmbed } from '@hom3lab/tenant-kit-ui';
+	import { ERROR_CLASS, fieldErrors, LEGEND_CLASS, SELECT_CLASS } from '#lib/components/field.js';
+	import { saved } from '#lib/saved.svelte.js';
 	import {
 		GESTATION_DAYS,
 		GESTATION_WEEKS,
@@ -34,8 +34,7 @@
 
 	let {
 		values,
-		field = null,
-		message = null,
+		form = null,
 		zones,
 		sources,
 		schedules,
@@ -44,22 +43,22 @@
 		submitLabel,
 		cancelHref,
 		action,
-		saved,
+		said,
 		follow = false
 	}: {
 		values: Values;
-		field?: string | null;
-		message?: string | null;
+		// The answer to the last save, if it was refused.
+		form?: { field?: string | null; message?: string } | null;
 		zones: string[];
-		sources: { id: string; name: string; hint: string }[];
-		schedules: { id: string; label: string }[];
+		sources: { id: string; label: string; name: string; hint: string }[];
+		schedules: { id: string; label: string; name: string }[];
 		detectZone?: boolean;
 		mode?: 'create' | 'settings';
 		submitLabel: string;
 		cancelHref: string;
 		action?: string;
-		// What a sheet says after the save; follow goes on to the page the save redirects to.
-		saved: string;
+		// What the toast says after the save; follow goes on to the page the save redirects to.
+		said: string;
 		follow?: boolean;
 	} = $props();
 
@@ -78,7 +77,7 @@
 		values.vaccineSchema !== '' && !schedules.some((s) => s.id === values.vaccineSchema)
 	);
 
-	const err = (f: string) => (field === f ? message : null);
+	const err = $derived(fieldErrors(form));
 	const describedBy = (f: string, hint = false) =>
 		[hint ? `kid-${f}-hint` : null, err(f) ? `kid-${f}-error` : null].filter(Boolean).join(' ') ||
 		undefined;
@@ -99,10 +98,10 @@
 	});
 </script>
 
-{#if field}
-	<Alert.Root role="alert">Check the fields with a message.</Alert.Root>
-{:else if message}
-	<Alert.Root role="alert">{message}</Alert.Root>
+{#if form?.field}
+	<Alert.Root variant="destructive" role="alert">Check the fields with a message.</Alert.Root>
+{:else if form?.message}
+	<Alert.Root variant="destructive" role="alert">{form.message}</Alert.Root>
 {/if}
 <form
 	method="POST"
@@ -113,7 +112,7 @@
 			'xl:grid xl:grid-cols-[448px_448px] xl:grid-rows-[auto_1fr] xl:items-start xl:gap-x-6 xl:gap-y-[18px]'
 	]}
 	novalidate
-	use:enhance={savedAs(saved, { follow })}
+	use:enhance={saved(said, { follow })}
 >
 	<div class="flex flex-col gap-4">
 		<div class="grid gap-1.5">
@@ -183,7 +182,7 @@
 			aria-invalid={invalid('sex')}
 			aria-describedby={describedBy('sex')}
 		>
-			<legend id="kid-sex-legend" class="mb-1 p-0 text-[13px] text-muted-foreground">Sex</legend>
+			<legend id="kid-sex-legend" class={LEGEND_CLASS}>Sex</legend>
 			{#each [['female', 'Female'], ['male', 'Male']] as [value, label] (value)}
 				<label class={CHOICE}>
 					<input
@@ -261,7 +260,7 @@
 				aria-describedby={describedBy('growth_source', true)}
 			>
 				{#each sources as source (source.id)}
-					<option value={source.id}>{source.name}</option>
+					<option value={source.id}>{source.label}</option>
 				{/each}
 			</select>
 			<ul id="kid-growth_source-hint" class="{HINT} flex flex-col gap-1">
@@ -281,7 +280,7 @@
 				class={SELECT_CLASS}
 				value={values.vaccineSchema}
 				aria-invalid={invalid('vaccine_schema')}
-				aria-describedby={describedBy('vaccine_schema')}
+				aria-describedby={describedBy('vaccine_schema', true)}
 			>
 				{#if retired}
 					<option value={values.vaccineSchema}>Unavailable schedule ({values.vaccineSchema})</option
@@ -292,6 +291,11 @@
 					<option value={schedule.id}>{schedule.label}</option>
 				{/each}
 			</select>
+			<ul id="kid-vaccine_schema-hint" class="{HINT} flex flex-col gap-1">
+				{#each schedules as schedule (schedule.id)}
+					<li>{schedule.name}</li>
+				{/each}
+			</ul>
 			{#if err('vaccine_schema')}
 				<p id="kid-vaccine_schema-error" class={ERROR_CLASS}>{err('vaccine_schema')}</p>
 			{/if}
@@ -344,7 +348,7 @@
 				/>
 				<input type="hidden" name="tummy_goal_minutes_original" value={values.tummyGoalOriginal} />
 				<p id="kid-tummy_goal_minutes-hint" class={HINT}>
-					WHO recommends at least 30 minutes a day for babies who aren't crawling yet.
+					WHO recommends at least 30 minutes a day for babies who aren’t crawling yet.
 				</p>
 				{#if err('tummy_goal_minutes')}
 					<p id="kid-tummy_goal_minutes-error" class={ERROR_CLASS}>
@@ -354,7 +358,7 @@
 			</div>
 		{/if}
 	</div>
-	<div class="flex gap-2">
+	<div class="flex flex-wrap gap-2">
 		<Button type="submit" size={embed ? 'lg' : 'default'} class="flex-1">{submitLabel}</Button>
 		<FormCancel href={cancelHref} size="default" class="" />
 	</div>

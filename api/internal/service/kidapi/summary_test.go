@@ -30,14 +30,16 @@ func TestSummaryShapeAndZeroDays(t *testing.T) {
 		t.Fatalf("days = %v", days)
 	}
 	zero := map[string]any{
-		"date":    "2026-11-17",
-		"bottles": map[string]any{"count": 0, "ml": 0, "floz_hundredths": 0},
-		"nursing": map[string]any{"count": 0, "seconds": 0},
-		"pumping": map[string]any{"count": 0, "ml": 0, "floz_hundredths": 0},
-		"diapers": map[string]any{"total": 0, "wet": 0, "dirty": 0, "both": 0, "dry": 0},
-		"sleep":   map[string]any{"seconds": 0},
-		"tummy":   map[string]any{"count": 0, "seconds": 0},
-		"meals":   map[string]any{"count": 0},
+		"date":     "2026-11-17",
+		"bottles":  map[string]any{"count": 0, "ml": 0, "floz_hundredths": 0},
+		"nursing":  map[string]any{"count": 0, "seconds": 0},
+		"pumping":  map[string]any{"count": 0, "ml": 0, "floz_hundredths": 0},
+		"diapers":  map[string]any{"total": 0, "wet": 0, "dirty": 0, "both": 0, "dry": 0},
+		"sleep":    map[string]any{"seconds": 0, "count": 0},
+		"tummy":    map[string]any{"count": 0, "seconds": 0},
+		"meals":    map[string]any{"count": 0},
+		"symptoms": map[string]any{"count": 0},
+		"visits":   map[string]any{"count": 0},
 	}
 	if !equalJSON(days[0], zero) {
 		t.Errorf("empty day = %v, want %v", days[0], zero)

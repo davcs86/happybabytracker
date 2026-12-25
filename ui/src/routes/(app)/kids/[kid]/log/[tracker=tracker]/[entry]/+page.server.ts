@@ -1,4 +1,3 @@
-import { redirect } from '@sveltejs/kit';
 import {
 	type EntryValues,
 	editValues,
@@ -9,18 +8,17 @@ import {
 	localDate,
 	milkStatus,
 	ranOver,
+	restoreValues,
 	trackerOf
 } from '#lib/entry-edit.js';
 import { timelineDayPath } from '#lib/paths.js';
 import { setKidCookie } from '#lib/server/cookie.js';
-import {
-	entryApiFailure,
-	entryFieldFailure,
-	staleTimerFailure
-} from '#lib/server/entry-failure.js';
+import { entryApiFailure, staleTimerFailure } from '#lib/server/entry-failure.js';
 import { readEntryForm } from '#lib/server/entry-form.js';
 import { fromRunningPage, sendOnlyChanged } from '#lib/server/entry-submit.js';
+import { fieldsFailure } from '#lib/server/refused.js';
 import { failAction, failPage } from '#lib/server/outcome.js';
+import { redirectSaved } from '#lib/server/saved.js';
 import type { Actions, PageServerLoad } from './$types';
 
 // The kid and the entry, read together: no grant and a stale entry id are the same 404 page.
@@ -48,7 +46,8 @@ export const load: PageServerLoad = async ({ locals, params, cookies, parent, ur
 		values: {
 			...editValues(kind, entry, kid.timeZone, formUnits(session)),
 			...(isAdvanced(kind, url.searchParams.get('advanced'), entry) ? { advanced: '1' } : {})
-		}
+		},
+		restore: restoreValues(kind, entry, kid.timeZone, formUnits(session))
 	};
 };
 
@@ -65,21 +64,29 @@ export const actions: Actions = {
 			const advanced: EntryValues = form.get('advanced') === '1' ? { advanced: '1' } : {};
 			return staleTimerFailure({ ...values, ...advanced }, extra);
 		}
-		const { values, input, field, message } = readEntryForm(kind, form, kid.timeZone, {
+		const { values, input, fields } = readEntryForm(kind, form, kid.timeZone, {
 			kind: 'edit',
 			running
 		});
-		if (!input) return entryFieldFailure(values, field!, extra, message);
+		if (!input) return fieldsFailure(values, fields, extra);
 		const r = await locals.api
 			.tracker(kind)
 			.update(params.kid, params.entry, sendOnlyChanged(kind, form, input));
 		if (!r.ok) return entryApiFailure(kind, values, r, extra);
-		redirect(303, timelineDayPath(kid.id, localDate(entryInstant(kind, r.data), kid.timeZone)));
+		redirectSaved(
+			request,
+			timelineDayPath(kid.id, localDate(entryInstant(kind, r.data), kid.timeZone)),
+			'Entry saved'
+		);
 	},
-	delete: async ({ locals, params }) => {
+	delete: async ({ request, locals, params }) => {
 		const { kind, kid, entry } = await stored(locals, params);
 		const r = await locals.api.tracker(kind).remove(params.kid, params.entry);
 		if (!r.ok) return failAction(r, { form: 'delete' as const });
-		redirect(303, timelineDayPath(kid.id, localDate(entryInstant(kind, entry), kid.timeZone)));
+		redirectSaved(
+			request,
+			timelineDayPath(kid.id, localDate(entryInstant(kind, entry), kid.timeZone)),
+			'Entry deleted'
+		);
 	}
 };

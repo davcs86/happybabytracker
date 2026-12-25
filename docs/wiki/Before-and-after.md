@@ -1,6 +1,6 @@
 # Before and after
 
-The first-pass design (before) is kept unchanged in `docs/screenshots-legacy`; the redesign (after) is in `docs/screenshots`. Both are captured by the same flow on the same frozen day and the same fake data, so a difference you see is a difference in the app. Phone captures are shown; every pair also exists for the desktop layout.
+The first-pass design (before) is kept unchanged in `docs/screenshots-legacy`; the redesign (after) is in `docs/screenshots`. Both show the same people and entries on the same frozen day, so a difference you see is a difference in the app, but for the vaccine schedules and the milestone lists: the first pass had placeholders there, the current pictures the real ones. Phone captures are shown; every pair also exists for the desktop layout.
 
 ## What changed everywhere
 
@@ -22,7 +22,7 @@ Same day, same child (`home/02-mia-busy-day`).
 - The row of links to Vaccines, Medication, Milestones, Export PDF, Settings, Access and Modules is gone from the page. Vaccines, Medication, Milestones, Export PDF and Modules are in More or in the side navigation; Settings and Access are on the Child profile.
 - Quick log tiles have an icon in the tracker's colour, and the page tiles say what they open ("Add a measurement", "Open Vaccines", "Log a dose").
 - Due rows are cards with an icon (medication or vaccine). Today is a two-by-two grid instead of a list.
-- Not in the redesign yet: the Latest list and the "x ago" subtitles ([Not built yet](Not-built-yet.md)).
+- A Latest list shows the newest entries, and each tile says how long ago it was last used.
 
 ## Growth
 
@@ -45,7 +45,7 @@ Same people, after adding Dan as a caregiver (`kid-admin/14-access-caregiver-add
 |---|---|
 | <img src="../screenshots-legacy/kid-admin/14-access-caregiver-added-mobile.png" alt="Before: Access to Mia, each person with a role select and Change role and Remove buttons, and an Add someone form" width="260"> | <img src="../screenshots/kid-admin/14-access-caregiver-added-mobile.png" alt="After: Access with a People with access card, role badges, Make guardian and Remove access buttons, and an Add a person card with a Role choice and Give access" width="260"> |
 
-- The page explains the roles, and says when you are the only guardian ("You are Mia's only active guardian. Give another person guardian access before you leave or change your role.").
+- The page explains the roles, and says when you are the only guardian ("You are Mia’s only active guardian. Give another person guardian access before you leave or change your role.").
 - Changing a role is one explicit button ("Make guardian") instead of a select plus "Change role"; removing is "Remove access".
 - Adding a person is "Add a person" with a username field, a Role choice and **Give access**.
 

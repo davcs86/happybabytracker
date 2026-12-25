@@ -90,6 +90,13 @@ func insertDoses(ctx context.Context, tx *sql.Tx, a model.Administration, antige
 // CreateAdministration stores one row per antigen of a for kidID as actorID, who needs an active grant (else
 // ErrNotFound); ErrConflict when the kid already holds MaxVaccineAdministrationsPerKid. The caller validates the rest.
 func (s *Store) CreateAdministration(ctx context.Context, kidID, actorID string, a model.Administration, now time.Time) (model.Administration, error) {
+	return s.CreateAdministrationIf(ctx, kidID, actorID, a, "", nil, now)
+}
+
+// CreateAdministrationIf is CreateAdministration, or refuse's error, nil for no check, for the kid's doses and its
+// dismissals on schema. It runs under the write lock, so no other save comes between: it must not use the store.
+func (s *Store) CreateAdministrationIf(ctx context.Context, kidID, actorID string, a model.Administration, schema string,
+	refuse func(doses []model.VaccineDose, dismissed map[string]string) error, now time.Time) (model.Administration, error) {
 	if _, ok := canonicalAntigens(a.Antigens); !ok {
 		return model.Administration{}, ErrInvalidAntigens
 	}
@@ -97,6 +104,19 @@ func (s *Store) CreateAdministration(ctx context.Context, kidID, actorID string,
 	err := s.inTx(ctx, func(tx *sql.Tx) error {
 		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
 			return err
+		}
+		if refuse != nil {
+			doses, err := kidDoses(ctx, tx, kidID)
+			if err != nil {
+				return err
+			}
+			dismissed, err := dismissals(ctx, tx, kidID, schema)
+			if err != nil {
+				return err
+			}
+			if err := refuse(doses, dismissed); err != nil {
+				return err
+			}
 		}
 		var err error
 		out, err = createAdministrationTx(ctx, tx, kidID, actorID, a, nil, now)
@@ -156,7 +176,11 @@ func (s *Store) ListAdministrations(ctx context.Context, kidID string) ([]model.
 
 // Doses returns every stored row of the kid, oldest first by (given_on, administration, antigen); never nil.
 func (s *Store) Doses(ctx context.Context, kidID string) ([]model.VaccineDose, error) {
-	return queryDoses(ctx, s.r, `WHERE kid_id = ? ORDER BY given_on, administration, antigen`, kidID)
+	return kidDoses(ctx, s.r, kidID)
+}
+
+func kidDoses(ctx context.Context, q querier, kidID string) ([]model.VaccineDose, error) {
+	return queryDoses(ctx, q, `WHERE kid_id = ? ORDER BY given_on, administration, antigen`, kidID)
 }
 
 // UpdateAdministration replaces every editable field and the antigen set of a.ID, which must belong to kidID; kept
@@ -234,31 +258,40 @@ func (s *Store) DeleteAdministration(ctx context.Context, kidID, actorID, id str
 	})
 }
 
-// SetDismissal dismisses line of schema for the kid, replacing an earlier reason. actorID must be a guardian
-// (ErrNotFound without an active grant, ErrForbidden as a caregiver).
-func (s *Store) SetDismissal(ctx context.Context, kidID, actorID, schema, line, reason string, now time.Time) error {
+// SetDismissal dismisses all the lines of schema for the kid or none, replacing an earlier reason. actorID must be
+// a guardian (ErrNotFound without an active grant, ErrForbidden as a caregiver).
+func (s *Store) SetDismissal(ctx context.Context, kidID, actorID, schema string, lines []string, reason string, now time.Time) error {
 	return s.inTx(ctx, func(tx *sql.Tx) error {
 		if err := actorIsGuardian(ctx, tx, kidID, actorID); err != nil {
 			return err
 		}
-		_, err := tx.ExecContext(ctx,
-			`INSERT INTO vaccine_dismissals(kid_id, schema, line, reason, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)
-			 ON CONFLICT(kid_id, schema, line) DO UPDATE SET reason = excluded.reason, created_by = excluded.created_by,
-			   created_at = excluded.created_at`,
-			kidID, schema, line, reason, actorID, now.Unix())
-		return err
+		for _, line := range lines {
+			if _, err := tx.ExecContext(ctx,
+				`INSERT INTO vaccine_dismissals(kid_id, schema, line, reason, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)
+				 ON CONFLICT(kid_id, schema, line) DO UPDATE SET reason = excluded.reason, created_by = excluded.created_by,
+				   created_at = excluded.created_at`,
+				kidID, schema, line, reason, actorID, now.Unix()); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 
-// ClearDismissal undoes a dismissal of line in schema, a no-op when there is none; actorID must be a guardian.
-func (s *Store) ClearDismissal(ctx context.Context, kidID, actorID, schema, line string) error {
+// ClearDismissal undoes the dismissals of all the lines in schema or of none; a line without one is a no-op.
+// actorID must be a guardian.
+func (s *Store) ClearDismissal(ctx context.Context, kidID, actorID, schema string, lines []string) error {
 	return s.inTx(ctx, func(tx *sql.Tx) error {
 		if err := actorIsGuardian(ctx, tx, kidID, actorID); err != nil {
 			return err
 		}
-		_, err := tx.ExecContext(ctx,
-			`DELETE FROM vaccine_dismissals WHERE kid_id = ? AND schema = ? AND line = ?`, kidID, schema, line)
-		return err
+		for _, line := range lines {
+			if _, err := tx.ExecContext(ctx,
+				`DELETE FROM vaccine_dismissals WHERE kid_id = ? AND schema = ? AND line = ?`, kidID, schema, line); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 

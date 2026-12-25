@@ -64,11 +64,11 @@ const BABY_TILES = [
 	'Sleep',
 	'Tummy time',
 	'Pumping',
-	'Feeding',
+	'Solids',
 	'Milestones',
 	'Growth',
-	'Vaccination',
-	'Sickness',
+	'Vaccines',
+	'Symptoms',
 	'Medication',
 	'Medical visits'
 ];
@@ -124,16 +124,20 @@ const addVisit = (page: Page, kid: string, kind: string, at: Date, zone = 'UTC')
 		duration_min: String(DEFAULT_VISIT_DURATION_MIN)
 	});
 
-/** "Thu 3 Dec, 10:30" in a zone, computed here so the page's own helper is not what proves it. */
-const visitDay = (iso: string, timeZone: string) => {
-	const parts = new Intl.DateTimeFormat('en-US', {
-		timeZone,
-		weekday: 'short',
-		day: 'numeric',
-		month: 'short'
-	}).formatToParts(new Date(iso));
-	const part = (type: string) => parts.find((p) => p.type === type)?.value;
-	return `${part('weekday')} ${part('day')} ${part('month')}, ${clock(iso, timeZone)}`;
+/** "10:30", "yesterday 10:30", "tomorrow 10:30" or "3 Dec, 10:30" in a zone: computed here, so that the page's own
+    helper is not what proves it, and by calendar days, as a day of the clock change has 23 or 25 hours. */
+const dayAndClock = (iso: string, timeZone: string) => {
+	const ymd = (d: Date) => new Intl.DateTimeFormat('sv-SE', { timeZone }).format(d);
+	const [day, today] = [ymd(new Date(iso)), ymd(new Date())];
+	const time = clock(iso, timeZone);
+	const near = ['yesterday ', '', 'tomorrow '];
+	const away = (Date.parse(day) - Date.parse(today)) / (DAY_MIN * MS_PER_MINUTE);
+	if (Math.abs(away) <= 1) return `${near[away + 1]}${time}`;
+	const month = new Intl.DateTimeFormat('en-US', { timeZone, month: 'short' }).format(
+		new Date(iso)
+	);
+	const year = day.slice(0, 4) === today.slice(0, 4) ? '' : ` ${day.slice(0, 4)}`;
+	return `${Number(day.slice(8))} ${month}${year}, ${time}`;
 };
 
 /** A child of Cleo's that Ana sees as caregiver: past two, in Madrid. */
@@ -165,20 +169,20 @@ test.describe('as Ana', () => {
 		await expect(log('Nursing')).toHaveAttribute('href', `/kids/${kid.id}/log/nursing`);
 		await expect(log('Diaper')).toHaveAttribute('href', `/kids/${kid.id}/log/diapers`);
 		await expect(log('Pumping')).toHaveAttribute('href', `/kids/${kid.id}/log/pumping`);
-		await expect(log('Feeding')).toHaveAttribute('href', `/kids/${kid.id}/log/meals`);
+		await expect(log('Solids')).toHaveAttribute('href', `/kids/${kid.id}/log/meals`);
 		await expect(log('Growth')).toHaveAttribute('href', `/kids/${kid.id}/growth/new`);
 		await expect(quickLog(page).getByRole('button', { name: 'Sleep' })).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Due' })).toHaveCount(0);
 		await expectAccessible(page);
 	});
 
-	test('a 13-month kid starts with Feeding', async ({ page }) => {
+	test('a 13-month kid starts with Solids', async ({ page }) => {
 		const kid = await addKid(page, { name: 'Ivy', birthDate: daysAgo(THIRTEEN_MONTHS) });
 		await page.goto(`/kids/${kid.id}`);
 		await expect(page.getByRole('heading', { name: kid.name, level: 1 })).toBeVisible();
 		await expect(quickLog(page).getByRole('listitem')).toHaveText(
 			tiles([
-				'Feeding',
+				'Solids',
 				'Bottle',
 				'Sleep',
 				'Diaper',
@@ -186,8 +190,8 @@ test.describe('as Ana', () => {
 				'Pumping',
 				'Milestones',
 				'Growth',
-				'Vaccination',
-				'Sickness',
+				'Vaccines',
+				'Symptoms',
 				'Medication',
 				'Medical visits'
 			])
@@ -203,7 +207,7 @@ test.describe('as Ana', () => {
 		await expect(main.getByRole('button', { name: /Sleep|Nursing/ })).toHaveCount(0);
 		await expect(main.getByRole('link', { name: /Sleep|Nursing/ })).toHaveCount(0);
 		await expect(quickLog(page).getByRole('listitem')).toHaveText(
-			tiles(['Sickness', 'Medication', 'Growth', 'Vaccination', 'Medical visits'])
+			tiles(['Symptoms', 'Medication', 'Growth', 'Vaccines', 'Medical visits'])
 		);
 		for (const heading of ['Due', 'Running now', 'Today']) {
 			await expect(page.getByRole('heading', { name: heading })).toHaveCount(0);
@@ -211,7 +215,7 @@ test.describe('as Ana', () => {
 		await expectAccessible(page);
 	});
 
-	test('the Vaccination tile opens the Vaccines page in every band and hides with the module off', async ({
+	test('the Vaccines tile opens the Vaccines page in every band and hides with the module off', async ({
 		page
 	}) => {
 		const kids = [
@@ -223,18 +227,18 @@ test.describe('as Ana', () => {
 			await page.goto(`/kids/${kid.id}`);
 			await expect(page.getByRole('heading', { name: kid.name, level: 1 })).toBeVisible();
 			await expect(
-				quickLog(page).getByRole('link', { name: 'Vaccination', exact: true })
+				quickLog(page).getByRole('link', { name: 'Vaccines', exact: true })
 			).toHaveAttribute('href', `/kids/${kid.id}/vaccines`);
 		}
 		await expectAccessible(page);
-		await quickLog(page).getByRole('link', { name: 'Vaccination', exact: true }).click();
+		await quickLog(page).getByRole('link', { name: 'Vaccines', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Vaccines', level: 1 })).toBeVisible();
 
 		const mia = kids[0];
-		await setModules(page, mia.id, { Vaccination: false });
+		await setModules(page, mia.id, { Vaccines: false });
 		await page.goto(`/kids/${mia.id}`);
 		await expect(quickLog(page).getByRole('listitem')).toHaveText(
-			tiles(BABY_TILES.filter((t) => t !== 'Vaccination'))
+			tiles(BABY_TILES.filter((t) => t !== 'Vaccines'))
 		);
 	});
 
@@ -251,9 +255,7 @@ test.describe('as Ana', () => {
 
 		await setModules(page, kid.id, { Milestones: false });
 		await page.goto(`/kids/${kid.id}`);
-		await expect(
-			quickLog(page).getByRole('link', { name: 'Vaccination', exact: true })
-		).toBeVisible();
+		await expect(quickLog(page).getByRole('link', { name: 'Vaccines', exact: true })).toBeVisible();
 		await expect(tile).toHaveCount(0);
 	});
 
@@ -279,11 +281,11 @@ test.describe('as Ana', () => {
 		await links.first().click();
 		await expect(page.getByRole('heading', { name: 'Vaccines', level: 1 })).toBeVisible();
 
-		await setModules(page, kid.id, { Vaccination: false });
+		await setModules(page, kid.id, { Vaccines: false });
 		await page.goto(`/kids/${kid.id}`);
 		await expect(page.getByRole('heading', { name: kid.name, level: 1 })).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Due' })).toHaveCount(0);
-		await expect(quickLog(page).getByRole('link', { name: 'Vaccination' })).toHaveCount(0);
+		await expect(quickLog(page).getByRole('link', { name: 'Vaccines' })).toHaveCount(0);
 	});
 
 	test('with a timer running, Due sits between Running now and Today', async ({ page }) => {
@@ -308,9 +310,26 @@ test.describe('as Ana', () => {
 		await editKid(page, kid.id, { schedule: 'us' });
 		await page.goto(`/kids/${kid.id}`);
 		await expect(due(page).getByRole('listitem')).toHaveText(MANY_DUE);
-		const more = due(page).getByRole('link', { name: MANY_DUE.at(-1) });
+		const more = due(page).getByRole('link', { name: MANY_MORE });
 		await expect(more).toHaveAttribute('href', `/kids/${kid.id}/vaccines`);
 		await expectAccessible(page);
+	});
+
+	test('a visit of the next 24 hours is in Due before the vaccines, a later one after them', async ({
+		page
+	}) => {
+		const kid = await addKid(page, { name: 'Ivy', birthDate: daysAgo(PAST_TWO) });
+		await editKid(page, kid.id, { schedule: 'us' });
+		const soon = inMinutes(20 * 60);
+		await addVisit(page, kid.id, 'dental', soon);
+		await addVisit(page, kid.id, 'sick', inMinutes(2 * DAY_MIN));
+		await page.goto(`/kids/${kid.id}`);
+		await expect(due(page).getByRole('listitem')).toHaveText([
+			`Dental visit, ${dayAndClock(instant(soon), 'UTC')}`,
+			...FIRST_DUE.slice(0, 2),
+			'21 more on the Vaccines page',
+			'1 more on the Visits page'
+		]);
 	});
 
 	test('Due shows a medication entry with its time, then overdue as text, then drops it', async ({
@@ -407,7 +426,7 @@ test.describe('as Ana', () => {
 		await addVisit(guardian, kid.id, 'dental', at, MADRID);
 		await addVisit(guardian, kid.id, 'sick', inMinutes(9 * DAY_MIN), MADRID);
 		await page.goto(`/kids/${kid.id}`);
-		const line = `Dental visit, ${visitDay(instant(at), MADRID)}`;
+		const line = `Dental visit, ${dayAndClock(instant(at), MADRID)}`;
 		await expect(due(page).getByRole('listitem')).toHaveText([line]);
 		const link = due(page).getByRole('link');
 		await expect(link).toHaveAccessibleName(line);
@@ -438,8 +457,8 @@ test.describe('as Ana', () => {
 		await page.goto(`/kids/${kid.id}`);
 		await expect(due(page).getByRole('listitem')).toHaveText([
 			`Vitamin D · ${hhmm(med)}`,
-			`Well-child visit, ${visitDay(instant(starts[0]), 'UTC')}`,
-			`Well-child visit, ${visitDay(instant(starts[1]), 'UTC')}`,
+			`Well-child visit, ${dayAndClock(instant(starts[0]), 'UTC')}`,
+			`Well-child visit, ${dayAndClock(instant(starts[1]), 'UTC')}`,
 			'2 more on the Visits page'
 		]);
 		await expect(
@@ -521,7 +540,9 @@ test.describe('as Ana', () => {
 		await logEntry(page, kid.id, 'sleep', { started_at: local(started, MADRID) });
 		await page.goto(`/kids/${kid.id}`);
 		await expect(
-			running(page).getByText(`Asleep since ${clock(instant(started), MADRID)}`)
+			running(page).getByText(`Asleep since ${dayAndClock(instant(started), MADRID)}`, {
+				exact: true
+			})
 		).toBeVisible();
 		await expectAccessible(page);
 	});
@@ -596,6 +617,119 @@ test.describe('as Ana', () => {
 			quickLog(page).getByRole('listitem').filter({ hasText: 'Nursing' })
 		).not.toContainText('ago');
 		await expectAccessible(page);
+	});
+
+	test('every tile has a second line: when it was last logged, or None yet, or where it goes', async ({
+		page
+	}) => {
+		const kid = await addKid(page, { name: 'Mia', birthDate: daysAgo(UNDER_A_YEAR) });
+		await logEntry(page, kid.id, 'diapers', { kind: 'wet', at: local(minutesAgo(5)) });
+		await page.goto(`/kids/${kid.id}`);
+		const items = quickLog(page).getByRole('listitem');
+		await expect(items).toHaveText([
+			/^\s*Bottle\s*None yet\s*$/,
+			/^\s*Nursing\s*None yet\s*$/,
+			/^\s*Diaper\s*\d+ min ago\s*$/,
+			/^\s*Sleep\s*None yet\s*$/,
+			/^\s*Tummy time\s*None yet\s*$/,
+			/^\s*Pumping\s*None yet\s*$/,
+			/^\s*Solids\s*None yet\s*$/,
+			// The list that the Milestones page opens for this age.
+			/^\s*Milestones\s*By 6 months\s*$/,
+			/^\s*Growth\s*Add a measurement\s*$/,
+			/^\s*Vaccines\s*Open Vaccines\s*$/,
+			/^\s*Symptoms\s*Log a symptom\s*$/,
+			/^\s*Medication\s*Log a dose\s*$/,
+			/^\s*Medical visits\s*Add a visit\s*$/
+		]);
+		const heights = await items.evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height));
+		expect(new Set(heights.map(Math.round)).size).toBe(1);
+		await quickLog(page).getByRole('link', { name: 'Milestones', exact: true }).click();
+		await expect(page.locator('details[open] > summary').first()).toContainText('By 6 months');
+	});
+
+	test('a sleep in Latest has its start time at the right, as every row has', async ({ page }) => {
+		skipNearMidnight(120);
+		const kid = await addKid(page, { name: 'Mia', birthDate: daysAgo(UNDER_A_YEAR) });
+		const [start, end] = [minutesAgo(90), minutesAgo(30)];
+		await logEntry(page, kid.id, 'sleep', { started_at: local(start), ended_at: local(end) });
+		await logEntry(page, kid.id, 'diapers', { kind: 'wet', at: local(minutesAgo(10)) });
+		await page.goto(`/kids/${kid.id}`);
+		const row = page.getByRole('region', { name: 'Latest' }).getByRole('link', { name: /Sleep/ });
+		await expect(row).toHaveAccessibleName(
+			`${hhmm(start)} Sleep ${hhmm(start)}–${hhmm(end)} (1 h)`
+		);
+		await expect(row).toContainText(`${hhmm(start)}–${hhmm(end)} (1 h)`);
+		const time = row.getByText(hhmm(start), { exact: true });
+		const [box, at] = [(await row.boundingBox())!, (await time.boundingBox())!];
+		expect(at.x + at.width).toBeGreaterThan(box.x + box.width - 20);
+		await expectAccessible(page);
+	});
+
+	test('an odd number of figures leaves no empty half in Today', async ({ page }) => {
+		const kid = await addKid(page, { name: 'Leo', birthDate: daysAgo(PAST_TWO) });
+		// The right edge of each row's last figure is the card's.
+		const empty = () =>
+			page
+				.getByRole('region', { name: 'Today' })
+				.locator('dl')
+				.evaluate((dl) => {
+					const rows = new Map<number, number>();
+					for (const e of dl.children) {
+						const r = e.getBoundingClientRect();
+						rows.set(Math.round(r.top), Math.max(rows.get(Math.round(r.top)) ?? 0, r.right));
+					}
+					const edge = dl.getBoundingClientRect().right;
+					return [...rows.values()].filter((right) => right < edge - 2).length;
+				});
+		await setModules(page, kid.id, { Sleep: true });
+		await page.goto(`/kids/${kid.id}`);
+		expect(await empty()).toBe(0);
+		await setModules(page, kid.id, { Bottle: true, Diaper: true, 'Tummy time': true });
+		await page.goto(`/kids/${kid.id}`);
+		expect(await empty()).toBe(0);
+		await setModules(page, kid.id, { Nursing: true });
+		await page.goto(`/kids/${kid.id}`);
+		expect(await empty()).toBe(0);
+	});
+
+	test('the header’s bell leads to Notifications, on a child’s page and on the account’s', async ({
+		page
+	}) => {
+		const kid = await addKid(page, { name: 'Mia', birthDate: daysAgo(UNDER_A_YEAR) });
+		const bell = page.locator('header').getByRole('link', { name: 'Notification settings' });
+		for (const path of [`/kids/${kid.id}`, `/kids/${kid.id}/growth`, '/account']) {
+			await page.goto(path);
+			await expect(bell).toBeVisible();
+			await expect(bell).not.toHaveAttribute('aria-current');
+		}
+		const box = (await bell.boundingBox())!;
+		expect([box.width, box.height]).toEqual([48, 48]);
+		await bell.click();
+		await expect(page).toHaveURL('/account/notifications');
+		await expect(bell).toHaveAttribute('aria-current', 'page');
+		await expectAccessible(page);
+	});
+
+	test('the main navigation marks Home on the child’s Home, and Child profile on Access', async ({
+		page
+	}) => {
+		const kid = await addKid(page, { name: 'Mia', birthDate: daysAgo(UNDER_A_YEAR) });
+		const current = mainNav(page).locator('[aria-current]');
+		for (const [path, name] of [
+			[`/kids/${kid.id}`, /^Home/],
+			[`/kids/${kid.id}/log/bottles`, /^Home/],
+			[`/kids/${kid.id}/access`, /^Child profile/],
+			[`/kids/${kid.id}/settings`, /^Child profile/],
+			[`/kids/${kid.id}/medication`, /^Medication/]
+		] as const) {
+			await page.goto(path);
+			await expect(current).toHaveCount(1);
+			await expect(current).toHaveText(new RegExp(`^\\s*${name.source.slice(1)}`));
+		}
+		await setModules(page, kid.id, { Medication: false });
+		await page.goto(`/kids/${kid.id}/medication`);
+		await expect(current).toHaveCount(0);
 	});
 
 	test('Latest says so when nothing is logged yet', async ({ page }) => {
@@ -699,9 +833,9 @@ test.describe('as Ana', () => {
 			headers: { origin }
 		});
 		expect(response.status()).toBe(404);
-		// Sickness is on for a kid this age and was not posted: it must not have been switched off.
+		// Symptoms is on for a kid this age and was not posted: it must not have been switched off.
 		await guardian.goto(`/kids/${kid.id}/modules`);
-		await expect(guardian.getByRole('checkbox', { name: 'Sickness', exact: true })).toBeChecked();
+		await expect(guardian.getByRole('checkbox', { name: 'Symptoms', exact: true })).toBeChecked();
 		await guardian.context().close();
 	});
 
@@ -818,11 +952,16 @@ test.describe('as Ana', () => {
 				name: /^Child: Remy ?, .* ?, Corrected age .* · born 32w 0d ?\. Switch child$/
 			});
 			await expect(selector).toContainText('born 32w 0d');
-			// The long corrected line truncates in the selector, which stays on screen (the kit's header has no bell
-			// or role badge to keep beside it).
+			// The corrected line wraps, so the weeks at birth are read too, and the selector stays on screen.
+			const line = selector.getByText('born 32w 0d');
+			expect(await line.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+			await expect(line).toHaveCSS('white-space', 'normal');
 			const width = page.viewportSize()!.width;
 			const box = await selector.boundingBox();
 			expect(box && box.x + box.width <= width).toBe(true);
+			// The bell stays beside it: a second row would push every page down.
+			const bell = await page.getByRole('link', { name: 'Notification settings' }).boundingBox();
+			expect(bell && box && bell.y >= box.y && bell.y < box.y + box.height).toBe(true);
 			expect(await overflows(page)).toBe(false);
 			await expectAccessible(page);
 		});
@@ -1010,24 +1149,15 @@ test('Today follows the parent’s volume unit', async ({ page }) => {
 });
 
 // What the API's US schedule (api/internal/vaccines/data/us.csv) has due on the home of a child who has had no vaccine:
-// at 13 months six visit groups, every one overdue, and past two eight. Due shows three lines in all (HOME_DUE_MAX).
-const IVY_DUE = [
-	'Birth · Overdue',
-	'1-month vaccines · Overdue',
-	'2-month vaccines · Overdue',
-	'3 more on the Vaccines page'
-];
+// at 13 months 22 doses, 14 of them overdue, and past two 23, all overdue. Overdue comes first, and Due shows three
+// lines in all (HOME_DUE_MAX).
+const overdue = (dose: string) =>
+	new RegExp(`^\\s*${dose}\\s*Opens the Vaccines page\\s*Overdue\\s*$`);
+const FIRST_DUE = ['Hepatitis B, dose 1', 'Hepatitis B, dose 2', 'DTaP, dose 1'].map(overdue);
+const IVY_DUE = [...FIRST_DUE, '19 more on the Vaccines page'];
 // Below one medication entry.
-const IVY_DUE_AFTER_ONE = [
-	'Birth · Overdue',
-	'1-month vaccines · Overdue',
-	'4 more on the Vaccines page'
-];
+const IVY_DUE_AFTER_ONE = [...FIRST_DUE.slice(0, 2), '20 more on the Vaccines page'];
 // Below three medication entries.
-const IVY_MORE_VACCINES = '6 more on the Vaccines page';
-const MANY_DUE = [
-	'Birth · Overdue',
-	'1-month vaccines · Overdue',
-	'2-month vaccines · Overdue',
-	'5 more on the Vaccines page'
-];
+const IVY_MORE_VACCINES = '22 more on the Vaccines page';
+const MANY_MORE = '20 more on the Vaccines page';
+const MANY_DUE = [...FIRST_DUE, MANY_MORE];

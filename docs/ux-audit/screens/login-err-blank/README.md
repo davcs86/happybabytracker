@@ -12,8 +12,8 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [HB-50](../../README.md#hb-50) Sign in and Change password leave blank fields to the browser | open |
-| minor | [HB-75](../../README.md#hb-75) One thing has several names | open |
+| minor | [HB-50](../../README.md#hb-50) Sign in and Change password leave blank fields to the browser | fixed |
+| minor | [HB-75](../../README.md#hb-75) One thing has several names | fixed |
 
 ## Screenshots
 

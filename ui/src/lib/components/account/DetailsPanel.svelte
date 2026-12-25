@@ -3,7 +3,6 @@
 
 	// The profile's display name and units; posts to /account/profile, whose answer comes back here as form.
 	export type DetailsForm = {
-		saved?: boolean;
 		values?: { displayName: string; units: Units };
 		field?: string | null;
 		message?: string;
@@ -14,9 +13,10 @@
 	import { enhance } from '$app/forms';
 	import { Alert, Button, Input, Label } from '@hom3lab/tenant-kit-ui';
 	import { ERROR_CLASS, SELECT_CLASS } from '#lib/components/field.js';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import { DISPLAY_NAME_MAX_LEN } from '#lib/constants.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import type { Parent } from '#lib/types.js';
-	import { inSection } from './here.js';
 
 	let { parent, form }: { parent: Parent | null; form: DetailsForm | null } = $props();
 
@@ -55,6 +55,7 @@
 		}
 	];
 
+	const forms = pageForms();
 	const profile = $derived(form?.values ?? null);
 	const fieldError = (f: string) => (form?.field === f ? (form.message ?? null) : null);
 	const pageError = $derived(form && !form.field && form.message ? form.message : null);
@@ -64,18 +65,17 @@
 </script>
 
 {#if parent}
-	{#if form?.saved}
-		<Alert.Root role="status">Saved</Alert.Root>
-	{/if}
 	<form
 		method="POST"
 		action="/account/profile?/profile"
 		class="flex flex-col gap-3"
 		novalidate
-		use:enhance={inSection}
+		use:enhance={forms.stays({ said: 'Saved', repeats: true })}
 	>
-		{#if refused}<Alert.Root role="alert">Check the fields with a message.</Alert.Root>{/if}
-		{#if pageError}<Alert.Root role="alert">{pageError}</Alert.Root>{/if}
+		{#if refused}<Alert.Root variant="destructive" role="alert">
+				Check the fields with a message.
+			</Alert.Root>{/if}
+		{#if pageError}<Alert.Root variant="destructive" role="alert">{pageError}</Alert.Root>{/if}
 		<div class="flex flex-col gap-1.5">
 			<Label for="display_name" class="text-xs">Display name</Label>
 			<Input
@@ -118,6 +118,7 @@
 				</div>
 			{/each}
 		</div>
+		<SaveAlert told={forms.told()} />
 		<Button type="submit" class="self-start">Save</Button>
 	</form>
 {:else}

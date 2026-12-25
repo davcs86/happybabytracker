@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-04](../../README.md#hb-04) One failed tap on a page replaces the whole page with an error page | open |
+| major | [HB-04](../../README.md#hb-04) One failed tap on a page replaces the whole page with an error page | fixed |
 | minor | [HB-46](../../README.md#hb-46) The product has three names | open |
 
 ## Screenshots

@@ -91,14 +91,6 @@ export type AdminLink = { kind: 'invite' | 'reset'; issuedAt: string; expiresAt:
 
 export type ParentLink = { kind: 'invite' | 'reset'; url: string; expiresAt: string };
 
-export type SessionInfo = {
-	id: string;
-	createdAt: string;
-	lastSeenAt: string;
-	current: boolean;
-	deviceLabel: string | null;
-};
-
 // The module registry's unions (registry.ts).
 type RegisteredModule = (typeof MODULE_REGISTRY)[number];
 type RegisteredTracker = Extract<RegisteredModule, { tracker: unknown }>['tracker'];
@@ -196,6 +188,8 @@ export type Medication = Noted & {
 	active: boolean;
 	lastDose: { id: string; givenAt: string; amount: string | null } | null;
 	nextDue: { dueAt: string } | null;
+	// The missed dose, for as long as Home's Due list shows it.
+	overdue: { dueAt: string } | null;
 	doseCount: number;
 };
 export type MedicationDose = Noted & {
@@ -318,9 +312,13 @@ export type DaySummary = {
 	nursing: { count: number; seconds: number };
 	pumping: VolumeTotal;
 	diapers: { total: number; wet: number; dirty: number; both: number; dry: number };
-	sleep: { seconds: number };
+	// How many started this day; null from an API that does not count them.
+	sleep: { seconds: number; count: number | null };
 	tummy: { count: number; seconds: number };
 	meals: { count: number };
+	symptoms: { count: number };
+	// Visits that start this day, cancelled ones too; null from an API that does not count them.
+	visits: { count: number | null };
 };
 
 export type Home = {
@@ -462,8 +460,10 @@ export type Administration = {
 	product: string | null;
 	note: string | null;
 };
-// The JSON body of a create or update, in the API's names; on update null clears lot, product or note.
+// The JSON body of a create or update, in the API's names; on update null clears lot, product or note. open_lines, on
+// create only, are the schedule lines that the form listed: the API refuses the save once one of them is not open.
 export type AdministrationInput = {
+	open_lines?: string[];
 	given_on?: string;
 	antigens?: string[];
 	lot?: string | null;
@@ -475,6 +475,8 @@ export type HomeDueVaccine = {
 	from: VaccineAge;
 	status: 'due' | 'overdue';
 	count: number;
+	// Empty from an API that predates it.
+	doses: { group: string; series: number; status: 'due' | 'overdue' }[];
 };
 // dueAt is an instant; the API decides which entries are listed, the UI applies no window.
 export type HomeDueMedication = {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { END_RUNNING_HINT } from '#lib/components/field.js';
+	import { END_RUNNING_HINT, LEGEND_CLASS } from '#lib/components/field.js';
 	import EntryTimeField from '#lib/components/entry/EntryTimeField.svelte';
 	import Field from '#lib/components/entry/Field.svelte';
 	import RadioField from '#lib/components/entry/RadioField.svelte';
@@ -38,10 +38,8 @@
 	{/if}
 	<!-- A running session shows no minutes: its seconds are credited by the timer, never typed. -->
 	{#if stage === 'new'}
-		<fieldset class="flex flex-col gap-3.5 rounded-xl border p-3.5">
-			<legend class="px-1 text-[13px] leading-4 text-muted-foreground">
-				Or record a finished session
-			</legend>
+		<fieldset class="flex min-w-0 flex-col gap-3.5 rounded-xl border p-3.5">
+			<legend class="{LEGEND_CLASS} mb-0 px-1"> Or record a finished session </legend>
 			<EntryTimeField name="ended_at" label="Ended at" {values} {error} />
 			{@render minutes()}
 		</fieldset>

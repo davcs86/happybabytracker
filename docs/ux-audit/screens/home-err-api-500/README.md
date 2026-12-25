@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style | open |
+| major | [HB-57](../../README.md#hb-57) With the server down, every page becomes a bare page without a style | fixed |
 
 ## Screenshots
 

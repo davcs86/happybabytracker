@@ -2,7 +2,8 @@
 	import { enhance } from '$app/forms';
 	import { Alert, Button, FormFrame } from '@hom3lab/tenant-kit-ui';
 	import { MODULE_LABEL } from '#lib/constants.js';
-	import { savedAs } from '#lib/drawer.js';
+	import { saved } from '#lib/saved.svelte.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -10,7 +11,7 @@
 
 <FormFrame
 	class="mt-5 flex flex-col gap-[18px]"
-	documentTitle="Modules for {data.kid.name} · happybabytracker"
+	documentTitle="Modules for {data.kid.name} · {PRODUCT}"
 >
 	{#snippet chrome()}
 		<div class="flex flex-col gap-1.5">
@@ -23,13 +24,13 @@
 	{/snippet}
 
 	{#if form?.saved}<Alert.Root role="status">Saved</Alert.Root>{/if}
-	{#if form?.message}<Alert.Root role="alert">{form.message}</Alert.Root>{/if}
+	{#if form?.message}<Alert.Root variant="destructive" role="alert">{form.message}</Alert.Root>{/if}
 
 	<form
 		method="POST"
 		action="?/save"
 		class="flex max-w-[448px] flex-col gap-4"
-		use:enhance={savedAs('Modules saved')}
+		use:enhance={saved('Modules saved')}
 	>
 		<fieldset class="flex flex-col rounded-2xl border bg-card px-4">
 			<legend class="sr-only">Modules</legend>

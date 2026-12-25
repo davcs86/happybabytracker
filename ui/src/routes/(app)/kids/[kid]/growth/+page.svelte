@@ -7,15 +7,21 @@
 	import GrowthChart from '#lib/components/GrowthChart.svelte';
 	import GrowthSelected from '#lib/components/GrowthSelected.svelte';
 	import GrowthTable from '#lib/components/GrowthTable.svelte';
-	import { Button, Card } from '@hom3lab/tenant-kit-ui';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
+	import { Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import { MEASURES } from '#lib/constants.js';
-	import { lacksTable, MEASURE_LABEL } from '#lib/growth-chart.js';
+	import { lacksTable, MEASURE_LABEL, MEASURE_TAB } from '#lib/growth-chart.js';
 	import { systemOf } from '#lib/growth-units.js';
 	import { growthMeasurePath, growthNewPath } from '#lib/paths.js';
+	import { MINUTE, ticking } from '#lib/now.svelte.js';
+	import { PRODUCT } from '#lib/product.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
+	const clock = ticking(() => data.now, MINUTE);
+	const forms = pageForms();
 	const system = $derived(systemOf(data.units));
 	const selectedRow = $derived(data.rows.find((r) => r.id === data.selected) ?? null);
 	const sourceName = $derived(data.source?.name ?? data.curves.source);
@@ -30,38 +36,42 @@
 </script>
 
 <svelte:head>
-	<title>Growth · {data.kid.name} · happybabytracker</title>
+	<title>Growth · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
 <div
 	class="flex flex-col gap-[18px] md:max-w-[720px] xl:mx-auto xl:grid xl:w-[920px] xl:max-w-none xl:grid-cols-[448px_448px] xl:items-start xl:gap-x-6"
 >
-	<div class="mt-3.5 flex items-end gap-2.5 xl:col-span-2">
-		<div class="min-w-0 flex-1">
-			<h1>Growth</h1>
-		</div>
-		<Button href={growthNewPath(data.kid.id)} data-drawer="Add a measurement" class="flex-none"
-			>Add measurement</Button
-		>
-	</div>
+	<PageHeader title="Growth" class="mt-3.5 mb-0 xl:col-span-2">
+		{#snippet actions()}
+			<Button href={growthNewPath(data.kid.id)} data-drawer="Add a measurement">
+				Add measurement
+			</Button>
+		{/snippet}
+	</PageHeader>
 
 	<div class="contents xl:flex xl:flex-col xl:gap-[18px]">
-		<nav aria-label="Measures" class="flex gap-1 rounded-xl bg-muted p-1">
+		<nav aria-label="Measures" class="flex flex-wrap gap-1 rounded-xl bg-muted p-1">
 			{#each MEASURES as m (m)}
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() renders a relative href without JavaScript, and the link keeps an absolute path -->
 				<a
 					href={growthMeasurePath(data.kid.id, m)}
 					aria-current={m === data.measure ? 'page' : undefined}
-					class="flex min-h-11 min-w-0 flex-auto items-center justify-center rounded-[9px] px-2 text-center text-sm leading-tight font-semibold [overflow-wrap:anywhere] {m ===
+					class="flex min-h-11 flex-1 items-center justify-center rounded-[9px] px-2 text-center text-sm leading-tight font-semibold {m ===
 					data.measure
 						? 'bg-card text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.15)]'
-						: 'text-muted-foreground'}">{MEASURE_LABEL[m]}</a
+						: 'text-muted-foreground'}">{MEASURE_TAB[m]}</a
 				>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{/each}
 		</nav>
 
-		<form method="POST" action="?/units" use:enhance class="flex items-center gap-2.5">
+		<form
+			method="POST"
+			action="?/units"
+			use:enhance={forms.stays()}
+			class="flex items-center gap-2.5"
+		>
 			<span id="units-label" class="text-sm text-muted-foreground">Units</span>
 			<div role="group" aria-labelledby="units-label" class="flex gap-1 rounded-xl bg-muted p-1">
 				{#each [['metric', 'kg · cm'], ['imperial', 'lb · in']] as [value, label] (value)}
@@ -77,9 +87,10 @@
 				{/each}
 			</div>
 		</form>
-		{#if form && 'message' in form && form.message}
+		{#if form?.form === 'units' && form.message}
 			<p role="alert" class="text-[13.5px] text-destructive">{form.message}</p>
 		{/if}
+		<SaveAlert told={forms.told()} />
 
 		{#if data.rows.length === 0}
 			<Card.Root class="items-start gap-2.5 border-dashed px-[22px] py-[22px]">
@@ -112,6 +123,8 @@
 					kidName={data.kid.name}
 					selected={data.selected}
 					selectHref={(id) => `${growthMeasurePath(data.kid.id, data.measure)}&sel=${id}`}
+					zone={data.kid.timeZone}
+					now={clock.now}
 				/>
 			</section>
 
@@ -154,6 +167,8 @@
 					kidId={data.kid.id}
 					units={data.units}
 					measure={data.measure}
+					zone={data.kid.timeZone}
+					now={clock.now}
 				/>
 			{/if}
 			<section aria-labelledby="list-heading" class="flex flex-col gap-2.5">
@@ -164,6 +179,8 @@
 					units={data.units}
 					measure={data.measure}
 					selected={data.selected}
+					zone={data.kid.timeZone}
+					now={clock.now}
 				/>
 			</section>
 		{/if}

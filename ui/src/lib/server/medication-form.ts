@@ -6,11 +6,12 @@ import {
 	MIN_EVERY_HOURS,
 	NOTE_MAX_LEN
 } from '../constants';
-import { instantToLocalInput, zonedLocalToInstant } from '../time-zone';
+import { instantToLocalInput, isAhead, zonedLocalToInstant } from '../time-zone';
 import type { EntryBody, Medication, MedicationDose, Schedule } from '../types';
 import { ID_PATTERN } from './constants';
 import { ENTRY_FIELD_MESSAGES } from './entry-failure';
 import { failAction, type ApiFailure } from './outcome';
+import { fieldsFailure, readResult, type Refusal } from './refused';
 
 const KEPT = ['given_at', 'amount', 'note'] as const;
 type Original = `${(typeof KEPT)[number]}_original`;
@@ -49,55 +50,53 @@ export function doseEditValues(d: MedicationDose, zone: string): DoseFormValues 
 
 const tooLong = (text: string, max: number) => [...text].length > max;
 
-type Outcome = { input: EntryBody } | { field: string };
+type Outcome = { input: EntryBody; refusals: Refusal[] };
 
 // The time, the amount and the note are checked in the API's order. An edit sends only what differs from its
 // hidden original and fails closed when one is missing; a blank time keeps the stored one.
 function buildEdit(v: DoseFormValues & { given_at: string; note: string }, zone: string): Outcome {
 	const input: EntryBody = {};
+	const refusals: Refusal[] = [];
 
-	if (v.given_at_original === undefined) return { field: 'given_at' };
 	const at = v.given_at.trim();
-	if (at !== '' && at !== v.given_at_original.trim()) {
+	if (v.given_at_original === undefined) refusals.push({ field: 'given_at' });
+	else if (at !== '' && at !== v.given_at_original.trim()) {
 		const instant = zonedLocalToInstant(at, zone);
-		if (instant === null) return { field: 'given_at' };
+		if (instant === null || isAhead(instant)) refusals.push({ field: 'given_at' });
 		input.given_at = instant;
 	}
 
-	if (v.amount_original === undefined) return { field: 'amount' };
 	const amount = v.amount.trim();
-	if (amount !== v.amount_original.trim()) {
-		if (tooLong(amount, MEDICATION_TEXT_MAX_LEN)) return { field: 'amount' };
+	if (v.amount_original === undefined) refusals.push({ field: 'amount' });
+	else if (amount !== v.amount_original.trim()) {
+		if (tooLong(amount, MEDICATION_TEXT_MAX_LEN)) refusals.push({ field: 'amount' });
 		input.amount = amount === '' ? null : amount;
 	}
 
-	if (v.note_original === undefined) return { field: 'note' };
 	const note = v.note.trim();
-	if (note !== v.note_original.trim()) {
-		if (tooLong(note, NOTE_MAX_LEN)) return { field: 'note' };
+	if (v.note_original === undefined) refusals.push({ field: 'note' });
+	else if (note !== v.note_original.trim()) {
+		if (tooLong(note, NOTE_MAX_LEN)) refusals.push({ field: 'note' });
 		input.note = note === '' ? null : note;
 	}
-	return { input };
+	return { input, refusals };
 }
 
 function buildLog(v: DoseFormValues & { medication: string }): Outcome {
-	if (!ID_PATTERN.test(v.medication)) return { field: 'medication' };
+	const refusals: Refusal[] = [];
+	if (!ID_PATTERN.test(v.medication)) refusals.push({ field: 'medication' });
 	const amount = v.amount.trim();
-	if (tooLong(amount, MEDICATION_TEXT_MAX_LEN)) return { field: 'amount' };
-	return { input: { medication: v.medication, ...(amount === '' ? {} : { amount }) } };
+	if (tooLong(amount, MEDICATION_TEXT_MAX_LEN)) refusals.push({ field: 'amount' });
+	return { input: { medication: v.medication, ...(amount === '' ? {} : { amount }) }, refusals };
 }
 
-export function readDoseForm(
-	form: FormData,
-	mode: DoseMode
-): { values: DoseFormValues; input: EntryBody | null; field: string | null } {
+export function readDoseForm(form: FormData, mode: DoseMode) {
+	const read = (values: DoseFormValues, { input, refusals }: Outcome) =>
+		readResult(values, input, refusals, DOSE_FIELD_MESSAGES);
 	const text = (k: string) => String(form.get(k) ?? '');
 	if (mode.kind === 'log') {
 		const values = { medication: text('medication'), amount: text('amount') };
-		const r = buildLog(values);
-		return 'field' in r
-			? { values, input: null, field: r.field }
-			: { values, input: r.input, field: null };
+		return read(values, buildLog(values));
 	}
 	const values: DoseFormValues & { given_at: string; note: string } = {
 		given_at: text('given_at'),
@@ -108,10 +107,7 @@ export function readDoseForm(
 		const o = form.get(`${k}_original`);
 		if (o !== null) values[`${k}_original`] = String(o);
 	}
-	const r = buildEdit(values, mode.zone);
-	return 'field' in r
-		? { values, input: null, field: r.field }
-		: { values, input: r.input, field: null };
+	return read(values, buildEdit(values, mode.zone));
 }
 
 const refusedField = <V, T extends object>(
@@ -119,7 +115,7 @@ const refusedField = <V, T extends object>(
 	values: V,
 	field: string,
 	extra: T
-) => fail(422, { ...extra, values, field, message: messages[field] });
+) => fieldsFailure(values, { [field]: messages[field] }, extra);
 
 // A refused field lands on its input, a cap on the form, anything else as failAction decides.
 function apiRefusal<V, T extends object>(
@@ -270,22 +266,18 @@ function scheduleBody(t: Typed): EntryBody | null {
 		: null;
 }
 
-type CourseOutcome = { input: EntryBody } | { field: string };
-
 // Checked in the API's order: name, dose, schedule, start_at, end_on, active, note. An edit sends only what differs
 // from its hidden original (compared before any range check) and fails closed when one is missing.
-function buildCourse(v: CourseFormValues, mode: CourseMode, activeOK: boolean): CourseOutcome {
+function buildCourse(v: CourseFormValues, mode: CourseMode, activeOK: boolean): Outcome {
 	const edit = mode.kind === 'edit';
 	const input: EntryBody = {};
+	const refusals: Refusal[] = [];
+	const bad = (field: string) => void refusals.push({ field });
 
 	for (const f of ['name', 'dose'] as const) {
 		const text = v[f].trim();
-		if (edit) {
-			const o = v[`${f}_original`];
-			if (o === undefined) return { field: f };
-			if (text === o.trim()) continue;
-		}
-		if (!textOK(text)) return { field: f };
+		if (edit && text === v[`${f}_original`]?.trim()) continue;
+		if (!textOK(text) || (edit && v[`${f}_original`] === undefined)) bad(f);
 		input[f] = text;
 	}
 
@@ -297,53 +289,51 @@ function buildCourse(v: CourseFormValues, mode: CourseMode, activeOK: boolean): 
 			.sort(),
 		hours: normHours(v.hours.trim())
 	};
-	if (edit && v.schedule_original === undefined) return { field: 'schedule' };
-	if (!edit || !sameSchedule(typed, v.schedule_original as string)) {
+	if (edit && v.schedule_original === undefined) bad('schedule');
+	else if (!edit || !sameSchedule(typed, v.schedule_original as string)) {
 		const schedule = scheduleBody(typed);
-		if (!schedule) return { field: 'schedule' };
+		if (!schedule) bad('schedule');
 		input.schedule = schedule;
 	}
 
 	const start = v.start_at.trim();
-	if (edit && v.start_at_original === undefined) return { field: 'start_at' };
-	if (start !== '' && (!edit || start !== v.start_at_original?.trim())) {
+	if (edit && v.start_at_original === undefined) bad('start_at');
+	else if (start !== '' && (!edit || start !== v.start_at_original?.trim())) {
 		const instant = zonedLocalToInstant(start, mode.zone);
-		if (instant === null) return { field: 'start_at' };
+		if (instant === null) bad('start_at');
 		input.start_at = instant;
 	}
 
 	const end = v.end_on.trim();
-	if (edit && v.end_on_original === undefined) return { field: 'end_on' };
-	if (edit ? end !== v.end_on_original?.trim() : end !== '') {
-		if (end === '') input.end_on = null;
-		else if (!validDate(end)) return { field: 'end_on' };
-		else input.end_on = end;
+	if (edit && v.end_on_original === undefined) bad('end_on');
+	else if (edit ? end !== v.end_on_original?.trim() : end !== '') {
+		if (end !== '' && !validDate(end)) bad('end_on');
+		input.end_on = end === '' ? null : end;
 	}
 
-	if (!activeOK) return { field: 'active' };
-	if (edit) {
-		const o = v.active_original;
-		if (o !== 'true' && o !== 'false') return { field: 'active' };
+	const o = v.active_original;
+	if (!activeOK || (edit && o !== 'true' && o !== 'false')) bad('active');
+	else if (edit) {
 		if (String(v.active) !== o) input.active = v.active;
 	} else if (!v.active) {
 		input.active = false;
 	}
 
 	const note = v.note.trim();
-	if (edit && v.note_original === undefined) return { field: 'note' };
-	if (!edit || note !== v.note_original?.trim()) {
-		if ([...note].length > NOTE_MAX_LEN) return { field: 'note' };
+	if (edit && v.note_original === undefined) bad('note');
+	else if (!edit || note !== v.note_original?.trim()) {
+		if ([...note].length > NOTE_MAX_LEN) bad('note');
 		if (note !== '') input.note = note;
 		else if (edit) input.note = null;
 	}
-	return { input };
+	return { input, refusals };
 }
 
 export function readMedicationForm(
 	form: FormData,
 	mode: CourseMode,
 	{ prefix = '' }: { prefix?: string } = {}
-): { values: CourseFormValues; input: EntryBody | null; field: string | null } {
+) {
 	const text = (k: string) => String(form.get(`${prefix}${k}`) ?? '');
 	// An unticked box is absent; anything but on is not what the form posts.
 	const box = form.get(`${prefix}active`);
@@ -364,10 +354,8 @@ export function readMedicationForm(
 			if (o !== null) values[`${k}_original`] = String(o);
 		}
 	}
-	const r = buildCourse(values, mode, box === null || box === 'on');
-	return 'field' in r
-		? { values, input: null, field: r.field }
-		: { values, input: r.input, field: null };
+	const { input, refusals } = buildCourse(values, mode, box === null || box === 'on');
+	return readResult(values, input, refusals, COURSE_FIELD_MESSAGES);
 }
 
 export const courseFieldFailure = <T extends object>(

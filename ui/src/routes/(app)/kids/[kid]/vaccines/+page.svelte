@@ -7,14 +7,21 @@
 	import Field from '#lib/components/entry/Field.svelte';
 	import { SELECT_CLASS } from '#lib/components/field.js';
 	import { Button, Input } from '@hom3lab/tenant-kit-ui';
+	import SaveAlert from '#lib/components/SaveAlert.svelte';
 	import VaccineGroup from '#lib/components/vaccines/VaccineGroup.svelte';
+	import { dayHeading, fullDate, inSentence } from '#lib/dates.js';
 	import { vaccineNewPath } from '#lib/paths.js';
+	import { pageForms } from '#lib/saved.svelte.js';
 	import type { VaccineGroup as Group } from '#lib/types.js';
 	import { antigenName, windowLabel } from '#lib/vaccines.js';
+	import { MINUTE, ticking } from '#lib/now.svelte.js';
+	import { PRODUCT } from '#lib/product.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
+	const clock = ticking(() => data.now, MINUTE);
+	const given = (date: string) => inSentence(dayHeading(date, clock.now, data.kid.timeZone));
 	const guardian = $derived(data.kid.role === 'guardian');
 	const schema = $derived(data.chosen ? data.vaccines.schema : null);
 	const done = (g: Group) => ['given', 'dismissed', 'available'].includes(g.status);
@@ -27,11 +34,10 @@
 		resolve('/(app)/kids/[kid]/vaccines/[administration]', { kid: data.kid.id, administration });
 
 	const before = $derived(form?.form === 'dismissBefore' ? form : null);
-	const dismissed = $derived(before && 'dismissed' in before ? before.dismissed : null);
 	const beforeFailure = $derived(before && 'message' in before ? before : null);
 	// A dismiss-before failure without a field shows here, as a caregiver has no form to show it in.
 	const lineFailure = $derived(
-		form?.form === 'dismiss' || form?.form === 'undoDismiss'
+		form?.form === 'undoDismiss'
 			? form.message
 			: beforeFailure && !beforeFailure.field
 				? beforeFailure.message
@@ -40,12 +46,14 @@
 	const beforeError = (name: string) =>
 		beforeFailure?.field === name ? (beforeFailure.message ?? null) : null;
 
+	const forms = pageForms();
+
 	const LABEL = 'text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase';
 	const COLUMN = 'contents xl:flex xl:flex-col xl:gap-[18px]';
 </script>
 
 <svelte:head>
-	<title>Vaccines · {data.kid.name} · happybabytracker</title>
+	<title>Vaccines · {data.kid.name} · {PRODUCT}</title>
 </svelte:head>
 
 {#snippet note(title: string, body: Snippet)}
@@ -76,6 +84,8 @@
 				catalogue={data.catalogue}
 				{guardian}
 				open={!openFirstOnly || i === 0}
+				zone={data.kid.timeZone}
+				now={clock.now}
 			/>
 		{/each}
 	</div>
@@ -90,7 +100,7 @@
 		{#if schema}
 			<p class="text-[13px] [overflow-wrap:anywhere] text-muted-foreground">
 				Schedule: {schema.authority}, {schema.edition}
-				<span>(retrieved {schema.retrieved})</span>
+				<span>(retrieved {fullDate(schema.retrieved)})</span>
 			</p>
 		{/if}
 	</div>
@@ -101,11 +111,6 @@
 			role="alert"
 		>
 			{lineFailure}
-		</p>
-	{/if}
-	{#if dismissed !== null}
-		<p class="rounded-xl border bg-background px-3 py-2.5 text-[13px] xl:col-span-2" role="status">
-			{`Dismissed ${dismissed} ${dismissed === 1 ? 'line' : 'lines'}.`}
 		</p>
 	{/if}
 
@@ -139,6 +144,8 @@
 								catalogue={data.catalogue}
 								{guardian}
 								open={false}
+								zone={data.kid.timeZone}
+								now={clock.now}
 							/>
 						{/each}
 					</div>
@@ -204,12 +211,12 @@
 										<a
 											href={edit(line.administration)}
 											data-drawer="Edit vaccination"
-											class="inline-flex min-h-11 items-center underline">Given {line.givenOn}</a
+											class="inline-flex min-h-11 items-center underline">Given {given(line.givenOn)}</a
 										>
 									{:else if line.status === 'given' && line.givenOn}
-										Given {line.givenOn}
+										Given {given(line.givenOn)}
 									{:else}
-										{windowLabel(line)}
+										{windowLabel(line, clock.now, data.kid.timeZone)}
 									{/if}
 								</p>
 							</li>
@@ -235,7 +242,7 @@
 													href={edit(dose.administration)}
 													data-drawer="Edit vaccination"
 													class="inline-flex min-h-11 items-center underline"
-													>Given {dose.givenOn}</a
+													>Given {given(dose.givenOn)}</a
 												>
 											</li>
 										{/each}
@@ -260,7 +267,7 @@
 								href={edit(dose.administration)}
 								data-drawer="Edit vaccination"
 								class="inline-flex min-h-11 items-center font-medium underline"
-								>{name(dose.antigen)}, given {dose.givenOn}</a
+								>{name(dose.antigen)}, given {given(dose.givenOn)}</a
 							>
 							{#if dose.product}<p class="text-[12.5px] text-muted-foreground">
 									{dose.product}
@@ -273,17 +280,17 @@
 
 		{#if schema && guardian}
 			<section aria-labelledby="before-heading" class="rounded-2xl border bg-card p-3.5">
-				<h2 id="before-heading" class="mb-1 text-base font-semibold">Dismiss older lines</h2>
+				<h2 id="before-heading" class="mb-1 text-base font-semibold">Dismiss older vaccines</h2>
 				<p class="mb-3 text-[13.5px] leading-normal text-muted-foreground">
-					Dismisses every line due before the date that is not given or dismissed yet. Each one can
-					be undone on its own.
+					Dismisses every open vaccine that was due before the date you pick. Doses you have recorded
+					are never touched.
 				</p>
 				<form
 					method="POST"
 					action="?/dismissBefore"
 					class="flex flex-col gap-3.5"
 					novalidate
-					use:enhance
+					use:enhance={forms.stays({ done: (_, form) => form.reset() })}
 				>
 					<Field id="vaccine-before" label="Due before" error={beforeError('before')}>
 						{#snippet children(control)}
@@ -292,6 +299,7 @@
 								name="before"
 								type="date"
 								value={beforeFailure?.values?.before ?? ''}
+								max={data.vaccines.today}
 							/>
 						{/snippet}
 					</Field>
@@ -308,7 +316,10 @@
 							</select>
 						{/snippet}
 					</Field>
-					<Button type="submit" variant="outline" class="self-start">Dismiss lines</Button>
+					<SaveAlert told={forms.told()} />
+					<Button type="submit" variant="outline" class="self-start whitespace-normal">
+						Dismiss older vaccines
+					</Button>
 				</form>
 			</section>
 		{/if}

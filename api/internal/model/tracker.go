@@ -57,8 +57,8 @@ type Meal struct {
 	Reaction *string
 }
 
-// Medication is a course. Its Schedule's Times are sorted; EndOn is a kid-local date (inclusive). LastDose, NextDue
-// and DoseCount are filled by the store's reads and ignored by its writes.
+// Medication is a course. Its Schedule's Times are sorted; EndOn is a kid-local date (inclusive). LastDose, NextDue,
+// Overdue (its missed dose, until one is given or the next is due) and DoseCount are filled by the store's reads and ignored by its writes.
 type Medication struct {
 	Entry
 	schedule.Schedule
@@ -68,6 +68,7 @@ type Medication struct {
 	Active     bool
 	LastDose   *LastDose
 	NextDue    *time.Time
+	Overdue    *time.Time
 	DoseCount  int
 	VisitID    *string
 }

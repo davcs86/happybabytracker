@@ -3,10 +3,14 @@ import { formatAge, todayIn } from '../src/lib/format';
 import { expectAccessible } from './accessible';
 import {
 	addKid,
+	daysAgo,
 	expectFieldError,
 	expectLanding,
 	expectNotFoundPage,
+	newKid,
 	otherParent,
+	pathOf,
+	postRedirect,
 	share,
 	signedInParent,
 	submit,
@@ -440,8 +444,35 @@ test('settings offer None yet and exactly the shipped schedules; saving one show
 	expect([...values.slice(1)].sort()).toEqual(SHIPPED);
 	await expect(schedule(page).locator('option').first()).toHaveText('None yet');
 	for (const option of await schedule(page).locator('option').all()) {
-		if ((await option.getAttribute('value')) !== '') await expect(option).toHaveText(/^.+ — .+, .+$/);
+		if ((await option.getAttribute('value')) !== '')
+			await expect(option).toHaveText(/^[^—]+ \([A-Za-z]+\)$/);
 	}
+	// What tells the choices apart fits, on a phone too; the hint has the full names.
+	await page.setViewportSize({ width: 390, height: 844 });
+	for (const select of [schedule(page), page.getByLabel('Growth chart source')]) {
+		const [text, room] = await select.evaluate((e) => {
+			const s = e as HTMLSelectElement;
+			const ctx = document.createElement('canvas').getContext('2d')!;
+			const style = getComputedStyle(s);
+			ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+			const widest = Math.max(...[...s.options].map((o) => ctx.measureText(o.text.trim()).width));
+			return [
+				widest,
+				s.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+			];
+		});
+		expect(text).toBeLessThanOrEqual(room);
+	}
+	await expect(schedule(page)).toHaveAccessibleDescription(
+		/United States — Centers for Disease Control and Prevention \(CDC\)/
+	);
+	await expect(page.getByLabel('Growth chart source').locator('option')).toHaveText([
+		'WHO (2006, 2007)',
+		'CDC (2000)'
+	]);
+	await expect(page.getByLabel('Growth chart source')).toHaveAccessibleDescription(
+		/WHO Child Growth Standards \(2006\) and Growth Reference \(2007\)/
+	);
 	await expectAccessible(page);
 
 	await schedule(page).selectOption('uk');
@@ -541,7 +572,7 @@ test('settings change the tummy-time goal, refuse an off-step one, and the Today
 	await settingsOf(page, mia.id);
 	await expect(goal).toHaveValue('30');
 	await expect(goal).toHaveAccessibleDescription(
-		"WHO recommends at least 30 minutes a day for babies who aren't crawling yet."
+		'WHO recommends at least 30 minutes a day for babies who aren’t crawling yet.'
 	);
 
 	await goal.fill('33');
@@ -661,6 +692,7 @@ test.describe('without JavaScript', () => {
 		await confirm.fill(mia.name);
 		await removeButton(page, mia.name).click();
 		await expectLanding(page, { kid: leo });
+		await expect(page.getByRole('status')).toHaveText('Child deleted');
 		expect((await page.goto(`/kids/${mia.id}`))?.status()).toBe(404);
 	});
 
@@ -698,4 +730,180 @@ test('the delete list counts the entries and the people, and offers the PDF firs
 		`/kids/${mia.id}/export`
 	);
 	await expectAccessible(page);
+});
+
+test('no page of the app scrolls sideways at 360 px with the text at 200 %', async ({ page }) => {
+	test.slow();
+	await page.setViewportSize({ width: 360, height: 800 });
+	await signedInParent(page);
+	const kid = await newKid(page, {
+		name: 'Maximiliana Alexandrina',
+		birthDate: daysAgo(400),
+		vaccineSchema: 'us'
+	});
+	const at = `/kids/${kid.id}`;
+	await postRedirect(page, `${at}/log/sleep?/save`, { started_at: '', ended_at: '' });
+	await postRedirect(page, `${at}/log/nursing?/save`, { side: 'left' });
+	await postRedirect(page, `${at}/medication/new?/save`, {
+		name: 'Calpol',
+		dose: '2.5 ml',
+		kind: 'none',
+		active: 'on'
+	});
+	await page.goto(`${at}/vaccines`);
+	const dismiss = await page
+		.getByRole('main')
+		.locator('a[href*="/vaccines/dismiss"]')
+		.first()
+		.evaluate((a) => (a as HTMLAnchorElement).href);
+	const wide: Record<string, unknown> = {};
+	for (const path of [
+		'/kids/new',
+		at,
+		`${at}/timeline`,
+		`${at}/growth`,
+		`${at}/growth/new`,
+		`${at}/medication`,
+		`${at}/medication/new`,
+		`${at}/milestones`,
+		`${at}/vaccines`,
+		`${at}/vaccines/new`,
+		dismiss,
+		`${at}/visits`,
+		`${at}/visits/new`,
+		`${at}/modules`,
+		`${at}/profile`,
+		`${at}/settings`,
+		`${at}/access`,
+		`${at}/export`,
+		...['bottles', 'diapers', 'meals', 'nursing', 'pumping', 'sleep', 'symptoms', 'tummy'].map(
+			(kind) => `${at}/log/${kind}`
+		),
+		'/account',
+		'/account/notifications'
+	]) {
+		await page.goto(path);
+		await page.waitForLoadState('networkidle');
+		await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+		const over = await page.evaluate(() => {
+			const out = (el: Element) =>
+				el.checkVisibility() && el.getBoundingClientRect().right > innerWidth + 0.5;
+			const past = [...document.body.querySelectorAll('*')].filter(out);
+			return {
+				by: document.scrollingElement!.scrollWidth - innerWidth,
+				past: past
+					.filter((el) => !past.some((other) => other !== el && el.contains(other)))
+					.map((el) => `${el.tagName} ${el.className} ${el.textContent!.trim().slice(0, 40)}`)
+			};
+		});
+		if (over.by > 0) wide[path.replace(kid.id, ':kid')] = over;
+	}
+	expect(wide).toEqual({});
+});
+
+test('at 360 px and 200 % text titles and tabs keep their words whole, and buttons their card', async ({
+	page,
+	browser
+}) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	await signedInParent(page);
+	const kid = await newKid(page);
+	const dan = await otherParent(browser, 'Dan');
+	await dan.page.context().close();
+	await share(page, kid.id, dan.username, 'Guardian');
+	const at = (path: string) => `/kids/${kid.id}/${path}`;
+	const open = async (path: string) => {
+		await page.goto(at(path));
+		await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+	};
+	/** The lines that each element's own text takes. */
+	const lines = (els: Element[]) =>
+		els.map((el) => {
+			const range = document.createRange();
+			range.selectNodeContents(el);
+			return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+		});
+	await open('timeline');
+	expect(await page.locator('main h1').evaluateAll(lines)).toEqual([1]);
+	await open('growth');
+	const tabs = page.getByRole('navigation', { name: 'Measures' }).getByRole('link');
+	expect(await tabs.evaluateAll(lines)).toEqual([1, 1, 1, 1]);
+	await open('access');
+	const row = page.getByRole('listitem').filter({ hasText: 'Dan' });
+	const right = (await row.boundingBox())!.x + (await row.boundingBox())!.width;
+	for (const button of await row.getByRole('button').all()) {
+		const box = (await button.boundingBox())!;
+		expect(box.x + box.width).toBeLessThanOrEqual(right + 0.5);
+	}
+	await page.goto(at('modules'));
+	await page.getByLabel('Milestones').uncheck();
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByRole('main').getByRole('status')).toHaveText('Saved');
+	await open('milestones');
+	const card = (await page
+		.locator('section', { has: page.locator('#off-heading') })
+		.boundingBox())!;
+	const button = (await page
+		.getByRole('main')
+		.getByRole('link', { name: 'Open modules' })
+		.boundingBox())!;
+	expect(button.x + button.width).toBeLessThan(card.x + card.width);
+});
+
+test('at 360 px and 200 % text the cards of Vaccines, Medication and Visits keep their words whole and their buttons inside', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	await signedInParent(page);
+	const kid = await newKid(page, { birthDate: daysAgo(10), vaccineSchema: 'us' });
+	const at = (path: string) => `/kids/${kid.id}/${path}`;
+	await postRedirect(page, at('medication/new?/save'), {
+		name: 'Vitamin D',
+		dose: '1 drop',
+		kind: 'none',
+		active: 'on'
+	});
+	await postRedirect(page, at('visits/new?/save'), {
+		kind: 'specialist',
+		starts_at: `${daysAgo(-3)}T10:00`,
+		duration_min: '30'
+	});
+	await page.goto(at('visits'));
+	const visit = await pathOf(page.getByRole('link', { name: /^Specialist visit/ }));
+	await postRedirect(page, `${visit}?/cancel`, {});
+
+	/** What a card shows wrong: a word on two lines, and a button that leaves its card. */
+	const faults = (cards: Element[]) =>
+		cards.flatMap((card) => {
+			const found: string[] = [];
+			const walk = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+			for (let text = walk.nextNode(); text; text = walk.nextNode()) {
+				if (text.parentElement!.closest('.sr-only')) continue;
+				for (const word of text.textContent!.matchAll(/\p{L}+/gu)) {
+					const range = document.createRange();
+					range.setStart(text, word.index);
+					range.setEnd(text, word.index + word[0].length);
+					const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+					if (lines.size > 1) found.push(word[0]);
+				}
+			}
+			const right = card.getBoundingClientRect().right;
+			for (const button of card.querySelectorAll('a, button'))
+				if (button.getBoundingClientRect().right > right + 0.5)
+					found.push(button.textContent!.trim());
+			return found;
+		});
+	const main = page.getByRole('main');
+	for (const [path, shown] of [
+		['vaccines', main.getByRole('link', { name: 'Record birth vaccines' })],
+		['medication', main.getByRole('button', { name: 'Log dose now of Vitamin D' })],
+		['visits', main.getByText('Cancelled', { exact: true })]
+	] as const) {
+		await page.goto(at(path));
+		await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+		await expect(shown).toBeVisible();
+		expect
+			.soft(await page.locator('main :is(h1, li, section)').evaluateAll(faults), path)
+			.toEqual([]);
+	}
 });

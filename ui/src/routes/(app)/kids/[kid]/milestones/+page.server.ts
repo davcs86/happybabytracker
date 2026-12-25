@@ -3,11 +3,11 @@ import { milestonesPath } from '#lib/paths.js';
 import { setKidCookie } from '#lib/server/cookie.js';
 import {
 	milestoneApiFailure,
-	milestoneFieldFailure,
 	milestoneReachedPath,
 	readMilestoneForm,
 	readOpenItem
 } from '#lib/server/milestone-form.js';
+import { fieldsFailure } from '#lib/server/refused.js';
 import { failPage } from '#lib/server/outcome.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -22,9 +22,10 @@ export const load: PageServerLoad = async ({ locals, params, cookies, url }) => 
 	setKidCookie(cookies, kid.data.id);
 	return {
 		kid: kid.data,
+		now: Date.now(),
 		milestones: milestones.data,
 		open: readOpenItem(url),
-		// The off note is advisory: a failed modules call shows no note.
+		// A failed modules call shows the page as it is when the module is on.
 		milestonesOff: modules.ok && modules.data.some((m) => m.module === 'milestones' && !m.enabled)
 	};
 };
@@ -33,13 +34,13 @@ export const actions: Actions = {
 	reach: async ({ request, locals, params }) => {
 		const kid = await locals.api.getKid(params.kid);
 		if (!kid.ok) failPage(kid);
-		const { values, input, field, message } = readMilestoneForm(
+		const { values, input, fields } = readMilestoneForm(
 			await request.formData(),
 			{ kind: 'create' },
 			kid.data.timeZone
 		);
 		const extra = { form: 'reach' as const };
-		if (!input) return milestoneFieldFailure(values, field!, extra, message);
+		if (!input) return fieldsFailure(values, fields, extra);
 		const r = await locals.api.milestones.create(kid.data.id, input);
 		if (!r.ok) return milestoneApiFailure(values, r, extra);
 		const item = input.item;

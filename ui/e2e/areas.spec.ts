@@ -16,7 +16,7 @@ test('a parent gets the 404 page on /admin/*', async ({ page }) => {
 	for (const path of ['/admin', '/admin/parents', '/admin/account', '/admin/account/link-sso']) {
 		const response = await page.goto(path);
 		expect(response?.status()).toBe(404);
-		await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 		await expectAccessible(page);
 	}
 });

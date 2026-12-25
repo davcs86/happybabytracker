@@ -63,21 +63,18 @@ func TestEveryTimelineTypeHasAQuery(t *testing.T) {
 	}
 }
 
-// noDaySummary is the one tracker without a daily total: DaySummary, a wire shape, has no symptom field.
-const noDaySummary = "symptom"
-
 func TestEveryTimelineTypeHasASummary(t *testing.T) {
 	var types []string
 	for _, q := range summaryQueries(t0) {
 		types = append(types, q.typ)
 	}
-	for _, typ := range TimelineTypes {
-		if !slices.Contains(types, typ) && typ != noDaySummary {
+	for _, typ := range TimelineFeedTypes {
+		if !slices.Contains(types, typ) {
 			t.Errorf("timeline type %q has no summary aggregate", typ)
 		}
 	}
 	for _, typ := range types {
-		if !slices.Contains(TimelineTypes, typ) {
+		if !slices.Contains(TimelineFeedTypes, typ) {
 			t.Errorf("summary aggregate %q names no timeline type", typ)
 		}
 	}

@@ -39,7 +39,9 @@ Icon: lucide `Stethoscope` in a `tracker-chip`, hue `--h:235` (the hue the Due l
   `dental` "Dental visit", `emergency` "Emergency visit", `other` "Other visit".
 - Status badges: "Upcoming", "Past", "Cancelled".
 - List add action: "Add a visit" **(confirm: the visits spec says "New visit"; every designed list says "Add a …")**.
-- List groups (h2): "Upcoming", "Past". Empty: "No visits yet." + "Add a visit".
+- List groups (h2): "Upcoming", "Past", in the uppercase label of the other lists. Empty: the dashed card of the other
+  pages, "No visits yet", "Add an appointment before you go. After it, add your notes and what was measured, given or
+  prescribed." + "Add a visit" *(owner, 2026-12-24)*.
 - Row: kind label (h3), then "{EEE d MMM yyyy}, {HH:mm}" and, when set, "{provider}"; a "Cancelled" badge.
   The row is a link to the visit; its accessible name is its visible text (axe label-content-name-mismatch, WCAG 2.5.3; the timeline rows' precedent).
 - Form fields: "Date and time" (EntryTimeField), "Length (minutes)", "Kind" (RadioGroup), "Doctor or clinic
@@ -49,7 +51,7 @@ Icon: lucide `Stethoscope` in a `tracker-chip`, hue `--h:235` (the hue the Due l
 - Visit page: h1 = kind label; badge; "{EEEE d MMMM yyyy}, {HH:mm} · {n} min"; "{provider} · {place}";
   "Reason: {note}"; "Times are in {zone}".
 - Actions on the visit page: "Edit visit" (link, drawer), "Cancel visit" / "Restore visit" (form POST), "Delete visit"
-  (P2 confirm, below).
+  (P2 confirm, below). "Cancel visit" is not there once the visit has notes or records (owner, 2026-12-24).
 - Calendar (upcoming and cancelled visits only): legend "Add to calendar", RadioGroup "Without details"
   (description "Shows only “Medical visit”") / "With details" (description "Includes the child’s name, the
   doctor, the place and the reason"), default "Without details" **(confirm: the visits spec draws "With
@@ -60,8 +62,8 @@ Icon: lucide `Stethoscope` in a `tracker-chip`, hue `--h:235` (the hue the Due l
   ("Growth", "Vaccines", "Medication"; each a link to the record), and the same link renamed "Add more from
   the visit".
 - Refusals (fixed): `has_outcome` "This visit has notes or records from the visit. Remove them first, or delete
-  the visit."; `not_past` "This visit hasn’t happened yet."; `stale` "Someone changed this visit on another
-  phone. It’s shown now; your entries are kept."; `limit` "This child has the most visits the app keeps (2,000)."
+  the visit."; `not_past` "This visit hasn’t happened yet."; `stale` "This visit was changed after you
+  opened it. It’s shown now; your entries are kept." (owner, 2026-12-24); `limit` "This child has the most visits the app keeps (2,000)."
 
 ## After the visit (outcome form)
 
@@ -223,3 +225,8 @@ unavailable; rate limited; after a pick; the edit sheet of a visit with an NPI; 
   200 % zoom; long names and addresses wrap (`overflow-wrap:anywhere`).
 - Every state above works with JavaScript disabled.
 - Visual baselines created from the build: panel open with results, after a pick, unavailable.
+
+## Owner decision 2026-12-24: dates
+
+The rows, the visit's own page ("27 Nov, 09:15 · 30 min") and Home's line ("Well-child visit, tomorrow 09:15") take
+the one form of DESIGN 9, without the weekday.

@@ -570,7 +570,7 @@ var legacyRoutes = []legacyRoute{
 	{"PATCH", "/v1/kids/{kid}/vaccinations/{administration}", "UpdateVaccination", specUpdateVaccination, http.StatusOK, Deps.updateVaccination},
 	{"DELETE", "/v1/kids/{kid}/vaccinations/{administration}", "DeleteVaccination", specDeleteVaccination, http.StatusNoContent, Deps.deleteVaccination},
 	{"PUT", "/v1/kids/{kid}/vaccine-dismissals/{line}", "SetVaccineDismissal", specSetVaccineDismissal, http.StatusOK, Deps.setDismissal},
-	{"DELETE", "/v1/kids/{kid}/vaccine-dismissals/{line}", "ClearVaccineDismissal", specClearVaccineDismissal, http.StatusNoContent, Deps.clearDismissal},
+	{"DELETE", "/v1/kids/{kid}/vaccine-dismissals/{line}", "ClearVaccineDismissal", specClearVaccineDismissal, http.StatusOK, Deps.clearDismissal},
 	{"POST", "/v1/kids/{kid}/vaccine-dismissals", "DismissVaccinesBefore", specDismissVaccinesBefore, http.StatusOK, Deps.dismissBefore},
 	{"GET", "/v1/kids/{kid}/milestones", "GetMilestones", specGetMilestones, http.StatusOK, Deps.kidMilestones},
 	{"POST", "/v1/kids/{kid}/milestones", "CreateMilestone", specCreateMilestone, http.StatusCreated, Deps.createMilestone},

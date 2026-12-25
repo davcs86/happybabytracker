@@ -91,6 +91,28 @@ func TestSetNtfyTopic(t *testing.T) {
 	}
 }
 
+func TestANewNtfyTopicOptsInEveryKidOfTheParent(t *testing.T) {
+	s := openMem(t)
+	ana, ben := mustParent(t, s, "ana"), mustParent(t, s, "ben")
+	mia, leo := mustKid(t, s, ana.ID, "Mia"), mustKid(t, s, ben.ID, "Leo")
+	mustKid(t, s, ben.ID, "Ivy")
+	mustGrant(t, s, leo.ID, ben.ID, "ana", model.RoleCaregiver)
+	want := []string{mia.ID, leo.ID}
+	slices.Sort(want)
+	if got := mustTopic(t, s, ana.ID); !slices.Equal(got.Kids, want) {
+		t.Fatalf("kids of a new topic = %v, want %v", got.Kids, want)
+	}
+	if err := s.ClearNtfyOptin(ctx, mia.ID, ana.ID); err != nil {
+		t.Fatal(err)
+	}
+	for _, regenerate := range []bool{false, true} {
+		got, _, err := s.SetNtfyTopic(ctx, ana.ID, testPrefix, regenerate, t0)
+		if err != nil || !slices.Equal(got.Kids, []string{leo.ID}) {
+			t.Fatalf("regenerate %v changed the kids: %v %v", regenerate, got.Kids, err)
+		}
+	}
+}
+
 func TestSetNtfyTopicRefusesADisabledParent(t *testing.T) {
 	s := openMem(t)
 	ana := mustParent(t, s, "ana")
@@ -209,10 +231,8 @@ func TestNtfyTargetsExcludeRevokedDisabledAndNotOptedIn(t *testing.T) {
 	for _, p := range []string{ana.ID, ben.ID, cid.ID, dan.ID} {
 		topics[p] = mustTopic(t, s, p).Topic
 	}
-	for _, p := range []string{ana.ID, ben.ID, cid.ID} {
-		if err := s.SetNtfyOptin(ctx, kid.ID, p); err != nil {
-			t.Fatal(err)
-		}
+	if err := s.ClearNtfyOptin(ctx, kid.ID, dan.ID); err != nil {
+		t.Fatal(err)
 	}
 	if _, err := s.w.Exec(`UPDATE users SET disabled = 1 WHERE id = ?`, ben.ID); err != nil {
 		t.Fatal(err)
@@ -234,11 +254,6 @@ func TestRevokeRemovesOnlyThatKidsNtfyOptin(t *testing.T) {
 	mustGrant(t, s, other.ID, ana.ID, "ben", model.RoleCaregiver)
 	bt := mustTopic(t, s, ben.ID)
 	mustTopic(t, s, ana.ID)
-	for _, o := range []struct{ kid, parent string }{{kid.ID, ben.ID}, {other.ID, ben.ID}, {kid.ID, ana.ID}} {
-		if err := s.SetNtfyOptin(ctx, o.kid, o.parent); err != nil {
-			t.Fatal(err)
-		}
-	}
 	if err := s.RemoveAccess(ctx, kid.ID, ana.ID, ben.ID, t0); err != nil {
 		t.Fatal(err)
 	}
@@ -252,8 +267,8 @@ func TestRevokeRemovesOnlyThatKidsNtfyOptin(t *testing.T) {
 	if !slices.Equal(got.Kids, []string{other.ID}) {
 		t.Fatalf("ben's other opt-in: %v", got.Kids)
 	}
-	if n := scalar(t, s, `SELECT COUNT(*) FROM ntfy_kid_optins WHERE parent_id = ?`, ana.ID); n != 1 {
-		t.Fatalf("ana's opt-in was removed")
+	if n := scalar(t, s, `SELECT COUNT(*) FROM ntfy_kid_optins WHERE parent_id = ?`, ana.ID); n != 2 {
+		t.Fatalf("ana's opt-ins were touched")
 	}
 }
 

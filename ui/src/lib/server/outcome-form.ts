@@ -4,7 +4,7 @@ import {
 	MAX_OUTCOME_VACCINATIONS,
 	VISIT_OUTCOME_NOTES_MAX_LEN
 } from '../constants';
-import { instantToLocalInput } from '../time-zone';
+import { instantToLocalInput, todayInOrUtc } from '../time-zone';
 import type { EntryBody, Units, Visit } from '../types';
 import {
 	GROWTH_FIELD_MESSAGES,
@@ -20,6 +20,7 @@ import {
 	type CourseFormValues
 } from './medication-form';
 import { failAction, type ApiFailure } from './outcome';
+import { fieldsFailure } from './refused';
 import {
 	VACCINE_FIELD_MESSAGES,
 	readVaccineForm,
@@ -132,6 +133,7 @@ type Read = {
 	input: EntryBody | null;
 	field: string | null;
 	message: string | null;
+	fields: Record<string, string>;
 };
 
 // Checked in the API's order: revision, notes, growth, vaccinations, medications, then something to record.
@@ -144,7 +146,11 @@ export function readOutcomeForm(form: FormData, mode: OutcomeMode): Read {
 			mode.sections[s] && form.get(ADD[s]) === 'on'
 		])
 	) as OutcomeSections;
-	const growth = readGrowthForm(form, { kind: 'create' }, { prefix: GROWTH_PREFIX });
+	const growth = readGrowthForm(
+		form,
+		{ kind: 'create' },
+		{ prefix: GROWTH_PREFIX, today: todayInOrUtc(mode.zone) }
+	);
 	const vaccinations = blocks(
 		form,
 		MAX_OUTCOME_VACCINATIONS,
@@ -165,40 +171,39 @@ export function readOutcomeForm(form: FormData, mode: OutcomeMode): Read {
 		vaccinations: vaccinations.map((v) => v.values),
 		medications: medications.map((m) => m.values)
 	};
-	const refused = (field: string, message: string | null = null): Read => ({
-		values,
-		revision: null,
-		input: null,
-		field,
-		message: message ?? outcomeFieldMessage(field)
-	});
+	const fields: Record<string, string> = {};
+	const refuse = (path: string, message = outcomeFieldMessage(path)) =>
+		(fields[path] = message ?? '');
 
 	const rev = text('revision');
-	if (!/^\d{1,15}$/.test(rev)) return refused('revision');
 	const input: EntryBody = { revision: Number(rev) };
+	if (!/^\d{1,15}$/.test(rev)) refuse('revision');
 
 	const notes = values.outcome_notes.trim();
 	if (notes !== '' && notes !== text('outcome_notes_original').trim()) {
-		if ([...notes].length > VISIT_OUTCOME_NOTES_MAX_LEN) return refused('outcome_notes');
+		if ([...notes].length > VISIT_OUTCOME_NOTES_MAX_LEN) refuse('outcome_notes');
 		input.outcome_notes = notes;
 	}
 
 	if (add.growth) {
-		if (!growth.input) return refused(growthPath(growth.field!), growth.message);
+		for (const [f, message] of Object.entries(growth.fields)) refuse(growthPath(f), message);
 		input.growth = growth.input;
 	}
 	if (add.vaccinations) {
-		const bad = vaccinations.findIndex((v) => !v.input);
-		if (bad >= 0) return refused(vaccinePath(bad, vaccinations[bad].field!));
+		vaccinations.forEach((v, i) => Object.keys(v.fields).forEach((f) => refuse(vaccinePath(i, f))));
 		if (vaccinations.length > 0) input.vaccinations = vaccinations.map((v) => v.input);
 	}
 	if (add.medications) {
-		const bad = medications.findIndex((m) => !m.input);
-		if (bad >= 0) return refused(medicationPath(bad, medications[bad].field!));
+		medications.forEach((m, i) =>
+			Object.keys(m.fields).forEach((f) => refuse(medicationPath(i, f)))
+		);
 		if (medications.length > 0) input.medications = medications.map((m) => m.input);
 	}
-	if (Object.keys(input).length === 1) return refused('outcome');
-	return { values, revision: input.revision as number, input, field: null, message: null };
+	if (Object.keys(input).length === 1) refuse('outcome');
+	const [first] = Object.keys(fields);
+	return first === undefined
+		? { values, revision: Number(rev), input, field: null, message: null, fields }
+		: { values, revision: null, input: null, field: first, message: fields[first] || null, fields };
 }
 
 // The visit as the page should now show it: its revision and the notes a new save compares with.
@@ -208,12 +213,11 @@ export const outcomeCurrent = (v: Pick<Visit, 'revision' | 'outcomeNotes'>): Out
 	notes: v.outcomeNotes ?? ''
 });
 
-export const outcomeFieldFailure = <T extends object>(
+export const outcomeFieldsFailure = <T extends object>(
 	values: OutcomeFormValues,
-	field: string,
-	message: string | null,
+	fields: Record<string, string>,
 	extra: T
-) => fail(422, { ...extra, values, field, message, current: null as OutcomeCurrent | null });
+) => fieldsFailure(values, fields, { ...extra, current: null as OutcomeCurrent | null });
 
 // A stale form re-renders at current's revision with every typed value.
 export const outcomeStale = <T extends object>(
@@ -238,7 +242,7 @@ export function outcomeApiFailure<T extends object>(
 ) {
 	if (r.reason === 'invalid' && r.field) {
 		const message = outcomeFieldMessage(r.field, { api: true });
-		if (message !== null) return outcomeFieldFailure(values, r.field, message, extra);
+		if (message !== null) return outcomeFieldsFailure(values, { [r.field]: message }, extra);
 		if (r.field === 'revision') return outcomeStale(values, current, extra);
 	}
 	if (r.reason === 'conflict' && r.code === 'stale') return outcomeStale(values, current, extra);

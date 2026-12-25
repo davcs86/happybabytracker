@@ -59,6 +59,9 @@ export async function addParent(page: Page, username: string, displayName: strin
 	await submit(page.getByRole('button', { name: 'Create parent' }));
 }
 
+/** The one-time link as it is shown once: in its sheet, or without JavaScript in its region. */
+export const shownLink = (page: Page) => page.getByRole('textbox', { name: 'One-time link' });
+
 /** A context's storage with no cookie: no one signed in. */
 const NO_STATE = { cookies: [], origins: [] };
 
@@ -74,10 +77,7 @@ export async function createParent(
 	await asAdmin(page);
 	const username = freshUsername();
 	await addParent(page, username, displayName);
-	const link = await page
-		.getByRole('region', { name: `Invite link for ${username}` })
-		.getByLabel('One-time link')
-		.inputValue();
+	const link = await shownLink(page).inputValue();
 	await context.close();
 	return { username, displayName, link: new URL(link).pathname };
 }
@@ -96,7 +96,7 @@ export async function signedInParent(
 	await page.context().setExtraHTTPHeaders(ownAddress(`redeem ${parent.username}`));
 	await page.goto(parent.link);
 	await page.getByLabel('New password').fill(password);
-	await page.getByLabel('Confirm password').fill(password);
+	await page.getByLabel('Repeat the password').fill(password);
 	await page.getByRole('button', { name: 'Set password' }).click();
 	await page.waitForURL((u) => !u.pathname.startsWith('/invite/'));
 	return { ...parent, password };
@@ -203,6 +203,15 @@ export async function postRedirect(
 	return response.headers()['location'];
 }
 
+/**
+ * The query without what was saved, which only a page without JavaScript carries (lib/server/saved.ts): the title of
+ * such a test, or of the group it is in, says so. Elsewhere it stays, and the address is not the one expected.
+ */
+export const searchOf = (url: URL) =>
+	base.info().titlePath.some((title) => title.includes('without JavaScript'))
+		? url.search.replace(/[?&]saved=[^&]+$/, '')
+		: url.search;
+
 /** Logs an entry through the tracker form's plain POST; returns the timeline day the save redirects to. */
 export const logEntry = (
 	page: Page,
@@ -222,7 +231,7 @@ export async function setUnits(
 		await page.getByLabel(label, { exact: true }).selectOption({ label: value });
 	}
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+	await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'Saved' })).toBeVisible();
 }
 
 /** A child's tracker modules, ticked or not on its Modules page and saved. */
@@ -264,7 +273,7 @@ export const untilHydrated = (input: Locator, attribute: 'value' | 'checked' = '
 export async function expectNotFoundPage(page: Page, path: string) {
 	const response = await page.goto(path);
 	expect(response?.status()).toBe(404);
-	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
 	await expectAccessible(page);
 	return page.locator('body').innerText();
 }
@@ -283,6 +292,27 @@ export async function openSheet(
 		await expect(sheet).toBeVisible({ timeout: 1500 });
 	}).toPass();
 	return sheet;
+}
+
+/** Each answer to a form and each load of a page's data comes ms later, as over a phone's connection. */
+export const slowly = (page: Page, ms: number) =>
+	page.route(
+		(url) => url.search.startsWith('?/') || url.pathname.endsWith('/__data.json'),
+		async (route) => {
+			await new Promise((done) => setTimeout(done, ms));
+			// The page may have been left meanwhile.
+			await route.continue().catch(() => {});
+		}
+	);
+
+/** Two taps of a finger on one spot: the second is on whatever stands there by then. */
+export async function tapTwice(page: Page, button: Locator, gap: number) {
+	await button.scrollIntoViewIfNeeded();
+	const box = (await button.boundingBox())!;
+	const tap = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+	await tap();
+	await page.waitForTimeout(gap);
+	await tap();
 }
 
 /** The page is no wider than the viewport: nothing overflows sideways. */
@@ -327,21 +357,29 @@ export async function newLink(admin: Page, username: string, kind: 'reset' | 'in
 	await parentRow(admin, username)
 		.getByRole('button', { name: new RegExp(`^New ${kind} link`) })
 		.click();
-	const link = await admin
-		.getByRole('region', { name: `${kind === 'reset' ? 'Reset' : 'Invite'} link for ${username}` })
-		.getByLabel('One-time link')
-		.inputValue();
-	return new URL(link).pathname;
+	return new URL(await shownLink(admin).inputValue()).pathname;
+}
+
+/** The question that Disable in a parent's row opens. */
+export async function askDisable(admin: Page, username: string) {
+	await admin.waitForLoadState('networkidle');
+	await parentRow(admin, username).locator('summary', { hasText: 'Disable' }).click();
+	const dialog = admin.getByRole('alertdialog', { name: 'Disable parent' });
+	await expect(dialog).toBeVisible();
+	// A second click within half a second would not answer the question that the first one opened.
+	await admin.waitForTimeout(600);
+	return dialog;
 }
 
 /** The admin disables a parent from their row. */
 export async function disableParent(admin: Page, username: string) {
 	await admin.goto('/admin/parents');
-	await parentRow(admin, username).locator('summary', { hasText: 'Disable' }).click();
-	await submit(parentRow(admin, username).getByRole('button', { name: 'Disable' }));
+	const dialog = await askDisable(admin, username);
+	await submit(dialog.getByRole('button', { name: /^Disable / }));
+	await expect(dialog).toHaveCount(0);
 }
 
-/** Where a parent lands: a child's home, or the welcome when they have no child. */
+/** Where a parent lands: a child's home, or the welcome when they have no child; without JavaScript after a save too. */
 export async function expectLanding(
 	page: Page,
 	landing: { kid: { id: string; name: string } } | { welcome: string }
@@ -350,7 +388,7 @@ export async function expectLanding(
 		await expect(page.getByRole('heading', { name: `Welcome, ${landing.welcome}` })).toBeVisible();
 		return;
 	}
-	await expect(page).toHaveURL(new RegExp(`/kids/${landing.kid.id}$`));
+	await page.waitForURL((u) => u.pathname === `/kids/${landing.kid.id}` && searchOf(u) === '');
 	await expect(page.getByRole('heading', { name: landing.kid.name, level: 1 })).toBeVisible();
 }
 
@@ -363,6 +401,8 @@ export const parentSession = (browser: Browser, displayName = 'Parent') =>
 
 /** Signs page in as a parent made by parentSession or sharedParent, in place of whoever was signed in. */
 export async function asParent(page: Page, parent: SharedParent) {
+	// Leaves the page: an answer still under way would set the last parent's cookie again.
+	await page.goto('about:blank');
 	await page.context().clearCookies();
 	await page.context().addCookies(parent.state.cookies);
 }
@@ -399,7 +439,7 @@ export async function newKid(page: Page, kid: NewKid = {}) {
 		growth_source: kid.growthSource ?? 'who',
 		vaccine_schema: kid.vaccineSchema ?? ''
 	});
-	const id = /^\/kids\/([^/?#]+)$/.exec(location)?.[1];
+	const id = /^\/kids\/([^/?#]+)\?saved=/.exec(location)?.[1];
 	if (!id) throw new Error(`Add a child went to ${location}`);
 	return { ...made, id };
 }

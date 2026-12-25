@@ -12,11 +12,11 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| critical | [HB-02](../../README.md#hb-02) A refused form in a long sheet looks as if Save did nothing | open |
-| minor | [HB-16](../../README.md#hb-16) A refusal looks like a notice | open |
-| minor | [HB-17](../../README.md#hb-17) A form names one fault at a time | open |
-| minor | [HB-41](../../README.md#hb-41) On a wide screen the visit sheets have small buttons | open |
-| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | open |
+| critical | [HB-02](../../README.md#hb-02) A refused form in a long sheet looks as if Save did nothing | fixed |
+| minor | [HB-16](../../README.md#hb-16) A refusal looks like a notice | fixed |
+| minor | [HB-17](../../README.md#hb-17) A form names one fault at a time | fixed |
+| minor | [HB-41](../../README.md#hb-41) On a wide screen the visit sheets have small buttons | fixed |
+| minor | [HB-49](../../README.md#hb-49) The title of a sheet and its Close button are not on one line | fixed |
 
 ## Screenshots
 

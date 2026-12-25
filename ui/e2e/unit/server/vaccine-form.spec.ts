@@ -4,12 +4,13 @@ import {
 	DISMISS_FIELD_MESSAGES,
 	DISMISS_REFUSED_MESSAGE,
 	dismissApiFailure,
-	prefillAntigens,
 	vaccineApiFailure,
 	VACCINE_LIMIT_MESSAGE,
+	VACCINE_STALE_MESSAGE,
 	readDismissBeforeForm,
 	readDismissForm,
 	readVaccineForm,
+	recordForm,
 	VACCINE_FIELD_MESSAGES,
 	vaccineCreateValues,
 	vaccineEditValues
@@ -77,6 +78,23 @@ describe('vaccineCreateValues and vaccineEditValues', () => {
 });
 
 describe('readVaccineForm create', () => {
+	it('sends the antigens of the ticked shots with the ticked ones, an antigen of two shots once', () => {
+		const r = create({ antigens: ['rabies'], shots: ['hepatitis_b', 'hib,polio,hepatitis_b'] });
+		expect(r.input?.antigens).toEqual(['hepatitis_b', 'hib', 'polio', 'rabies']);
+		expect(r.values.shots).toEqual(['hepatitis_b', 'hib,polio,hepatitis_b']);
+		expect(create({ antigens: [], shots: ['hib,../x'] })).toMatchObject({
+			input: null,
+			field: 'antigens'
+		});
+	});
+
+	it('sends the lines that the form listed, and shows them again; an empty list is not sent', () => {
+		const r = create({ open_lines: 'hib-1,polio-1' });
+		expect(r.input?.open_lines).toEqual(['hib-1', 'polio-1']);
+		expect(r.values.open_lines).toBe('hib-1,polio-1');
+		expect(create({ open_lines: '' }).input).toEqual(base);
+	});
+
 	it('sends the date, the antigens sorted, and leaves blank optional texts out', () => {
 		const r = create({ antigens: ['rubella', 'measles', 'mumps'], lot: '  ', note: '' });
 		expect(r).toMatchObject({ field: null, message: null });
@@ -133,6 +151,11 @@ describe('readVaccineForm create', () => {
 		const r = create({ given_on: 'nope', lot: 'L', antigens: ['hib'] });
 		expect(r.values).toMatchObject({ given_on: 'nope', lot: 'L', antigens: ['hib'] });
 	});
+
+	it('names every refused field at once', () => {
+		const r = create({ given_on: 'nope', antigens: [], lot: 'x'.repeat(200) });
+		expect(Object.keys(r.fields)).toEqual(['given_on', 'antigens', 'lot']);
+	});
 });
 
 describe('readVaccineForm edit', () => {
@@ -141,7 +164,8 @@ describe('readVaccineForm edit', () => {
 			values: expect.any(Object),
 			input: {},
 			field: null,
-			message: null
+			message: null,
+			fields: {}
 		});
 	});
 
@@ -223,16 +247,18 @@ describe('readDismissForm and readDismissBeforeForm', () => {
 		expect(readDismissForm(new FormData())).toEqual({ input: null, field: 'reason' });
 	});
 
-	it('reads a strict date and a reason, the date first', () => {
-		expect(readDismissBeforeForm(form({ before: '2026-01-31', reason: 'not_needed' }))).toEqual({
+	it('reads a strict date that is not in the future and a reason, the date first', () => {
+		const today = '2026-01-31';
+		const read = (fields: Fields) => readDismissBeforeForm(form(fields), today);
+		expect(read({ before: '2026-01-31', reason: 'not_needed' })).toEqual({
 			values: { before: '2026-01-31', reason: 'not_needed' },
 			input: { before: '2026-01-31', reason: 'not_needed' },
 			field: null
 		});
-		for (const before of ['', '2026-02-30', '1e3', '2026-1-31']) {
-			expect(readDismissBeforeForm(form({ before, reason: 'x' })).field).toBe('before');
+		for (const before of ['', '2026-01-32', '1e3', '2026-1-31', '2026-02-01', '2027-01-01']) {
+			expect(read({ before, reason: 'x' }).field, before).toBe('before');
 		}
-		expect(readDismissBeforeForm(form({ before: '2026-01-31', reason: 'x' })).field).toBe('reason');
+		expect(read({ before: '2026-01-31', reason: 'x' }).field).toBe('reason');
 	});
 });
 
@@ -252,6 +278,29 @@ describe('vaccineApiFailure and dismissApiFailure', () => {
 			'This child has the maximum number of recorded vaccinations'
 		);
 		expect(
+			vaccineApiFailure(values, { ok: false, status: 409, reason: 'conflict', code: 'stale' }, {})
+		).toMatchObject({ status: 409, data: { values, field: null, message: VACCINE_STALE_MESSAGE } });
+		expect(VACCINE_STALE_MESSAGE).toBe(
+			'Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open.'
+		);
+		const twice = { ok: false, status: 409, reason: 'conflict', code: 'recorded' } as const;
+		const one = 'This vaccine is already recorded for this date, so this wasn’t saved.';
+		const several =
+			'One of these vaccines is already recorded for this date, so this wasn’t saved.';
+		for (const [shots, antigens, message] of [
+			[['polio'], [], one],
+			[['diphtheria,tetanus,pertussis'], [], one],
+			[undefined, ['polio'], one],
+			[['polio', 'hib'], [], several],
+			[['polio'], ['varicella'], several]
+		] as const) {
+			const typed = { ...values, shots: shots && [...shots], antigens: [...antigens] };
+			expect(vaccineApiFailure(typed, twice, {})).toMatchObject({
+				status: 409,
+				data: { values: typed, field: null, message }
+			});
+		}
+		expect(
 			vaccineApiFailure(values, { ok: false, status: 503, reason: 'unavailable' }, {})
 		).toMatchObject({ status: 503, data: { values, field: null } });
 	});
@@ -265,22 +314,89 @@ describe('vaccineApiFailure and dismissApiFailure', () => {
 		});
 		expect(
 			dismissApiFailure({ ok: false, status: 422, reason: 'invalid', field: 'before' }, {})
-		).toMatchObject({ status: 422, data: { field: 'before', message: 'Enter a date' } });
+		).toMatchObject({
+			status: 422,
+			data: { field: 'before', message: VACCINE_FIELD_MESSAGES.given_on }
+		});
 	});
 });
 
-describe('prefillAntigens', () => {
+describe('recordForm', () => {
 	const catalogue = {
 		antigens: [
-			{ id: 'measles', name: 'Measles' },
-			{ id: 'hib', name: 'Hib' }
+			{ id: 'hib', name: 'Hib' },
+			{ id: 'polio', name: 'Polio' }
 		],
 		products: []
 	};
-	it('keeps catalogue ids once, in order', () => {
-		expect(prefillAntigens('hib,measles,hib', catalogue)).toEqual(['hib', 'measles']);
-		expect(prefillAntigens('measles,BAD,nope,../x,', catalogue)).toEqual(['measles']);
-		expect(prefillAntigens(null, catalogue)).toEqual([]);
+	const visit = (n: number, antigen: string, status: 'given' | 'due' | 'upcoming') => ({
+		from: { n, unit: 'm' as const },
+		fromDate: `m${n}`,
+		status,
+		lines: [
+			{
+				id: `${antigen}-${n}`,
+				group: antigen,
+				antigen,
+				series: 1,
+				kind: 'routine' as const,
+				status,
+				fromDate: '',
+				untilDate: '',
+				givenOn: null,
+				administration: null,
+				dismissal: null,
+				note: ''
+			}
+		]
+	});
+	const vaccines = {
+		schema: {} as never,
+		today: '2026-12-24',
+		groups: [visit(2, 'hib', 'due'), visit(4, 'polio', 'upcoming')],
+		also: [],
+		recurring: [],
+		other: []
+	};
+	const read = (asked: string | null, of: Parameters<typeof recordForm>[0] = vaccines) => {
+		const { title, visit, shots, ticked } = recordForm(of, catalogue, asked);
+		return { title, visit, listed: shots?.map((s) => s.antigens), ticked };
+	};
+
+	it('is titled by the visit that the address names, whose due shots are ticked', () => {
+		expect(read('2m')).toEqual({
+			title: 'Record 2-month vaccines',
+			visit: '2m',
+			listed: ['hib'],
+			ticked: ['hib']
+		});
+		expect(read('4m')).toEqual({
+			title: 'Record 4-month vaccines',
+			visit: '4m',
+			listed: [],
+			ticked: []
+		});
+	});
+
+	it('names every line that it lists, of the ticked shots and the others', () => {
+		const lines = (asked: string | null) => recordForm(vaccines, catalogue, asked).openLines;
+		expect(lines('2m')).toBe('hib-2');
+		expect(lines(null)).toBe('hib-2');
+		expect(lines('4m')).toBe('');
+		expect(recordForm({ ...vaccines, schema: null, groups: [] }, catalogue, null).openLines).toBe(
+			''
+		);
+	});
+
+	it('ticks nothing without a visit of the child’s schedule', () => {
+		const general = { title: 'Record a vaccination', visit: null, ticked: [] };
+		for (const asked of [null, '', '3m', '2', 'hib']) {
+			expect(read(asked), String(asked)).toEqual({ ...general, listed: ['hib'] });
+		}
+		expect(read('2m', { ...vaccines, schema: null, groups: [] })).toEqual({
+			...general,
+			listed: undefined
+		});
 	});
 });
 

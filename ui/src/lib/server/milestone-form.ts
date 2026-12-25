@@ -6,6 +6,7 @@ import type { EntryBody, MilestoneEntry } from '../types';
 import { MILESTONE_ITEM_PATTERN } from './constants';
 import { ENTRY_FIELD_MESSAGES } from './entry-failure';
 import { failAction, type ApiFailure } from './outcome';
+import { fieldsFailure, readResult, type Refusal } from './refused';
 
 const KEPT = ['text', 'reached_on', 'note'] as const;
 type Original = `${(typeof KEPT)[number]}_original`;
@@ -36,66 +37,58 @@ function validDate(s: string): boolean {
 
 const textOK = (text: string) => text !== '' && [...text].length <= MILESTONE_TEXT_MAX;
 
-type Outcome = { input: EntryBody } | { field: string };
+type Outcome = { input: EntryBody; refusals: Refusal[] };
 
 // The API's order: item or text, reached_on, note.
 function buildCreate(v: MilestoneFormValues, today: string): Outcome {
 	const input: EntryBody = {};
-	if ((v.item === undefined) === (v.text === undefined)) return { field: 'item' };
-	if (v.item !== undefined) {
-		if (!MILESTONE_ITEM_PATTERN.test(v.item)) return { field: 'item' };
+	const refusals: Refusal[] = [];
+	if ((v.item === undefined) === (v.text === undefined)) refusals.push({ field: 'item' });
+	else if (v.item !== undefined) {
+		if (!MILESTONE_ITEM_PATTERN.test(v.item)) refusals.push({ field: 'item' });
 		input.item = v.item;
 	} else {
 		const text = (v.text ?? '').trim();
-		if (!textOK(text)) return { field: 'text' };
+		if (!textOK(text)) refusals.push({ field: 'text' });
 		input.text = text;
 	}
 	const date = v.reached_on.trim() || today;
-	if (!validDate(date) || date > today) return { field: 'reached_on' };
+	if (!validDate(date) || date > today) refusals.push({ field: 'reached_on' });
 	input.reached_on = date;
 	const note = v.note.trim();
-	if ([...note].length > NOTE_MAX_LEN) return { field: 'note' };
+	if ([...note].length > NOTE_MAX_LEN) refusals.push({ field: 'note' });
 	if (note !== '') input.note = note;
-	return { input };
+	return { input, refusals };
 }
 
 // Sends only what differs from its hidden original, and fails closed when one is missing.
 function buildEdit(v: MilestoneFormValues, custom: boolean, today: string): Outcome {
 	const input: EntryBody = {};
+	const refusals: Refusal[] = [];
 	if (custom) {
-		if (v.text_original === undefined) return { field: 'text' };
 		const text = (v.text ?? '').trim();
-		if (text !== v.text_original.trim()) {
-			if (!textOK(text)) return { field: 'text' };
+		if (text !== v.text_original?.trim()) {
+			if (v.text_original === undefined || !textOK(text)) refusals.push({ field: 'text' });
 			input.text = text;
 		}
 	}
-	if (v.reached_on_original === undefined) return { field: 'reached_on' };
 	const date = v.reached_on.trim();
-	if (date !== v.reached_on_original.trim()) {
-		if (!validDate(date) || date > today) return { field: 'reached_on' };
+	if (date !== v.reached_on_original?.trim()) {
+		if (v.reached_on_original === undefined || !validDate(date) || date > today)
+			refusals.push({ field: 'reached_on' });
 		input.reached_on = date;
 	}
-	if (v.note_original === undefined) return { field: 'note' };
 	const note = v.note.trim();
-	if (note !== v.note_original.trim()) {
-		if ([...note].length > NOTE_MAX_LEN) return { field: 'note' };
+	if (note !== v.note_original?.trim()) {
+		if (v.note_original === undefined || [...note].length > NOTE_MAX_LEN)
+			refusals.push({ field: 'note' });
 		input.note = note === '' ? null : note;
 	}
-	return { input };
+	return { input, refusals };
 }
 
 // zone is the kid's: a create without a date records the kid-local today, and no date may be after it.
-export function readMilestoneForm(
-	form: FormData,
-	mode: MilestoneMode,
-	zone: string
-): {
-	values: MilestoneFormValues;
-	input: EntryBody | null;
-	field: string | null;
-	message: string | null;
-} {
+export function readMilestoneForm(form: FormData, mode: MilestoneMode, zone: string) {
 	const text = (k: string) => String(form.get(k) ?? '');
 	const values: MilestoneFormValues = { reached_on: text('reached_on'), note: text('note') };
 	for (const k of ['item', 'text'] as const) {
@@ -109,11 +102,9 @@ export function readMilestoneForm(
 		}
 	}
 	const today = todayInOrUtc(zone);
-	const r =
+	const { input, refusals } =
 		mode.kind === 'edit' ? buildEdit(values, mode.custom, today) : buildCreate(values, today);
-	return 'field' in r
-		? { values, input: null, field: r.field, message: MILESTONE_FIELD_MESSAGES[r.field] }
-		: { values, input: r.input, field: null, message: null };
+	return readResult(values, input, refusals, MILESTONE_FIELD_MESSAGES);
 }
 
 export const milestoneCreateValues = (today: string, item?: string): MilestoneFormValues =>
@@ -147,12 +138,7 @@ export function milestoneFieldFailure<T extends object>(
 	extra: T,
 	message: string | null = null
 ) {
-	return fail(422, {
-		...extra,
-		values,
-		field,
-		message: message ?? MILESTONE_FIELD_MESSAGES[field]
-	});
+	return fieldsFailure(values, { [field]: message ?? MILESTONE_FIELD_MESSAGES[field] }, extra);
 }
 
 // Only a field in MILESTONE_FIELD_MESSAGES may land on an input; any other refusal stays off the inputs.

@@ -235,9 +235,21 @@ describe('visitEditValues', () => {
 	});
 });
 
+describe('readVisitForm: every refused field', () => {
+	it('names each one with its own message', () => {
+		const r = create({ ...filled, starts_at: '', kind: '', provider: 'x'.repeat(500) });
+		expect(r).toMatchObject({ input: null, field: 'starts_at' });
+		expect(r.fields).toEqual({
+			starts_at: VISIT_FIELD_MESSAGES.starts_at,
+			kind: VISIT_FIELD_MESSAGES.kind,
+			provider: VISIT_FIELD_MESSAGES.provider
+		});
+	});
+});
+
 describe('readVisitForm: edit', () => {
 	it('sends nothing when nothing changed, even with spaces around', () => {
-		expect(edit({})).toEqual({ values: expect.anything(), input: {}, field: null });
+		expect(edit({})).toMatchObject({ input: {}, field: null, fields: {} });
 		expect(edit({ provider: ' Dr. Lee ' }).input).toEqual({});
 	});
 
@@ -330,7 +342,7 @@ describe('failures', () => {
 			has_outcome:
 				'This visit has notes or records from the visit. Remove them first, or delete the visit.',
 			not_past: 'This visit hasn’t happened yet.',
-			stale: 'Someone changed this visit on another phone. It’s shown now; your entries are kept.',
+			stale: 'This visit was changed after you opened it. It’s shown now; your entries are kept.',
 			limit: 'This child has the most visits the app keeps (2,000).'
 		});
 		for (const code of ['has_outcome', 'not_past', 'limit']) {

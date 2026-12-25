@@ -2,73 +2,80 @@
 
 The Timeline lists everything logged for a child, newest first, grouped by day. All screenshots show fake data (for example Mia, or Leo, a 2-year-old) on a frozen day, 24 November 2026. The full list of captured screens is in the [screenshot catalogue](../screenshots/README.md).
 
-With JavaScript, the edit form a row leads to open in a sheet over the page you were on, and saving closes the sheet and shows a short message ([Forms in sheets](Forms-in-sheets.md)). The steps are the same. The form screenshots below show the same form as a page, which is what you get without JavaScript, in a new tab or when you open the address directly; after a save on the page you land where the steps say.
+With JavaScript, the edit form a row leads to open in a sheet over the page you were on, and saving closes the sheet and shows a short message ([Forms in sheets](Forms-in-sheets.md)). Without JavaScript, in a new tab or when you open the address directly, the same form is a page with the same steps.
 
 ## Guide
 
 ### How do I see what happened today?
 
 1. Open **Timeline** in the tab bar (phone) or the side navigation (wide screens).
-2. The page opens on the child's today. Both date fields hold today's date and every tracker the child uses is ticked.
-3. Entries sit under a heading such as "Tue 24 Nov 2026", newest first. Under the heading, a line of day totals sums what the day holds, for example bottles and millilitres, nursing minutes, diapers, sleep.
+2. The page opens on the last seven days, ending today, with no chip pressed, which shows every tracker the child uses. On a phone the dates and the chips are folded under **Filter: 7 days, all**; tap it to open them.
+3. Entries sit under a heading such as "Today", "Yesterday" or "22 Nov", newest first. Under the heading, a line of day totals sums what the day holds, for example bottles and millilitres, nursing minutes, diapers, sleep.
 
 With nothing logged, the page says "Nothing logged in this range" and offers a **Log something** button.
 
 | Phone |
 |---|
-| <img src="../screenshots/timeline/01-empty-today-mobile.png" alt="Timeline for Mia on the default range, 11/18/2026 to 11/24/2026, all nine chips ticked and the card Nothing logged in this range" width="260"> |
+| <img src="../screenshots/timeline/01-empty-today-mobile.png" alt="Timeline for Mia with nothing logged: the Last 7 days strip, the closed fold Filter: 7 days, all, and the card Nothing logged in this range" width="260"> |
 
 The timeline of an empty day. The **Log something** button at the top and in the card goes to the child's Home page, where the trackers are.
 
+### What does the Last 7 days strip show?
+
+One column for each day, with today at the right. Each tracker has a colored block that is taller the more entries the day has, and the number under the blocks is how many entries the day has. An entry counts on the day it started, and a medical visit counts too, cancelled or not. The list under the strip says which tracker has which color. Press a day to see that day alone, and **Show all days** to go back.
+
 ### How do I read an entry?
 
-Each entry is one card: an icon and a name (Bottle, Nursing, Pumping, Sleep, Diaper, Solids, the symptom's name, or the kind of a medical visit), a detail line, and the time on the right. A sleep shows its start and end instead of a single time. A sleep that ends on a later day reads, for example, "20:15–05:40 +1 day (9 h 25 min)" and stays under the day it began. A note you typed appears as a last line on the card.
+Each entry is one card: an icon and a name (Bottle, Nursing, Pumping, Sleep, Diaper, Solids, the symptom's name, or the kind of a medical visit), a detail line, and the time on the right. A sleep or a tummy time has its start on the right and its start and end in the detail line. A sleep that ends on a later day reads, for example, "20:15–05:40 +1 day (9 h 25 min)" and stays under the day it began. A note you typed appears as a last line on the card.
 
 Tap a card to open that entry in its edit sheet over the timeline, where you can change or delete it (without JavaScript, the edit page opens instead). A visit card opens the visit's own page.
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/timeline/03-two-days-mobile.png" alt="Timeline for Mia over two days, Tue 24 Nov 2026 and Mon 23 Nov 2026, each with a totals line and entry cards newest first" width="260"> | <img src="../screenshots/timeline/03-two-days-desktop.png" alt="The same two days on a wide screen: the date fields and tracker chips on the left, the days and their entries on the right" width="460"> |
+| <img src="../screenshots/timeline/03-two-days-mobile.png" alt="Timeline for Mia over two days with the filter open, reading Filter: 23 Nov – 24 Nov, all: the two date fields, the chips with none pressed and Show, then Today and Yesterday, each with a totals line and entry cards newest first" width="260"> | <img src="../screenshots/timeline/03-two-days-desktop.png" alt="The same two days on a wide screen: the date fields and tracker chips on the left, the days and their entries on the right" width="460"> |
 
 On a wide screen the filter sits on the left and the entries on the right.
 
 ### How do I look at other days?
 
-1. Change **From** and **To**. They are the child's calendar dates.
-2. Press **Show**.
+1. On a phone, tap **Filter** under the week strip.
+2. Change **From** and **To**. They are the child's calendar dates.
+3. Press **Show**.
+
+The line of the fold says what the page shows, for example "Filter: 14 Oct – 20 Oct, all". It stays open while a chip is pressed or the dates are not those of the week strip.
 
 The range can be at most 93 days. If **To** is before **From**, the page shows "The end date is before the start date" under **To** and lists nothing. A date that is not a date shows "Enter a valid date" under the field. A range longer than 93 days shows "Pick at most 93 days".
 
 | Phone |
 |---|
-| <img src="../screenshots/timeline/06-reversed-range-mobile.png" alt="From 11/24/2026 and To 11/23/2026, with the red message The end date is before the start date under the To field" width="260"> |
+| <img src="../screenshots/timeline/06-reversed-range-mobile.png" alt="The open filter with From 11/24/2026 and To 11/23/2026 and the red message The end date is before the start date under the To field; the fold reads only Filter" width="260"> |
 
 ### How do I show only some kinds of entry?
 
-The **Show** row has one chip per tracker: Bottle, Nursing, Pumping, Sleep, Diaper, Solids, Symptom and Visits. A ticked chip has a check mark and a coloured border.
+The **Show** row has one chip per tracker: Bottle, Nursing, Pumping, Sleep, Tummy time, Diaper, Solids, Symptoms and Visits. No chip is pressed at first, and the page shows everything. A pressed chip has a check mark and a coloured border.
 
-1. Tap a chip to tick or untick it.
+1. Tap the chips of the kinds you want to see.
 2. Press **Show**.
 
-For example, with only Symptom ticked the page lists the fever, cough and other symptoms of the range (shot `04-symptoms-only`), and with Bottle, Nursing and Pumping ticked it lists the feeds (shot `05-feeding-only`). The day totals follow the chips: only the trackers you show are summed.
+For example, with only Symptoms pressed the page lists the fever, cough and other symptoms of the range (shot `04-symptoms-only`), and with Bottle, Nursing and Pumping pressed it lists the feeds (shot `05-feeding-only`). The day totals follow the chips: only the trackers you show are summed.
 
-If you untick every chip and press **Show**, the page goes back to the trackers the child uses.
+Release every chip and press **Show** to see everything the child uses again.
 
 ### Where are medical visits?
 
-Each medical visit is a row on its day, at its time, named by its kind ("Well-child visit", "Sick visit" and so on), with "Cancelled" under a cancelled one. Tick only **Visits** to list them alone. Tapping the row opens the visit's page, not an edit form ([Medical visits](Medical-visits.md)).
+Each medical visit is a row on its day, at its time, named by its kind ("Well-child visit", "Sick visit" and so on), with "Cancelled" under a cancelled one. Press only **Visits** to list them alone. Tapping the row opens the visit's page, not an edit form ([Medical visits](Medical-visits.md)).
 
 | Phone |
 |---|
-| <img src="../screenshots/visits/14-timeline-visits-mobile.png" alt="Timeline on a phone from 11/10/2026 to 12/15/2026 with only the Visits chip ticked: Dental visit on Mon 14 Dec, Specialist visit marked Cancelled on Thu 3 Dec, Well-child visit on Fri 27 Nov, Sick visit on Thu 19 Nov and Other visit on Thu 12 Nov" width="260"> |
+| <img src="../screenshots/visits/14-timeline-visits-mobile.png" alt="Timeline with the filter open, reading Filter: 10 Nov – 15 Dec, visits, and only the Visits chip pressed: Dental visit on 14 Dec, Specialist visit marked Cancelled on 3 Dec, Well-child visit on 27 Nov, Sick visit on 19 Nov and Other visit on 12 Nov" width="260"> |
 
 ### What if a tracker is switched off for this child?
 
-A guardian can switch a tracker off for a child. Its chip then starts unticked and its entries are hidden. Tick the chip and press **Show** to see them anyway.
+A guardian can switch a tracker off for a child. Its entries are then hidden. Press its chip and **Show** to see them anyway.
 
 | Phone |
 |---|
-| <img src="../screenshots/timeline/12-module-off-unticked-mobile.png" alt="Timeline for Leo, a caregiver view: Bottle, Nursing, Pumping, Sleep and Diaper unticked, Solids, Symptom and Visits ticked, listing a meal and a rash" width="260"> |
+| <img src="../screenshots/timeline/12-module-off-unticked-mobile.png" alt="Timeline for Leo, seen by a caregiver, with Diaper switched off for him: the closed fold Filter: 7 days, all, then a meal and a rash and no diaper; the strip of the week still counts 3 entries today" width="260"> |
 
 In this example Diapers has been switched off for Leo. His diaper entry from the earlier screenshot (`11-caregiver`) is gone from the list, and nothing was deleted.
 
@@ -101,11 +108,11 @@ Volumes, weights and temperatures follow the units you chose on your profile. Th
 
 ### Can a caregiver use the Timeline?
 
-Yes. A caregiver reads and opens the entries of the children they were added to, as a guardian does. In this example a caregiver reads Leo's day. Leo is 2, so only the trackers he uses are ticked.
+Yes. A caregiver reads and opens the entries of the children they were added to, as a guardian does. In this example a caregiver reads Leo's day.
 
 | Phone | Desktop |
 |---|---|
-| <img src="../screenshots/timeline/11-caregiver-mobile.png" alt="Timeline for Leo with the role badge Caregiver: Diaper, Solids, Symptom and Visits ticked, three entries: a dirty diaper, toast and banana, a mild rash" width="260"> | <img src="../screenshots/timeline/11-caregiver-desktop.png" alt="The same caregiver view on a wide screen, filter on the left and the three entries on the right" width="460"> |
+| <img src="../screenshots/timeline/11-caregiver-mobile.png" alt="Timeline for Leo with the role badge Caregiver and three entries: a dirty diaper, toast and banana, a mild rash" width="260"> | <img src="../screenshots/timeline/11-caregiver-desktop.png" alt="The same caregiver view on a wide screen, filter on the left and the three entries on the right" width="460"> |
 
 ## Screens
 
@@ -116,18 +123,14 @@ Yes. A caregiver reads and opens the entries of the children they were added to,
 
 ### Rules the screens show
 
-- **Default range**: the seven days of the Last 7 days strip, ending on the child's today in the child's time zone, with every tracker the child uses ticked. Pick a day in the strip to see that day alone. A day is the child's calendar day, so a 23-hour day (a clock change) still sits under one heading.
+- **Default range**: the seven days of the Last 7 days strip, ending on the child's today in the child's time zone, with no chip pressed. Pick a day in the strip to see that day alone. A day is the child's calendar day, so a 23-hour day (a clock change) still sits under one heading.
 - **Query**: the filter is a plain form (`from`, `to`, repeated `types`) so it works without JavaScript, and **Older** and **Back to newest** are plain links.
 - **Order and paging**: newest first, 50 entries per page. Totals per day come from a separate summary of the whole range and cover the trackers shown.
 - **Validation messages**: "Enter a valid date" (a date that cannot be read), "The end date is before the start date" (on **To**), "Pick at most 93 days" (on **To**), "That page link no longer works" (an Older link the API refuses, with **Back to newest**). None of them is an error page.
-- **Filter chips**: Bottle, Nursing, Pumping, Sleep, Diaper, Solids, Symptom, Visits. With no chip ticked, the child's enabled trackers apply. A switched-off module starts unticked.
+- **Filter chips**: Bottle, Nursing, Pumping, Sleep, Tummy time, Diaper, Solids, Symptoms, Visits. With no chip pressed, the child's enabled trackers apply. The filter is folded below 1280 px and always open from there.
 - **Sleep**: shows `start–end`, plus `+N day` when it ends on a later day, and "Sleep since HH:MM" while it runs. It sits under the day it started.
 - **Units**: the viewer's own units for volume, weight and temperature.
 - **Long text**: a 200-character meal or note wraps inside its card (shot `09-first-page-older`, phone width).
 - **Access**: see [Roles, layouts and conventions](Roles-and-layouts.md).
-
-### Not built yet
-
-The design also shows a "Last 7 days" week strip, "Since last" and running-timer cards, a day filter and an age line under the title. The app has none of them; see [Not built yet](Not-built-yet.md).
 
 Back to the [wiki home](Home.md).

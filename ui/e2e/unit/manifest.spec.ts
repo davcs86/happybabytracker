@@ -1,5 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { PRODUCT } from '../../src/lib/product';
 import { describe, expect, it } from './vitest';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -21,8 +22,8 @@ function pngSize(path: string) {
 describe('web app manifest', () => {
 	it('declares the install fields', () => {
 		expect(manifest).toMatchObject({
-			name: 'Happy Baby Tracker',
-			short_name: 'HappyBaby',
+			name: PRODUCT,
+			short_name: PRODUCT,
 			start_url: '/',
 			scope: '/',
 			display: 'standalone',
