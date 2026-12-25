@@ -225,6 +225,42 @@ test('the Switch child sheet stays open when the page under it loads its data ag
 	await expect(sheet).toBeVisible();
 });
 
+test('the Switch child sheet closes when the current child is chosen', async ({ page }) => {
+	await signedInParent(page);
+	const mia = await newKid(page, { name: 'Mia' });
+	await logEntry(page, mia.id, 'diapers', { kind: 'wet' });
+	for (const path of [
+		`/kids/${mia.id}`,
+		`/kids/${mia.id}/timeline?from=${todayIn('UTC')}&to=${todayIn('UTC')}`
+	]) {
+		await page.goto(path);
+		const sheet = await openSwitcher(page, mia.name);
+		await sheet.getByRole('link', { name: /^Mia/ }).click();
+		await expect(sheet).toBeHidden();
+	}
+});
+
+test('the Switch child sheet closes with Back', async ({ page }) => {
+	await signedInParent(page);
+	const mia = await newKid(page, { name: 'Mia' });
+	await logEntry(page, mia.id, 'diapers', { kind: 'wet' });
+	await page.goto(`/kids/${mia.id}/timeline`);
+	const strip = page.getByRole('region', { name: 'Last 7 days' });
+	await strip.getByRole('link', { name: /^Today: / }).click();
+	await expect(page).toHaveURL(/[?&]from=/);
+	const sheet = await openSwitcher(page, mia.name);
+	await page.goBack();
+	await expect(page).toHaveURL(`/kids/${mia.id}/timeline`);
+	await expect(sheet).toBeHidden();
+
+	await (await openSwitcher(page, mia.name)).getByRole('link', { name: 'Add a child' }).click();
+	const add = page.getByRole('dialog', { name: 'Add a child' });
+	await expect(add).toBeVisible();
+	await page.goBack();
+	await expect(add).toBeHidden();
+	await expect(sheet).toBeHidden();
+});
+
 test('/ and a kid page are sent with Cache-Control: no-store', async ({ page }) => {
 	await signedInParent(page);
 	const mia = await addKid(page);

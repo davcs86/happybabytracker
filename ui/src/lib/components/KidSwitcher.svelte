@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { buttonVariants, Field, Input, Sheet } from '@hom3lab/tenant-kit-ui';
@@ -12,17 +13,15 @@
 
 	let open = $state(false);
 	let query = $state('');
-	// A load of the page's data makes a new page.url of the same path.
-	const path = $derived(page.url.pathname);
-	const to = $derived(switchTarget(path));
+	const to = $derived(switchTarget(page.url.pathname));
 	const age = $derived(shell.kidAge);
 	const shown = $derived(
 		shell.kids.filter((k) => k.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
 	);
 	const guardian = $derived(shell.kids.some((k) => k.role === 'guardian'));
 
-	$effect(() => {
-		void path;
+	// Not by page.url: a load of the page's data makes a new one.
+	afterNavigate(() => {
 		open = false;
 	});
 </script>
