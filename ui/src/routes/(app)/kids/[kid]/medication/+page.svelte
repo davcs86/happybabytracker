@@ -168,7 +168,7 @@
 									aria-label="{nameOf(dose.medication)}, {given}{dose.amount
 										? ` ${dose.amount}`
 										: ''}{dose.note ? ` ${dose.note}` : ''}"
-									class="grid min-h-15 grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-0.5 rounded-xl border bg-card px-3 py-2 [overflow-wrap:anywhere]"
+									class="grid min-h-15 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 rounded-xl border bg-card px-3 py-2 [overflow-wrap:anywhere]"
 								>
 									<span
 										aria-hidden="true"
@@ -176,11 +176,16 @@
 									>
 										<PillIcon class="size-5" />
 									</span>
-									<span class="text-[15px] font-semibold">{nameOf(dose.medication)}</span>
-									<span class="text-sm text-muted-foreground">{given}</span>
-									{#if dose.amount}<span class="col-span-2 text-sm">{dose.amount}</span>{/if}
+									<!-- The time goes under the name where large text leaves the name no room beside it. -->
+									<span class="flex flex-wrap items-center gap-x-3">
+										<span class="grow basis-24 text-[15px] font-semibold">
+											{nameOf(dose.medication)}
+										</span>
+										<span class="text-sm text-muted-foreground">{given}</span>
+									</span>
+									{#if dose.amount}<span class="text-sm">{dose.amount}</span>{/if}
 									{#if dose.note}
-										<span class="col-span-2 text-[13.5px] text-muted-foreground">{dose.note}</span>
+										<span class="text-[13.5px] text-muted-foreground">{dose.note}</span>
 									{/if}
 								</a>
 								<!-- eslint-enable svelte/no-navigation-without-resolve -->

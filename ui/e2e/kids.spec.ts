@@ -850,7 +850,7 @@ test('at 360 px and 200 % text titles and tabs keep their words whole, and butto
 	expect(button.x + button.width).toBeLessThan(card.x + card.width);
 });
 
-test('at 360 px and 200 % text the cards of Vaccines, Medication and Visits keep their words whole and their buttons inside', async ({
+test('at 360 px and 200 % text the cards of Vaccines, Medication, Milestones and Visits keep their words whole and their buttons inside', async ({
 	page
 }) => {
 	await page.setViewportSize({ width: 360, height: 800 });
@@ -863,6 +863,18 @@ test('at 360 px and 200 % text the cards of Vaccines, Medication and Visits keep
 		kind: 'none',
 		active: 'on'
 	});
+	const courses = await (await page.request.get(at('medication'))).text();
+	const medication = /medication\/([0-9a-f-]{36})"/.exec(courses)![1];
+	const logged = await postRedirect(page, at('medication?/log'), { medication, amount: '1 drop' });
+	const dose = /logged=([0-9a-f-]{36})/.exec(logged)![1];
+	await postRedirect(page, at(`medication/doses/${dose}?/save`), {
+		given_at: `${daysAgo(1)}T22:15`,
+		given_at_original: '',
+		amount: '1 drop',
+		amount_original: '1 drop',
+		note: '',
+		note_original: ''
+	});
 	await postRedirect(page, at('visits/new?/save'), {
 		kind: 'specialist',
 		starts_at: `${daysAgo(-3)}T10:00`,
@@ -872,7 +884,7 @@ test('at 360 px and 200 % text the cards of Vaccines, Medication and Visits keep
 	const visit = await pathOf(page.getByRole('link', { name: /^Specialist visit/ }));
 	await postRedirect(page, `${visit}?/cancel`, {});
 
-	/** What a card shows wrong: a word on two lines, and a button that leaves its card. */
+	/** What a card shows wrong: a word on two lines, and a button or a heading that leaves its card. */
 	const faults = (cards: Element[]) =>
 		cards.flatMap((card) => {
 			const found: string[] = [];
@@ -891,12 +903,19 @@ test('at 360 px and 200 % text the cards of Vaccines, Medication and Visits keep
 			for (const button of card.querySelectorAll('a, button'))
 				if (button.getBoundingClientRect().right > right + 0.5)
 					found.push(button.textContent!.trim());
+			for (const heading of card.querySelectorAll('h3')) {
+				const range = document.createRange();
+				range.selectNodeContents(heading);
+				if (heading.checkVisibility() && range.getBoundingClientRect().right > right + 0.5)
+					found.push(heading.textContent!.trim());
+			}
 			return found;
 		});
 	const main = page.getByRole('main');
 	for (const [path, shown] of [
 		['vaccines', main.getByRole('link', { name: 'Record birth vaccines' })],
 		['medication', main.getByRole('button', { name: 'Log dose now of Vitamin D' })],
+		['milestones', main.getByRole('heading', { name: 'Language/Communication' }).first()],
 		['visits', main.getByText('Cancelled', { exact: true })]
 	] as const) {
 		await page.goto(at(path));

@@ -153,8 +153,9 @@
 						href={milestoneNewPath(data.kid.id)}
 						data-drawer="Add a milestone"
 						variant="outline"
+						class="max-w-full"
 					>
-						Add a milestone
+						<span class="text-center text-wrap">Add a milestone</span>
 					</Button>
 				</div>
 				{#if m.custom.length === 0}
