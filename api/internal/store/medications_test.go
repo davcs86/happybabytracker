@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"reflect"
 	"slices"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -45,6 +46,29 @@ func mustCourse(t *testing.T, s *Store, kidID, actorID string, v model.Medicatio
 		t.Fatal(err)
 	}
 	return got
+}
+
+// oldCourse is a course stored before its times had to lie 30 minutes apart.
+func oldCourse(t *testing.T, s *Store, kidID, actorID string, start, now time.Time, times ...string) model.Medication {
+	t.Helper()
+	v := mustCourse(t, s, kidID, actorID, timesCourse(start, times[0]), now)
+	err := s.inTx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.Exec(`UPDATE medications SET schedule_times = ? WHERE id = ?`, strings.Join(times, ","), v.ID); err != nil {
+			return err
+		}
+		loc, err := kidZone(ctx, tx, kidID)
+		if err != nil {
+			return err
+		}
+		return rematerialise(ctx, tx, kidID, v.ID, loc, now)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err = s.Medication(ctx, kidID, v.ID, now); err != nil {
+		t.Fatal(err)
+	}
+	return v
 }
 
 type reminderRow struct {
@@ -182,6 +206,7 @@ func TestMedicationRefusesAnInvalidSchedule(t *testing.T) {
 		"no kind":       {},
 		"times empty":   {Kind: schedule.KindTimes},
 		"times 7:05":    {Kind: schedule.KindTimes, Times: []string{"7:05"}},
+		"times close":   {Kind: schedule.KindTimes, Times: []string{"23:50", "00:10"}},
 		"every 0":       {Kind: schedule.KindEvery},
 		"every 169":     {Kind: schedule.KindEvery, EveryHours: constants.MaxEveryHours + 1},
 		"none and hour": {Kind: schedule.KindNone, EveryHours: 1},
@@ -194,6 +219,26 @@ func TestMedicationRefusesAnInvalidSchedule(t *testing.T) {
 	}
 	if list, err := s.ListMedications(ctx, k.ID, t0); err != nil || len(list) != 0 {
 		t.Errorf("list = %+v, %v; want none", list, err)
+	}
+}
+
+// Such a course goes on as it is; any save of it asks for times 30 minutes apart.
+func TestACourseWithCloseTimesStaysUntilItIsSavedAgain(t *testing.T) {
+	s := openMem(t)
+	ana := mustParent(t, s, "ana")
+	k := mustKidIn(t, s, ana.ID, "Lía", "UTC")
+	v := oldCourse(t, s, k.ID, ana.ID, clock(0, 0), clock(7, 0), "14:00", "14:20")
+	mustMaterialise(t, s, clock(14, 0))
+	if got := states(t, s, v.ID); got[clock(14, 0)] != "pending" || got[clock(14, 20)] != "pending" {
+		t.Errorf("reminders = %v", got)
+	}
+	v.Name = "Iron drops"
+	if _, err := s.UpdateMedication(ctx, k.ID, ana.ID, v, clock(14, 1)); !errors.Is(err, ErrInvalidSchedule) {
+		t.Errorf("saved with its times: %v, want ErrInvalidSchedule", err)
+	}
+	v.Times = []string{"14:00", "14:30"}
+	if got, err := s.UpdateMedication(ctx, k.ID, ana.ID, v, clock(14, 1)); err != nil || got.Name != "Iron drops" {
+		t.Errorf("saved with other times: %+v, %v", got, err)
 	}
 }
 

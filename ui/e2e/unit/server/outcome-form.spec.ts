@@ -210,6 +210,19 @@ describe('readOutcomeForm', () => {
 			field: 'medications[1].name',
 			message: `Medication 2: ${COURSE_FIELD_MESSAGES.name}`
 		});
+		const close = read([
+			...rev,
+			['add_medications', 'on'],
+			...course(0).filter(([k]) => !k.endsWith('.kind') && !k.endsWith('.times')),
+			['medications.0.kind', 'times'],
+			['medications.0.times', '23:50'],
+			['medications.0.times', '00:10']
+		]);
+		expect(close).toMatchObject({
+			input: null,
+			field: 'medications[0].schedule',
+			message: 'Medication 1: Leave at least 30 minutes between two times.'
+		});
 		const none = read([
 			...rev,
 			['add_growth', 'on'],

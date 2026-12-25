@@ -721,6 +721,9 @@ object; the timeline filtered to sickness shows the course **(call)**.
 
 - A medication is a course: name, dose as text ("2.5 ml"), start, optional end, and a schedule that
   is one of: none (as needed), fixed times of day, or every N hours from a start time **(call)**.
+- Two fixed times are at least 30 minutes apart, over midnight too, as a second dose within 30 minutes
+  counts as the same one **(owner, 2026-12-25)**. A course stored with closer times keeps them, and its
+  reminders, until it is saved again.
 - "Every N hours" is a fixed grid from the start time. It is not re-anchored to the dose actually
   logged: the app does not compute a safe interval (non-goals). Instead the "next due" line shows
   when the last dose was logged, so the parent decides **(owner: do not recompute)**.

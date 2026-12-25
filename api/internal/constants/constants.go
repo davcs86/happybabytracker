@@ -129,6 +129,7 @@ const (
 	MaxMedicationsPerKid     = 50
 	MaxMedicationDosesPerKid = 5000
 	MaxScheduleTimes         = 12
+	MinTimesApart            = 30 * time.Minute // Between two times of one course, over midnight too.
 	MinEveryHours            = 1
 	MaxEveryHours            = 168
 	MaxScheduleOccurrences   = 1000 // Occurrences returns the earliest this many, truncated silently.

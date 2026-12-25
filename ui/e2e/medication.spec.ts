@@ -1468,6 +1468,13 @@ test('a refused new course keeps every typed value and marks the field', async (
 	await expect(time(page, 2)).toHaveValue('08:00');
 	await expectAccessible(page);
 
+	await time(page, 1).fill('23:50');
+	await time(page, 2).fill('00:10');
+	await saveCourse(page);
+	await expectFieldError(time(page, 2), 'Leave at least 30 minutes between two times.');
+	await expect(time(page, 1)).toHaveValue('23:50');
+	await expect(time(page, 2)).toHaveValue('00:10');
+
 	await kindRadio(page, EVERY).check();
 	await hoursInput(page).fill(String(MAX_EVERY_HOURS + 1));
 	await saveCourse(page);

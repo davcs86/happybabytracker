@@ -183,7 +183,7 @@ func TestMaterialiseIsIdempotent(t *testing.T) {
 	}
 	p := mustParent(t, s, "ana")
 	kid := mustKidIn(t, s, p.ID, "Mia", "UTC")
-	c := inactiveCourse(t, s, kid.ID, p.ID, "13:40", "14:00")
+	c := inactiveCourse(t, s, kid.ID, p.ID, "13:35", "14:05")
 	if rows := reminderRows(t, s, c.ID); len(rows) != 0 {
 		t.Fatalf("rows before Materialise = %v", rows)
 	}
@@ -199,7 +199,7 @@ func TestMaterialiseIsIdempotent(t *testing.T) {
 	}
 	defer s.Close()
 	mustMaterialise(t, s, now)
-	want := []reminderRow{pending(clock(13, 40)), pending(clock(14, 0)), pending(clock(13, 40).AddDate(0, 0, 1))}
+	want := []reminderRow{pending(clock(13, 35)), pending(clock(14, 5)), pending(clock(13, 35).AddDate(0, 0, 1))}
 	if got := reminderRows(t, s, c.ID); !reflect.DeepEqual(got, want) {
 		t.Fatalf("rows = %v, want %v", got, want)
 	}

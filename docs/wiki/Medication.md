@@ -81,6 +81,7 @@ The other messages are:
 
 - Dose: "Enter a dose of up to 80 characters"
 - Schedule: "Choose as needed, up to 12 different times of day, or a whole number of hours from 1 to 168"
+- Times too close to each other: "Leave at least 30 minutes between two times."
 - Start: "Enter a start that is not before the birth date"
 - Last day: "Enter a last day that is a real date and not before the start"
 - Note: up to 500 characters
@@ -163,7 +164,7 @@ Nobody else can open these pages: a parent with no grant on the child, an unknow
 ### Rules the screens show
 
 - Name, dose and a dose's amount: 1 to 80 characters (the dose's amount is optional). Note: up to 500 characters.
-- Schedule: as needed, 1 to 12 different times of day (HH:MM), or every 1 to 168 whole hours counted from the start.
+- Schedule: as needed, 1 to 12 different times of day (HH:MM) at least 30 minutes apart, over midnight too, or every 1 to 168 whole hours counted from the start.
 - Start must not be before the child's birth date. Last day must be a real date, not before the start, and is inclusive.
 - Limits per child: 50 courses and 5000 doses.
 - An edit sends only the fields that changed. A blank Start on edit keeps the stored start.

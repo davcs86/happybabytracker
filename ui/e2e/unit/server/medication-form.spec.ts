@@ -455,6 +455,25 @@ describe('readMedicationForm: a new course', () => {
 		expect(create({ ...OK, kind: 'every' }).field).toBe('schedule');
 	});
 
+	it('asks for 30 minutes between two times, over midnight too', () => {
+		const at = (...times: string[]) => create({ ...OK, kind: 'times', times });
+		for (const times of [
+			['08:00', '08:29'],
+			['20:00', '08:20', '08:00'],
+			['23:50', '00:10']
+		]) {
+			expect(at(...times)).toMatchObject({
+				input: null,
+				field: 'schedule',
+				message: 'Leave at least 30 minutes between two times.'
+			});
+		}
+		for (const times of [['08:00', '08:30'], ['23:45', '00:15'], ['08:00']]) {
+			expect(at(...times).input).toMatchObject({ schedule: { kind: 'times' } });
+		}
+		expect(at('08:00', '08:00').fields.schedule).toBe(COURSE_FIELD_MESSAGES.schedule);
+	});
+
 	it('refuses a missing or unknown kind, and reads only the fields of the chosen kind', () => {
 		for (const kind of ['', 'None', 'daily', 'times ', 'every\n', '<x>', '__proto__']) {
 			expect(create({ ...OK, kind })).toMatchObject({ input: null, field: 'schedule' });
@@ -740,6 +759,22 @@ describe('readMedicationForm: editing a course', () => {
 			input: null,
 			field: 'schedule'
 		});
+	});
+
+	it('asks for 30 minutes between the times on any save of a stored course, unless they go', () => {
+		const close: Medication = {
+			...COURSE,
+			schedule: { kind: 'times', times: ['23:50', '00:10'] }
+		};
+		expect(edit2({ note: 'x' }, [], close)).toMatchObject({
+			input: null,
+			field: 'schedule',
+			message: 'Leave at least 30 minutes between two times.'
+		});
+		expect(edit2({ times: ['23:40', '00:10'] }, [], close).input).toEqual({
+			schedule: { kind: 'times', times: ['00:10', '23:40'] }
+		});
+		expect(edit2({ kind: 'none' }, [], close).input).toEqual({ schedule: { kind: 'none' } });
 	});
 
 	it('refuses a changed schedule that is not valid', () => {

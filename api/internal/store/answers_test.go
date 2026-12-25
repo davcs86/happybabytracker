@@ -105,7 +105,7 @@ func TestHomeMedicationAndPushesAgree(t *testing.T) {
 			courses := []model.Medication{
 				mustCourse(t, h.s, h.kid.ID, h.ana.ID, timesCourse(start, "02:30", "08:00", "14:00", "22:00"), start),
 				mustCourse(t, h.s, h.kid.ID, h.ana.ID, timesCourse(start.Add(7*time.Hour), "09:00", "20:00"), start),
-				mustCourse(t, h.s, h.kid.ID, h.ana.ID, timesCourse(start, "10:00", "10:20", "18:00", "18:40"), start),
+				oldCourse(t, h.s, h.kid.ID, h.ana.ID, start, start, "10:00", "10:20", "18:00", "18:40"),
 				mustCourse(t, h.s, h.kid.ID, h.ana.ID, everyCourse(start.Add(-time.Hour), 4), start),
 			}
 			for now := start; now.Before(start.Add(28 * time.Hour)); now = now.Add(time.Minute) {
@@ -420,7 +420,7 @@ func TestNoDueTimeIsPushedTwice(t *testing.T) {
 // 14:00 was missed when the dose came for 14:20: what still waits to be sent for it is not sent.
 func TestAMissedTimeIsNotPushedAnyMore(t *testing.T) {
 	h := newHousehold(t, "UTC")
-	v := mustCourse(t, h.s, h.kid.ID, h.ana.ID, timesCourse(clock(0, 0), "14:00", "14:20"), clock(7, 0))
+	v := oldCourse(t, h.s, h.kid.ID, h.ana.ID, clock(0, 0), clock(7, 0), "14:00", "14:20")
 	mustMaterialise(t, h.s, clock(14, 0))
 	mustOpenDue(t, h.s, clock(14, 0), Channels{Push: true})
 	waiting := mustClaim(t, h.s, clock(14, 0), 1)[0]

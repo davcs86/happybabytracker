@@ -4,6 +4,7 @@ import {
 	MAX_SCHEDULE_TIMES,
 	MEDICATION_TEXT_MAX_LEN,
 	MIN_EVERY_HOURS,
+	MIN_TIMES_APART,
 	NOTE_MAX_LEN
 } from '../constants';
 import { instantToLocalInput, isAhead, zonedLocalToInstant } from '../time-zone';
@@ -178,6 +179,7 @@ export const COURSE_FIELD_MESSAGES: Record<string, string> = {
 	active: 'Choose whether the course is active',
 	note: ENTRY_FIELD_MESSAGES.note
 };
+export const TIMES_APART_MESSAGE = `Leave at least ${MIN_TIMES_APART} minutes between two times.`;
 export const COURSE_LIMIT_MESSAGE = 'This child has the maximum number of medication courses';
 
 export const courseCreateValues = (): CourseFormValues => ({
@@ -250,6 +252,13 @@ function sameSchedule(t: Typed, original: string): boolean {
 	return kind === 'every' && rest === t.hours;
 }
 
+// The API's MinTimesApart, over midnight too: times are HH:MM in order.
+function tooClose({ kind, times }: Typed): boolean {
+	if (kind !== 'times' || times.length < 2) return false;
+	const at = times.map((t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)));
+	return at.some((m, i) => (at[i + 1] ?? at[0] + 24 * 60) - m < MIN_TIMES_APART);
+}
+
 // The API's schedule body for what was typed, or null; only the chosen kind's fields count.
 function scheduleBody(t: Typed): EntryBody | null {
 	if (t.kind === 'none') return { kind: 'none' };
@@ -290,10 +299,13 @@ function buildCourse(v: CourseFormValues, mode: CourseMode, activeOK: boolean): 
 		hours: normHours(v.hours.trim())
 	};
 	if (edit && v.schedule_original === undefined) bad('schedule');
-	else if (!edit || !sameSchedule(typed, v.schedule_original as string)) {
-		const schedule = scheduleBody(typed);
-		if (!schedule) bad('schedule');
-		input.schedule = schedule;
+	else {
+		const changed = !edit || !sameSchedule(typed, v.schedule_original as string);
+		const schedule = changed ? scheduleBody(typed) : undefined;
+		if (schedule === null) bad('schedule');
+		// The API asks this of every save, of a course that already had such times too.
+		else if (tooClose(typed)) refusals.push({ field: 'schedule', message: TIMES_APART_MESSAGE });
+		if (changed) input.schedule = schedule;
 	}
 
 	const start = v.start_at.trim();

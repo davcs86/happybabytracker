@@ -196,7 +196,9 @@ export function readOutcomeForm(form: FormData, mode: OutcomeMode): Read {
 	}
 	if (add.medications) {
 		medications.forEach((m, i) =>
-			Object.keys(m.fields).forEach((f) => refuse(medicationPath(i, f)))
+			Object.entries(m.fields).forEach(([f, message]) =>
+				refuse(medicationPath(i, f), `Medication ${i + 1}: ${message}`)
+			)
 		);
 		if (medications.length > 0) input.medications = medications.map((m) => m.input);
 	}

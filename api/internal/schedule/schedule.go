@@ -46,7 +46,19 @@ const offsetReach = 15 * time.Hour
 // Bounds the zone walk over 2 × offsetReach; real zones change at most twice in that span.
 const maxZonesInReach = 8
 
+// Valid is what a save asks for. A stored course may have times closer than MinTimesApart, and keeps them until then.
 func Valid(s Schedule) error {
+	if err := usable(s); err != nil {
+		return err
+	}
+	if s.Kind == KindTimes && closest(s) < constants.MinTimesApart {
+		return ErrTimes
+	}
+	return nil
+}
+
+// usable is nil for a schedule with occurrences to list.
+func usable(s Schedule) error {
 	switch s.Kind {
 	case KindNone:
 		if len(s.Times) != 0 {
@@ -222,7 +234,7 @@ func DayEnd(loc *time.Location, t time.Time) time.Time {
 
 // walk yields, ascending and without repeats, each occurrence ≥ from until yield returns false.
 func walk(c Course, loc *time.Location, from time.Time, yield func(time.Time) bool) {
-	if !c.Active || Valid(c.Schedule) != nil {
+	if !c.Active || usable(c.Schedule) != nil {
 		return
 	}
 	end, ok := endBound(c, loc)

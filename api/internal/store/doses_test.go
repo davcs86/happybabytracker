@@ -609,7 +609,7 @@ func liveCourse(t *testing.T, from time.Time, times ...string) (s *Store, kid mo
 	s = openMem(t)
 	parent = mustParent(t, s, "ana")
 	kid = mustKidIn(t, s, parent.ID, "Lía", "UTC")
-	course = mustCourse(t, s, kid.ID, parent.ID, timesCourse(clock(0, 0), times...), from)
+	course = oldCourse(t, s, kid.ID, parent.ID, clock(0, 0), from, times...)
 	return
 }
 

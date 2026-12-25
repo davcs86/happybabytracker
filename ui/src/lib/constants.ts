@@ -139,6 +139,8 @@ export const PUSH_LABEL_MAX_LEN = 40;
 export const PUSH_OFF_MESSAGE = 'Web Push is not configured on this server.';
 // MaxScheduleTimes.
 export const MAX_SCHEDULE_TIMES = 12;
+// MinTimesApart, in minutes.
+export const MIN_TIMES_APART = 30;
 // MinEveryHours and MaxEveryHours.
 export const MIN_EVERY_HOURS = 1;
 export const MAX_EVERY_HOURS = 168;
