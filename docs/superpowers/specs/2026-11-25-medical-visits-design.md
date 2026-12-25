@@ -220,8 +220,8 @@ deleting the visit would take it too.
   edited in their own modules. Because every call bumps `revision`, the second of two identical
   submissions answers 409 `stale` and writes nothing **(call: optimistic check on this route only;
   the other visit routes are last-write-wins like every tracker)**. With an `Idempotency-Key`, which the form
-  sends, the key is looked up before `revision` is compared: a repeat answers with the visit as it is now, and the
-  same key with other content is 409 `idempotency_key_reused` **(call, 2026-12-25)**.
+  sends, the key is looked up before `revision` is compared: a repeat answers with the visit as it is now, at
+  whatever `revision`, and the same key with another outcome is 409 `idempotency_key_reused` **(call, 2026-12-25)**.
 - The response is the visit with its linked rows.
 
 Store work: `CreateGrowth`, `CreateAdministration` and `CreateMedication` each open their own

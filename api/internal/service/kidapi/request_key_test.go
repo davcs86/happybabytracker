@@ -2,6 +2,7 @@ package kidapi
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
@@ -102,6 +103,25 @@ func TestARepeatedOutcomeLogsNoNewRows(t *testing.T) {
 	if n := strings.Count(k.Log.String(), `"`+constants.LogFieldOutcomeMedications+`"`); n != 1 {
 		t.Errorf("%d log lines say what was added, want 1", n)
 	}
+}
+
+// TestAnOutcomeIsRepeatedAtANewerRevision: a form that shows the visit as it is now sends its revision, and the same outcome.
+func TestAnOutcomeIsRepeatedAtANewerRevision(t *testing.T) {
+	k := newKit(t)
+	kid, ana, _ := k.trackerKid()
+	one, revision := k.pastVisit(ana, kid, t0.Add(-2*time.Hour))
+	outcome := func(revision float64, dose string) *httptest.ResponseRecorder {
+		k.key = keyOne
+		return k.do(http.MethodPost, one+"/outcome", ana, map[string]any{"revision": revision, "medications": []any{medBody(map[string]any{"dose": dose})}})
+	}
+	first := outcome(revision, "5 ml")
+	if first.Code != http.StatusOK {
+		t.Fatalf("outcome: %d %s", first.Code, first.Body)
+	}
+	if again := outcome(revision+1, "5 ml"); again.Code != http.StatusOK || again.Body.String() != first.Body.String() {
+		t.Errorf("the repeat got %d %s, want the stored %s", again.Code, again.Body, first.Body)
+	}
+	wantErr(t, outcome(revision+1, "7 ml"), http.StatusConflict, "idempotency_key_reused")
 }
 
 // TestALateRepeatOfADose: a dose's time is the API's own, so a repeat gets the time of the first.

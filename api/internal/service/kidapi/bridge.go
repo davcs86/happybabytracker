@@ -160,7 +160,12 @@ func serveOnce[Res any, PRes interface {
 		if len(keys) > 1 || !requestKeyPattern.MatchString(keys[0]) {
 			return nil, rpc.Refuse(connect.CodeInvalidArgument, "idempotency_key_not_supported")
 		}
-		sent, err := proto.MarshalOptions{Deterministic: true}.Marshal(msg)
+		// The same outcome may come from a form that shows a newer revision: the store finds the key before it compares that.
+		content := proto.Clone(msg)
+		if revision := msg.ProtoReflect().Descriptor().Fields().ByName("revision"); revision != nil {
+			content.ProtoReflect().Clear(revision)
+		}
+		sent, err := proto.MarshalOptions{Deterministic: true}.Marshal(content)
 		if err != nil {
 			return nil, a.internal(ctx, sp.route, err)
 		}
