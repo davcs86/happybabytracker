@@ -306,7 +306,7 @@ func TestAnswered(t *testing.T) {
 	midnight := course(times("23:30", "00:30"), start, "")
 	night := course(times("09:00"), at(t, "2026-03-20 00:00 +0100"), "")
 	three := course(every(3), at(t, "2026-01-05 08:00 +0000"), "")
-	seventy := course(times("13:00", "14:10"), start, "")
+	ninety := course(times("08:00", "09:30"), start, "")
 	for _, c := range []struct {
 		name   string
 		course Course
@@ -337,8 +337,9 @@ func TestAnswered(t *testing.T) {
 		{"08:00 open, logged twice, the second where the lead begins", three, utc, "10:10 10:30", "08:00 11:00"},
 		{"08:00 open, logged twice, the second before the lead", three, utc, "10:10 10:29", "08:00"},
 		{"08:00 open, logged three times, the last in the lead", three, utc, "10:08 10:20 10:35", "08:00 11:00"},
-		{"70 minutes apart, the first entry past the middle", seventy, utc, "13:36 13:50", "13:00 14:10"},
-		{"70 minutes apart, the first entry in the middle", seventy, utc, "13:35 13:50", "13:00"},
+		{"90 minutes apart, the first entry before the middle", ninety, utc, "08:40 09:05", "08:00 09:30"},
+		{"90 minutes apart, the second entry where the lead begins", ninety, utc, "08:40 09:00", "08:00 09:30"},
+		{"90 minutes apart, the second entry before the lead", ninety, utc, "08:40 08:59", "08:00"},
 		{"each past the middle", thrice, utc, "07:40 11:35 18:35", "08:00 14:00 22:00"},
 		{"each past the middle, the first one open", thrice, utc, "11:35 18:35", "08:00 14:00"},
 		{"close ones, one dose in the lead of both", pair, utc, "13:55", "14:00"},
@@ -352,7 +353,7 @@ func TestAnswered(t *testing.T) {
 		{"40 minutes apart, the first given, before the lead", forty, utc, "14:00 14:09", "14:00"},
 		{"an hour apart, the first late, the second on time", hour, utc, "13:29 13:57", "13:00 14:00"},
 		{"an hour apart over midnight", midnight, utc, "2026-01-05 23:59,2026-01-06 00:27", "23:30 00:30"},
-		{"more than an hour apart, a dose twice", more, utc, "13:29 13:57", "13:00"},
+		{"more than an hour apart, a dose twice", more, utc, "13:29 13:57", "13:00 14:01"},
 		{"every hour, the first late, the second on time", course(every(1), start, ""), utc, "13:29 13:57", "13:00 14:00"},
 		{"three close ones", short, utc, "07:40 07:51 07:55", "07:45 08:00 08:20"},
 		{"the first time, past the middle", course(times("09:00", "19:00"), at(t, "2026-01-05 00:00 +0000"), ""), utc, "02:01", "09:00"},
@@ -390,9 +391,8 @@ func TestAnswered(t *testing.T) {
 }
 
 // Whatever the doses, each answers one due time at most and with a reason, and one more dose takes no answer away unless it
-// is the same one as another. One logged again answers a due time at most 30 minutes after it too, when the first entry of its
-// group lies past the middle between that time and the one before; no other due time so soon after a dose stays open. A dose
-// that stands alone needs none of those before it.
+// is the same one as another. One logged again answers a due time at most 30 minutes after it too, so none stays open
+// so soon after a dose. A dose that stands alone needs none of those before it.
 func TestAnsweredProperties(t *testing.T) {
 	madrid := mustLoc(t, "Europe/Madrid")
 	rnd := rand.New(rand.NewPCG(1, 2))
@@ -438,7 +438,7 @@ func TestAnsweredProperties(t *testing.T) {
 			again := slices.IndexFunc(doses, func(given time.Time) bool {
 				i := slices.IndexFunc(doses, given.Equal)
 				ahead := d.Sub(given)
-				return !given.Equal(first[i]) && 0 < ahead && ahead <= 30*time.Minute && 2*d.Sub(first[i]) < gap
+				return !given.Equal(first[i]) && 0 < ahead && ahead <= 30*time.Minute
 			})
 			if again >= 0 {
 				// The first of the group answers this one or the time before.
@@ -463,12 +463,12 @@ func TestAnsweredProperties(t *testing.T) {
 				t.Fatalf("%+v: %v answer %v from %v on, alone %v", c, doses, after, doses[i], alone)
 			}
 		}
-		for i, given := range doses {
+		for _, given := range doses {
 			due, ok := Next(c, madrid, given)
 			if !ok || due.Sub(given) > 30*time.Minute || closeTimes(c) {
 				continue
 			}
-			if before, _ := Previous(c, madrid, due); !all[due.Unix()] && 2*due.Sub(first[i]) < due.Sub(before) {
+			if before, _ := Previous(c, madrid, due); !all[due.Unix()] && due.Sub(before) > time.Hour {
 				t.Fatalf("%+v: %v leave %v open", c, doses, due.In(madrid))
 			}
 		}

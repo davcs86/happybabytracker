@@ -479,26 +479,34 @@ func TestALateDoseLoggedTwiceLeavesTheNextTimeDue(t *testing.T) {
 	}
 }
 
-// 08:00 is missed, and the parents log one dose at 10:10 and at 10:35, in either order: 11:00 is not asked for again.
+// 08:00 is missed, and the parents log one dose twice, in either order, the later entry within half an hour before the next
+// time: that one is not asked for again.
 func TestADoseLoggedTwiceNearTheNextTimeSettlesIt(t *testing.T) {
-	for name, given := range map[string][]time.Time{
-		"the later one first":   {clock(10, 35), clock(10, 10)},
-		"the earlier one first": {clock(10, 10), clock(10, 35)},
+	everyThree, ninety := everyCourse(clock(8, 0), 3), timesCourse(clock(7, 0), "08:00", "09:30", "14:00")
+	for name, tc := range map[string]struct {
+		course model.Medication
+		given  []time.Time
+	}{
+		"every 3 hours, the later one first":           {everyThree, []time.Time{clock(10, 35), clock(10, 10)}},
+		"every 3 hours, the earlier one first":         {everyThree, []time.Time{clock(10, 10), clock(10, 35)}},
+		"08:00 and 09:30 and 14:00, the later first":   {ninety, []time.Time{clock(9, 5), clock(8, 40)}},
+		"08:00 and 09:30 and 14:00, the earlier first": {ninety, []time.Time{clock(8, 40), clock(9, 5)}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			h := newHousehold(t, "UTC")
-			v := mustCourse(t, h.s, h.kid.ID, h.ana.ID, everyCourse(clock(8, 0), 3), clock(7, 0))
+			v := mustCourse(t, h.s, h.kid.ID, h.ana.ID, tc.course, clock(7, 0))
+			logged := slices.MaxFunc(tc.given, time.Time.Compare).Add(5 * time.Minute)
 			var sent []string
 			for now := clock(7, 0); !now.After(clock(14, 0)); now = now.Add(time.Minute) {
-				if now.Equal(clock(10, 40)) {
-					for _, at := range given {
+				if now.Equal(logged) {
+					for _, at := range tc.given {
 						mustDose(t, h.s, h.kid.ID, h.ana.ID, doseOf(v.ID, at), now)
 					}
 				}
 				for _, due := range h.tick(t, now)[v.ID] {
 					sent = append(sent, now.Format("15:04")+" for "+unixTime(due).Format("15:04"))
 				}
-				if now.Before(clock(10, 40)) || now.Equal(clock(14, 0)) {
+				if now.Before(logged) || now.Equal(clock(14, 0)) {
 					continue
 				}
 				got, err := h.s.Medication(ctx, h.kid.ID, v.ID, now)

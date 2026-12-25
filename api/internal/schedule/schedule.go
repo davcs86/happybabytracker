@@ -170,7 +170,7 @@ func Answered(c Course, loc *time.Location, doses []time.Time) map[int64]bool {
 		before, own, due, ok := around(c, loc, given)
 		if again {
 			// The one dose may have been for either time, and asking again for one that was given is the worse mistake.
-			if ok && due.Sub(given) <= constants.DoseDoneLead && 2*due.Sub(first) < due.Sub(before) {
+			if ok && due.Sub(given) <= constants.DoseDoneLead {
 				answered[due.Unix()] = true
 			}
 			continue
