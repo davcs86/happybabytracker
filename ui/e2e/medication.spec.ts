@@ -22,8 +22,10 @@ import {
 	postForm,
 	postRedirect,
 	searchOf,
+	seenAgain,
 	setModules,
 	share,
+	sight,
 	slowly,
 	submit,
 	tapTwice,
@@ -432,11 +434,6 @@ test('a page seen again after a while shows what was logged meanwhile, and keeps
 	const amount = amountOf(card(page, 'Calpol'));
 	await untilHydrated(amount);
 	await amount.fill('7 ml');
-	const sight = (hidden: boolean) =>
-		page.evaluate((hidden) => {
-			Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
-			document.dispatchEvent(new Event('visibilitychange'));
-		}, hidden);
 
 	// Out of sight the page asks for nothing, and for nothing after a short look elsewhere.
 	await seedDose(page, kid, id);
@@ -444,23 +441,20 @@ test('a page seen again after a while shows what was logged meanwhile, and keeps
 		[2, 0],
 		[6, 1]
 	]) {
-		await sight(true);
+		await sight(page, true);
 		await page.clock.runFor(minutes * MS_PER_MINUTE);
 		await expect(doseLinks(page)).toHaveCount(0);
-		await sight(false);
+		await sight(page, false);
 		await page.waitForTimeout(1000);
 		await expect(doseLinks(page)).toHaveCount(doses);
 	}
 	await expect(amount).toHaveValue('7 ml');
 
-	// In sight the page asks again too, every five minutes.
+	// In sight the page asks for nothing by itself.
 	await seedDose(page, kid, id);
-	await page.clock.runFor(4 * MS_PER_MINUTE);
+	await page.clock.runFor(6 * MS_PER_MINUTE);
 	await page.waitForTimeout(1000);
 	await expect(doseLinks(page)).toHaveCount(1);
-	await page.clock.runFor(2 * MS_PER_MINUTE);
-	await expect(doseLinks(page)).toHaveCount(2);
-	await expect(amount).toHaveValue('7 ml');
 
 	// A phone asleep runs no timer. An open sheet stays, and the list under it is new once it closes.
 	await page.getByRole('link', { name: 'Add a course' }).click();
@@ -489,7 +483,7 @@ test('the opened inactive courses stay open when the page loads its data again',
 	const amount = amountOf(card(page, 'Amoxil'));
 	await amount.fill('5 ml');
 	await seedDose(page, kid, id);
-	await page.clock.runFor(6 * MS_PER_MINUTE);
+	await seenAgain(page);
 	await expect(doseLinks(page)).toHaveCount(1);
 	await expect(amount).toBeVisible();
 	await expect(amount).toBeFocused();

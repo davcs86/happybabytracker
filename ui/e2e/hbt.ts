@@ -315,6 +315,19 @@ export async function tapTwice(page: Page, button: Locator, gap: number) {
 	await tap();
 }
 
+/** Puts the page out of sight or back in it, as a locked phone does. */
+export const sight = (page: Page, hidden: boolean) =>
+	page.evaluate((hidden) => {
+		Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
+		document.dispatchEvent(new Event('visibilitychange'));
+	}, hidden);
+/** The page is seen again after six minutes out of sight, by the test's page.clock. */
+export async function seenAgain(page: Page) {
+	await sight(page, true);
+	await page.clock.runFor(6 * 60_000);
+	await sight(page, false);
+}
+
 /** The page is no wider than the viewport: nothing overflows sideways. */
 export const overflows = (page: Page) =>
 	page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);

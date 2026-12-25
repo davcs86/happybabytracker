@@ -16,6 +16,7 @@ import {
 	pageAs,
 	parentsTest as test,
 	postRedirect,
+	seenAgain,
 	setModules,
 	setUnits,
 	share,
@@ -756,7 +757,7 @@ test.describe('as Ana', () => {
 			await fold.click();
 			await box(page, 'Solids').check();
 			await logEntry(page, kid.id, 'diapers', { kind: 'wet' });
-			await page.clock.runFor(6 * MS_PER_MINUTE);
+			await seenAgain(page);
 			await expect(link(page, /Diaper wet$/)).toBeVisible();
 			await expect(box(page, 'Solids')).toBeVisible();
 			await expect(box(page, 'Solids')).toBeChecked();

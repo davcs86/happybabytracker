@@ -172,7 +172,7 @@ A switched-off module has no tile in Quick log, no entry in More or the side nav
 - **Due** shows at most three lines in the order the server returns them (medication, then vaccine doses with the overdue ones first, then medical visits), then one "N more on the ... page" link for each kind that has more. The server decides what is due; the page does not.
 - **Today** has a row per switched-on module among Bottles, Nursing, Diapers and Sleep, for the child's own day, with volumes in the parent's unit. "None yet" is the empty value.
 - **Times** on timers and Due medication are on the child's clock, not the viewer's.
-- **Up to date:** a page about a child loads its data again every five minutes while you see it, and at once when you come back to it after more than that, so it shows what others logged meanwhile. What you typed and an open sheet stay.
+- **Seen again:** a page about a child that was out of sight for more than five minutes loads its data again when you come back to it, so it shows what others logged meanwhile. What you typed and an open sheet stay.
 - **Corrected age** is shown only for a child born before 37 weeks and until the second birthday.
 - **Role differences:** guardian gets Add a child; caregiver gets Leave this child and no Modules or Child profile entries.
 - **Failures** of Sleep, End, Switch side and Leave show their message on the page; the Leave failure reopens the card.
