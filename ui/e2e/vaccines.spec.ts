@@ -370,6 +370,44 @@ test('vaccines recorded on another phone while their sheet is open are not recor
 	expect((await administrations(page, kid)).size).toBe(2);
 });
 
+test('a vaccine that is recorded for that date already is not recorded twice', async ({ page }) => {
+	const kid = await ivy(page);
+	await postRedirect(page, `${pageUrl(kid)}/dismiss?/dismiss`, {
+		line: 'polio-1',
+		reason: 'given_unknown'
+	});
+	// Given before dose 2 was due, so it counts for dose 1 and dose 2 stays open.
+	await recordElsewhere(page, kid, ['polio']);
+	const record = (p: Page) => p.getByRole('link', { name: 'Record a vaccination' });
+	const sheet = await openSheet(page, pageUrl(kid), record, 'Record a vaccination');
+	await untilHydrated(field(page, 'Date given'));
+	await shot(sheet, 'IPV · dose 2').check();
+	await field(page, 'Date given').fill(AT_TWO_MONTHS);
+	await field(page, 'Lot number').fill('P-17');
+	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(sheet.getByRole('alert')).toHaveText(
+		'This vaccine is already recorded for this date, so this wasn’t saved.'
+	);
+	await expect(shot(sheet, 'IPV · dose 2')).toBeChecked();
+	await expect(field(page, 'Date given')).toHaveValue(AT_TWO_MONTHS);
+	await expect(field(page, 'Lot number')).toHaveValue('P-17');
+
+	// With Hib, one of the two is.
+	await shot(sheet, 'Hib · dose 1').check();
+	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(sheet.getByRole('alert')).toHaveText(
+		'One of these vaccines is already recorded for this date, so this wasn’t saved.'
+	);
+	await expectAccessible(page);
+	expect((await administrations(page, kid)).size).toBe(1);
+
+	// Hib alone is another injection of that day.
+	await shot(sheet, 'IPV · dose 2').uncheck();
+	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(sheet).toBeHidden();
+	expect((await administrations(page, kid)).size).toBe(2);
+});
+
 test('Back to a visit’s form after its save has nothing ticked', async ({ page }) => {
 	const kid = await ivy(page);
 	await page.goto(`${newUrl(kid)}?visit=2m`);

@@ -93,10 +93,10 @@ func (s *Store) CreateAdministration(ctx context.Context, kidID, actorID string,
 	return s.CreateAdministrationIf(ctx, kidID, actorID, a, "", nil, now)
 }
 
-// CreateAdministrationIf is CreateAdministration, or ErrStale when current, nil for no check, says no to the kid's doses
-// and its dismissals on schema. It runs under the write lock, so no other save comes between: it must not use the store.
+// CreateAdministrationIf is CreateAdministration, or refuse's error, nil for no check, for the kid's doses and its
+// dismissals on schema. It runs under the write lock, so no other save comes between: it must not use the store.
 func (s *Store) CreateAdministrationIf(ctx context.Context, kidID, actorID string, a model.Administration, schema string,
-	current func(doses []model.VaccineDose, dismissed map[string]string) (bool, error), now time.Time) (model.Administration, error) {
+	refuse func(doses []model.VaccineDose, dismissed map[string]string) error, now time.Time) (model.Administration, error) {
 	if _, ok := canonicalAntigens(a.Antigens); !ok {
 		return model.Administration{}, ErrInvalidAntigens
 	}
@@ -105,7 +105,7 @@ func (s *Store) CreateAdministrationIf(ctx context.Context, kidID, actorID strin
 		if _, err := actorRole(ctx, tx, kidID, actorID); err != nil {
 			return err
 		}
-		if current != nil {
+		if refuse != nil {
 			doses, err := kidDoses(ctx, tx, kidID)
 			if err != nil {
 				return err
@@ -114,10 +114,8 @@ func (s *Store) CreateAdministrationIf(ctx context.Context, kidID, actorID strin
 			if err != nil {
 				return err
 			}
-			if ok, err := current(doses, dismissed); err != nil {
+			if err := refuse(doses, dismissed); err != nil {
 				return err
-			} else if !ok {
-				return ErrStale
 			}
 		}
 		var err error

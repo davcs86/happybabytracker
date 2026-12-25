@@ -283,6 +283,23 @@ describe('vaccineApiFailure and dismissApiFailure', () => {
 		expect(VACCINE_STALE_MESSAGE).toBe(
 			'Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open.'
 		);
+		const twice = { ok: false, status: 409, reason: 'conflict', code: 'recorded' } as const;
+		const one = 'This vaccine is already recorded for this date, so this wasn’t saved.';
+		const several =
+			'One of these vaccines is already recorded for this date, so this wasn’t saved.';
+		for (const [shots, antigens, message] of [
+			[['polio'], [], one],
+			[['diphtheria,tetanus,pertussis'], [], one],
+			[undefined, ['polio'], one],
+			[['polio', 'hib'], [], several],
+			[['polio'], ['varicella'], several]
+		] as const) {
+			const typed = { ...values, shots: shots && [...shots], antigens: [...antigens] };
+			expect(vaccineApiFailure(typed, twice, {})).toMatchObject({
+				status: 409,
+				data: { values: typed, field: null, message }
+			});
+		}
 		expect(
 			vaccineApiFailure(values, { ok: false, status: 503, reason: 'unavailable' }, {})
 		).toMatchObject({ status: 503, data: { values, field: null } });

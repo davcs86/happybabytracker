@@ -787,6 +787,50 @@ func TestTheSameVisitFromTwoPhonesAfterADismissal(t *testing.T) {
 	}
 }
 
+// A dose 2 given a day early counts for dose 1, dismissed as given, date unknown, so dose 2 is open still and the form's
+// lines alone would take the same injection again.
+func TestTheSameVaccineOnTheSameDateIsRecordedOnce(t *testing.T) {
+	k := newKit(t)
+	kid, ana, cara := k.vaccineKid("us")
+	k.now = dueNow
+	path := "/v1/kids/" + kid
+	if rec := k.do(http.MethodPut, path+"/vaccine-dismissals/polio-1", ana, map[string]any{"reason": "given_unknown"}); rec.Code != http.StatusOK {
+		t.Fatalf("dismiss: %d %q", rec.Code, rec.Body.String())
+	}
+	body := func(date string, antigens []string, lines ...string) map[string]any {
+		return map[string]any{"given_on": date, "antigens": antigens, "open_lines": lines}
+	}
+	recorded := func(want int) {
+		t.Helper()
+		if got := bodyMap(t, k.do(http.MethodGet, path+"/vaccinations", ana, nil))["vaccinations"].([]any); len(got) != want {
+			t.Errorf("%d vaccinations, want %d", len(got), want)
+		}
+	}
+	const early = "2025-05-09"
+	polio := []string{"polio"}
+	k.recordDose(ana, kid, body(early, polio, "polio-2", "hib-1"))
+	for who, token := range map[string]string{"the same parent": ana, "the other phone": cara} {
+		t.Run(who, func(t *testing.T) {
+			wantErr(t, k.do(http.MethodPost, path+"/vaccinations", token, body(early, polio, "polio-2", "hib-1")), http.StatusConflict, "recorded")
+			wantErr(t, k.do(http.MethodPost, path+"/vaccinations", token, body(early, []string{"hib", "polio"}, "polio-2", "hib-1")),
+				http.StatusConflict, "recorded")
+			recorded(1)
+		})
+	}
+	wantErr(t, k.do(http.MethodPost, path+"/vaccinations", ana, body(early, polio, "polio-1", "polio-2")), http.StatusConflict, "stale")
+	recorded(1)
+	// Another vaccine of that day, the same one on another day, and a form that names no line of it.
+	k.recordDose(ana, kid, body(early, []string{"hib"}, "polio-2", "hib-1"))
+	k.recordDose(cara, kid, body("2025-05-10", polio, "polio-2"))
+	k.recordDose(ana, kid, body(early, polio, "pneumococcus-1"))
+	k.recordDose(ana, kid, body(early, polio))
+	other := body(early, []string{"other"}, "pneumococcus-1")
+	other["product"] = "Typhim Vi"
+	k.recordDose(ana, kid, other)
+	k.recordDose(ana, kid, other)
+	recorded(7)
+}
+
 func TestVaccinationsAtTheSameMomentAreStoredOnce(t *testing.T) {
 	k := newKit(t)
 	kid, ana, cara := k.vaccineKid("us")

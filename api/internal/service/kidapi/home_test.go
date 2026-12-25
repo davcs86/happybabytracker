@@ -290,6 +290,29 @@ func TestHomeDueKeepsDoseTwoAfterAnOldDose(t *testing.T) {
 	k.wantDue(ana, kid, "dose 2 recorded", "0d overdue 2", "1m overdue 1", "2m overdue 6", "4m due 6")
 }
 
+// The way out for a dose 2 given early that counts for dose 1: dose 2 dismissed as given, date unknown, too.
+func TestHomeDueDropsDoseTwoDismissedAfterAnEarlyDose(t *testing.T) {
+	k := newKit(t)
+	kid, ana := k.dueKid("us")
+	dismiss := func(line string) {
+		t.Helper()
+		if rec := k.do(http.MethodPut, "/v1/kids/"+kid+"/vaccine-dismissals/"+line, ana, map[string]any{"reason": "given_unknown"}); rec.Code != http.StatusOK {
+			t.Fatalf("dismiss: %d %q", rec.Code, rec.Body.String())
+		}
+	}
+	dismiss("polio-1")
+	k.recordDose(ana, kid, map[string]any{"given_on": "2025-05-09", "antigens": []string{"polio"}, "open_lines": []string{"polio-2"}})
+	k.wantDue(ana, kid, "dose 2 is due still", "0d overdue 2", "1m overdue 1", "2m overdue 6", "4m due 7")
+	dismiss("polio-2")
+	k.wantDue(ana, kid, "dose 2 dismissed", "0d overdue 2", "1m overdue 1", "2m overdue 6", "4m due 6")
+	k.now = time.Date(2025, 7, 12, 12, 0, 0, 0, time.UTC)
+	lines := allLines(k.vaccines(ana, kid))
+	if lines["polio-1"]["given_on"] != "2025-05-09" || lines["polio-2"]["status"] != "dismissed" || lines["polio-3"]["status"] != "due" {
+		t.Errorf("polio-1 = %v, polio-2 = %v, polio-3 = %v", lines["polio-1"], lines["polio-2"], lines["polio-3"])
+	}
+	k.wantDue(ana, kid, "dose 3 is due with the rest", "0d overdue 2", "1m overdue 1", "2m overdue 6", "4m overdue 6", "6m due 8")
+}
+
 func TestHomeDueNamesTheOpenDoses(t *testing.T) {
 	k := newKit(t)
 	kid, ana := k.dueKid("us")

@@ -95,6 +95,7 @@ If something is wrong, the sheet stays open, a box at the top says "Check the fi
 - "The note is too long" (the limit is 500 characters).
 - "This child has the maximum number of recorded vaccinations".
 - "Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open." This appears when one of the listed vaccines was recorded or dismissed meanwhile, for example on the other parent's phone. Nothing is saved, so no dose is stored twice. The page behind the sheet shows the change; close the sheet and open it again.
+- "This vaccine is already recorded for this date, so this wasn’t saved." With more than one vaccine ticked: "One of these vaccines is already recorded for this date, so this wasn’t saved." Nothing is saved and what you typed stays. If dose 2 was given a few days early and still shows as due, do not record it again: see [below](#how-do-i-dismiss-a-vaccine-i-do-not-need).
 
 | Phone |
 |---|
@@ -123,7 +124,7 @@ Only a guardian sees these controls. Every open card (due, overdue, upcoming or 
 
 When the last open card of a visit is dismissed, the visit moves under **Completed**. **Undo** moves it back.
 
-The two reasons differ when you record a dose with an old date later (owner, 2026-12-25). After **Given, date unknown** for dose 1, a dose dated before dose 2 was due counts as dose 1, and dose 2 stays due. So a dose 2 that was given a few days early counts as dose 1 as well, and dose 2 stays due until you dismiss it. After **Not needed** for dose 1, the dose counts as dose 2.
+The two reasons differ when you record a dose with an old date later (owner, 2026-12-25). After **Given, date unknown** for dose 1, a dose dated before dose 2 was due counts as dose 1, and dose 2 stays due. So a dose 2 that was given a few days early counts as dose 1 as well, and dose 2 stays due. Then dismiss dose 2 as **Given, date unknown**, too: it is no longer due, and dose 3 stays. After **Not needed** for dose 1, the dose counts as dose 2.
 
 | Phone |
 |---|

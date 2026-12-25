@@ -188,6 +188,8 @@ export function readDismissBeforeForm(
 export const VACCINE_LIMIT_MESSAGE = 'This child has the maximum number of recorded vaccinations';
 export const VACCINE_STALE_MESSAGE =
 	'Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open.';
+const recordedMessage = ({ shots = [], antigens }: VaccineFormValues) =>
+	`${shots.length + antigens.length === 1 ? 'This vaccine' : 'One of these vaccines'} is already recorded for this date, so this wasn’t saved.`;
 export const DISMISS_REFUSED_MESSAGE = 'Only a guardian can dismiss vaccines';
 
 export function vaccineFieldFailure<T extends object>(
@@ -199,8 +201,8 @@ export function vaccineFieldFailure<T extends object>(
 	return fieldsFailure(values, { [field]: message ?? VACCINE_FIELD_MESSAGES[field] }, extra);
 }
 
-// A refused field lands on its input, the dose cap and a listed shot that is not open any more on the form, anything
-// else as failAction decides.
+// A refused field lands on its input, the dose cap, a listed shot that is not open any more and one recorded for that
+// date already on the form, anything else as failAction decides.
 export function vaccineApiFailure<T extends object>(
 	values: VaccineFormValues,
 	r: ApiFailure,
@@ -209,13 +211,16 @@ export function vaccineApiFailure<T extends object>(
 	if (r.reason === 'invalid' && r.field && Object.hasOwn(VACCINE_FIELD_MESSAGES, r.field)) {
 		return vaccineFieldFailure(values, r.field, extra);
 	}
-	if (r.reason === 'conflict' && (r.code === 'limit' || r.code === 'stale')) {
-		return fail(409, {
-			...extra,
-			values,
-			field: null as string | null,
-			message: r.code === 'limit' ? VACCINE_LIMIT_MESSAGE : VACCINE_STALE_MESSAGE
-		});
+	if (r.reason === 'conflict') {
+		const message =
+			r.code === 'limit'
+				? VACCINE_LIMIT_MESSAGE
+				: r.code === 'stale'
+					? VACCINE_STALE_MESSAGE
+					: r.code === 'recorded'
+						? recordedMessage(values)
+						: null;
+		if (message) return fail(409, { ...extra, values, field: null as string | null, message });
 	}
 	return failAction(r, { ...extra, values, field: null as string | null });
 }
