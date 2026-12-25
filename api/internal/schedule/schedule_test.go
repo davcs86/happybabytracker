@@ -276,10 +276,12 @@ func TestPrevious(t *testing.T) {
 		{"the same day", twice, ny, "2026-01-05 20:00 -0500", "2026-01-05 08:00 -0500"},
 		{"the day before", twice, ny, "2026-01-05 08:00 -0500", "2026-01-04 20:00 -0500"},
 		{"off the grid", twice, ny, "2026-01-05 20:01 -0500", "2026-01-05 20:00 -0500"},
-		{"the first one", twice, ny, "2026-01-01 20:00 -0500", ""},
+		{"before the course began", twice, ny, "2026-01-01 20:00 -0500", "2026-01-01 08:00 -0500"},
+		{"the day before the course began", course(times("20:00"), at(t, "2026-01-01 09:00 -0500"), ""), ny, "2026-01-01 20:00 -0500", "2025-12-31 20:00 -0500"},
 		{"over a clock change", course(times("09:00"), at(t, "2026-01-01 00:00 -0500"), ""), ny, "2026-03-08 09:00 -0400", "2026-03-07 09:00 -0500"},
 		{"the longest step", weekly, ny, "2026-01-15 08:00 -0500", "2026-01-08 08:00 -0500"},
-		{"the first of the longest step", weekly, ny, "2026-01-01 08:00 -0500", ""},
+		{"the longest step before the course began", weekly, ny, "2026-01-01 08:00 -0500", "2025-12-25 08:00 -0500"},
+		{"no times", course(Schedule{Kind: KindNone}, at(t, "2026-01-01 08:00 -0500"), ""), ny, "2026-01-05 08:00 -0500", ""},
 		{"the most in its reach", course(every(1), at(t, "2025-01-01 08:00 -0500"), ""), ny, "2026-01-05 08:00 -0500", "2026-01-05 07:00 -0500"},
 	} {
 		got, ok := Previous(c.course, c.loc, at(t, c.at))

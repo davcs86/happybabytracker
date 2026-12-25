@@ -131,8 +131,11 @@ func Next(c Course, loc *time.Location, after time.Time) (time.Time, bool) {
 	return next, found
 }
 
-// Previous is the course's last occurrence strictly before t, at most MaxEveryHours back: no two in a row lie further apart.
+// Previous is the schedule's last due time strictly before t, one from before the course began included, for t from
+// StartAt on: at most MaxEveryHours back, as no two in a row lie further apart.
 func Previous(c Course, loc *time.Location, t time.Time) (time.Time, bool) {
+	// Back by whole steps: StartAt is the grid of "every N hours".
+	c.StartAt = c.StartAt.Add(-time.Duration(max(1, c.Schedule.EveryHours)) * constants.MaxEveryHours * time.Hour)
 	earlier := Occurrences(c, loc, t.Add(-constants.MaxEveryHours*time.Hour), t.Add(-time.Nanosecond))
 	if len(earlier) == 0 {
 		return time.Time{}, false

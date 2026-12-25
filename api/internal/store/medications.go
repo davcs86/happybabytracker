@@ -339,14 +339,11 @@ func readOverdue(ctx context.Context, q querier, kidID string, list []model.Medi
 	return nil
 }
 
-// givenFor reports whether a dose given at givenAt belongs to e: at or after it, or nearer to it than to c's due time before.
-// The middle is the earlier one's; before c's first due time counts the distance to its next one.
+// givenFor reports whether a dose given at givenAt belongs to e: at or after it, or nearer to it than to the due
+// time before in c's schedule, whether c had begun by then or not. The middle is the earlier one's.
 func givenFor(givenAt time.Time, e DueEntry, c schedule.Course, loc *time.Location) bool {
 	before, ok := schedule.Previous(c, loc, e.DueAt)
-	if !ok {
-		before = e.DueAt.Add(e.DueAt.Sub(e.Next))
-	}
-	return givenAt.Sub(before) > e.DueAt.Sub(givenAt)
+	return ok && givenAt.Sub(before) > e.DueAt.Sub(givenAt)
 }
 
 // prefixed puts prefix before each column of a comma-separated list.
