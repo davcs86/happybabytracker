@@ -31,7 +31,7 @@ Each course card shows:
 - "10:06 · overdue" with the badge "Overdue" for a missed dose, until a dose is logged or the next one is due, so also after Home's Due list has dropped it. That course's card comes first;
 - "Next due 20:00" for a course that has a schedule. An "As needed" course never shows a next due.
 
-A time that is not today names its day first, for example "Yesterday 20:05" or "19 Nov, 09:00", so a time is never read as today's.
+A time that is not today names its day first, for example "Yesterday 20:05" or "19 Nov, 09:00", so a time is never read as today's. A dose that is due in the night to come, before 05:00, says "Next due tonight 00:00"; from 05:00 on it says "Next due tomorrow 05:00". Home's Due list writes "Tonight 00:00" too.
 
 ### Which time does a dose count for?
 

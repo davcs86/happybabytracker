@@ -6,6 +6,7 @@ import {
 	MEDICATION_TEXT_MAX_LEN
 } from '../src/lib/constants';
 import { inSentence, when } from '../src/lib/dates';
+import { dueTime } from '../src/lib/medication';
 import { lastDoseLabel } from '../src/lib/medication';
 import { instantToLocalInput } from '../src/lib/time-zone';
 import { expectAccessible } from './accessible';
@@ -45,6 +46,7 @@ const minute = (offset: number) =>
 	rfc(Math.floor(Date.now() / MS_PER_MINUTE) * MS_PER_MINUTE + offset * MS_PER_MINUTE);
 // What the page shows for an instant.
 const shown = (instant: string, zone = 'UTC') => when(instant, new Date(), zone);
+const due = (instant: string) => inSentence(dueTime(instant, new Date(), 'UTC'));
 const ymd = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const clock = (ms: number) => new Date(ms).toISOString().slice(11, 16);
 
@@ -172,12 +174,10 @@ test('lists the active courses with their schedule, last dose and next due', asy
 	await expect(calpol).toContainText('2.5 ml');
 	await expect(calpol).toContainText([clock(soon), clock(later)].sort().join(', '));
 	await expect(calpol).toContainText('No dose logged yet');
-	await expect(calpol).toContainText(`Next due ${inSentence(shown(rfc(soon)))}`);
+	await expect(calpol).toContainText(`Next due ${due(rfc(soon))}`);
 	const amoxil = card(page, 'Amoxil');
 	await expect(amoxil).toContainText(`Every 6 hours from ${clock(Date.parse(start))}`);
-	await expect(amoxil).toContainText(
-		`Next due ${inSentence(shown(rfc(Date.parse(start) + 6 * H)))}`
-	);
+	await expect(amoxil).toContainText(`Next due ${due(rfc(Date.parse(start) + 6 * H))}`);
 	const vitamin = card(page, 'Vitamin D');
 	await expect(vitamin).toContainText('As needed');
 	await expect(vitamin).toContainText('No dose logged yet');
@@ -335,6 +335,18 @@ test('Log dose now stays busy until the list shows the dose, and comes free when
 	}
 });
 
+test('a dose at midnight is due tonight, one at five in the morning tomorrow', async ({ page }) => {
+	const kid = await mia(page);
+	await seedCourse(page, kid, { name: 'Calpol', times: ['00:00'] });
+	await seedCourse(page, kid, { name: 'Iron drops', times: ['05:00'] });
+	const beforeFive = clock(Date.now()) < '05:00';
+	await page.goto(pageUrl(kid));
+	await expect(card(page, 'Calpol')).toContainText('Next due tonight 00:00');
+	await expect(card(page, 'Iron drops')).toContainText(
+		`Next due ${beforeFive ? '' : 'tomorrow '}05:00`
+	);
+});
+
 test('a missed dose shows on its course as it does on Home, and that course comes first', async ({
 	page
 }) => {
@@ -393,7 +405,7 @@ test('a page left open past midnight names its days anew, also once a phone has 
 	await page.goto(pageUrl(kid));
 	const iron = card(page, 'Iron drops');
 	await untilHydrated(amountOf(iron));
-	await expect(iron).toContainText(`Next due tomorrow ${clock(next)}`);
+	await expect(iron).toContainText(`Next due ${due(rfc(next))}`);
 	await expect(iron).toContainText(/Last dose logged at \d/);
 
 	// Out of sight no timer runs; the page is looked at again the next day.

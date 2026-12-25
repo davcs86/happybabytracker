@@ -6,7 +6,7 @@
 	import { Button } from '@hom3lab/tenant-kit-ui';
 	import { inSentence, when } from '#lib/dates.js';
 	import { overdueDose } from '#lib/due.js';
-	import { lastDoseLabel, scheduleLabel } from '#lib/medication.js';
+	import { dueTime, lastDoseLabel, scheduleLabel } from '#lib/medication.js';
 	import { medicationEntryPath, medicationPath } from '#lib/paths.js';
 	import type { Medication } from '#lib/types.js';
 
@@ -76,7 +76,7 @@
 			{/if}
 		</p>
 		{#if course.nextDue}
-			<p>Next due {inSentence(when(course.nextDue.dueAt, now, zone))}</p>
+			<p>Next due {inSentence(dueTime(course.nextDue.dueAt, now, zone))}</p>
 		{/if}
 	</div>
 	<DoseForm id={course.id} name={course.name} value={amount} {error}>

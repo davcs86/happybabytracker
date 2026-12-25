@@ -56,7 +56,7 @@ export function when(instant: string, now: Now, zone: string): string {
 
 /** The same inside a sentence: "yesterday 09:37". */
 export const inSentence = (text: string): string =>
-	text.replace(/^(Today|Yesterday|Tomorrow)\b/, (w) => w.toLowerCase());
+	text.replace(/^(Today|Tonight|Yesterday|Tomorrow)\b/, (w) => w.toLowerCase());
 
 /** An instant on a page that knows no zone, inside a sentence: "tomorrow 09:37 UTC". */
 export function whenUtc(instant: string, now: Now): string {
