@@ -282,6 +282,54 @@ test('a refused lot in vaccine 2 is named in its block, and nothing is saved', a
 	await other.close();
 });
 
+test('a vaccine that is already recorded for the date is refused at its block, and nothing is saved', async ({
+	page
+}) => {
+	const kid = await mia(page);
+	const v = await seedVisit(page, kid);
+	const day = v.starts_at.slice(0, 10);
+	await postRedirect(page, `/kids/${kid.id}/vaccines/new?/save`, {
+		given_on: day,
+		antigens: 'measles',
+		lot: '',
+		product: '',
+		note: ''
+	});
+	const sheet = await openSheet(page, visitUrl(kid, v.id), recordLink, 'After the visit');
+	await field(sheet, 'Notes from the visit').fill('Healthy.');
+	await box(sheet, 'Add a growth measurement').check();
+	await field(sheet, 'Weight, kilograms').fill('6.4');
+	await box(sheet, 'Add vaccines given').check();
+	await field(vaccine(sheet, 1), 'Diphtheria').check();
+	await sheet.getByRole('button', { name: 'Add another vaccine' }).click();
+	await field(vaccine(sheet, 2), 'Measles').check();
+	await field(vaccine(sheet, 2), 'Lot number').fill('AB12');
+	await save(sheet);
+	await expect(sheet.getByText('Check the fields with a message.')).toBeVisible();
+	await expectFieldError(
+		field(vaccine(sheet, 2), 'Measles'),
+		'Vaccine 2: This vaccine is already recorded for this date, so this wasn’t saved.'
+	);
+	await expect(field(vaccine(sheet, 1), 'Diphtheria')).toBeChecked();
+	await expect(field(vaccine(sheet, 1), 'Diphtheria')).not.toHaveAttribute('aria-invalid');
+	await expect(field(vaccine(sheet, 2), 'Measles')).toBeChecked();
+	await expect(field(vaccine(sheet, 2), 'Lot number')).toHaveValue('AB12');
+	await expect(field(sheet, 'Notes from the visit')).toHaveValue('Healthy.');
+	await expect(field(sheet, 'Weight, kilograms')).toHaveValue('6.4');
+	await expectAccessible(page);
+
+	// Nothing was recorded; without that vaccine the same form is saved.
+	const other = await page.context().newPage();
+	await other.goto(visitUrl(kid, v.id));
+	await expect(other.getByRole('heading', { name: 'Recorded at this visit' })).toHaveCount(0);
+	await other.close();
+	await field(vaccine(sheet, 2), 'Measles').uncheck();
+	await field(vaccine(sheet, 2), 'Mumps').check();
+	await save(sheet);
+	await expect(sheet).toBeHidden();
+	await expect(recorded(page).getByRole('link', { name: /^Vaccines/ })).toHaveCount(2);
+});
+
 test('the add buttons stop at the caps', async ({ page }) => {
 	const kid = await mia(page);
 	const v = await seedVisit(page, kid);

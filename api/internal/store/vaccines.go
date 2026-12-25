@@ -118,9 +118,6 @@ func (s *Store) CreateAdministrationIf(ctx context.Context, kidID, actorID strin
 				return err
 			}
 		}
-		if err := notRecorded(ctx, tx, kidID, "", a.GivenOn, a.Antigens); err != nil {
-			return err
-		}
 		var err error
 		out, err = createAdministrationTx(ctx, tx, kidID, actorID, a, nil, now)
 		return err
@@ -154,6 +151,9 @@ func createAdministrationTx(ctx context.Context, tx *sql.Tx, kidID, actorID stri
 	set, ok := canonicalAntigens(a.Antigens)
 	if !ok {
 		return model.Administration{}, ErrInvalidAntigens
+	}
+	if err := notRecorded(ctx, tx, kidID, "", a.GivenOn, set); err != nil {
+		return model.Administration{}, err
 	}
 	a.ID, a.KidID, a.Antigens, a.CreatedBy, a.UpdatedBy, a.VisitID = model.NewID(), kidID, set, actorID, actorID, visitID
 	a.CreatedAt, a.UpdatedAt = unixTime(now.Unix()), unixTime(now.Unix())

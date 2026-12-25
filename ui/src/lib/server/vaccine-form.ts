@@ -188,7 +188,7 @@ export function readDismissBeforeForm(
 export const VACCINE_LIMIT_MESSAGE = 'This child has the maximum number of recorded vaccinations';
 export const VACCINE_STALE_MESSAGE =
 	'Some of these vaccines were recorded or dismissed after you opened this form, so this wasn’t saved. Open it again to see what’s still open.';
-const recordedMessage = ({ shots = [], antigens }: VaccineFormValues) =>
+export const recordedMessage = ({ shots = [], antigens }: VaccineFormValues) =>
 	`${shots.length + antigens.length === 1 ? 'This vaccine' : 'One of these vaccines'} is already recorded for this date, so this wasn’t saved.`;
 export const DISMISS_REFUSED_MESSAGE = 'Only a guardian can dismiss vaccines';
 

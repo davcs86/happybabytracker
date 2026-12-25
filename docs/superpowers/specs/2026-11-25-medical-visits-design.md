@@ -208,6 +208,9 @@ deleting the visit would take it too.
   the kid's zone; an absent medication `start_at` defaults to the visit's `starts_at` **(call)**.
 - A validation failure names the field as `growth.weight`, `vaccinations[1].lot`,
   `medications[0].schedule`.
+- A vaccine that the kid has on that date already, from the Vaccines page, an earlier outcome or another element
+  of this one, is refused as that POST refuses it, naming `vaccinations[1].antigens`: 409 `recorded`, and nothing
+  of the outcome is stored. "Other" stands for any product and may come twice **(call, 2026-12-25)**.
 - The visit must be `past`; otherwise 409 `not_past`.
 - **Atomic.** One transaction: re-assert the role; compare `revision` (mismatch: 409 `stale`); insert
   every row with `visit_id`; set `outcome_notes` when the key is present; add 1 to `revision`. A
@@ -417,6 +420,7 @@ providers only. It was queried from the build environment on 2026-11-25 and answ
 | 409 | `stale` | outcome `revision` mismatch |
 | 409 | `has_outcome` | cancel, or move to the future, a visit that has an outcome |
 | 409 | `not_past` | outcome on a visit that is not `past` |
+| 409 | `recorded` + `field` | outcome with a vaccine that the kid has on that date already (6) |
 | 429 | `rate_limited` | provider search limit |
 | 503 | `unavailable` | schedules not loaded (outcome with vaccinations); provider search upstream |
 

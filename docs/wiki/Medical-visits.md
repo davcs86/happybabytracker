@@ -149,7 +149,7 @@ A box is offered only when its module is on for the child. What you add is saved
 |---|---|
 | <img src="../screenshots/visits/11-outcome-sheet-mobile.png" alt="The After the visit sheet on a phone over an Other visit: the visit's kind and date, Times are in UTC, a Notes from the visit box and three unticked boxes, Add a growth measurement, Add vaccines given and Add a medication" width="260"> | <img src="../screenshots/visits/11-outcome-sheet-desktop.png" alt="The same sheet centred over the visit's page on a desktop" width="460"> |
 
-If a field is refused, the sheet stays open with "Check the fields with a message." and the message names the block it belongs to, for example "Vaccine 2: Enter a lot number of up to 40 characters". Nothing is saved until every block is right. Saving with no notes and nothing ticked is refused with "Write notes from the visit, or tick something to add". An upcoming visit refuses the form with "This visit hasn’t happened yet."
+If a field is refused, the sheet stays open with "Check the fields with a message." and the message names the block it belongs to, for example "Vaccine 2: Enter a lot number of up to 40 characters". Nothing is saved until every block is right. A vaccine that is already recorded for that date, on the Vaccines page or at an earlier save, is refused the same way: "Vaccine 1: This vaccine is already recorded for this date, so this wasn’t saved.", or with more than one vaccine ticked in the block, "Vaccine 1: One of these vaccines is already recorded for this date, so this wasn’t saved." Saving with no notes and nothing ticked is refused with "Write notes from the visit, or tick something to add". An upcoming visit refuses the form with "This visit hasn’t happened yet."
 
 | Phone |
 |---|

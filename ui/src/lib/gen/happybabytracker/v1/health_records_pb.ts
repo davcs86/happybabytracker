@@ -2322,6 +2322,9 @@ export type RecordVisitOutcomeRequest = Message<"happybabytracker.v1.RecordVisit
   growth?: GrowthFields | undefined;
 
   /**
+   * An antigen but "other" that the child has on that date already, one in two elements included, is refused as
+   * recorded, naming the element's antigens; nothing is stored.
+   *
    * @generated from field: repeated happybabytracker.v1.VaccinationFields vaccinations = 6;
    */
   vaccinations: VaccinationFields[];

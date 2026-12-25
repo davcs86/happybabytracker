@@ -554,6 +554,8 @@ message RecordVisitOutcomeRequest {
   optional int64 revision = 3 [jstype = JS_NUMBER];
   optional string outcome_notes = 4 [(buf.validate.field).string.max_len = 16384];
   GrowthFields growth = 5;
+  // An antigen but "other" that the child has on that date already, one in two elements included, is refused as
+  // recorded, naming the element's antigens; nothing is stored.
   repeated VaccinationFields vaccinations = 6 [(buf.validate.field).repeated.max_items = 64];
   repeated MedicationFields medications = 7 [(buf.validate.field).repeated.max_items = 64];
   // The fields set to null.
