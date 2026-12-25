@@ -893,14 +893,15 @@ test('at 360 px and 200 % text the cards of Vaccines, Medication and Visits keep
 					found.push(button.textContent!.trim());
 			return found;
 		});
+	const main = page.getByRole('main');
 	for (const [path, shown] of [
-		['vaccines', 'Record birth vaccines'],
-		['medication', 'Log dose now of Vitamin D'],
-		['visits', 'Cancelled']
-	]) {
+		['vaccines', main.getByRole('link', { name: 'Record birth vaccines' })],
+		['medication', main.getByRole('button', { name: 'Log dose now of Vitamin D' })],
+		['visits', main.getByText('Cancelled', { exact: true })]
+	] as const) {
 		await page.goto(at(path));
 		await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
-		await expect(page.getByRole('main').getByText(shown)).toBeVisible();
+		await expect(shown).toBeVisible();
 		expect
 			.soft(await page.locator('main :is(h1, li, section)').evaluateAll(faults), path)
 			.toEqual([]);
