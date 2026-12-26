@@ -167,7 +167,8 @@ The generated sample is one of each: `CreateItem` is replay-marked, `(app)/items
    store (key path, indexes) and raise `version`; `migrate(db, from)` runs in the upgrade. `names` gives the sync
    sheet's words for the method; a method without one shows its procedure. `refusals` gives its sentence for each
    refusal of the method, by the name `rpc.Refuse` has: "This couldn’t be saved to your account: {sentence}.", so that
-   the person can decide whether to discard their work; one without a sentence shows its name. `applied` runs, for each
+   the person can decide whether to discard their work; one without a sentence shows its name. A request that breaks a
+   rule of the contract has the name `invalid_argument`. `applied` runs, for each
    entry of that procedure the server applied, in the transaction that deletes the entry (`lib/offline/client.ts` registers each
    before the outbox starts): reconcile or prune the local row there, now that the server has it. A handler that
    throws keeps the entry and counts as a server error.
@@ -197,8 +198,9 @@ The generated sample is one of each: `CreateItem` is replay-marked, `(app)/items
    Something the person made may stay on the device with no entry left to send it: a recording whose upload was refused
    and discarded, a draft. Export `unsent` then (v1.9.0): it counts them, and says what they are and where the person
    sends or deletes them. The status is then "N not sent" instead of "Synced", the sync sheet shows the sentence with the
-   link, and signing out, which deletes the store, asks first. The kit asks it again after every write, so it reads
-   little. An entry that waits is not one of them: the kit counts those.
+   link, and signing out, which deletes the store, asks first, with the sentence (v1.11.0). The kit asks it again after
+   every write, so it reads little. An entry that waits is not one of them: the kit counts those. Open work is one: count
+   a recording that still runs, whether its rows or the page's own state say so, and signing out does not end it unasked.
 
    ```ts
    export async function unsent(store: Store): Promise<Unsent | undefined> {
