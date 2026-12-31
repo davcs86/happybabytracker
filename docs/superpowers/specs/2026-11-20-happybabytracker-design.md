@@ -122,7 +122,7 @@ CI here, pinned by digest in `davcs86/homelab-edge`, live after a manual deploy 
 6. Tailnet-only services live under `*.private.<domain>` behind Caddy with a wildcard certificate.
    A new name is wired in four places (EDGE-07): hostname var, `host` handle in `Caddyfile.j2`,
    `_names` in `roles/tailscale/tasks/main.yml`, a Gatus probe.
-7. Tailnet grants are per port, not per name. `group:members` (today only `david@`) may reach
+7. Tailnet grants are per port, not per name. `group:members` (today only the owner) may reach
    `tag:edge:443`, which is every `*.private` service: Gatus (no login), ntfy, the commsgun dashboard.
    Every person who uses this app needs a tailnet device with that reach, or a narrower rule in Caddy.
 8. The policy tests deny `tag:edge → tag:db:5432`. Using the shared PostgreSQL would mean inverting
@@ -970,7 +970,7 @@ in its four EDGE-07 places, and the reachability paragraph below no longer appli
 
 **Who can reach it** (amended 2026-11-24, not deployed: anyone on the internet reaches the login, and only members of
 the IdP's `happybabytracker` group, or password holders in `local`/`both`, get past it; 18): only the tailnet users
-that reach `*.private` today, `david@` and `david_admin@` **(owner)**. No policy or Caddy change. Other parents and caregivers can have accounts
+that reach `*.private` today, the owner's own user and the admin user **(owner)**. No policy or Caddy change. Other parents and caregivers can have accounts
 but cannot reach the app until the Authelia work changes how it is exposed (5.4); that work decides
 their network path.
 
@@ -1016,7 +1016,7 @@ Push alone. On, the edge PR adds:
 - `NTFY_URL` pointing at the ntfy container over a compose network the API joins, `NTFY_PUBLIC_URL` =
   `https://{{ ntfy_private_hostname }}` (ntfy's `base-url`, the only name an iOS subscription works
   under), `NTFY_TOKEN` and `NTFY_TOPIC_PREFIX` in the API's env file;
-- nothing for readers: `david` already reads every topic as ntfy admin. Any other parent needs an ntfy
+- nothing for readers: the ntfy admin already reads every topic. Any other parent needs an ntfy
   user with read access to their own topic, added by hand in this repo when that day comes.
 
 **Policy**: no change.

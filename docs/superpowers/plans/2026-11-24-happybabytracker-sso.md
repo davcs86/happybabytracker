@@ -1085,7 +1085,7 @@ git commit -m "feat(ui): invite redemption by SSO with confirmation; invite and 
   - the confirmation names the stub user and `ana`;
   - Confirm returns to `/account` with "Single sign-on is linked.";
   - after signing out, SSO login lands on the kid home.
-- **Link while another IdP session is live:** the issuer's current user is `david`, and `reauthUser` is `natalia` on `prompt=login`. The confirmation names `natalia`, and the identity linked is hers.
+- **Link while another IdP session is live:** the issuer's current user is `first`, and `reauthUser` is `second` on `prompt=login`. The confirmation names `second`, and the identity linked is `second`'s.
 - **The callback without the session cookie** (callback state, Open question 1): the test captures the callback URL with `page.route` on `/auth/callback*` (aborting that first navigation), saves and removes `hbt_session` (`context.clearCookies({ name: 'hbt_session' })`), unroutes, and opens the captured URL. The confirmation names the stub user and `ana`. With the saved cookie restored (`context.addCookies`), Confirm links; without it, Confirm gives "did not complete" and nothing is linked.
 - **Re-authentication** (owner, 2026-11-27): the issuer configured with `authTime` 120 s before the start, or with `authTime: null`, gives "Single sign-on did not complete" with "Go to My profile" at the callback, no confirmation, and nothing linked.
 - A wrong password gives "The password is incorrect" under the field (`getByLabel('Password', { exact: true })`), and no redirect to the IdP.

@@ -289,7 +289,7 @@ log.
   the only published port (9212). Authorization is enforced in the API.
 - SQLite on the edge. Backed up inside the existing `age`-encrypted edge archive, at 00:00 and 12:00
   UTC. Not the shared PostgreSQL.
-- Tailnet-only at `happybaby.private.<domain>`. Only `david@` and `david_admin@` reach it for now;
+- Tailnet-only at `happybaby.private.<domain>`. Only the owner's own user and the admin user reach it for now;
   no policy or Caddy change. Authelia is a seam only (design 5.4).
 - The repository and both GHCR images are public.
 - The seeded admin: username and password only from SOPS; cannot be deleted, demoted or changed in the
